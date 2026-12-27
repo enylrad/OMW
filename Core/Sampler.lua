@@ -133,6 +133,7 @@ end
 
 local function OnTick()
     Sampler:Sample()
+    ns:SendMessage(ns.MESSAGES.SAMPLED)
 end
 
 --------------------------------------------------------------------------------

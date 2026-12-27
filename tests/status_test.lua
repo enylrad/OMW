@@ -1,0 +1,363 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+local KINGDOMS, KALIMDOR = 0, 1
+local WESTFALL = 1436
+local FAR_UPDATE = 5 -- seconds between two positions of somebody far, as the probe saw
+local DOOR = { north = 0, west = 0, continent = KINGDOMS, radius = 30, isMeasured = true }
+
+--- Puts the other member somewhere, or nowhere.
+local function Place(north, west, continent)
+    game.positions.party1 = north and { north, west or 0, 0, continent or KINGDOMS }
+end
+
+--- Logs in with one more in the group, who starts far from the door. Returns a function that gives their state, and the
+--- list with every change of it.
+local function Start(options)
+    options = options or {}
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player = { 3000, 0, 0, KINGDOMS }
+    if not options.isNowhere then
+        Place(3000)
+    end
+    game.party = 1
+    local ns = suite.login(options.saved)
+    ns.Status:SetDoors(options.doors or { DOOR })
+    local member, changes = ns.Roster.members[2], {}
+    ns:RegisterMessage(ns.MESSAGES.STATUS_CHANGED, function(_, changed, state, previous)
+        if changed == member then
+            changes[#changes + 1] = (previous or "none") .. " > " .. (state or "none")
+        end
+    end)
+    return function()
+        return ns.Status:Get(member)
+    end, changes, ns
+end
+
+--- The other member goes north for some seconds, and the game tells it only every so many.
+local function Travel(speed, seconds, every)
+    local from = game.positions.party1[1]
+    for second = 1, seconds do
+        if second % every == 0 then
+            Place(from + speed * second)
+        end
+        game.pass(1)
+    end
+end
+
+--- Takes the other member to the door, and waits until it is noticed.
+local function Arrive()
+    Place(10)
+    game.pass(20)
+end
+
+test("who is outside on foot has none of these states", function()
+    local get, changes = Start()
+    game.pass(30)
+    Travel(7, 60, FAR_UPDATE)
+    Travel(14, 60, FAR_UPDATE)
+    equal(get(), nil)
+    equal(changes, {})
+end)
+
+test("offline begins after a moment, and ends at once", function()
+    local get, changes = Start()
+    game.pass(10)
+    game.offline.party1 = true
+    game.pass(4)
+    equal(get(), nil)
+    game.pass(6)
+    equal(get(), "OFFLINE")
+    game.offline.party1 = nil
+    game.pass(2)
+    equal(get(), nil)
+    equal(changes, { "none > OFFLINE", "OFFLINE > none" })
+end)
+
+test("a short disconnection is not told", function()
+    local _, changes = Start()
+    for _ = 1, 10 do
+        game.offline.party1 = true
+        game.pass(4)
+        game.offline.party1 = nil
+        game.pass(4)
+    end
+    equal(changes, {})
+end)
+
+test("dead goes on until they have been alive for a moment", function()
+    local get, changes = Start()
+    game.dead.party1 = true
+    game.pass(8)
+    equal(get(), "DEAD")
+    game.dead.party1 = nil
+    game.pass(2)
+    equal(get(), "DEAD")
+    game.pass(6)
+    equal(changes, { "none > DEAD", "DEAD > none" })
+end)
+
+test("who is near is flying as soon as the game says it, and until they have landed", function()
+    local get, changes = Start()
+    game.pass(10)
+    game.taxi.party1 = true
+    Travel(30, 20, 1)
+    equal(get(), "FLYING")
+    game.taxi.party1 = nil
+    game.pass(20)
+    equal(changes, { "none > FLYING", "FLYING > none" })
+end)
+
+test("who is far is flying because of their speed", function()
+    local get, changes = Start()
+    game.pass(10)
+    Travel(30, 120, FAR_UPDATE)
+    equal(get(), "FLYING")
+    Travel(7, 60, FAR_UPDATE)
+    equal(changes, { "none > FLYING", "FLYING > none" })
+end)
+
+test("who is summoned from near, or uses a hearthstone, is not flying", function()
+    local _, changes = Start()
+    game.pass(20)
+    Place(3250)
+    game.pass(60)
+    Place(9000)
+    game.pass(60)
+    Place(500, 0, KALIMDOR)
+    game.pass(60)
+    equal(changes, {})
+end)
+
+test("at the door is inside of its radius, and a bit beyond once there", function()
+    local get, changes = Start()
+    game.pass(10)
+    Place(31)
+    game.pass(20)
+    equal(get(), nil)
+    Place(29)
+    game.pass(20)
+    equal(get(), "AT_DOOR")
+    Place(69)
+    game.pass(20)
+    equal(get(), "AT_DOOR")
+    Place(71)
+    game.pass(2)
+    equal(get(), nil)
+    equal(#changes, 2)
+end)
+
+test("the door of another continent is not this one", function()
+    local _, changes = Start()
+    Place(0, 0, KALIMDOR)
+    game.pass(60)
+    equal(changes, {})
+end)
+
+test("with several doors, any of them is the door", function()
+    local far = { north = 900, west = 0, continent = KINGDOMS, radius = 30, isMeasured = true }
+    local get = Start({ doors = { far, DOOR } })
+    Arrive()
+    equal(get(), "AT_DOOR")
+    Place(900)
+    game.pass(20)
+    equal(get(), "AT_DOOR")
+end)
+
+test("who flies over the door is not there", function()
+    local get, changes = Start()
+    Place(-1500)
+    game.pass(10)
+    Travel(30, 100, FAR_UPDATE)
+    equal(get(), "FLYING")
+    equal(changes, { "none > FLYING" })
+end)
+
+test("who disappears beside the door is inside, until the game places them outside", function()
+    local get, changes = Start()
+    Arrive()
+    Place(nil)
+    game.pass(8)
+    equal(get(), "AT_DOOR")
+    game.pass(6)
+    equal(get(), "INSIDE")
+    game.pass(600)
+    Place(200)
+    game.pass(2)
+    equal(get(), nil)
+    equal(changes, { "none > AT_DOOR", "AT_DOOR > INSIDE", "INSIDE > none" })
+end)
+
+test("who disappears far from the door, or beside one that nobody measured, is not inside", function()
+    local get = Start()
+    game.pass(10)
+    Place(nil)
+    game.pass(60)
+    equal(get(), "NO_DATA")
+    get = Start({ doors = { { north = 0, west = 0, continent = KINGDOMS, radius = 30, isMeasured = false } } })
+    Arrive()
+    equal(get(), "AT_DOOR")
+    Place(nil)
+    game.pass(60)
+    equal(get(), "NO_DATA")
+end)
+
+test("a zone is some data", function()
+    local get = Start()
+    game.pass(10)
+    Place(nil)
+    game.zones.party1 = WESTFALL
+    game.pass(60)
+    equal(get(), nil)
+    game.zones.party1 = nil
+    game.pass(2)
+    equal(get(), "NO_DATA")
+end)
+
+test("who disconnects inside is inside when they come back", function()
+    local get, changes = Start()
+    Arrive()
+    Place(nil)
+    game.pass(20)
+    game.offline.party1 = true
+    game.pass(300)
+    equal(get(), "OFFLINE")
+    game.offline.party1 = nil
+    game.pass(2)
+    equal(get(), "INSIDE")
+    equal(#changes, 4)
+end)
+
+test("who disconnects at the door did not go in", function()
+    local get = Start()
+    Arrive()
+    game.offline.party1 = true
+    Place(nil)
+    game.pass(300)
+    equal(get(), "OFFLINE")
+    game.offline.party1 = nil
+    game.pass(2)
+    Place(10)
+    game.pass(2)
+    equal(get(), "AT_DOOR")
+end)
+
+test("who dies inside is dead, and inside again once they return as a ghost and live", function()
+    local get, changes = Start()
+    Arrive()
+    Place(nil)
+    game.pass(20)
+    game.dead.party1 = true
+    game.pass(10)
+    Place(600)
+    game.pass(30)
+    equal(get(), "DEAD")
+    Place(20)
+    game.pass(4)
+    Place(nil)
+    game.pass(20)
+    game.dead.party1 = nil
+    game.pass(10)
+    equal(get(), "INSIDE")
+    equal(changes, { "none > AT_DOOR", "AT_DOOR > INSIDE", "INSIDE > DEAD", "DEAD > INSIDE" })
+end)
+
+test("who was already inside when they joined may be inside", function()
+    local get = Start({ isNowhere = true })
+    game.pass(14)
+    equal(get(), "NO_DATA")
+    game.pass(20)
+    equal(get(), "MAYBE_INSIDE")
+    Place(500)
+    game.pass(2)
+    equal(get(), nil)
+end)
+
+test("without a door there is no inside, and nobody is at it", function()
+    local get = Start({ isNowhere = true, doors = {} })
+    game.pass(60)
+    equal(get(), "NO_DATA")
+    Place(0)
+    game.pass(60)
+    equal(get(), nil)
+end)
+
+test("while the player takes the tram, who waits at the door goes on waiting there", function()
+    local get, changes = Start()
+    Arrive()
+    local here = game.positions.player
+    game.positions.player = nil
+    Place(nil)
+    game.dead.party1 = true
+    game.pass(120)
+    equal(get(), "AT_DOOR")
+    game.positions.player = here
+    game.dead.party1 = nil
+    Place(10)
+    game.pass(30)
+    equal(get(), "AT_DOOR")
+    equal(changes, { "none > AT_DOOR" })
+end)
+
+test("with another destination, the door and the inside are looked at again", function()
+    local get, _, ns = Start()
+    Arrive()
+    Place(nil)
+    game.pass(20)
+    ns.Status:SetDoors({ { north = 5000, west = 0, continent = KINGDOMS, radius = 30, isMeasured = true } })
+    game.pass(2)
+    equal(get(), "NO_DATA")
+    Place(5000)
+    game.pass(20)
+    equal(get(), "AT_DOOR")
+end)
+
+test("what the game hides changes nothing", function()
+    local get, changes = Start()
+    Arrive()
+    game.offline.party1, game.dead.party1, game.taxi.party1 = game.SECRET, game.SECRET, game.SECRET
+    game.pass(60)
+    equal(get(), "AT_DOOR")
+    equal(#changes, 1)
+end)
+
+test("who leaves the group has no state", function()
+    local get = Start()
+    Arrive()
+    game.party = 0
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal(get(), nil)
+end)
+
+test("the debug log tells the states without a name", function()
+    Start({ saved = { schema = 1, debug = { isOn = true, entries = {} } } })
+    game.dead.party1 = true
+    game.pass(6)
+    game.dead.party1 = nil
+    game.pass(6)
+    local entries = _G.OMWDB.debug.entries
+    equal({ entries[4], entries[5] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
+end)
+
+test("telling the states makes no garbage, however long the group lasts", function()
+    local get, _, ns = Start()
+    Arrive()
+    Place(nil)
+    game.pass(20)
+    -- The made-up one creates a table for the arguments. The one of the game does not.
+    _G.xpcall = function(run, _, ...)
+        run(...)
+        return true
+    end
+    _G.geterrorhandler = function() end
+    collectgarbage("collect")
+    collectgarbage("stop")
+    local before = collectgarbage("count")
+    for _ = 1, 1000 do
+        ns:SendMessage(ns.MESSAGES.SAMPLED)
+    end
+    local grown = collectgarbage("count") - before
+    collectgarbage("restart")
+    equal(grown < 1, true, grown .. " KB")
+    equal(get(), "INSIDE")
+end)

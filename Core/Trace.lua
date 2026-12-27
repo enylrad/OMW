@@ -33,6 +33,16 @@ local WORDS = {
     LOST = true, -- the game does not say where a member is
     FOUND = true, -- it says it again, with the seconds it did not
     JUMPED = true, -- a member appeared somewhere else, with the continent
+
+    -- What a member is doing, see Status.
+    OFFLINE = true,
+    DEAD = true,
+    INSIDE = true,
+    MAYBE_INSIDE = true,
+    FLYING = true,
+    AT_DOOR = true,
+    NO_DATA = true,
+    NO_STATE = true, -- none of them any more
 }
 
 local aliases, aliasCount = {}, 0

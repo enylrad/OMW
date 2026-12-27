@@ -17,6 +17,9 @@ local game = {
     positions = {}, -- of each unit: { north, west, height, continent }
     zones = {}, -- map of each unit
     names = {}, -- of each unit: { name, surname }
+    offline = {}, -- true for each unit that is
+    dead = {},
+    taxi = {},
     party = 0, -- how many others are in the group
     isRaid = false,
 }
@@ -162,6 +165,24 @@ _G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded y
 
 function _G.UnitName(unit)
     return unpack(game.names[unit] or {}, 1, 2)
+end
+
+--- What the game says of a unit, true or false, from the ones for which it is true. A secret one stays secret.
+local function Answer(units, unit)
+    return units[unit] == game.SECRET and game.SECRET or units[unit] == true
+end
+
+function _G.UnitIsConnected(unit)
+    local isOffline = Answer(game.offline, unit)
+    return isOffline == game.SECRET and isOffline or not isOffline
+end
+
+function _G.UnitIsDeadOrGhost(unit)
+    return Answer(game.dead, unit)
+end
+
+function _G.UnitOnTaxi(unit)
+    return Answer(game.taxi, unit)
 end
 
 function _G.UnitPosition(unit)

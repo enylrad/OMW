@@ -210,9 +210,9 @@ test("a watch saves a line only when something changes, with its second", functi
     local report = _G.OMWDB.dev.probe[1]
     equal(report.label, "walk")
     equal(report.answers.lines.party1, {
-        "0 -600,-2100,90,1 <nil> <missing> <missing> <missing>",
-        "4 -607,-2100,90,1 <nil> <missing> <missing> <missing>",
-        "8 <secret>,-2100,90,1 <nil> <missing> <missing> <missing>",
+        "0 -600,-2100,90,1 <nil> <missing> false true",
+        "4 -607,-2100,90,1 <nil> <missing> false true",
+        "8 <secret>,-2100,90,1 <nil> <missing> false true",
     })
     equal(#report.answers.lines.player, 1)
 end)

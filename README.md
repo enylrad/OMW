@@ -49,7 +49,7 @@ it is loaded, and `/console scriptErrors 1` shows the errors:
 `OMW.toc` lists every file in the order the game loads it.
 
 ```
-Core/     namespace, modules, events of the game and localization
+Core/     namespace, modules, events of the game, localization and saved variables
 Locales/  enUS (base) and esES (also used for esMX)
 tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, and the checks of npm run check

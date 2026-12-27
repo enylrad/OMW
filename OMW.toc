@@ -10,11 +10,13 @@
 ## Category-esES: Mazmorras y bandas
 ## Category-esMX: Mazmorras y bandas
 ## IconTexture: Interface\Icons\Ability_Rogue_Sprint
+## SavedVariables: OMWDB
 
 Core\Core.lua
 
 Locales\enUS.lua
 Locales\esES.lua
 Core\Locale.lua
+Core\Database.lua
 
 OMW.lua

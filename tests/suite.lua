@@ -24,8 +24,9 @@ end
 -- The addon
 --------------------------------------------------------------------------------
 
---- Loads the addon as the game does, without its interface, and returns its namespace.
+--- Starts the game and loads the addon as it does, without its interface. Returns the namespace.
 function suite.load()
+    suite.game.restart()
     local ns = {}
     for path in addonFiles:gmatch("[^\n]+") do
         LoadFile(path, ADDON_NAME, ns)
@@ -33,8 +34,9 @@ function suite.load()
     return ns
 end
 
---- Loads the addon and logs the character in. Returns the namespace.
-function suite.login()
+--- Loads the addon and logs the character in, with `saved` as the saved variables. Returns the namespace.
+function suite.login(saved)
+    _G.OMWDB = saved
     local ns = suite.load()
     suite.game.fire("ADDON_LOADED", ADDON_NAME)
     suite.game.fire("PLAYER_LOGIN")

@@ -5,12 +5,12 @@
 Nothing here can run the game. A test loads the Lua of the addon outside it, with the API of the game replaced by
 made-up answers. No coverage figure is asked for: no tool measures it without a native Lua.
 
-`npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one. A file starts with `local suite =
-...` and gets from it `test`, `equal`, `load` (the addon, before any event), `login` and `game`, which is
-`tests/game.lua`: the client and its events. When `Core/` starts using another API of the game, its answer is added
-there as the client gives it, read in the `forever` branch of `Gethe/wow-ui-source` or seen with a probe. An error
-inside a module or a handler does not stop the addon, but it fails the test, unless the test expects it and takes it
-with `game.takeErrors()`.
+`npm run test:core` runs every `tests/*_test.lua` in Lua 5.1, each test in a new one. A file starts with
+`local suite = ...` and gets from it `test`, `equal`, `load` (the addon, before any event), `login` (with the saved
+variables given) and `game`, which is `tests/game.lua`: the client and its events. When `Core/` starts using another API
+of the game, its answer is added there as the client gives it, read in the `forever` branch of `Gethe/wow-ui-source` or
+seen with a probe. An error inside a module or a handler does not stop the addon, but it fails the test, unless the test
+expects it and takes it with `game.takeErrors()`.
 
 `tests/promises.test.mjs` runs with them, and only reads the code: it refuses the functions of the game that invite,
 write to somebody or search. A name is taken out of its list only when the owner decided that the player may do that

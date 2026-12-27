@@ -25,8 +25,9 @@ paths:
   use as a table key. A secret value is never handed to another function of the game.
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
   message, and `UI/` listens. Logic comes with its test.
-- **What is saved outlives the version.** `OMWDB` is read by every later version: a change of its shape is a migration,
-  with a test that loads the old shape, and never a check in the module that reads it. Every list that grows has a named
+- **What is saved outlives the version.** `OMWDB` is read by every later version: a change of its shape is a new entry
+  in `MIGRATIONS` (`Core/Database.lua`), with a test that loads the old shape, and never a check in the module that
+  reads it. A module saves in its own section, `ns.Database:Section(name, defaults)`. Every list that grows has a named
   cap.
 - **Nothing protected.** No change to a secure frame in combat (`InCombatLockdown`), no replacing a function of the game
   (`hooksecurefunc` only), nothing that plays for the player.

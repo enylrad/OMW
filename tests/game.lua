@@ -54,6 +54,11 @@ function game.fire(event, ...)
     end
 end
 
+--- Starts the game again: nothing of the addon that was loaded before hears an event. The saved variables stay.
+function game.restart()
+    frames = {}
+end
+
 function _G.CreateFrame()
     local frame = { events = {} }
     function frame:RegisterEvent(event)

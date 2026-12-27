@@ -18,5 +18,10 @@ Locales\enUS.lua
 Locales\esES.lua
 Core\Locale.lua
 Core\Database.lua
+Core\Client.lua
+
+#@do-not-package@
+Dev\Probe.lua
+#@end-do-not-package@
 
 OMW.lua

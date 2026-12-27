@@ -12,6 +12,10 @@ local game = {
     locale = "enUS",
     chat = {}, -- lines printed in the chat
     unknownEvents = {}, -- names of events this client does not have
+    now = 1800000000, -- an arbitrary moment, in epoch seconds
+    SECRET = 7.25, -- stands for a secret value: one that raises an error on any use
+    positions = {}, -- of each unit: { north, west, height, continent }
+    zones = {}, -- map of each unit
 }
 
 --------------------------------------------------------------------------------
@@ -93,6 +97,28 @@ _G.C_EventUtils = {
 function _G.GetLocale()
     return game.locale
 end
+
+function _G.time()
+    return game.now
+end
+
+function _G.issecretvalue(value)
+    return value == game.SECRET
+end
+
+--------------------------------------------------------------------------------
+-- Where a unit is
+--------------------------------------------------------------------------------
+
+function _G.UnitPosition(unit)
+    return unpack(game.positions[unit] or {}, 1, 4)
+end
+
+_G.C_Map = {
+    GetBestMapForUnit = function(unit)
+        return game.zones[unit]
+    end,
+}
 
 -- The game has none of these, so code that uses one must fail here too.
 for _, name in ipairs({ "debug", "dofile", "io", "loadfile", "module", "os", "package", "require" }) do

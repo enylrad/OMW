@@ -41,6 +41,22 @@ Nothing here can run the game, so no check replaces this.
   the owner can try alone when it proves the same.
 - The game writes the saved variables on `/reload` and on logout, and not before.
 
+## Asking the game
+
+What no document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the
+packager leaves it out, and it speaks only English.
+
+| Command | What it asks |
+| --- | --- |
+| `/omw probe env` | The client, and what it hides from addons where the player is |
+| `/omw probe self` | Where the character is, how fast it goes, its hearthstone |
+| `/omw probe all` | Both |
+
+A word after the command is its label, such as `/omw probe env inside`. The line in the chat says how many answers came
+and how many were secret or missing. The whole report is in `OMWDB.dev`, in
+`_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 20
+reports are kept.
+
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. **`master` only

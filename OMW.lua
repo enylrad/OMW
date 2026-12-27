@@ -16,6 +16,12 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
 end)
 
 SLASH_OMW1 = "/omw"
-SlashCmdList.OMW = function()
-    ns:Print(ns.L["COMMAND_NOTHING_YET"])
+SlashCmdList.OMW = function(input)
+    local word, rest = input:match("^%s*(%S*)%s*(.-)%s*$")
+    local command = ns.commands[word]
+    if command then
+        command(rest)
+    else
+        ns:Print(ns.L["COMMAND_NOTHING_YET"])
+    end
 end

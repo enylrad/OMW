@@ -128,12 +128,12 @@ end)
 
 test("only the last reports are kept, each with its label", function()
     local ask = Start()
-    for i = 1, 25 do
+    for i = 1, 45 do
         ask("env try" .. i)
     end
     local reports = _G.OMWDB.dev.probe
-    equal(#reports, 20)
-    equal({ reports[1].label, reports[20].label }, { "try6", "try25" })
+    equal(#reports, 40)
+    equal({ reports[1].label, reports[40].label }, { "try6", "try45" })
 end)
 
 test("a mark saves where the player stands, once for each door", function()
@@ -166,12 +166,81 @@ test("a mark saves where the player stands, once for each door", function()
     })
 end)
 
+test("the group is asked one by one, and no name of anybody is saved", function()
+    local function GiveName()
+        return NAME, "Warrior", 1
+    end
+    for _, name in ipairs({ "UnitClass", "UnitRace", "UnitPhaseReason", "UnitLevel" }) do
+        _G[name] = GiveName
+    end
+    _G.GetRaidRosterInfo = function()
+        return NAME, 0, 1, 40, "Warrior", "WARRIOR", "Westfall", true, false
+    end
+    game.party = 2
+    game.positions.party1 = { -600, -2100, 90, 1 }
+    game.positions.party2 = { nil, nil, nil, 34 } -- inside of a dungeon
+    Start()("party far")
+    local answers = Answers()
+    equal(answers["UnitPosition(party1)"], { -600, -2100, 90, 1 })
+    equal(answers["UnitPosition(party2)"], { "<nil>", "<nil>", "<nil>", 34 })
+    equal(answers["UnitPosition(party3)"], nil)
+    equal(answers["GetRaidRosterInfo(3)"][7], "<text:8>")
+    equal(IsSaved(NAME, _G.OMWDB), false)
+end)
+
+test("out of a group, the player is told so", function()
+    local ask = Start()
+    game.chat = {}
+    ask("party")
+    equal(#game.chat, 2)
+    equal(Answers()["UnitPosition(party1)"], nil)
+end)
+
+test("a watch saves a line only when something changes, with its second", function()
+    game.party = 1
+    game.positions.party1 = { -600, -2100, 90, 1 }
+    Start()("watch 10 walk")
+    game.pass(3)
+    game.positions.party1 = { -607, -2100, 90, 1 }
+    game.pass(4)
+    game.positions.party1 = { game.SECRET, -2100, 90, 1 }
+    game.pass(10)
+    game.positions.party1 = { -700, -2100, 90, 1 } -- the watch is over
+    game.pass(10)
+    local report = _G.OMWDB.dev.probe[1]
+    equal(report.label, "walk")
+    equal(report.answers.lines.party1, {
+        "0 -600,-2100,90,1 <nil> <missing> <missing> <missing>",
+        "4 -607,-2100,90,1 <nil> <missing> <missing> <missing>",
+        "8 <secret>,-2100,90,1 <nil> <missing> <missing> <missing>",
+    })
+    equal(#report.answers.lines.player, 1)
+end)
+
+test("a watch saves no name, and a new one ends the one before", function()
+    game.party = 1
+    _G.GetUnitSpeed = function()
+        return NAME
+    end
+    local ask = Start()
+    ask("watch first")
+    game.pass(5)
+    ask("watch 5")
+    game.positions.party1 = { -600, -2100, 90, 1 }
+    game.pass(5)
+    local reports = _G.OMWDB.dev.probe
+    equal({ reports[1].label, reports[2].label }, { "first", "" })
+    equal(#reports[1].answers.lines.party1, 1)
+    equal(#reports[2].answers.lines.party1, 2)
+    equal(IsSaved(NAME, _G.OMWDB), false)
+end)
+
 test("a command that does not exist says which there are, and saves nothing", function()
     local ask = Start()
     for _, words in ipairs({ "", "something", "env " .. NAME .. " and more" }) do
         game.chat = {}
         ask(words)
-        equal(#game.chat, 1, words)
+        equal(#game.chat, 2, words)
     end
     equal(_G.OMWDB.dev, nil)
 end)

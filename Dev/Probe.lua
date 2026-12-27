@@ -14,14 +14,16 @@
 
 local _, ns = ...
 
-local MAX_REPORTS = 20
+local MAX_REPORTS = 40
 local MAX_MARKS = 100
+local WATCH_SECONDS, MAX_WATCH_SECONDS = 60, 600
 
 local SECRET, MISSING, FAILED, NOTHING = "<secret>", "<missing>", "<error>", "<nil>"
 
 local HEARTHSTONE = 6948 -- item
 local FREQUENT_FLIER = 1225490 -- the spell that makes its owner fly faster
 local WORLD, KALIMDOR, EASTERN_KINGDOMS = 947, 1414, 1415 -- maps
+local MAX_PARTY = 4 -- the others in a group of five
 local LAST_RESTRICTION = 5 -- of Enum.AddOnRestrictionType, which starts at 0
 
 --------------------------------------------------------------------------------
@@ -66,6 +68,12 @@ local function DescribeAll(isPublicText, ok, ...)
     return values
 end
 
+--- Calls a function of the game and gives what a report keeps of its answer.
+local function Answer(isPublicText, path, ...)
+    local call = Resolve(path)
+    return call == nil and MISSING or DescribeAll(isPublicText, pcall(call, ...))
+end
+
 --- Calls a function of the game and writes its answer in the report, under the call itself.
 local function Read(report, isPublicText, path, ...)
     local arguments = {}
@@ -73,8 +81,7 @@ local function Read(report, isPublicText, path, ...)
         arguments[i] = tostring((select(i, ...)))
     end
     local key = ("%s(%s)"):format(path, table.concat(arguments, ","))
-    local call = Resolve(path)
-    report[key] = call == nil and MISSING or DescribeAll(isPublicText, pcall(call, ...))
+    report[key] = Answer(isPublicText, path, ...)
 end
 
 --- Calls a function that gives a list, and writes the fields asked for of each thing in it. `fields` says which ones
@@ -135,16 +142,17 @@ function questions.env(report)
     end
 end
 
---- Where the map says that the player is, in yards, to learn the order of the axes.
-local function ReadMapPosition(report)
-    local map = ns.Client:GetZone("player")
-    local position = map and C_Map.GetPlayerMapPosition(map, "player")
+--- Where the map says that a unit is, in yards, to compare it with its position.
+local function ReadMapPosition(report, unit)
+    local key = ("yardsFromMap(%s)"):format(unit)
+    local map = ns.Client:GetZone(unit)
+    local position = map and C_Map.GetPlayerMapPosition(map, unit)
     if not position or ns.IsSecret(position.x) then
-        report.yardsFromMap = position and SECRET or NOTHING
+        report[key] = position and SECRET or NOTHING
         return
     end
     local continent, yards = C_Map.GetWorldPosFromMapPos(map, position)
-    report.yardsFromMap = yards and { Describe(continent), Describe(yards.x), Describe(yards.y) } or NOTHING
+    report[key] = yards and { Describe(continent), Describe(yards.x), Describe(yards.y) } or NOTHING
 end
 
 --- The character: where it is, how fast it goes and how it can travel.
@@ -153,7 +161,7 @@ function questions.self(report)
     Read(report, false, "UnitLevel", "player")
     Read(report, false, "UnitPosition", "player")
     Read(report, false, "C_Map.GetBestMapForUnit", "player")
-    ReadMapPosition(report)
+    ReadMapPosition(report, "player")
     Read(report, false, "GetUnitSpeed", "player")
     Read(report, false, "IsMounted")
     Read(report, false, "UnitOnTaxi", "player")
@@ -183,6 +191,44 @@ function questions.entrances(report)
     end
 end
 
+--- The player and the others of the group, as the names the game gives to their place in it: "party1", never who it is.
+local function GetGroup()
+    local units = { "player" }
+    for i = 1, MAX_PARTY do
+        local unit = "party" .. i
+        if UnitExists(unit) then
+            units[#units + 1] = unit
+        end
+    end
+    if #units == 1 then
+        ns:Print("probe: you are in no group, so this only says something of you.")
+    end
+    return units
+end
+
+--- Everything that the game may say of each one in the group.
+function questions.party(report)
+    for _, unit in ipairs(GetGroup()) do
+        Read(report, false, "UnitIsConnected", unit)
+        Read(report, false, "UnitIsDeadOrGhost", unit)
+        Read(report, false, "UnitPosition", unit)
+        Read(report, false, "C_Map.GetBestMapForUnit", unit)
+        ReadMapPosition(report, unit)
+        Read(report, false, "UnitOnTaxi", unit)
+        Read(report, false, "GetUnitSpeed", unit)
+        Read(report, false, "UnitDistanceSquared", unit)
+        Read(report, false, "UnitIsVisible", unit)
+        Read(report, false, "UnitPhaseReason", unit)
+        Read(report, false, "C_IncomingSummon.IncomingSummonStatus", unit)
+        Read(report, false, "UnitLevel", unit)
+        Read(report, false, "UnitClass", unit)
+        Read(report, false, "UnitRace", unit)
+    end
+    for i = 1, GetNumGroupMembers() do
+        Read(report, false, "GetRaidRosterInfo", i) -- its order is not the one of the units
+    end
+end
+
 --------------------------------------------------------------------------------
 -- Reports
 --------------------------------------------------------------------------------
@@ -205,6 +251,15 @@ local function Saved()
     return ns.Database:Section("dev", { probe = {}, marks = {} })
 end
 
+--- Saves a report, and forgets the oldest one when there are too many.
+local function Save(question, label, answers)
+    local reports = Saved().probe
+    reports[#reports + 1] = { question = question, label = label, at = time(), answers = answers }
+    if #reports > MAX_REPORTS then
+        table.remove(reports, 1)
+    end
+end
+
 --- @param question string a name of `questions`
 --- @param label string where or how it was asked, such as "inside"
 local function Ask(question, label)
@@ -214,11 +269,7 @@ local function Ask(question, label)
         answers.stopped = FAILED
         geterrorhandler()(problem)
     end
-    local reports = Saved().probe
-    reports[#reports + 1] = { question = question, label = label, at = time(), answers = answers }
-    if #reports > MAX_REPORTS then
-        table.remove(reports, 1)
-    end
+    Save(question, label, answers)
     local totals = Count(answers, { all = 0 })
     ns:Print(
         ("probe %s: %d values, %d nil, %d secret, %d missing, %d errors."):format(
@@ -231,6 +282,68 @@ local function Ask(question, label)
         )
     )
 end
+
+--------------------------------------------------------------------------------
+-- Watching
+--------------------------------------------------------------------------------
+
+local WATCHED = { "UnitPosition", "C_Map.GetBestMapForUnit", "GetUnitSpeed", "UnitOnTaxi", "UnitIsConnected" }
+
+--- What the game says of a unit right now, in one line: an answer after another, in the order of WATCHED.
+local function Observe(unit)
+    local answers = {}
+    for i, path in ipairs(WATCHED) do
+        local answer = Answer(false, path, unit)
+        local values = type(answer) == "table" and answer or { answer }
+        for j, value in ipairs(values) do
+            values[j] = tostring(value)
+        end
+        answers[i] = table.concat(values, ",")
+    end
+    return table.concat(answers, " ")
+end
+
+local watching -- the timer of the watch that is going on, or nil
+
+--- Looks at the group once a second, and saves a line only when something changed. The time between two lines tells how
+--- often the game knows more of somebody. The report is saved from the start, so a /reload in the middle keeps it.
+local function Watch(seconds, label)
+    if watching then
+        watching:Cancel()
+    end
+    local units = GetGroup()
+    local lines, last = {}, {}
+    for _, unit in ipairs(units) do
+        lines[unit] = {}
+    end
+    Save("watch", label, { order = table.concat(WATCHED, " "), lines = lines })
+
+    local passed = 0
+    local function Look()
+        for _, unit in ipairs(units) do
+            local seen = Observe(unit)
+            if seen ~= last[unit] then
+                last[unit] = seen
+                table.insert(lines[unit], ("%d %s"):format(passed, seen))
+            end
+        end
+        passed = passed + 1
+        if passed <= seconds then
+            return
+        end
+        watching = nil
+        for _, unit in ipairs(units) do
+            ns:Print(("watch: %s changed %d times in %d seconds."):format(unit, #lines[unit] - 1, seconds))
+        end
+    end
+    Look()
+    watching = C_Timer.NewTicker(1, Look, seconds)
+    ns:Print(("watch: looking for %d seconds."):format(seconds))
+end
+
+--------------------------------------------------------------------------------
+-- Doors
+--------------------------------------------------------------------------------
 
 --- Saves where the player stands as a door of a dungeon. The same door is saved once, the last time.
 local function Mark(activity, door)
@@ -276,6 +389,9 @@ function ns.commands.probe(input)
     local command, first, second = input:match("^(%l*) ?(%w*) ?(%w*)$")
     if command == "mark" then
         Mark(tonumber(first), second ~= "" and second or "main")
+    elseif command == "watch" then
+        local seconds = tonumber(first)
+        Watch(math.min(math.max(seconds or WATCH_SECONDS, 1), MAX_WATCH_SECONDS), seconds and second or first)
     elseif command == "all" then
         for _, question in ipairs(ALONE) do
             Ask(question, first)
@@ -283,6 +399,7 @@ function ns.commands.probe(input)
     elseif questions[command] then
         Ask(command, first)
     else
-        ns:Print("probe env | self | taxi | entrances | all [label], or probe mark <activity> [door]")
+        ns:Print("probe env | self | taxi | entrances | all | party [label]")
+        ns:Print("probe watch [seconds] [label], or probe mark <activity> [door]")
     end
 end

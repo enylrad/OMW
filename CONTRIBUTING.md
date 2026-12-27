@@ -34,6 +34,8 @@ What makes one easy to accept:
 - **It never invites, whispers or searches on its own.**
 - **Every new text is in English and in Spanish**, in `Locales/`. If you do not write Spanish, say so and it will be
   added.
+- A fix for a fault in `Core/` comes with a test that shows it, in `tests/`. `npm run test:core` runs them, without the
+  game.
 - **Nothing copied from another addon**, neither code nor data, unless its license allows it here.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`fix: keep the state of who stops for a

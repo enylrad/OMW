@@ -42,6 +42,6 @@ paths:
 ## What the addon never does
 
 - It never calls `SendChatMessage`, `InviteUnit` or `C_LFGList.Search`, and calls `C_FriendList.SendWho` only inside a
-  click of the player. Not even in a probe.
+  click of the player. Not even in a probe. `tests/promises.test.mjs` refuses these and the ones that do the same.
 - It never writes to disk the name of another player, a GUID, or anything somebody typed. A log or a report keeps types,
   numbers, identifiers of the game and names of zones, and calls the players `P1`, `P2`...

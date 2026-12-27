@@ -3,8 +3,8 @@
 The rules are in [CLAUDE.md](CLAUDE.md), about this project, and in `.claude/rules/general/`, about any:
 [working.md](.claude/rules/general/working.md), [code.md](.claude/rules/general/code.md) and
 [git.md](.claude/rules/general/git.md). Read them before changing anything, then what your task needs:
-[lua.md](.claude/rules/lua.md) before writing Lua, and [texts.md](.claude/rules/texts.md) before writing or translating
-a text or the release notes. With any assistant, these hold:
+[lua.md](.claude/rules/lua.md) before writing Lua, [texts.md](.claude/rules/texts.md) before writing or translating a
+text or the release notes, and [tests.md](.claude/rules/tests.md) before writing a test. With any assistant, these hold:
 
 - Never skip the git hooks, push to `develop` or `master`, or approve or merge a pull request: the owner does.
 - No co-author or AI attribution lines in commits or pull requests.

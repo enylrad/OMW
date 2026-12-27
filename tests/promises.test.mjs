@@ -41,8 +41,9 @@ const FORBIDDEN = new Set([
 function brokenPromises(lua) {
     const found = [];
     walk(luaparse.parse(lua, { luaVersion: '5.1', locations: true, comments: false }), (node) => {
-        const name = node.type === 'StringLiteral' ? stringValue(node) : node.name;
-        if (FORBIDDEN.has(name)) {
+        const text = node.type === 'StringLiteral' ? stringValue(node) : node.name;
+        // A text may hold the whole path of a function, such as "C_LFGList.Search".
+        for (const name of String(text).split(/\W/).filter((word) => FORBIDDEN.has(word))) {
             found.push(`${node.loc.start.line}: ${name}`);
         }
     });
@@ -62,6 +63,7 @@ describe('a broken promise is found', () => {
         'a call of a table of the game': ['local _\nC_LFGList.Search(1)', '2: Search'],
         'a function kept for later': ['local ask = C_FriendList.SendWho', '1: SendWho'],
         'a name in a text': ['C_PartyInfo["InviteUnit"]("Somebody")', '1: InviteUnit'],
+        'a path in a text': ['Resolve("C_FriendList.SendWho")', '1: SendWho'],
     };
     for (const [what, [lua, problem]] of Object.entries(BROKEN)) {
         test(what, () => assert.deepEqual(brokenPromises(lua), [problem]));

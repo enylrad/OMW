@@ -9,7 +9,7 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
    before it is coded, as a drawing with every state in it. Something that depends on what the game answers waits until
    the owner has asked the game, with a probe.
 2. **Build**, on a branch from `develop`: the logic in `Core/` with its test, then what is saved, then what `UI/` shows.
-   A fixed fault starts with the test that shows it. While working, run only the check of what changes.
+   A fixed fault starts with the test that shows it. While working, run only the tests of what changes.
 3. **Self-check.** `npm run check`, and the whole diff read again as if somebody else had written it.
 4. **Try it in the game.** Only the owner can: say what to try, and with how many players. See below.
 5. **Open the pull request**, with the documents updated in it, once no other is open.
@@ -23,8 +23,9 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 | `git commit` | The branch, the message, and that the staged Lua is formatted and passes the linter |
 | `git push` | The branch, that nothing is left uncommitted, and `npm run check` |
 
-`npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, and the
-tests of the tools. Each one says the file and what is wrong. `npm run format` formats the code.
+`npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, the
+tests of the tools and the tests of the addon. Each one says the file and what is wrong. `npm run format` formats the
+code.
 
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
 

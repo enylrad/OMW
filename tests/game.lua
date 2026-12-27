@@ -1,0 +1,97 @@
+--[[----------------------------------------------------------------------------
+    The game, as far as Core/ can see it: made-up answers for its API, and events
+    that a test fires.
+
+    A test changes the fields of `game` and then fires the event the client
+    would send. An API that is not here is nil: add it when Core/ starts using
+    it, with the answer the client of WoW: Forever gives. The order of the events
+    of a real client is not in it.
+------------------------------------------------------------------------------]]
+
+local game = {
+    locale = "enUS",
+    chat = {}, -- lines printed in the chat
+    unknownEvents = {}, -- names of events this client does not have
+}
+
+--------------------------------------------------------------------------------
+-- Events
+--------------------------------------------------------------------------------
+
+local errors = {}
+
+--- What the addon hands its errors to. A test fails if one is left here.
+function _G.geterrorhandler()
+    return function(problem)
+        errors[#errors + 1] = tostring(problem)
+    end
+end
+
+--- Returns the errors the addon reported, and forgets them.
+function game.takeErrors()
+    local taken = errors
+    errors = {}
+    return taken
+end
+
+--- The one of the game hands its arguments to the function, unlike the one of Lua 5.1.
+local callProtected = xpcall
+function _G.xpcall(run, onError, ...)
+    local count, arguments = select("#", ...), { ... }
+    return callProtected(function()
+        return run(unpack(arguments, 1, count))
+    end, onError)
+end
+
+local frames = {}
+
+--- Sends an event to every frame that registered it.
+function game.fire(event, ...)
+    for _, frame in ipairs(frames) do
+        if frame.events[event] and frame.onEvent then
+            frame.onEvent(frame, event, ...)
+        end
+    end
+end
+
+function _G.CreateFrame()
+    local frame = { events = {} }
+    function frame:RegisterEvent(event)
+        self.events[event] = true
+    end
+    function frame:SetScript(script, handler)
+        if script == "OnEvent" then
+            self.onEvent = handler
+        end
+    end
+    frames[#frames + 1] = frame
+    return frame
+end
+
+--------------------------------------------------------------------------------
+-- Client
+--------------------------------------------------------------------------------
+
+_G.SlashCmdList = {}
+_G.DEFAULT_CHAT_FRAME = {
+    AddMessage = function(_, text)
+        game.chat[#game.chat + 1] = text
+    end,
+}
+
+_G.C_EventUtils = {
+    IsEventValid = function(event)
+        return not game.unknownEvents[event]
+    end,
+}
+
+function _G.GetLocale()
+    return game.locale
+end
+
+-- The game has none of these, so code that uses one must fail here too.
+for _, name in ipairs({ "debug", "dofile", "io", "loadfile", "module", "os", "package", "require" }) do
+    _G[name] = nil
+end
+
+return game

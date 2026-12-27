@@ -31,8 +31,9 @@ Then every check runs with one command, and `npm run format` formats the code:
 npm run check
 ```
 
-It runs the linter (luacheck), the formatter (StyLua), the checks of the texts, the TOC and the version, and the tests
-of the tools. The hooks in `.githooks` run the formatter and the linter on each commit, and every check on each push.
+It runs the linter (luacheck), the formatter (StyLua), the checks of the texts, the TOC and the version, the tests of
+the tools, and the tests of the addon, in Lua 5.1 and against a made-up game (`npm run test:core`). The hooks in
+`.githooks` run the formatter and the linter on each commit, and every check on each push.
 
 To load the working copy in the game, link it into its AddOns folder, and `/reload` after each change. `/omw` says that
 it is loaded, and `/console scriptErrors 1` shows the errors:
@@ -50,6 +51,7 @@ it is loaded, and `/console scriptErrors 1` shows the errors:
 ```
 Core/     namespace, modules, events of the game and localization
 Locales/  enUS (base) and esES (also used for esMX)
+tests/    the tests of the addon, and the made-up game they run against
 tools/    linking into the game, setup, and the checks of npm run check
 tooling/  the guards behind the git hooks
 docs/     how a change is made (WORKFLOW.md)

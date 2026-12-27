@@ -15,6 +15,7 @@ Read what the task needs, not everything.
 | --- | --- |
 | Write Lua, or know what the addon never does | [.claude/rules/lua.md](.claude/rules/lua.md) |
 | Write or translate a text or the release notes | [.claude/rules/texts.md](.claude/rules/texts.md) |
+| Write a test, or know what is checked where | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | Know what loads, and in which order | [OMW.toc](OMW.toc) |
 | Follow the process, run the checks, try a change in the game, open a pull request | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 
@@ -26,9 +27,10 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
   `release/<version>`. `master` holds released versions only.
 - Pull requests into `develop` are always squashed; releases reach `master` with a merge commit.
 - **The repository is private until version 0.1**, so the hooks are the only check: there is no CI and no ruleset yet.
-- **The game runs nowhere but in the game.** `npm run check` is every check there is, and none of them runs it. After
-  that the owner tries the change, and the game loads the checked-out branch through the link of `tools/link-wow.ps1`:
-  `/reload`, with `/console scriptErrors 1`. Say what to try. Never say a change was verified in the game.
+- **The game runs nowhere but in the game.** The tests run `Core/` against a made-up API. `npm run check` is every
+  check there is. After that the owner tries the change, and the game loads the checked-out branch through the link of
+  `tools/link-wow.ps1`: `/reload`, with `/console scriptErrors 1`. Say what to try. Never say a change was verified in
+  the game.
 - **Much of what the addon needs from the game is not documented for sure**, such as the position of the others. It is
   asked to the game first, with a probe the owner runs, and the owner decides with the answer.
 - **Nothing of another addon enters the repository**, neither code nor data, unless its license allows it here (LGPL-3)

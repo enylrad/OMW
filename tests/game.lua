@@ -18,6 +18,7 @@ local game = {
     zones = {}, -- map of each unit
     names = {}, -- of each unit: { name, surname }
     party = 0, -- how many others are in the group
+    isRaid = false,
 }
 
 --------------------------------------------------------------------------------
@@ -142,6 +143,10 @@ end
 
 function _G.UnitExists(unit)
     return unit == "player" or (tonumber(unit:match("^party(%d)$")) or math.huge) <= game.party
+end
+
+function _G.IsInRaid()
+    return game.isRaid
 end
 
 function _G.GetNumGroupMembers()

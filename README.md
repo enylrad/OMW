@@ -17,6 +17,8 @@ stopped, at the door...) and how long they need, as an honest range and never as
 
 ## Development
 
+How to take part is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 Once after cloning, install the tools and turn on the git hooks (needs Node.js, the version in `.nvmrc`):
 
 ```powershell
@@ -50,6 +52,7 @@ Core/     namespace, modules, events of the game and localization
 Locales/  enUS (base) and esES (also used for esMX)
 tools/    linking into the game, setup, and the checks of npm run check
 tooling/  the guards behind the git hooks
+docs/     how a change is made (WORKFLOW.md)
 ```
 
 ## License

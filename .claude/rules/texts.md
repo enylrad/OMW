@@ -1,0 +1,41 @@
+---
+paths:
+  - "Locales/**"
+  - "*.toc"
+  - "CHANGELOG.md"
+---
+
+# Texts
+
+- **Every text a player sees** is a key in `Locales/enUS.lua` and in `Locales/esES.lua`, with the same key in the same
+  place. No text for people is written in `Core/` or `UI/`, apart from the words of the slash command. What only a
+  developer sees, in `Dev/`, is in English and is not translated.
+- **Keys** are in upper case with the area first (`STATUS_`, `TIME_`). A family built at run time (`"STATUS_" .. id`)
+  has one key for each value, and a new value adds its key in every language.
+- **The same values in every language**: a text that takes `%d` in English takes `%d` in Spanish. `%%` is a percent
+  sign. There are no plural forms, so a text with a count reads well for one and for many.
+- **Spanish is the one of Spain, with the words of the official client.** esMX uses the same texts. What the game
+  already translates, such as the name of a class, a zone or a dungeon, is used as the game gives it.
+- **Comments and keys are in English**, also in the Spanish file. Only the values are translated, and the `Notes-esES`,
+  `Notes-esMX`, `Category-esES` and `Category-esMX` lines of the TOC, which change with the English ones.
+- **`npm run check:locales`** refuses a text that is missing in a language, one that takes other values, one the code
+  asks for and is not defined, and one nobody shows.
+
+## Honest words
+
+The addon is worth what its words are worth. A text never claims more than what is known:
+
+- A time is always a range ("3-5 min"), or a least ("40+ min") when nobody can tell the most. Never one number.
+- What is not known is "no data". It is not hidden, and not filled in with a guess.
+- What was worked out and not seen says so ("inside, not confirmed").
+- What cannot be known about a player, such as their hearthstone, their mount or their flight paths, is said beside the
+  time it changes.
+- It says what a player does, and never judges it: "stopped for 4 min", not "late".
+
+## Release notes
+
+`CHANGELOG.md` is what CurseForge shows to players as the notes of each version.
+
+- **Written for the player**: what they will notice, and which fault was fixed, told as what they saw. Nothing
+  technical: no file, API, refactor, tool or check. Work a player cannot notice is left out.
+- **Always in English and in Spanish**: one entry `## [version] - date` and one `## [version] - date (Español)`.

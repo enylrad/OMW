@@ -1,0 +1,201 @@
+--[[----------------------------------------------------------------------------
+    OMW? - Sampler
+    Where each member of the group has been, and how fast they go.
+
+    It looks every SAMPLE_SECONDS while there is a group, and keeps a point only
+    when somebody is in another place: the game tells of those who are far only
+    now and then, and says nothing of their speed or of their flight.
+
+    While the game does not say where the player is, as inside a dungeon, nothing
+    is concluded about anybody, and everything is measured anew afterwards.
+
+    Looking runs all the time, so it creates no table and no closure.
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+
+local Sampler = ns:NewModule("Sampler")
+
+local SAMPLE_SECONDS = 2
+local MAX_POINTS = 100 -- a bit more than three minutes of somebody near who never stops
+
+-- How long the game takes, at most, to tell that somebody far has moved. It was 5 to 6 seconds with the probe.
+local UPDATE_SECONDS = 6
+
+-- Nobody travels this fast, in yards per second: a flight goes at 30, and at 36 with the perk that speeds it up.
+local JUMP_SPEED = 60
+
+Sampler.isBlind = false -- true while the game does not say where the player is
+
+local tracks = {} -- { [member] = track }, see NewTrack
+local ticker
+
+--------------------------------------------------------------------------------
+-- Points
+--------------------------------------------------------------------------------
+
+--- What is known of the movement of a member. The points are a ring in lists that go together, to reuse them.
+local function NewTrack()
+    return {
+        north = {},
+        west = {},
+        at = {}, -- when they were there
+        newest = 0, -- place in the lists
+        count = 0,
+        continent = nil, -- of all the points
+        seenAt = nil, -- the last time that the game told where they are
+        lostAt = nil, -- since when it does not, or nil
+        jumpedAt = nil, -- the last time they appeared somewhere else
+        isStale = false, -- the next point begins a new measure
+    }
+end
+
+--- The place in the lists of the newest point, or of the one so many points before it. Nil if there is none.
+local function GetPlace(track, back)
+    if back < track.count then
+        return (track.newest - 1 - back) % MAX_POINTS + 1
+    end
+end
+
+local function AddPoint(track, north, west, now)
+    local last = GetPlace(track, 0)
+    if last then
+        -- Whoever stood still left a moment ago, and not when they arrived.
+        track.at[last] = math.max(track.at[last], now - UPDATE_SECONDS)
+    end
+    local place = track.newest % MAX_POINTS + 1
+    track.north[place], track.west[place], track.at[place] = north, west, now
+    track.newest, track.count = place, math.min(track.count + 1, MAX_POINTS)
+end
+
+--- Yards from a point to a position of the same continent.
+local function GetDistance(track, place, north, west)
+    return math.sqrt((north - track.north[place]) ^ 2 + (west - track.west[place]) ^ 2)
+end
+
+--------------------------------------------------------------------------------
+-- Looking
+--------------------------------------------------------------------------------
+
+local function Look(member, track, now)
+    local north, west, continent = ns.Client:GetPosition(member.unit)
+    if not north then
+        if not track.lostAt then
+            track.lostAt = now
+            ns.Trace:WriteMember("LOST", member)
+        end
+        return
+    end
+
+    local last = GetPlace(track, 0)
+    local isElsewhere = continent ~= track.continent
+    local moved = last and not isElsewhere and GetDistance(track, last, north, west) or 0
+    if last and (isElsewhere or moved > JUMP_SPEED * math.max(now - track.seenAt, UPDATE_SECONDS)) then
+        track.jumpedAt, track.isStale = now, true
+        ns.Trace:WriteMember("JUMPED", member, continent)
+    end
+    if track.lostAt then
+        ns.Trace:WriteMember("FOUND", member, now - track.lostAt)
+        track.lostAt, track.isStale = nil, true
+    end
+    if track.isStale then
+        track.count, track.isStale = 0, false
+    end
+    track.seenAt, track.continent = now, continent
+    if track.count == 0 or moved > 0 then
+        AddPoint(track, north, west, now)
+    end
+end
+
+--- Notes whether the player can be placed. When that stops, what was measured of everybody is not continued later.
+local function CheckSight()
+    local isBlind = ns.Client:GetPosition("player") == nil
+    if isBlind ~= Sampler.isBlind then
+        Sampler.isBlind = isBlind
+        ns.Trace:Write(isBlind and "BLIND" or "SIGHT", "player")
+        for _, track in pairs(tracks) do
+            track.isStale, track.lostAt = true, nil
+        end
+    end
+end
+
+--- Looks once at where everybody is.
+function Sampler:Sample()
+    CheckSight()
+    if self.isBlind then
+        return
+    end
+    local now = GetTime()
+    for member, track in pairs(tracks) do
+        Look(member, track, now)
+    end
+end
+
+local function OnTick()
+    Sampler:Sample()
+end
+
+--------------------------------------------------------------------------------
+-- What the others ask
+--------------------------------------------------------------------------------
+
+--- Where a member was the last time the game told it. Nil if it never did.
+--- @return number|nil north, number|nil west, number|nil continent
+function Sampler:GetPosition(member)
+    local track = tracks[member]
+    local last = track and GetPlace(track, 0)
+    if last then
+        return track.north[last], track.west[last], track.continent
+    end
+end
+
+--- Yards per second of a member in a straight line, measured over so many seconds or a bit more. The longer, the closer
+--- to the truth. Zero if they stand still, and nil if there is not enough to tell.
+--- @param seconds number
+--- @return number|nil
+function Sampler:GetSpeed(member, seconds)
+    local track = tracks[member]
+    local last = track and GetPlace(track, 0)
+    if not last or track.isStale or track.lostAt then
+        return nil
+    end
+    if track.seenAt - track.at[last] > UPDATE_SECONDS + SAMPLE_SECONDS then
+        return 0
+    end
+    for back = 1, track.count - 1 do
+        local place = GetPlace(track, back)
+        local elapsed = track.at[last] - track.at[place]
+        if elapsed >= seconds then
+            return GetDistance(track, place, track.north[last], track.west[last]) / elapsed
+        end
+    end
+end
+
+--- Since when the game does not say where a member is, or nil if it does.
+--- @return number|nil time as of GetTime
+function Sampler:GetLostTime(member)
+    return tracks[member] and tracks[member].lostAt
+end
+
+--- The last time that a member appeared somewhere else at once, such as with a hearthstone. Nil if it never happened.
+--- @return number|nil time as of GetTime
+function Sampler:GetJumpTime(member)
+    return tracks[member] and tracks[member].jumpedAt
+end
+
+--------------------------------------------------------------------------------
+-- The group
+--------------------------------------------------------------------------------
+
+ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
+    tracks[member] = NewTrack()
+    ticker = ticker or C_Timer.NewTicker(SAMPLE_SECONDS, OnTick)
+end)
+
+ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
+    tracks[member] = nil
+    if ticker and not next(tracks) then
+        ticker:Cancel()
+        ticker = nil
+    end
+end)

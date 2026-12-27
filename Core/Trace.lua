@@ -28,6 +28,11 @@ local WORDS = {
     ON = true, -- the player turned the log on
     JOINED = true, -- the group has one more, with how many are in it now
     LEFT = true, -- the group has one less, with how many are in it now
+    BLIND = true, -- the game does not say where the player is
+    SIGHT = true, -- it says it again
+    LOST = true, -- the game does not say where a member is
+    FOUND = true, -- it says it again, with the seconds it did not
+    JUMPED = true, -- a member appeared somewhere else, with the continent
 }
 
 local aliases, aliasCount = {}, 0
@@ -90,6 +95,11 @@ function Trace:Write(what, who, ...)
     if #entries > MAX_ENTRIES then
         table.remove(entries, 1)
     end
+end
+
+--- Adds an entry about a member of the group, see Roster.
+function Trace:WriteMember(what, member, ...)
+    self:Write(what, member.isPlayer and "player" or member.key, ...)
 end
 
 --- Turns the log on or off. What it holds stays.

@@ -105,6 +105,11 @@ function _G.time()
     return game.now
 end
 
+--- Seconds since the computer started, with decimals: only the difference between two of them means something.
+function _G.GetTime()
+    return game.now
+end
+
 function _G.issecretvalue(value)
     return value == game.SECRET
 end

@@ -22,6 +22,7 @@ Core\Client.lua
 Core\Names.lua
 Core\Trace.lua
 Core\Roster.lua
+Core\Sampler.lua
 
 #@do-not-package@
 Dev\Probe.lua

@@ -66,7 +66,7 @@ end
 local function Announce(message, word, members, others, count)
     for _, member in ipairs(members) do
         if not Find(others, "key", member.key) then
-            ns.Trace:Write(word, member.isPlayer and "player" or member.key, count)
+            ns.Trace:WriteMember(word, member, count)
             ns:SendMessage(message, member)
         end
     end

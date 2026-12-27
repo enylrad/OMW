@@ -12,9 +12,12 @@ of the game, its answer is added there as the client gives it, read in the `fore
 seen with a probe. An error inside a module or a handler does not stop the addon, but it fails the test, unless the test
 expects it and takes it with `game.takeErrors()`.
 
-`tests/promises.test.mjs` runs with them, and only reads the code: it refuses the functions of the game that invite,
-write to somebody or search. A name is taken out of its list only when the owner decided that the player may do that
-with a click, and then only for the file that has it.
+`tests/messages.test.mjs` runs with them and only reads the code: every message it names is in `ns.MESSAGES`, and every
+message there is used.
+
+`tests/promises.test.mjs` also runs with them, and only reads the code: it refuses the functions of the game that
+invite, write to somebody or search. A name is taken out of its list only when the owner decided that the player may do
+that with a click, and then only for the file that has it.
 
 | What | How it is checked |
 | --- | --- |

@@ -94,3 +94,28 @@ end)
 test("a text that nobody wrote shows its name", function()
     equal(suite.load().L["NOT_WRITTEN"], "NOT_WRITTEN")
 end)
+
+test("a message reaches every subscriber with what goes along, also when one fails", function()
+    local ns, heard = suite.load(), {}
+    ns:SendMessage(ns.MESSAGES.MEMBER_LEFT, "nobody listens")
+    ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function()
+        error("on purpose")
+    end)
+    ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(message, member)
+        heard[#heard + 1] = { message, member }
+    end)
+    ns:SendMessage(ns.MESSAGES.MEMBER_JOINED, "another message")
+    ns:SendMessage(ns.MESSAGES.MEMBER_LEFT, "Mira Sol")
+    equal(heard, { { "OMW_MEMBER_LEFT", "Mira Sol" } })
+    equal(#game.takeErrors(), 1)
+end)
+
+test("a message that does not exist is an error", function()
+    local ns = suite.load()
+    equal(
+        pcall(function()
+            return ns.MESSAGES.MEMBER_GONE
+        end),
+        false
+    )
+end)

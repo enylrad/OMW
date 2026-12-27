@@ -26,6 +26,8 @@ local ME, NOTHING, SECRET = "ME", "-", "<secret>"
 local WORDS = {
     LOGIN = true, -- the character entered the game, or the interface was loaded again
     ON = true, -- the player turned the log on
+    JOINED = true, -- the group has one more, with how many are in it now
+    LEFT = true, -- the group has one less, with how many are in it now
 }
 
 local aliases, aliasCount = {}, 0

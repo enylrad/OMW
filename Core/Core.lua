@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     OMW? - Core
-    Addon namespace, modules, events of the game and output.
+    Addon namespace, modules, events of the game, messages and output.
 
     Every other file receives the same private namespace table (`ns`) through
     the vararg passed by the client when the file is loaded.
@@ -87,6 +87,37 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         CallIsolated(handlers[i], event, ...)
     end
 end)
+
+--------------------------------------------------------------------------------
+-- Messages between modules
+--------------------------------------------------------------------------------
+
+--- Every message, with what goes along with it. Asking for one that is not here is an error: nobody would hear it.
+ns.MESSAGES = setmetatable({
+    MEMBER_JOINED = "OMW_MEMBER_JOINED", -- member, see Roster
+    MEMBER_LEFT = "OMW_MEMBER_LEFT", -- member, which has no unit any more
+}, {
+    __index = function(_, name)
+        error("unknown message: " .. tostring(name), 2)
+    end,
+})
+
+local messageHandlers = {}
+
+--- Subscribes to a message of ns.MESSAGES.
+--- @param handler fun(message: string, ...)
+function ns:RegisterMessage(message, handler)
+    messageHandlers[message] = messageHandlers[message] or {}
+    table.insert(messageHandlers[message], handler)
+end
+
+--- Sends a message of ns.MESSAGES to every subscriber, in the order they subscribed.
+function ns:SendMessage(message, ...)
+    local handlers = messageHandlers[message] or {}
+    for i = 1, #handlers do
+        CallIsolated(handlers[i], message, ...)
+    end
+end
 
 --------------------------------------------------------------------------------
 -- Output

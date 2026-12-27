@@ -24,6 +24,13 @@ local function SafeNumber(value)
     return value
 end
 
+--- Returns true when there is somebody in a unit, also if the game does not tell who.
+--- @param unit string
+--- @return boolean
+function Client:Exists(unit)
+    return UnitExists(unit) == true
+end
+
 --- Where a unit is, in yards: how far north and west in its continent, and which one. Nil if any part is not known.
 --- @param unit string
 --- @return number|nil north, number|nil west, number|nil continent

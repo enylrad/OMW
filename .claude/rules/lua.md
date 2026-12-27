@@ -26,7 +26,8 @@ paths:
 - **`Dev/` is for the developer.** It is listed in the TOC between the marks of `do-not-package`, and nothing out of it
   needs it. It may read any API of the game, to learn what it answers.
 - **`Core/` holds the logic and `UI/` shows it.** `Core/` creates no visible frame and does not call `UI/`: it sends a
-  message, and `UI/` listens. Logic comes with its test.
+  message with `ns:SendMessage`, and `UI/` listens. A message is always `ns.MESSAGES.<NAME>`, never its text, and a new
+  one is added to that table (`Core/Core.lua`) with what goes along with it. Logic comes with its test.
 - **What is saved outlives the version.** `OMWDB` is read by every later version: a change of its shape is a new entry
   in `MIGRATIONS` (`Core/Database.lua`), with a test that loads the old shape, and never a check in the module that
   reads it. A module saves in its own section, `ns.Database:Section(name, defaults)`. Every list that grows has a named

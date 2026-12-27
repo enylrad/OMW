@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: OMW?
+## Notes: Tells you who is really on the way to the dungeon, and how long they need.
+## Notes-esES: Te dice quién viene de verdad a la mazmorra y cuánto le falta.
+## Notes-esMX: Te dice quién viene de verdad a la mazmorra y cuánto le falta.
+## Author: enylrad
+## Version: 0.0.1
+## Category: Dungeons & Raids
+## Category-enUS: Dungeons & Raids
+## Category-esES: Mazmorras y bandas
+## Category-esMX: Mazmorras y bandas
+## IconTexture: Interface\Icons\Ability_Rogue_Sprint
+
+Core\Core.lua
+
+Locales\enUS.lua
+Locales\esES.lua
+Core\Locale.lua
+
+OMW.lua

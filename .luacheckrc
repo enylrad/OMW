@@ -1,0 +1,26 @@
+-- luacheck configuration: https://luacheck.readthedocs.io/en/stable/config.html
+-- Run it with tools/bin/luacheck.exe (installed by tools/setup.ps1) or `npm run lint`.
+std = "lua51"
+max_line_length = 120
+
+exclude_files = { ".release/", "node_modules/" }
+
+ignore = {
+    -- A method that does not use its object still takes it, so that it is called like the others.
+    "212/self",
+}
+
+-- Globals the addon defines or changes: the slash command and the tables of the game it adds entries to.
+globals = {
+    "SLASH_OMW1",
+    "SlashCmdList",
+}
+
+-- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
+-- this list in the commit that starts using it, in alphabetical order.
+read_globals = {
+    "C_EventUtils", "CreateFrame", "DEFAULT_CHAT_FRAME", "GetLocale", "geterrorhandler",
+}
+
+-- Translated texts are one string per line, however long.
+files["Locales/"] = { max_line_length = false }

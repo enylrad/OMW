@@ -15,6 +15,43 @@ stopped, at the door...) and how long they need, as an honest range and never as
 - It never invites or whispers on its own.
 - It speaks English and Spanish.
 
+## Development
+
+Once after cloning, install the tools and turn on the git hooks (needs Node.js, the version in `.nvmrc`):
+
+```powershell
+./tools/setup.ps1
+```
+
+Then every check runs with one command, and `npm run format` formats the code:
+
+```powershell
+npm run check
+```
+
+It runs the linter (luacheck), the formatter (StyLua), the checks of the texts, the TOC and the version, and the tests
+of the tools. The hooks in `.githooks` run the formatter and the linter on each commit, and every check on each push.
+
+To load the working copy in the game, link it into its AddOns folder, and `/reload` after each change. `/omw` says that
+it is loaded, and `/console scriptErrors 1` shows the errors:
+
+```powershell
+./tools/link-wow.ps1                                   # the default WoW folder
+./tools/link-wow.ps1 -WowRoot "D:\World of Warcraft"   # another one
+./tools/link-wow.ps1 -Remove                           # remove the link
+```
+
+### Structure
+
+`OMW.toc` lists every file in the order the game loads it.
+
+```
+Core/     namespace, modules, events of the game and localization
+Locales/  enUS (base) and esES (also used for esMX)
+tools/    linking into the game, setup, and the checks of npm run check
+tooling/  the guards behind the git hooks
+```
+
 ## License
 
 GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING)

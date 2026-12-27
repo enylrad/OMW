@@ -173,14 +173,11 @@ function isKeyUsed(key, strings) {
 
 const luaFiles = listFiles('.', '.lua');
 const textFiles = luaFiles.filter((file) => /^Locales\/[a-z]{2}[A-Z]{2}\.lua$/.test(file));
-const phraseFiles = luaFiles.filter((file) => /^Locales\/PetPhrases_[a-z]{2}[A-Z]{2}\.lua$/.test(file));
 const codeFiles = luaFiles.filter((file) => !file.startsWith('Locales/'));
 
 const texts = readLocales(textFiles, 'Locales');
-const phrases = readLocales(phraseFiles, 'PetPhrases');
 compareWithBase(texts);
 checkDateFormats(texts);
-compareWithBase(phrases);
 
 const baseTexts = texts.get(BASE_LOCALE)?.texts ?? new Map();
 const usage = readCodeUsage(codeFiles);
@@ -195,5 +192,4 @@ for (const key of baseTexts.keys()) {
     }
 }
 
-const phraseCount = phrases.get(BASE_LOCALE)?.texts.size ?? 0;
-report.finish(`${baseTexts.size} texts and ${phraseCount} pet phrases agree in ${[...texts.keys()].join(', ')}.`);
+report.finish(`${baseTexts.size} texts agree in ${[...texts.keys()].join(', ')}.`);

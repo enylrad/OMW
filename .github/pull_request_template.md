@@ -10,13 +10,13 @@
 
 ## Done when
 
-<!-- What had to be true, point by point, with how each one was checked. The hooks and CI already run the checks: say
-what else was tried. -->
+<!-- What had to be true, point by point, with how each one was checked. The hooks already run the checks: say what
+else was tried. -->
 
 ## Tried in the game
 
-<!-- Which game it was loaded on (Retail, Forever, Classic Era, Classic progression) and what was tried there. "Not
-tried" is a valid answer: say so, and what should be tried. -->
+<!-- What was tried in WoW: Forever, alone and in a group. "Not tried" is a valid answer: say so, and what should be
+tried. -->
 
 ## Not checked
 
@@ -24,13 +24,12 @@ tried" is a valid answer: say so, and what should be tried. -->
 
 ## Screenshots
 
-<!-- Recommended, not required, when the interface changes: they make the review quicker. In both skins if you can,
-with made-up names. "Before" only if it already existed. Delete this section otherwise. -->
+<!-- Recommended, not required, when the interface changes: they make the review quicker. With made-up
+names. "Before" only if it already existed. Delete this section otherwise. -->
 
-| | Before | After |
-| --- | --- | --- |
-| Blizzard | | |
-| Minimal | | |
+| Before | After |
+| --- | --- |
+| | |
 
 ## User-facing change
 
@@ -43,7 +42,7 @@ with made-up names. "Before" only if it already existed. Delete this section oth
 ## Checklist
 
 - [ ] One topic, about 400 lines written by hand at most
-- [ ] Every commit passes the checks on its own
+- [ ] Every commit is one topic, and builds
 - [ ] The tests fail if the behavior breaks
 - [ ] I read the whole diff as if somebody else had written it
 - [ ] No data of a real person, also in the screenshots: no real character or friend names

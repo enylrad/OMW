@@ -1,4 +1,2 @@
-# The vendored libraries are not ours to change.
-Libs/
 node_modules/
 .release/

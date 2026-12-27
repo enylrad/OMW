@@ -1,5 +1,5 @@
 name: Something doesn't work
-description: Report a bug in XPLedger.
+description: Report a bug.
 labels: [bug]
 body:
   - type: markdown
@@ -26,20 +26,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: XPLedger version
-      description: It is shown in the options (/xpl options).
-      placeholder: "0.5.1"
-    validations:
-      required: true
-  - type: dropdown
-    id: flavor
-    attributes:
-      label: Game
-      options:
-        - Retail (Midnight)
-        - WoW Forever
-        - Classic Era or Anniversary
-        - Classic progression (TBC, Wrath, Cataclysm, Mists)
+      label: OMW? version
+      description: The list of addons of the game shows it.
+      placeholder: "0.1.0"
     validations:
       required: true
   - type: input

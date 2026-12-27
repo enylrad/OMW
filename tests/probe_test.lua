@@ -244,3 +244,42 @@ test("a command that does not exist says which there are, and saves nothing", fu
     end
     equal(_G.OMWDB.dev, nil)
 end)
+
+test("the status shows everybody, and tells the changes until it is told not to", function()
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.party = 1
+    game.positions.player, game.positions.party1 = { 500, 0, 0, 0 }, { 600, 0, 0, 0 }
+    local ask = Start()
+    game.pass(30)
+    ask("status")
+    equal({ game.chat[2], game.chat[3], game.chat[4] }, {
+        "|cff4fc3f7OMW?|r you: none, 0.0 yd/s",
+        "|cff4fc3f7OMW?|r Aldric Vey: none, 0.0 yd/s",
+    })
+    game.chat, game.dead.party1 = {}, true
+    game.pass(10)
+    equal(game.chat, { "|cff4fc3f7OMW?|r Aldric Vey: DEAD, 0.0 yd/s" })
+    ask("status off")
+    game.chat, game.dead.party1 = {}, nil
+    game.pass(10)
+    equal(game.chat, {})
+    equal(_G.OMWDB.dev, nil)
+end)
+
+test("the marks are the doors, also after a /reload, and a number leaves the ones of a dungeon", function()
+    local function MarkAt(activity, north)
+        return { activity = activity, door = "main", north = north, west = 0, continent = 0 }
+    end
+    game.names.party1 = { "Aldric", "Vey" }
+    game.party = 1
+    game.positions.player, game.positions.party1 = { 500, 0, 0, 0 }, { 10, 0, 0, 0 }
+    local ns =
+        suite.login({ schema = 1, dev = { probe = {}, marks = { MarkAt(WAILING_CAVERNS, 0), MarkAt(802, 900) } } })
+    local member = ns.Roster.members[2]
+    game.pass(20)
+    equal(ns.Status:Get(member), "AT_DOOR")
+    _G.SlashCmdList.OMW("probe status 802")
+    equal(ns.Status:Get(member), "AT_DOOR", "until it looks again")
+    game.pass(20)
+    equal(ns.Status:Get(member), nil)
+end)

@@ -24,7 +24,8 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 | `git push` | The branch, that nothing is left uncommitted, and `npm run check` |
 
 `npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, the
-tests of the tools and the tests of the addon. Each one says the file and what is wrong. `npm run format` formats the code.
+tests of the tools and the tests of the addon. Each one says the file and what is wrong. `npm run format` formats the
+code.
 
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
 

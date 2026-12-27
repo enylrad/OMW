@@ -51,7 +51,8 @@ it is loaded, and `/console scriptErrors 1` shows the errors:
 `OMW.toc` lists every file in the order the game loads it.
 
 ```
-Core/     namespace, modules, events of the game, localization, saved variables and what the game says of a player
+Core/     namespace, modules, events of the game, localization, saved variables, what the game says of a player and
+          one key for each of them
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base) and esES (also used for esMX)
 tests/    the tests of the addon, and the made-up game they run against

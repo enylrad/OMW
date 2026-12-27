@@ -19,6 +19,7 @@ Locales\esES.lua
 Core\Locale.lua
 Core\Database.lua
 Core\Client.lua
+Core\Names.lua
 
 #@do-not-package@
 Dev\Probe.lua

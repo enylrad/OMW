@@ -41,3 +41,15 @@ end
 function Client:GetZone(unit)
     return SafeNumber(C_Map.GetBestMapForUnit(unit))
 end
+
+--- The name of a unit as the game gives it, in two parts. Nil if there is nobody, or while the game does not know who
+--- it is, which it tells with a word of its own instead of a name. Either part may be secret: ns.Names looks at that.
+--- @param unit string
+--- @return string|nil name, string|nil surname
+function Client:GetName(unit)
+    local name, surname = UnitName(unit)
+    if not ns.IsSecret(name) and name == UNKNOWNOBJECT then
+        return nil
+    end
+    return name, surname
+end

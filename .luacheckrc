@@ -20,7 +20,8 @@ globals = {
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
     "C_EventUtils", "C_LFGList", "C_Map", "C_Timer", "CreateFrame", "DEFAULT_CHAT_FRAME", "GetLocale",
-    "GetNumGroupMembers", "UnitExists", "UnitPosition", "geterrorhandler", "issecretvalue", "time",
+    "GetNumGroupMembers", "UNKNOWNOBJECT", "UnitExists", "UnitName", "UnitPosition", "geterrorhandler", "issecretvalue",
+    "time",
 }
 
 -- Translated texts are one string per line, however long.

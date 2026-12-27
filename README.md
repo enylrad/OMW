@@ -44,15 +44,17 @@ it is loaded, and `/console scriptErrors 1` shows the errors:
 ./tools/link-wow.ps1 -Remove                           # remove the link
 ```
 
-`/omw probe` asks the game what no document says for sure: see [WORKFLOW.md](docs/WORKFLOW.md#asking-the-game).
+`/omw debug` turns on a log of what the addon sees and decides, off by default and without names, and `/omw log` shows
+the end of it. `/omw probe` asks the game what no document says for sure: see
+[WORKFLOW.md](docs/WORKFLOW.md#asking-the-game).
 
 ### Structure
 
 `OMW.toc` lists every file in the order the game loads it.
 
 ```
-Core/     namespace, modules, events of the game, localization, saved variables, what the game says of a player and
-          one key for each of them
+Core/     namespace, modules, events of the game, localization, saved variables, what the game says of a player, one key
+          for each of them and the debug log
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base) and esES (also used for esMX)
 tests/    the tests of the addon, and the made-up game they run against

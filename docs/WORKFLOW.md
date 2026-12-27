@@ -62,6 +62,21 @@ and how many were secret or missing. The whole report is in `OMWDB.dev`, in
 `_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 40
 reports are kept, and every mark.
 
+## The debug log
+
+`Core/Trace.lua` tells why the addon said what it said, after a real group. It ships with the addon, off by default.
+
+| Command | What it does |
+| --- | --- |
+| `/omw debug` | Turns the log on or off. It stays that way after a `/reload` |
+| `/omw log` | Shows the last entries |
+| `/omw log clear` | Forgets them all |
+
+The last 2,000 entries are in `OMWDB.debug`, in the same file as the reports of the probe, after a `/reload`. Each one
+is a line: the moment, in epoch seconds, what happened, who (`ME`, `P1`, `P2`... or `-` for nobody) and its values. The
+numbers of the players start again on each login. What is quoted from a log anywhere is read first, to be sure that
+nobody can be known by it.
+
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. **`master` only

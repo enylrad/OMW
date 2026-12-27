@@ -37,6 +37,8 @@ paths:
   checked for type and range before it is used.
 - **Hot paths make no garbage.** Nothing that runs every frame or on every sample of the group creates a table or a
   closure.
+- **What helps to know later why the addon said something** goes to `ns.Trace:Write`, which does nothing while the debug
+  log is off. A word of an entry is added to `WORDS` (`Core/Trace.lua`), and any other text is not kept.
 - **Numbers have a name**, at the top of the file, with a comment when the name cannot say why. A threshold says what it
   was measured with, or that it is a guess to be tuned.
 - **The game is the proof before a release, and only the owner can give it.** Never say a change works in the game: say

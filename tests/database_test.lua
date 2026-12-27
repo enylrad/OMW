@@ -14,10 +14,15 @@ local function Start(saved, ...)
     game.fire("ADDON_LOADED", "OMW")
 end
 
+--- What these tests write, without the sections that the modules of the addon add on their own.
+local function Saved()
+    return { schema = _G.OMWDB.schema, panel = _G.OMWDB.panel, window = _G.OMWDB.window }
+end
+
 test("the first time, a section holds its defaults and is saved", function()
     local ns = suite.login()
     equal(ns.Database:Section("panel", DEFAULTS), { isShown = true, position = { x = 0, y = 0 } })
-    equal(_G.OMWDB, { schema = 1, panel = { isShown = true, position = { x = 0, y = 0 } } })
+    equal(Saved(), { schema = 1, panel = { isShown = true, position = { x = 0, y = 0 } } })
 end)
 
 test("what was saved stays, and only what is missing is filled in", function()
@@ -49,18 +54,18 @@ test("data of an older version goes once through each change it lacks, in order"
         db.panel.x = db.panel.x * 2
     end
     Start({ schema = 1, window = 5 }, Rename, Double)
-    equal(_G.OMWDB, { schema = 3, panel = { x = 10 } })
+    equal(Saved(), { schema = 3, panel = { x = 10 } })
     Start({ schema = 2, panel = { x = 5 } }, Rename, Double)
-    equal(_G.OMWDB, { schema = 3, panel = { x = 10 } })
+    equal(Saved(), { schema = 3, panel = { x = 10 } })
     Start(_G.OMWDB, Rename, Double)
-    equal(_G.OMWDB, { schema = 3, panel = { x = 10 } }, "the next time")
+    equal(Saved(), { schema = 3, panel = { x = 10 } }, "the next time")
 end)
 
 test("a new installation has the newest shape and no change to go through", function()
     Start(nil, function()
         error("on purpose")
     end)
-    equal(_G.OMWDB, { schema = 2 })
+    equal(Saved(), { schema = 2 })
 end)
 
 test("when a change fails nothing else starts, and it is tried again the next time", function()

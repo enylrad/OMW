@@ -1,0 +1,40 @@
+# OMW?
+
+OMW? is an addon for World of Warcraft: Forever, where nobody teleports to a dungeon. It tells the leader of a group
+who is really on the way, what each one is doing and how long they need. It never invents precision, never invites or
+whispers on its own, needs no setup, and is useful even if nobody else has it.
+
+This file is about OMW?. The rules that hold in any repository of the owner (working together, code, git) are in
+`.claude/rules/general/`. Claude Code loads both; with another assistant, read them.
+
+## Where things are
+
+Read what the task needs, not everything.
+
+| To | Read |
+| --- | --- |
+| Write Lua, or know what the addon never does | [.claude/rules/lua.md](.claude/rules/lua.md) |
+| Write or translate a text or the release notes | [.claude/rules/texts.md](.claude/rules/texts.md) |
+| Know what loads, and in which order | [OMW.toc](OMW.toc) |
+| Follow the process, run the checks, try a change in the game, open a pull request | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+
+Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a text or the changelog.
+
+## What is particular here
+
+- Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>`, `test/<topic>` or
+  `release/<version>`. `master` holds released versions only.
+- Pull requests into `develop` are always squashed; releases reach `master` with a merge commit.
+- **The repository is private until version 0.1**, so the hooks are the only check: there is no CI and no ruleset yet.
+- **The game runs nowhere but in the game.** `npm run check` is every check there is, and none of them runs it. After
+  that the owner tries the change, and the game loads the checked-out branch through the link of `tools/link-wow.ps1`:
+  `/reload`, with `/console scriptErrors 1`. Say what to try. Never say a change was verified in the game.
+- **Much of what the addon needs from the game is not documented for sure**, such as the position of the others. It is
+  asked to the game first, with a probe the owner runs, and the owner decides with the answer.
+- **Nothing of another addon enters the repository**, neither code nor data, unless its license allows it here (LGPL-3)
+  and is kept beside it. GPL and "All Rights Reserved" do not. Another addon may be looked at to know what exists.
+- **There are no previews.** Where the general rules ask for a preview of a screen, here the owner looks at it in the
+  game. Screenshots are welcome when the interface changes, with made-up names, and no pull request waits for them.
+- The product speaks English and Spanish, the one of Spain.
+- `gh` acts as the account of the owner, in the same call: `GH_TOKEN=$(gh auth token -u enylrad) gh …` in Git Bash, or
+  `$env:GH_TOKEN = gh auth token -u enylrad; gh …` in PowerShell.

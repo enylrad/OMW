@@ -15,11 +15,13 @@
 local _, ns = ...
 
 local MAX_REPORTS = 20
+local MAX_MARKS = 100
 
 local SECRET, MISSING, FAILED, NOTHING = "<secret>", "<missing>", "<error>", "<nil>"
 
 local HEARTHSTONE = 6948 -- item
 local FREQUENT_FLIER = 1225490 -- the spell that makes its owner fly faster
+local WORLD, KALIMDOR, EASTERN_KINGDOMS = 947, 1414, 1415 -- maps
 local LAST_RESTRICTION = 5 -- of Enum.AddOnRestrictionType, which starts at 0
 
 --------------------------------------------------------------------------------
@@ -73,6 +75,34 @@ local function Read(report, isPublicText, path, ...)
     local key = ("%s(%s)"):format(path, table.concat(arguments, ","))
     local call = Resolve(path)
     report[key] = call == nil and MISSING or DescribeAll(isPublicText, pcall(call, ...))
+end
+
+--- Calls a function that gives a list, and writes the fields asked for of each thing in it. `fields` says which ones
+--- are the name of a place.
+local function ReadList(report, fields, path, map)
+    local key = ("%s(%d)"):format(path, map)
+    local call = Resolve(path)
+    if call == nil then
+        report[key] = MISSING
+        return
+    end
+    local ok, list = pcall(call, map)
+    if not ok or type(list) ~= "table" then
+        report[key] = ok and Describe(list) or FAILED
+        return
+    end
+    local rows = {}
+    for i, item in ipairs(list) do
+        local row = {}
+        for field, isPlace in pairs(fields) do
+            row[field] = Describe(item[field], isPlace)
+        end
+        if item.position then
+            row.x, row.y = Describe(item.position.x), Describe(item.position.y)
+        end
+        rows[i] = row
+    end
+    report[key] = rows
 end
 
 --------------------------------------------------------------------------------
@@ -132,6 +162,27 @@ function questions.self(report)
     Read(report, false, "C_SpellBook.IsSpellKnown", FREQUENT_FLIER)
 end
 
+--- The flight masters. Asked again in front of one, it tells if the game knows from afar which ones were discovered.
+function questions.taxi(report)
+    Read(report, false, "GetTaxiMapID")
+    for _, map in ipairs({ KALIMDOR, EASTERN_KINGDOMS }) do
+        local known = { nodeID = false, name = true, faction = false, isUndiscovered = false }
+        ReadList(report, known, "C_TaxiMap.GetTaxiNodesForMap", map)
+        ReadList(report, { nodeID = false, state = false }, "C_TaxiMap.GetAllTaxiNodes", map)
+    end
+end
+
+--- The entrances of dungeons that the game itself shows on its maps.
+function questions.entrances(report)
+    local fields = { name = true, areaPoiID = false, journalInstanceID = false }
+    for _, continent in ipairs({ WORLD, KALIMDOR, EASTERN_KINGDOMS }) do
+        for _, zone in ipairs(C_Map.GetMapChildrenInfo(continent) or {}) do
+            ReadList(report, fields, "C_EncounterJournal.GetDungeonEntrancesForMap", zone.mapID)
+            ReadList(report, { linkedUiMapID = false }, "C_Map.GetMapLinksForMap", zone.mapID)
+        end
+    end
+end
+
 --------------------------------------------------------------------------------
 -- Reports
 --------------------------------------------------------------------------------
@@ -151,7 +202,7 @@ end
 
 --- What the probe has saved. It does not exist until the probe is used.
 local function Saved()
-    return ns.Database:Section("dev", { probe = {} })
+    return ns.Database:Section("dev", { probe = {}, marks = {} })
 end
 
 --- @param question string a name of `questions`
@@ -181,21 +232,57 @@ local function Ask(question, label)
     )
 end
 
+--- Saves where the player stands as a door of a dungeon. The same door is saved once, the last time.
+local function Mark(activity, door)
+    local info = activity and C_LFGList.GetActivityInfoTable(activity)
+    if not info then
+        ns:Print("mark: that is not the number of an activity, such as 799 for Deadmines.")
+        return
+    end
+    local north, west, continent = ns.Client:GetPosition("player")
+    if not north then
+        ns:Print("mark: the game does not say where you are.")
+        return
+    end
+    local marks = Saved().marks
+    for i = #marks, 1, -1 do
+        if marks[i].activity == activity and marks[i].door == door then
+            table.remove(marks, i)
+        end
+    end
+    if #marks >= MAX_MARKS then
+        ns:Print("mark: there is no room for more.")
+        return
+    end
+    marks[#marks + 1] = {
+        activity = activity,
+        door = door,
+        north = north,
+        west = west,
+        continent = continent,
+        zone = ns.Client:GetZone("player"),
+        at = time(),
+    }
+    ns:Print(("mark: %s, door %s, at %.1f, %.1f."):format(info.fullName, door, north, west))
+end
+
 --------------------------------------------------------------------------------
 -- Commands
 --------------------------------------------------------------------------------
 
-local ALONE = { "env", "self" } -- what "all" asks, in order
+local ALONE = { "env", "self", "taxi", "entrances" } -- what "all" asks, in order
 
 function ns.commands.probe(input)
-    local command, label = input:match("^(%l*) ?(%w*)$")
-    if command == "all" then
+    local command, first, second = input:match("^(%l*) ?(%w*) ?(%w*)$")
+    if command == "mark" then
+        Mark(tonumber(first), second ~= "" and second or "main")
+    elseif command == "all" then
         for _, question in ipairs(ALONE) do
-            Ask(question, label)
+            Ask(question, first)
         end
     elseif questions[command] then
-        Ask(command, label)
+        Ask(command, first)
     else
-        ns:Print("probe env | self | all [label]")
+        ns:Print("probe env | self | taxi | entrances | all [label], or probe mark <activity> [door]")
     end
 end

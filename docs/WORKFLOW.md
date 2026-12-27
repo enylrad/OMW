@@ -50,12 +50,15 @@ packager leaves it out, and it speaks only English.
 | --- | --- |
 | `/omw probe env` | The client, and what it hides from addons where the player is |
 | `/omw probe self` | Where the character is, how fast it goes, its hearthstone |
-| `/omw probe all` | Both |
+| `/omw probe taxi` | The flight masters. With the flight map open, also which ones can be reached |
+| `/omw probe entrances` | The entrances of dungeons that the game shows on its maps |
+| `/omw probe all` | The four above |
+| `/omw probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
 
 A word after the command is its label, such as `/omw probe env inside`. The line in the chat says how many answers came
 and how many were secret or missing. The whole report is in `OMWDB.dev`, in
 `_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 20
-reports are kept.
+reports are kept, and every mark.
 
 ## Pull requests
 

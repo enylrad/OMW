@@ -19,7 +19,8 @@ globals = {
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "C_EventUtils", "CreateFrame", "DEFAULT_CHAT_FRAME", "GetLocale", "geterrorhandler",
+    "C_EventUtils", "C_LFGList", "C_Map", "CreateFrame", "DEFAULT_CHAT_FRAME", "GetLocale", "UnitPosition",
+    "geterrorhandler", "issecretvalue", "time",
 }
 
 -- Translated texts are one string per line, however long.

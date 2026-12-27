@@ -1,0 +1,113 @@
+--[[----------------------------------------------------------------------------
+    OMW? - Trace
+    The debug log: what the addon saw and decided, to find out later why it said
+    what it said. It is off until the player turns it on with /omw debug.
+
+    An entry is a line in OMWDB.debug, which the game writes to the disk on
+    /reload and on logout: "<epoch seconds> <what> <who> <values...>".
+
+    It never holds a name, a GUID or anything somebody typed. A player is P1,
+    P2... in the order they appear, which only the memory can undo and which
+    starts again on each login. A text is kept only if it is one of WORDS.
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+local L = ns.L
+
+local Trace = ns:NewModule("Trace")
+
+local MAX_ENTRIES = 2000 -- about 100 KB on the disk
+local SHOWN_ENTRIES = 10 -- lines that fit in the chat without scrolling
+
+local ME, NOTHING, SECRET = "ME", "-", "<secret>"
+
+-- The only texts that an entry keeps as they are. They are words of the addon: a new one is added here, and never one
+-- that comes from the game or from another player.
+local WORDS = {
+    LOGIN = true, -- the character entered the game, or the interface was loaded again
+    ON = true, -- the player turned the log on
+}
+
+local aliases, aliasCount = {}, 0
+
+--- How the log calls a player, from whatever tells them apart in this session, such as a name.
+local function GetAlias(who)
+    if ns.IsSecret(who) then
+        return SECRET
+    elseif who == nil then
+        return NOTHING
+    elseif who == "player" then
+        return ME
+    end
+    if not aliases[who] then
+        aliasCount = aliasCount + 1
+        aliases[who] = "P" .. aliasCount
+    end
+    return aliases[who]
+end
+
+--- What an entry keeps of a value.
+local function Describe(value)
+    if ns.IsSecret(value) then
+        return SECRET
+    end
+    local kind = type(value)
+    if kind == "number" then
+        return (value == math.floor(value) and "%.0f" or "%.2f"):format(value)
+    elseif kind == "string" then
+        return WORDS[value] and value or ("<text:%d>"):format(#value)
+    elseif kind == "nil" then
+        return NOTHING
+    end
+    return kind == "boolean" and tostring(value) or ("<%s>"):format(kind)
+end
+
+function Trace:OnInitialize()
+    self.saved = ns.Database:Section("debug", { isOn = false, entries = {} })
+end
+
+function Trace:OnLogin()
+    self:Write("LOGIN", "player")
+end
+
+--- Adds an entry, and forgets the oldest one when there are too many. It does nothing while the log is off.
+--- @param what string one of WORDS
+--- @param who any "player", or what tells another player apart. Nil when it is about nobody
+--- @param ... any numbers, true or false, or more of WORDS
+function Trace:Write(what, who, ...)
+    local saved = self.saved
+    if not saved or not saved.isOn then
+        return
+    end
+    local parts = { Describe(time()), Describe(what), GetAlias(who) }
+    for i = 1, select("#", ...) do
+        parts[#parts + 1] = Describe((select(i, ...)))
+    end
+    local entries = saved.entries
+    entries[#entries + 1] = table.concat(parts, " ")
+    if #entries > MAX_ENTRIES then
+        table.remove(entries, 1)
+    end
+end
+
+--- Turns the log on or off. What it holds stays.
+function ns.commands.debug()
+    local saved = Trace.saved
+    saved.isOn = not saved.isOn
+    ns:Print(saved.isOn and L["DEBUG_ON"] or L["DEBUG_OFF"])
+    Trace:Write("ON", "player")
+end
+
+--- Shows the last entries, or forgets them all with "clear".
+function ns.commands.log(input)
+    local entries = Trace.saved.entries
+    if input == "clear" then
+        Trace.saved.entries = {}
+        ns:Print(L["LOG_CLEARED"])
+        return
+    end
+    ns:Print(L["LOG_COUNT"]:format(#entries))
+    for i = math.max(#entries - SHOWN_ENTRIES, 0) + 1, #entries do
+        ns:Print(entries[i])
+    end
+end

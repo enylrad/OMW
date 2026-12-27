@@ -16,6 +16,7 @@ local game = {
     SECRET = 7.25, -- stands for a secret value: one that raises an error on any use
     positions = {}, -- of each unit: { north, west, height, continent }
     zones = {}, -- map of each unit
+    names = {}, -- of each unit: { name, surname }
     party = 0, -- how many others are in the group
 }
 
@@ -145,6 +146,12 @@ end
 
 function _G.GetNumGroupMembers()
     return game.party > 0 and game.party + 1 or 0
+end
+
+_G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded yet
+
+function _G.UnitName(unit)
+    return unpack(game.names[unit] or {}, 1, 2)
 end
 
 function _G.UnitPosition(unit)

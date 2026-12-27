@@ -53,11 +53,13 @@ packager leaves it out, and it speaks only English.
 | `/omw probe taxi` | The flight masters. With the flight map open, also which ones can be reached |
 | `/omw probe entrances` | The entrances of dungeons that the game shows on its maps |
 | `/omw probe all` | The four above |
+| `/omw probe party` | Everything the game says of each one in the group |
+| `/omw probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
 | `/omw probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
 
 A word after the command is its label, such as `/omw probe env inside`. The line in the chat says how many answers came
 and how many were secret or missing. The whole report is in `OMWDB.dev`, in
-`_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 20
+`_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 40
 reports are kept, and every mark.
 
 ## Pull requests

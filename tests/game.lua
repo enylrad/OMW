@@ -16,6 +16,7 @@ local game = {
     SECRET = 7.25, -- stands for a secret value: one that raises an error on any use
     positions = {}, -- of each unit: { north, west, height, continent }
     zones = {}, -- map of each unit
+    party = 0, -- how many others are in the group
 }
 
 --------------------------------------------------------------------------------
@@ -47,7 +48,7 @@ function _G.xpcall(run, onError, ...)
     end, onError)
 end
 
-local frames = {}
+local frames, tickers = {}, {}
 
 --- Sends an event to every frame that registered it.
 function game.fire(event, ...)
@@ -60,7 +61,7 @@ end
 
 --- Starts the game again: nothing of the addon that was loaded before hears an event. The saved variables stay.
 function game.restart()
-    frames = {}
+    frames, tickers = {}, {}
 end
 
 function _G.CreateFrame()
@@ -107,8 +108,44 @@ function _G.issecretvalue(value)
 end
 
 --------------------------------------------------------------------------------
--- Where a unit is
+-- Time
 --------------------------------------------------------------------------------
+
+_G.C_Timer = {
+    NewTicker = function(seconds, onTick, times)
+        local ticker = { every = seconds, next = game.now + seconds, left = times or math.huge, onTick = onTick }
+        function ticker:Cancel()
+            self.left = 0
+        end
+        tickers[#tickers + 1] = ticker
+        return ticker
+    end,
+}
+
+--- Lets time pass, a second at a time, and runs what was waiting for it.
+function game.pass(seconds)
+    for _ = 1, seconds do
+        game.now = game.now + 1
+        for _, ticker in ipairs(tickers) do
+            if ticker.left > 0 and game.now >= ticker.next then
+                ticker.left, ticker.next = ticker.left - 1, ticker.next + ticker.every
+                ticker.onTick(ticker)
+            end
+        end
+    end
+end
+
+--------------------------------------------------------------------------------
+-- The group, and where a unit is
+--------------------------------------------------------------------------------
+
+function _G.UnitExists(unit)
+    return unit == "player" or (tonumber(unit:match("^party(%d)$")) or math.huge) <= game.party
+end
+
+function _G.GetNumGroupMembers()
+    return game.party > 0 and game.party + 1 or 0
+end
 
 function _G.UnitPosition(unit)
     return unpack(game.positions[unit] or {}, 1, 4)

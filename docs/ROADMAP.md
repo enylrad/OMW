@@ -32,7 +32,8 @@ The last thing before publishing.
 - To be decided: how many lines fit, whether to show everybody or only who is missing, and the doors of the raids.
 - To be asked to the game, with `/omwparty probe raid`: whether it tells the position of the others as it does in a
   group, and whether the addons can talk.
-- An idea for the prototype: when the group becomes a raid, the panel goes from one look to the other with an animation.
+- For the prototype: in a raid the panel is bigger and simpler, with little text. When the group becomes a raid, it goes
+  from one look to the other with an animation.
 
 ### Publishing
 

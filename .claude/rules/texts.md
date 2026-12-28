@@ -16,6 +16,7 @@ paths:
   sign. There are no plural forms, so a text with a count reads well for one and for many.
 - **Spanish is the one of Spain, with the words of the official client.** esMX uses the same texts. What the game
   already translates, such as the name of a class, a zone or a dungeon, is used as the game gives it.
+- **What stands alone begins with a capital letter**, such as a state or where somebody is: "On the way".
 - **Comments and keys are in English**, also in the Spanish file. Only the values are translated, and the `Notes-esES`,
   `Notes-esMX`, `Category-esES` and `Category-esMX` lines of the TOC, which change with the English ones.
 - **`npm run check:locales`** refuses a text that is missing in a language, one that takes other values, one the code

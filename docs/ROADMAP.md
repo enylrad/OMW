@@ -16,7 +16,6 @@ changes how something looks or moves needs a prototype that the owner approves b
     the player, so it would have to go with another click of theirs. It also changes a promise of the addon.
 - **An arrow that makes the panel wider**, with an animation. The prototype is a page that can be touched, with slow
   motion and two or three ways to compare.
-- **The first letter of each state** in upper case.
 
 ### Languages
 

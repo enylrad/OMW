@@ -97,16 +97,17 @@ end)
 
 test("a message reaches every subscriber with what goes along, also when one fails", function()
     local ns, heard = suite.load(), {}
-    ns:SendMessage(ns.MESSAGES.MEMBER_LEFT, "nobody listens")
+    local mira = { key = "Mira Sol", isPlayer = false }
+    ns:SendMessage(ns.MESSAGES.MEMBER_LEFT, mira) -- nobody of this test listens yet
     ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function()
         error("on purpose")
     end)
     ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(message, member)
         heard[#heard + 1] = { message, member }
     end)
-    ns:SendMessage(ns.MESSAGES.MEMBER_JOINED, "another message")
-    ns:SendMessage(ns.MESSAGES.MEMBER_LEFT, "Mira Sol")
-    equal(heard, { { "OMW_MEMBER_LEFT", "Mira Sol" } })
+    ns:SendMessage(ns.MESSAGES.MEMBER_JOINED, mira)
+    ns:SendMessage(ns.MESSAGES.MEMBER_LEFT, mira)
+    equal(heard, { { "OMW_MEMBER_LEFT", mira } })
     equal(#game.takeErrors(), 1)
 end)
 

@@ -48,6 +48,11 @@ ns.Theme = {
         NO_DATA = { 4, 3 },
     },
 
+    -- Two arrows, down and up, one beside the other and in white: what is received and what is sent.
+    LINK = [[Interface\AddOns\OMW\Media\Link]],
+    LINK_ON = { 0.44, 0.88, 0.54 },
+    LINK_OFF = { 0.42, 0.39, 0.34 },
+
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
     WINDOW_RIGHT = 2,

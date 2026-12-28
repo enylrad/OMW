@@ -381,6 +381,25 @@ test("the help goes away with the line, and with the panel", function()
     equal(interface.readHelp(), {})
 end)
 
+test("two arrows beside the name tell who has the addon, and pointing at it says what they mean", function()
+    local GREEN, GREY = { 0.44, 0.88, 0.54 }, { 0.42, 0.39, 0.34 }
+    for _, isMute in ipairs({ false, true }) do
+        game.isMute = isMute
+        local interface = StartJourney()
+        game.pass(4)
+        equal(interface.getLink("Aldric Vey"), nil)
+        game.fire("CHAT_MSG_ADDON", "OMWParty", "1 HELLO", "PARTY", "Aldric Vey")
+        game.pass(4)
+        equal(interface.getLink("Aldric Vey"), { GREEN, isMute and GREY or GREEN })
+        equal({ interface.getLink("Mira Sol"), interface.getLink("You") }, {})
+        interface.pointAt("Aldric Vey")
+        local help = interface.readHelp()
+        equal(help[#help]:find(isMute and "does not reach them" or "You tell each other", 1, true) ~= nil, true)
+        interface.pointAt("Mira Sol")
+        equal(table.concat(interface.readHelp(), " "):find("OMW?", 1, true), nil)
+    end
+end)
+
 test("without a dungeon it is only the group, with the times to the player and no count", function()
     local interface, ns = StartJourney()
     game.zones.player = WESTFALL

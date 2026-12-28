@@ -57,6 +57,8 @@ ns.Locales.enUS = {
     HELP_OVERDUE = "They have been there longer than it takes to leave.",
     HELP_LANDING = "The game does not tell where they are going, so the time can be much longer.",
     HELP_AT_LEAST = "It can take them much longer, for example without the flights.",
+    HELP_LINK = "They have OMW? too. You tell each other where you fly to.",
+    HELP_LINK_UNHEARD = "They have OMW? too, and tell you where they fly to. What yours says does not reach them, as with a trial account.",
     HELP_RANGE = "We do not know if they have a mount, which flights they know or where their hearthstone is. That is why the time is a range.",
 
     HELP_ITS_DUNGEON = "They are in the dungeon already.",

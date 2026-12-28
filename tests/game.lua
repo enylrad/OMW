@@ -37,6 +37,7 @@ local game = {
     isLeader = false,
     found = {}, -- who the last /who found, as the game gives each: { fullName, level, filename, area }
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
+    isMute = false, -- true for an account that cannot send them and is not told, and "refused" when it is told
     sent = {}, -- the messages for the addons of the others: { prefix, text, channel }
     party = 0, -- how many others are in the group
     isRaid = false,
@@ -173,6 +174,11 @@ _G.C_ChatInfo = {
     end,
     SendAddonMessage = function(prefix, text, channel)
         game.sent[#game.sent + 1] = { prefix, text, channel }
+        if game.isMute == "refused" then
+            return 11
+        elseif not game.isMute and game.names.player then -- the game gives it back to who sends it
+            game.fire("CHAT_MSG_ADDON", prefix, text, channel, table.concat(game.names.player, " "))
+        end
         return 0
     end,
 }

@@ -103,6 +103,10 @@ function methods.SetTexCoord(self, ...)
     self.piece = { ... }
 end
 
+function methods.SetVertexColor(self, red, green, blue)
+    self.color = { red, green, blue }
+end
+
 function methods.SetAtlas(self, atlas)
     self.atlas = atlas
 end
@@ -117,6 +121,7 @@ function methods.GetWidth()
     return 0
 end
 methods.GetHeight = methods.GetWidth
+methods.GetStringWidth = methods.GetWidth
 
 -- Where anything is on the screen, from its bottom left corner.
 function methods.GetLeft()
@@ -359,6 +364,16 @@ local function FindPin()
         end
     end
     error("there is no pin on the screen")
+end
+
+--- The colors of the arrows beside this name: what is received and what is sent. Nil without them.
+function interface.getLink(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            local received, sent = widget.parent.received, widget.parent.sent
+            return received.isShown and sent.isShown and { received.color, sent.color } or nil
+        end
+    end
 end
 
 function interface.clickPin()

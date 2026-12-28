@@ -97,14 +97,9 @@ local function CreatePin(frame, closeButton)
     return pin
 end
 
---- Shows the pin in or out. The button of the game is red inside, and that would be seen around the golden one.
 local function FillPin(pin, isPinned)
     local left = isPinned and 0.5 or 0
     pin.art:SetTexCoord(left, left + 0.5, 0, 1)
-    for _, texture in ipairs({ pin:GetNormalTexture(), pin:GetPushedTexture(), pin:GetHighlightTexture() }) do
-        texture:SetDesaturated(isPinned)
-        texture:SetVertexColor(unpack(isPinned and Theme.PIN_FRAME or Theme.WHITE))
-    end
 end
 
 local tab -- the one in the finder, while the finder is open

@@ -230,6 +230,71 @@ function questions.party(report)
     end
 end
 
+local MAX_LISTINGS = 60 -- in a report
+local listingNumbers, listingCount = {}, 0 -- of each group, by its identifier. Only in the memory
+
+--- A number for a listing of the finder, always the same one until a /reload, to compare two reports.
+local function GetListingNumber(group)
+    if ns.IsSecret(group) or group == nil then
+        return Describe(group)
+    end
+    if not listingNumbers[group] then
+        listingCount = listingCount + 1
+        listingNumbers[group] = listingCount
+    end
+    return listingNumbers[group]
+end
+
+--- What the finder tells of somebody who is in a listing.
+local function DescribeListed(player)
+    if ns.IsSecret(player) or type(player) ~= "table" then
+        return Describe(player)
+    end
+    return {
+        level = Describe(player.level),
+        class = Describe(player.classFilename, true),
+        area = Describe(player.areaName, true),
+        isLeader = Describe(player.isLeader),
+    }
+end
+
+local function DescribeListing(result)
+    local info = C_LFGList.GetSearchResultInfo(result)
+    if ns.IsSecret(info) or type(info) ~= "table" then
+        return Describe(info)
+    end
+    local row = {
+        listing = GetListingNumber(info.partyGUID),
+        result = Describe(result),
+        age = Describe(info.age),
+        isDelisted = Describe(info.isDelisted),
+        members = Describe(info.numMembers),
+        name = Describe(info.leaderName),
+        leader = DescribeListed(C_LFGList.GetSearchResultLeaderInfo(result)),
+    }
+    row.activities = ns.IsSecret(info.activityIDs) and SECRET
+        or DescribeAll(false, true, unpack(info.activityIDs or {}))
+    for i = 1, type(row.members) == "number" and row.members or 0 do
+        row[i] = DescribeListed(C_LFGList.GetSearchResultPlayerInfo(result, i))
+    end
+    return row
+end
+
+--- What the finder shows right now. It never searches: the player does, with the button of the game.
+function questions.lfg(report)
+    Read(report, true, "GetLocale")
+    Read(report, false, "C_ChatInfo.InChatMessagingLockdown")
+    local total, results = C_LFGList.GetSearchResults()
+    report.total = Describe(total)
+    report.listings = {}
+    for i = 1, math.min(#results, MAX_LISTINGS) do
+        report.listings[i] = DescribeListing(results[i])
+    end
+    if #results == 0 then
+        ns:Print("probe: the finder shows nothing. Press its button to search first.")
+    end
+end
+
 --------------------------------------------------------------------------------
 -- Reports
 --------------------------------------------------------------------------------
@@ -548,6 +613,144 @@ local function Exchange(label)
 end
 
 --------------------------------------------------------------------------------
+-- Writing in the finder
+--------------------------------------------------------------------------------
+
+local FINDER_HELP = "LFGBrowseSearchEntryTooltip" -- the window that the finder shows beside a listing
+local FINDER_SHOW = FINDER_HELP .. "_UpdateAndShow"
+local FINDER_ROW = "LFGBrowseSearchEntry_Update" -- what the finder does to fill the row of a listing
+local LINE_WIDTH, LINE_HEIGHT, LINE_GAP = 260, 20, 4
+local MARK_MARGIN = 6
+
+local attached -- what is counted since the addon writes in the finder, or nil
+local marks = {} -- the text of the addon in each row. It is kept here and not in the row, which is of the game
+
+--- Notes that the game refused something, which is what this is to find out. Whose addon it blames is told apart only
+--- as this one or another.
+local function OnBlocked(event, addon, call)
+    local who = addon == "OMW" and "OMW" or "another addon"
+    Add(attached.blocked, ("%s %s by %s"):format(event, Describe(call, true), who))
+    ns:Print(("finder: the game refused %s, and blames %s."):format(tostring(Describe(call, true)), who))
+end
+
+--- Where the leader of a listing is, or why it is not known.
+local function DescribeArea(result)
+    local leader = DescribeListed(C_LFGList.GetSearchResultLeaderInfo(result))
+    return tostring(type(leader) == "table" and leader.area or leader)
+end
+
+--- Writes in a corner of the row of a listing.
+local function MarkRow(row)
+    attached.rows = attached.rows + 1
+    if not marks[row] then
+        marks[row] = row:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        marks[row]:SetPoint("BOTTOMRIGHT", -MARK_MARGIN, MARK_MARGIN)
+    end
+    marks[row]:SetText("OMW? probe")
+end
+
+--- Writes in the rows of the finder and under its help, to see if the finder goes on working: refresh, invite and write
+--- to somebody. Only a /reload takes it away.
+local function Attach(label)
+    if attached then
+        ns:Print("finder: it is already there.")
+        return
+    end
+    local help = Resolve(FINDER_HELP)
+    if not help or not Resolve(FINDER_SHOW) or not Resolve(FINDER_ROW) then
+        ns:Print("finder: open the finder of the game first.")
+        return
+    end
+    attached = { shown = 0, rows = 0, blocked = {} }
+    Save("finder", label, attached)
+    local line = CreateFrame("Frame", nil, help)
+    line:SetSize(LINE_WIDTH, LINE_HEIGHT)
+    line:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -LINE_GAP)
+    local text = line:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    text:SetPoint("LEFT")
+    hooksecurefunc(FINDER_SHOW, function(_, result)
+        attached.shown = attached.shown + 1
+        text:SetText("OMW? probe: " .. DescribeArea(result))
+    end)
+    hooksecurefunc(FINDER_ROW, MarkRow)
+    ns:RegisterEvent("ADDON_ACTION_BLOCKED", OnBlocked)
+    ns:RegisterEvent("ADDON_ACTION_FORBIDDEN", OnBlocked)
+    ns:Print("finder: refresh and point at some listings. Then invite and write to one, as always.")
+end
+
+--------------------------------------------------------------------------------
+-- Whispers, and who wrote them
+--------------------------------------------------------------------------------
+
+local LISTEN_SECONDS = 600
+local MAX_HEARD = 50 -- whispers or answers in a report
+local MAX_FOUND = 5 -- players of an answer in a report
+local WHO_WINDOW = "LFGWhoListFrame"
+
+local whispers -- { whispers, answers } of the report that is open, or nil
+local whisperers = {} -- who wrote, by their key. Only in the memory
+local isHearing = false
+
+local function OnWhisper(_, text, sender, ...)
+    if not whispers or #whispers.whispers >= MAX_HEARD then
+        return
+    end
+    local guid = select(10, ...)
+    local canAsk = guid ~= nil and not ns.IsSecret(guid)
+    local row = { text = Describe(text), sender = GetShape(sender), guid = Describe(guid) }
+    row.byGuid = canAsk and Answer(false, "GetPlayerInfoByGUID", guid) or NOTHING
+    whispers.whispers[#whispers.whispers + 1] = row
+    local key = ns.Names:GetKey(sender)
+    if key then
+        whisperers[key] = true
+    end
+    ns:Print(("whisper: heard one from %s. Now type /who and the name."):format(row.sender))
+end
+
+--- The answer to a /who that the player typed. The probe never asks by itself.
+local function OnWho()
+    if not whispers or #whispers.answers >= MAX_HEARD then
+        return
+    end
+    local count = C_FriendList.GetNumWhoResults()
+    local window = Resolve(WHO_WINDOW)
+    local answer = { count = Describe(count), isInWindow = window ~= nil and window:IsVisible() == true }
+    for i = 1, type(answer.count) == "number" and math.min(count, MAX_FOUND) or 0 do
+        local found = C_FriendList.GetWhoInfo(i) or {}
+        local key = ns.Names:GetKey(found.fullName)
+        answer[i] = {
+            name = GetShape(found.fullName),
+            wrote = key ~= nil and whisperers[key] == true,
+            level = Describe(found.level),
+            class = Describe(found.filename, true),
+            area = Describe(found.area, true),
+        }
+    end
+    whispers.answers[#whispers.answers + 1] = answer
+    ns:Print(("whisper: /who found %s."):format(tostring(answer.count)))
+end
+
+--- Listens for a while to the whispers that arrive, and to the answers of the /who that the player types.
+local function Hear(label)
+    if whispers then
+        ns:Print("whisper: it is already listening.")
+        return
+    end
+    whispers = { whispers = {}, answers = {} }
+    Save("whisper", label, whispers)
+    if not isHearing then
+        isHearing = true
+        ns:RegisterEvent("CHAT_MSG_WHISPER", OnWhisper)
+        ns:RegisterEvent("WHO_LIST_UPDATE", OnWho)
+    end
+    C_Timer.NewTicker(LISTEN_SECONDS, function()
+        ns:Print(("whisper: done, %d heard."):format(#whispers.whispers))
+        whispers = nil
+    end, 1)
+    ns:Print(("whisper: listening for %d minutes."):format(LISTEN_SECONDS / 60))
+end
+
+--------------------------------------------------------------------------------
 -- Commands
 --------------------------------------------------------------------------------
 
@@ -564,6 +767,10 @@ function ns.commands.probe(input)
         Watch(math.min(math.max(seconds or WATCH_SECONDS, 1), MAX_WATCH_SECONDS), seconds and second or first)
     elseif command == "comms" then
         Exchange(first)
+    elseif command == "finder" then
+        Attach(first)
+    elseif command == "whisper" then
+        Hear(first)
     elseif command == "all" then
         for _, question in ipairs(ALONE) do
             Ask(question, first)
@@ -571,7 +778,7 @@ function ns.commands.probe(input)
     elseif questions[command] then
         Ask(command, first)
     else
-        ns:Print("probe env | self | taxi | entrances | all | party | comms [label]")
+        ns:Print("probe env | self | taxi | entrances | all | party | comms | lfg | finder | whisper [label]")
         ns:Print("probe watch [seconds] [label] | mark <activity> [door] | status [activity or off]")
     end
 end

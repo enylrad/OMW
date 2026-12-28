@@ -7,91 +7,91 @@ local _, ns = ...
 
 ns.WorldData = {
     places = {
-        { north = -8833, west = 479, lands = { 1453 }, faction = "Alliance", taxiNode = 2 }, -- 1: Stormwind, Elwynn
-        { north = -10629, west = 1037, lands = { 1436 }, faction = "Alliance", taxiNode = 4 }, -- 2: Sentinel Hill, Westfall
-        { north = -9429, west = -2231, lands = { 1433 }, faction = "Alliance", taxiNode = 5 }, -- 3: Lakeshire, Redridge
-        { north = -4822, west = -1155, lands = { 1455 }, faction = "Alliance", taxiNode = 6 }, -- 4: Ironforge, Dun Morogh
-        { north = -3792, west = -783, lands = { 1437 }, faction = "Alliance", taxiNode = 7 }, -- 5: Menethil Harbor, Wetlands
-        { north = -5422, west = -2930, lands = { 1432 }, faction = "Alliance", taxiNode = 8 }, -- 6: Thelsamar, Loch Modan
-        { north = 479, west = 1537, lands = { 1421 }, faction = "Horde", taxiNode = 10 }, -- 7: The Sepulcher, Silverpine Forest
-        { north = 1569, west = 268, lands = { 1458 }, faction = "Horde", taxiNode = 11 }, -- 8: Undercity, Tirisfal
-        { north = -10515, west = -1262, lands = { 1431 }, faction = "Alliance", taxiNode = 12 }, -- 9: Darkshire, Duskwood
-        { north = 0, west = -860, lands = { 1424 }, faction = "Horde", taxiNode = 13 }, -- 10: Tarren Mill, Hillsbrad
-        { north = -711, west = -515, lands = { 1424 }, faction = "Alliance", taxiNode = 14 }, -- 11: Southshore, Hillsbrad
-        { north = -1241, west = -2515, lands = { 1417 }, faction = "Alliance", taxiNode = 16 }, -- 12: Refuge Pointe, Arathi
-        { north = -916, west = -3497, lands = { 1417 }, faction = "Horde", taxiNode = 17 }, -- 13: Hammerfall, Arathi
-        { north = -14444, west = 510, lands = { 1434 }, faction = "Horde", taxiNode = 18 }, -- 14: Booty Bay, Stranglethorn
-        { north = -14473, west = 464, lands = { 1434 }, faction = "Alliance", taxiNode = 19 }, -- 15: Booty Bay, Stranglethorn
-        { north = -12414, west = 146, lands = { 1434 }, faction = "Horde", taxiNode = 20 }, -- 16: Grom'gol, Stranglethorn
-        { north = -6634, west = -2180, lands = { 1418 }, faction = "Horde", taxiNode = 21 }, -- 17: Kargath, Badlands
-        { north = -1197, west = 30, lands = { 1456 }, faction = "Horde", taxiNode = 22 }, -- 18: Thunder Bluff, Mulgore
-        { north = 1678, west = -4316, lands = { 1454 }, faction = "Horde", taxiNode = 23 }, -- 19: Orgrimmar, Durotar
-        { north = -442, west = -2596, lands = { 1413 }, faction = "Horde", taxiNode = 25 }, -- 20: Crossroads, The Barrens
-        { north = 6341, west = 558, lands = { 1439 }, faction = "Alliance", taxiNode = 26 }, -- 21: Auberdine, Darkshore
-        { north = 8644, west = 841, lands = { 1438 }, faction = "Alliance", taxiNode = 27 }, -- 22: Rut'theran Village, Teldrassil
-        { north = 2827, west = -289, lands = { 1440 }, faction = "Alliance", taxiNode = 28 }, -- 23: Astranaar, Ashenvale
-        { north = 967, west = 1040, lands = { 1442 }, faction = "Horde", taxiNode = 29 }, -- 24: Sun Rock Retreat, Stonetalon Mountains
-        { north = -5408, west = -2414, lands = { 1441 }, faction = "Horde", taxiNode = 30 }, -- 25: Freewind Post, Thousand Needles
-        { north = -4492, west = -776, lands = { 1444 }, faction = "Alliance", taxiNode = 31 }, -- 26: Thalanaar, Feralas
-        { north = -3825, west = -4517, lands = { 1445 }, faction = "Alliance", taxiNode = 32 }, -- 27: Theramore, Dustwallow Marsh
-        { north = 2681, west = 1462, lands = { 1442 }, faction = "Alliance", taxiNode = 33 }, -- 28: Stonetalon Peak, Stonetalon Mountains
-        { north = 139, west = 1326, lands = { 1443 }, faction = "Alliance", taxiNode = 37 }, -- 29: Nijel's Point, Desolace
-        { north = -1768, west = 3264, lands = { 1443 }, faction = "Horde", taxiNode = 38 }, -- 30: Shadowprey Village, Desolace
-        { north = -7224, west = -3735, lands = { 1446 }, faction = "Alliance", taxiNode = 39 }, -- 31: Gadgetzan, Tanaris
-        { north = -7049, west = -3780, lands = { 1446 }, faction = "Horde", taxiNode = 40 }, -- 32: Gadgetzan, Tanaris
-        { north = -4374, west = 3339, lands = { 1444 }, faction = "Alliance", taxiNode = 41 }, -- 33: Feathermoon, Feralas
-        { north = -4420, west = 199, lands = { 1444 }, faction = "Horde", taxiNode = 42 }, -- 34: Camp Mojache, Feralas
-        { north = 284, west = -2003, lands = { 1425 }, faction = "Alliance", taxiNode = 43 }, -- 35: Aerie Peak, The Hinterlands
-        { north = 3662, west = -4390, lands = { 1447 }, faction = "Horde", taxiNode = 44 }, -- 36: Valormok, Azshara
-        { north = -11112, west = -3436, lands = { 1419 }, faction = "Alliance", taxiNode = 45 }, -- 37: Nethergarde Keep, Blasted Lands
-        { north = 5068, west = -337, lands = { 1448 }, faction = "Horde", taxiNode = 48 }, -- 38: Bloodvenom Post, Felwood
-        { north = 7458, west = -2487, lands = { 1450 }, faction = "Alliance", taxiNode = 49 }, -- 39: Moonglade
-        { north = 6799, west = -4742, lands = { 1452 }, faction = "Alliance", taxiNode = 52 }, -- 40: Everlook, Winterspring
-        { north = 6813, west = -4611, lands = { 1452 }, faction = "Horde", taxiNode = 53 }, -- 41: Everlook, Winterspring
-        { north = -3147, west = -2842, lands = { 1445 }, faction = "Horde", taxiNode = 55 }, -- 42: Brackenwall Village, Dustwallow Marsh
-        { north = -10457, west = -3279, lands = { 1435 }, faction = "Horde", taxiNode = 56 }, -- 43: Stonard, Swamp of Sorrows
-        { north = 3375, west = 997, lands = { 1440 }, faction = "Horde", taxiNode = 58 }, -- 44: Zoram'gar Outpost, Ashenvale
-        { north = 2302, west = -2525, lands = { 1440 }, faction = "Horde", taxiNode = 61 }, -- 45: Splintertree Post, Ashenvale
-        { north = 2722, west = -3881, lands = { 1447 }, faction = "Alliance", taxiNode = 64 }, -- 46: Talrendis Point, Azshara
-        { north = 6206, west = -1950, lands = { 1448 }, faction = "Alliance", taxiNode = 65 }, -- 47: Talonbranch Glade, Felwood
-        { north = 931, west = -1430, lands = { 1422 }, faction = "Alliance", taxiNode = 66 }, -- 48: Chillwind Camp, Western Plaguelands
-        { north = 2271, west = -5341, lands = { 1423 }, faction = "Alliance", taxiNode = 67 }, -- 49: Light's Hope Chapel, Eastern Plaguelands
-        { north = 2327, west = -5287, lands = { 1423 }, faction = "Horde", taxiNode = 68 }, -- 50: Light's Hope Chapel, Eastern Plaguelands
-        { north = 7470, west = -2123, lands = { 1450 }, faction = "Horde", taxiNode = 69 }, -- 51: Moonglade
-        { north = -7504, west = -2188, lands = { 1428 }, faction = "Horde", taxiNode = 70 }, -- 52: Flame Crest, Burning Steppes
-        { north = -8365, west = -2738, lands = { 1428 }, faction = "Alliance", taxiNode = 71 }, -- 53: Morgan's Vigil, Burning Steppes
-        { north = -6811, west = 837, lands = { 1451 }, faction = "Horde", taxiNode = 72 }, -- 54: Cenarion Hold, Silithus
-        { north = -6762, west = 772, lands = { 1451 }, faction = "Alliance", taxiNode = 73 }, -- 55: Cenarion Hold, Silithus
-        { north = -6553, west = -1168, lands = { 1427 }, faction = "Alliance", taxiNode = 74 }, -- 56: Thorium Point, Searing Gorge
-        { north = -6555, west = -1100, lands = { 1427 }, faction = "Horde", taxiNode = 75 }, -- 57: Thorium Point, Searing Gorge
-        { north = -635, west = -4720, lands = { 1425 }, faction = "Horde", taxiNode = 76 }, -- 58: Revantusk Village, The Hinterlands
-        { north = -2381, west = -1883, lands = { 1413 }, faction = "Horde", taxiNode = 77 }, -- 59: Camp Taurajo, The Barrens
-        { north = -6114, west = -1143, lands = { 1449 }, taxiNode = 79 }, -- 60: Marshal's Refuge, Un'Goro Crater
-        { north = -895, west = -3773, lands = { 1413 }, taxiNode = 80 }, -- 61: Ratchet, The Barrens
-        { north = 5283, west = -3307, lands = { 2482 }, taxiNode = 559 }, -- 62: Summit of Eternity, Mount Hyjal
-        { north = -7924, west = -4783, lands = { 2548 }, faction = "Horde", taxiNode = 3203 }, -- 63: Rog'mar, Riverglades
-        { north = 4394, west = -2836, lands = { 2482 }, taxiNode = 3242 }, -- 64: Tainted Foothills, Mount Hyjal
-        { north = -9104, west = -4830, lands = { 2548 }, faction = "Alliance", taxiNode = 3276 }, -- 65: Farholde Keep, Riverglades
-        { north = -1006, west = -3842, lands = { 1413 } }, -- 66: Ratchet
-        { north = -14278, west = 583, lands = { 1434 } }, -- 67: Booty Bay
-        { north = -12464, west = 232, lands = { 1434 }, faction = "Horde" }, -- 68: Grom'gol
-        { north = 1361, west = -4631, lands = { 1411 }, faction = "Horde" }, -- 69: Orgrimmar
-        { north = -3905, west = -586, lands = { 1437 }, faction = "Alliance" }, -- 70: Menethil Harbor
-        { north = -4016, west = -4741, lands = { 1445 }, faction = "Alliance" }, -- 71: Theramore
-        { north = 8532, west = 1024, lands = { 1438 }, faction = "Alliance" }, -- 72: Rut'theran Village
-        { north = 6594, west = 760, lands = { 1439 }, faction = "Alliance" }, -- 73: Auberdine
-        { north = 2063, west = 235, lands = { 1420 }, faction = "Horde" }, -- 74: Undercity
-        { north = -4197, west = 3287, lands = { 1444 }, faction = "Alliance" }, -- 75: Feathermoon Stronghold
-        { north = -4348, west = 2444, lands = { 1444 }, faction = "Alliance" }, -- 76: The Forgotten Coast
-        { north = -1103, west = -555, lands = { 1424 }, faction = "Alliance" }, -- 77: Southshore
-        { north = -6933, west = -4951, lands = { 1446 } }, -- 78: Steamwheedle Port
-        { north = -8232, west = -5801, lands = { 2548 } }, -- 79: Powderfuse Port
-        { north = 545, west = 424, lands = { 1416 } }, -- 80: Dalaran
-        { north = 1848, west = 569, lands = { 2521 } }, -- 81: Zephras Isle, to Dalaran
-        { north = -802, west = 367, lands = { 1412 }, faction = "Horde" }, -- 82: Mulgore
-        { north = 1952, west = 1017, lands = { 2521 } }, -- 83: Zephras Isle, to Mulgore
-        { north = 6548, west = 942, lands = { 1439 }, faction = "Alliance" }, -- 84: Auberdine, to Stormwind
-        { north = -8654, west = 1344, lands = { 1453 }, faction = "Alliance" }, -- 85: Stormwind Harbor
+        { north = -8833, west = 479, lands = { 1453 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 2 }, -- 1: Stormwind, Elwynn
+        { north = -10629, west = 1037, lands = { 1436 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 4 }, -- 2: Sentinel Hill, Westfall
+        { north = -9429, west = -2231, lands = { 1433 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 5 }, -- 3: Lakeshire, Redridge
+        { north = -4822, west = -1155, lands = { 1455 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 6 }, -- 4: Ironforge, Dun Morogh
+        { north = -3792, west = -783, lands = { 1437 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 7 }, -- 5: Menethil Harbor, Wetlands
+        { north = -5422, west = -2930, lands = { 1432 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 8 }, -- 6: Thelsamar, Loch Modan
+        { north = 479, west = 1537, lands = { 1421 }, faction = "Horde", stop = "FLIGHT", taxiNode = 10 }, -- 7: The Sepulcher, Silverpine Forest
+        { north = 1569, west = 268, lands = { 1458 }, faction = "Horde", stop = "FLIGHT", taxiNode = 11 }, -- 8: Undercity, Tirisfal
+        { north = -10515, west = -1262, lands = { 1431 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 12 }, -- 9: Darkshire, Duskwood
+        { north = 0, west = -860, lands = { 1424 }, faction = "Horde", stop = "FLIGHT", taxiNode = 13 }, -- 10: Tarren Mill, Hillsbrad
+        { north = -711, west = -515, lands = { 1424 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 14 }, -- 11: Southshore, Hillsbrad
+        { north = -1241, west = -2515, lands = { 1417 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 16 }, -- 12: Refuge Pointe, Arathi
+        { north = -916, west = -3497, lands = { 1417 }, faction = "Horde", stop = "FLIGHT", taxiNode = 17 }, -- 13: Hammerfall, Arathi
+        { north = -14444, west = 510, lands = { 1434 }, faction = "Horde", stop = "FLIGHT", taxiNode = 18 }, -- 14: Booty Bay, Stranglethorn
+        { north = -14473, west = 464, lands = { 1434 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 19 }, -- 15: Booty Bay, Stranglethorn
+        { north = -12414, west = 146, lands = { 1434 }, faction = "Horde", stop = "FLIGHT", taxiNode = 20 }, -- 16: Grom'gol, Stranglethorn
+        { north = -6634, west = -2180, lands = { 1418 }, faction = "Horde", stop = "FLIGHT", taxiNode = 21 }, -- 17: Kargath, Badlands
+        { north = -1197, west = 30, lands = { 1456 }, faction = "Horde", stop = "FLIGHT", taxiNode = 22 }, -- 18: Thunder Bluff, Mulgore
+        { north = 1678, west = -4316, lands = { 1454 }, faction = "Horde", stop = "FLIGHT", taxiNode = 23 }, -- 19: Orgrimmar, Durotar
+        { north = -442, west = -2596, lands = { 1413 }, faction = "Horde", stop = "FLIGHT", taxiNode = 25 }, -- 20: Crossroads, The Barrens
+        { north = 6341, west = 558, lands = { 1439 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 26 }, -- 21: Auberdine, Darkshore
+        { north = 8644, west = 841, lands = { 1438 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 27 }, -- 22: Rut'theran Village, Teldrassil
+        { north = 2827, west = -289, lands = { 1440 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 28 }, -- 23: Astranaar, Ashenvale
+        { north = 967, west = 1040, lands = { 1442 }, faction = "Horde", stop = "FLIGHT", taxiNode = 29 }, -- 24: Sun Rock Retreat, Stonetalon Mountains
+        { north = -5408, west = -2414, lands = { 1441 }, faction = "Horde", stop = "FLIGHT", taxiNode = 30 }, -- 25: Freewind Post, Thousand Needles
+        { north = -4492, west = -776, lands = { 1444 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 31 }, -- 26: Thalanaar, Feralas
+        { north = -3825, west = -4517, lands = { 1445 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 32 }, -- 27: Theramore, Dustwallow Marsh
+        { north = 2681, west = 1462, lands = { 1442 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 33 }, -- 28: Stonetalon Peak, Stonetalon Mountains
+        { north = 139, west = 1326, lands = { 1443 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 37 }, -- 29: Nijel's Point, Desolace
+        { north = -1768, west = 3264, lands = { 1443 }, faction = "Horde", stop = "FLIGHT", taxiNode = 38 }, -- 30: Shadowprey Village, Desolace
+        { north = -7224, west = -3735, lands = { 1446 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 39 }, -- 31: Gadgetzan, Tanaris
+        { north = -7049, west = -3780, lands = { 1446 }, faction = "Horde", stop = "FLIGHT", taxiNode = 40 }, -- 32: Gadgetzan, Tanaris
+        { north = -4374, west = 3339, lands = { 1444 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 41 }, -- 33: Feathermoon, Feralas
+        { north = -4420, west = 199, lands = { 1444 }, faction = "Horde", stop = "FLIGHT", taxiNode = 42 }, -- 34: Camp Mojache, Feralas
+        { north = 284, west = -2003, lands = { 1425 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 43 }, -- 35: Aerie Peak, The Hinterlands
+        { north = 3662, west = -4390, lands = { 1447 }, faction = "Horde", stop = "FLIGHT", taxiNode = 44 }, -- 36: Valormok, Azshara
+        { north = -11112, west = -3436, lands = { 1419 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 45 }, -- 37: Nethergarde Keep, Blasted Lands
+        { north = 5068, west = -337, lands = { 1448 }, faction = "Horde", stop = "FLIGHT", taxiNode = 48 }, -- 38: Bloodvenom Post, Felwood
+        { north = 7458, west = -2487, lands = { 1450 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 49 }, -- 39: Moonglade
+        { north = 6799, west = -4742, lands = { 1452 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 52 }, -- 40: Everlook, Winterspring
+        { north = 6813, west = -4611, lands = { 1452 }, faction = "Horde", stop = "FLIGHT", taxiNode = 53 }, -- 41: Everlook, Winterspring
+        { north = -3147, west = -2842, lands = { 1445 }, faction = "Horde", stop = "FLIGHT", taxiNode = 55 }, -- 42: Brackenwall Village, Dustwallow Marsh
+        { north = -10457, west = -3279, lands = { 1435 }, faction = "Horde", stop = "FLIGHT", taxiNode = 56 }, -- 43: Stonard, Swamp of Sorrows
+        { north = 3375, west = 997, lands = { 1440 }, faction = "Horde", stop = "FLIGHT", taxiNode = 58 }, -- 44: Zoram'gar Outpost, Ashenvale
+        { north = 2302, west = -2525, lands = { 1440 }, faction = "Horde", stop = "FLIGHT", taxiNode = 61 }, -- 45: Splintertree Post, Ashenvale
+        { north = 2722, west = -3881, lands = { 1447 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 64 }, -- 46: Talrendis Point, Azshara
+        { north = 6206, west = -1950, lands = { 1448 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 65 }, -- 47: Talonbranch Glade, Felwood
+        { north = 931, west = -1430, lands = { 1422 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 66 }, -- 48: Chillwind Camp, Western Plaguelands
+        { north = 2271, west = -5341, lands = { 1423 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 67 }, -- 49: Light's Hope Chapel, Eastern Plaguelands
+        { north = 2327, west = -5287, lands = { 1423 }, faction = "Horde", stop = "FLIGHT", taxiNode = 68 }, -- 50: Light's Hope Chapel, Eastern Plaguelands
+        { north = 7470, west = -2123, lands = { 1450 }, faction = "Horde", stop = "FLIGHT", taxiNode = 69 }, -- 51: Moonglade
+        { north = -7504, west = -2188, lands = { 1428 }, faction = "Horde", stop = "FLIGHT", taxiNode = 70 }, -- 52: Flame Crest, Burning Steppes
+        { north = -8365, west = -2738, lands = { 1428 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 71 }, -- 53: Morgan's Vigil, Burning Steppes
+        { north = -6811, west = 837, lands = { 1451 }, faction = "Horde", stop = "FLIGHT", taxiNode = 72 }, -- 54: Cenarion Hold, Silithus
+        { north = -6762, west = 772, lands = { 1451 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 73 }, -- 55: Cenarion Hold, Silithus
+        { north = -6553, west = -1168, lands = { 1427 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 74 }, -- 56: Thorium Point, Searing Gorge
+        { north = -6555, west = -1100, lands = { 1427 }, faction = "Horde", stop = "FLIGHT", taxiNode = 75 }, -- 57: Thorium Point, Searing Gorge
+        { north = -635, west = -4720, lands = { 1425 }, faction = "Horde", stop = "FLIGHT", taxiNode = 76 }, -- 58: Revantusk Village, The Hinterlands
+        { north = -2381, west = -1883, lands = { 1413 }, faction = "Horde", stop = "FLIGHT", taxiNode = 77 }, -- 59: Camp Taurajo, The Barrens
+        { north = -6114, west = -1143, lands = { 1449 }, stop = "FLIGHT", taxiNode = 79 }, -- 60: Marshal's Refuge, Un'Goro Crater
+        { north = -895, west = -3773, lands = { 1413 }, stop = "FLIGHT", taxiNode = 80 }, -- 61: Ratchet, The Barrens
+        { north = 5283, west = -3307, lands = { 2482 }, stop = "FLIGHT", taxiNode = 559 }, -- 62: Summit of Eternity, Mount Hyjal
+        { north = -7924, west = -4783, lands = { 2548 }, faction = "Horde", stop = "FLIGHT", taxiNode = 3203 }, -- 63: Rog'mar, Riverglades
+        { north = 4394, west = -2836, lands = { 2482 }, stop = "FLIGHT", taxiNode = 3242 }, -- 64: Tainted Foothills, Mount Hyjal
+        { north = -9104, west = -4830, lands = { 2548 }, faction = "Alliance", stop = "FLIGHT", taxiNode = 3276 }, -- 65: Farholde Keep, Riverglades
+        { north = -1006, west = -3842, lands = { 1413 }, stop = "BOAT" }, -- 66: Ratchet
+        { north = -14278, west = 583, lands = { 1434 }, stop = "BOAT" }, -- 67: Booty Bay
+        { north = -12464, west = 232, lands = { 1434 }, faction = "Horde", stop = "ZEPPELIN" }, -- 68: Grom'gol
+        { north = 1361, west = -4631, lands = { 1411 }, faction = "Horde", stop = "ZEPPELIN" }, -- 69: Orgrimmar
+        { north = -3905, west = -586, lands = { 1437 }, faction = "Alliance", stop = "BOAT" }, -- 70: Menethil Harbor
+        { north = -4016, west = -4741, lands = { 1445 }, faction = "Alliance", stop = "BOAT" }, -- 71: Theramore
+        { north = 8532, west = 1024, lands = { 1438 }, faction = "Alliance", stop = "BOAT" }, -- 72: Rut'theran Village
+        { north = 6594, west = 760, lands = { 1439 }, faction = "Alliance", stop = "BOAT" }, -- 73: Auberdine
+        { north = 2063, west = 235, lands = { 1420 }, faction = "Horde", stop = "ZEPPELIN" }, -- 74: Undercity
+        { north = -4197, west = 3287, lands = { 1444 }, faction = "Alliance", stop = "BOAT" }, -- 75: Feathermoon Stronghold
+        { north = -4348, west = 2444, lands = { 1444 }, faction = "Alliance", stop = "BOAT" }, -- 76: The Forgotten Coast
+        { north = -1103, west = -555, lands = { 1424 }, faction = "Alliance", stop = "BOAT" }, -- 77: Southshore
+        { north = -6933, west = -4951, lands = { 1446 }, stop = "BOAT" }, -- 78: Steamwheedle Port
+        { north = -8232, west = -5801, lands = { 2548 }, stop = "BOAT" }, -- 79: Powderfuse Port
+        { north = 545, west = 424, lands = { 1416 }, stop = "ZEPPELIN" }, -- 80: Dalaran
+        { north = 1848, west = 569, lands = { 2521 }, stop = "ZEPPELIN" }, -- 81: Zephras Isle, to Dalaran
+        { north = -802, west = 367, lands = { 1412 }, faction = "Horde", stop = "ZEPPELIN" }, -- 82: Mulgore
+        { north = 1952, west = 1017, lands = { 2521 }, stop = "ZEPPELIN" }, -- 83: Zephras Isle, to Mulgore
+        { north = 6548, west = 942, lands = { 1439 }, faction = "Alliance", stop = "BOAT" }, -- 84: Auberdine, to Stormwind
+        { north = -8654, west = 1344, lands = { 1453 }, faction = "Alliance", stop = "BOAT" }, -- 85: Stormwind Harbor
         { north = -8349, west = 517, lands = { 1453 }, faction = "Alliance" }, -- 86: Tram, Stormwind
         { north = -4838, west = -1322, lands = { 1455 }, faction = "Alliance" }, -- 87: Tram, Ironforge
         { north = 9949, west = 2620, lands = { 1457 }, faction = "Alliance" }, -- 88: Portal, Darnassus

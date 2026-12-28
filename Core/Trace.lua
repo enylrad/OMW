@@ -44,6 +44,11 @@ local WORDS = {
     NO_DATA = true,
     STOPPED = true,
     MOVING = true,
+    AT_DOCK = true,
+    AT_ZEPPELIN = true,
+    AT_FLIGHT_MASTER = true,
+    ON_BOAT = true,
+    ON_ZEPPELIN = true,
     NO_STATE = true, -- none of them any more
 }
 

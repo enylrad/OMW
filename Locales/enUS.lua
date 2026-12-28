@@ -19,6 +19,10 @@ ns.Locales.enUS = {
     STATE_FLYING = "flying",
     STATE_AT_DOOR = "at the door",
     STATE_NO_DATA = "no data",
+    STATE_STOPPED = "stopped",
+    STATE_STOPPED_FOR = "stopped for %d min",
+    STATE_MOVING = "moving",
+    STATE_WITH_ZONE = "%s, in %s",
     STATE_IN_ZONE = "in %s",
     STATE_WAITING = "...",
 

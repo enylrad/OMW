@@ -63,6 +63,19 @@ test("nobody waits to know that it begins or ends", function()
     equal(ns.Status:Get(member) ~= "TELEPORTING", true)
 end)
 
+test("one that is told before the first look at where they are is shown, and what they do next too", function()
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player, game.positions.party1 = HERE, HERE
+    game.party = 1
+    local ns = suite.login()
+    local member = ns.Roster.members[2]
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Status:Get(member), "TELEPORTING")
+    Hear("1 TELEPORT 0 0")
+    game.pass(30)
+    equal(ns.Status:Get(member), "STOPPED")
+end)
+
 test("beginning and canceling it many times is not a message each time, and the last one is told", function()
     Start()
     for _ = 1, 20 do

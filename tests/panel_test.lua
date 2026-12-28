@@ -93,6 +93,7 @@ test("a command that does not exist tells how to open the panel", function()
 end)
 
 local WESTFALL = 1436
+local MUTED_WESTFALL = "|cffa19e94Westfall|r"
 local HERE, AWAY = { 0, 0, 0, 0 }, { 3000, 0, 0, 0 }
 local DEADMINES = 799
 local DOOR = { north = 0, west = 0, continent = 0, land = WESTFALL, radius = 30, isMeasured = true }
@@ -133,7 +134,7 @@ test("who comes and who goes somewhere else are told apart", function()
         return 6
     end
     ns.Panel:Refresh()
-    equal(interface.read()[5], "on the way, in Westfall")
+    equal(interface.read()[5], "on the way, " .. MUTED_WESTFALL)
     state = "ELSEWHERE"
     ns.Panel:Refresh()
     equal(interface.read()[5], "not coming this way for 6 min")
@@ -148,7 +149,7 @@ test("of a flight of the player it says where to, and of the others only that th
     game.pass(2)
     local texts = interface.read()
     equal({ texts[4], texts[5] }, { "Aldric Vey", "flying" })
-    equal({ texts[#texts - 1], texts[#texts] }, { "You", "flying to Auberdine" })
+    equal({ texts[#texts - 1], texts[#texts] }, { "You", "flying to |cffa19e94Auberdine|r" })
 end)
 
 test("the panel says what each one is doing, the player the last, and how many are at the door", function()
@@ -185,7 +186,7 @@ test("the panel changes by itself, and counts apart who is inside", function()
     game.pass(20)
     local texts = interface.read()
     equal({ texts[3], texts[8], texts[10] }, {
-        "1 of 4 at the door, 1 inside (not confirmed)",
+        "1 of 4 at the door, 1 maybe inside",
         "offline",
         "inside (not confirmed)",
     })
@@ -233,16 +234,43 @@ test("every state has its words and its color in every language", function()
     end
 end)
 
+test("every state has an icon of its own, and before knowing it there is none", function()
+    local interface, ns = StartJourney()
+    local state
+    ns.Status.Get = function()
+        return state
+    end
+    ns.Status.GetElsewhereMinutes = function()
+        return 6
+    end
+    ns.Panel:Refresh()
+    equal(interface.getIcon("Aldric Vey"), nil)
+    local owners = {}
+    for each in pairs(ns.Theme.STATES) do
+        state = each
+        ns.Panel:Refresh()
+        local piece = table.concat(interface.getIcon("Aldric Vey") or {}, " ")
+        equal(piece ~= "", true, state)
+        local owner = state == "MAYBE_INSIDE" and "INSIDE" or state -- it is the same place, less sure
+        equal(owners[piece] or owner, owner)
+        owners[piece] = owner
+    end
+    equal(interface.getIcon("You"), interface.getIcon("Aldric Vey"))
+    state = "FLYING"
+    ns.Panel:Refresh()
+    equal(interface.getIcon("You"), { 0, 0.25, 0.25, 0.5 }, "the first one of the second row")
+end)
+
 test("who has stopped says for how long and where, and who moves says where", function()
     local interface = StartJourney()
     game.pass(30)
-    equal(interface.read()[5], "stopped, in Westfall")
+    equal(interface.read()[5], "stopped, " .. MUTED_WESTFALL)
     game.pass(160)
-    equal(interface.read()[5], "stopped for 3 min, in Westfall")
-    equal(interface.getColor("stopped for 3 min, in Westfall"), { 1, 0.7, 0.28 })
+    equal(interface.read()[5], "stopped for 3 min, " .. MUTED_WESTFALL)
+    equal(interface.getColor("stopped for 3 min, " .. MUTED_WESTFALL), { 1, 0.7, 0.28 })
     game.positions.party1 = { 3100, 0, 0, 0 }
     game.pass(2)
-    equal(interface.read()[5], "moving, in Westfall")
+    equal(interface.read()[5], "moving, " .. MUTED_WESTFALL)
     game.zones.party1 = nil
     game.pass(2)
     equal(interface.read()[5], "moving")
@@ -254,11 +282,11 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     local crossing = { from = 1, to = 1, seconds = 60, wait = 300, kind = "RIDE" }
     ns.World:SetData({ places = { dock }, links = { crossing } })
     game.pass(50)
-    equal(interface.read()[5], "at the dock for 1 min, in Westfall")
-    equal(interface.getColor("at the dock for 1 min, in Westfall"), { 0.49, 0.79, 1 })
+    equal(interface.read()[5], "at the dock for 1 min, " .. MUTED_WESTFALL)
+    equal(interface.getColor("at the dock for 1 min, " .. MUTED_WESTFALL), { 0.49, 0.79, 1 })
     game.pass(360)
-    equal(interface.read()[5], "at the dock for 7 min, in Westfall")
-    equal(interface.getColor("at the dock for 7 min, in Westfall"), { 1, 0.7, 0.28 }, "the boat has gone")
+    equal(interface.read()[5], "at the dock for 7 min, " .. MUTED_WESTFALL)
+    equal(interface.getColor("at the dock for 7 min, " .. MUTED_WESTFALL), { 1, 0.7, 0.28 }, "the boat has gone")
     interface.pointAt("Aldric Vey")
     equal(interface.readHelp()[5], "They have been there longer than it takes to leave.")
 end)
@@ -373,7 +401,7 @@ test("without a known door the times are to the player, who needs none", functio
     ns.Destination:Choose(DALARAN)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3] }, { "Dalaran", "I do not know its door: the times are to you" })
+    equal({ texts[2], texts[3] }, { "Dalaran", "Door not known: times are to you" })
     equal(texts[6], "5-15 min")
     interface.pointAt("Aldric Vey")
     equal(interface.readHelp()[3], "To you | 5-15 min")

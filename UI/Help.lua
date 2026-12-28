@@ -17,6 +17,13 @@ function ns.Help.DescribeRange(soonest, latest)
     return latest and L["TIME_RANGE"]:format(soonest, latest) or L["TIME_AT_LEAST"]:format(soonest)
 end
 
+local MUTED_COLOR = CreateColor(unpack(Theme.MUTED))
+
+--- Makes a part of a text less visible than the rest.
+function ns.Help.Mute(text)
+    return MUTED_COLOR:WrapTextInColorCode(text)
+end
+
 --- Adds a line with what something is, and what is known of it. Nothing without a text.
 --- @param color table|nil one of ns.Theme, white if there is none
 function ns.Help.AddLine(label, text, color)
@@ -44,7 +51,7 @@ local INSIDE_HELP = { ITS_DUNGEON = "HELP_ITS_DUNGEON", OTHER_DUNGEON = "HELP_OT
 
 --- How far somebody is, in a word or two, and its color. Nil if it cannot be told.
 --- @param place table|nil see Listings:Locate
---- @return string|nil text, table|nil color
+--- @return string|nil text, table|nil color, boolean|nil isTime
 function ns.Help.DescribePlace(place)
     local range = place and place.range
     if place and place.inside then
@@ -54,7 +61,7 @@ function ns.Help.DescribePlace(place)
     elseif range.nearness == "SAME_ZONE" then -- a time says little there
         return L["FINDER_ITS_ZONE"], Theme.NEARNESS.SAME_ZONE
     end
-    return ns.Help.DescribeRange(range.soonest, range.latest), Theme.NEARNESS[range.nearness]
+    return ns.Help.DescribeRange(range.soonest, range.latest), Theme.NEARNESS[range.nearness], true
 end
 
 --- Adds a line with a range, or with what is known instead of it.

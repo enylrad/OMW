@@ -21,6 +21,28 @@ ns.Theme = {
 
     ICON = [[Interface\AddOns\OMW\Media\Icon]], -- of the addon
 
+    -- What each one is doing, in one image of so many icons by so many: the row and the column of each state.
+    STATE_ICONS = [[Interface\AddOns\OMW\Media\States]],
+    STATE_ICONS_SIDE = 4,
+    STATE_ICON_CELLS = {
+        ON_THE_WAY = { 1, 1 },
+        MOVING = { 1, 2 },
+        STOPPED = { 1, 3 },
+        ELSEWHERE = { 1, 4 },
+        FLYING = { 2, 1 },
+        AT_FLIGHT_MASTER = { 2, 2 },
+        ON_BOAT = { 2, 3 },
+        AT_DOCK = { 2, 4 },
+        ON_ZEPPELIN = { 3, 1 },
+        AT_ZEPPELIN = { 3, 2 },
+        AT_DOOR = { 3, 3 },
+        INSIDE = { 3, 4 },
+        MAYBE_INSIDE = { 3, 4 },
+        DEAD = { 4, 1 },
+        OFFLINE = { 4, 2 },
+        NO_DATA = { 4, 3 },
+    },
+
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
     WINDOW_RIGHT = 2,

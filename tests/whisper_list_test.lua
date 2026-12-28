@@ -7,7 +7,7 @@ local DUNGEONS = 2
 local GOLDSHIRE = { -9465, 65, 0, 0 }
 
 local MIRA, BORIN = "Mira Sol |cffa19e9420|r", "Borin Tak |cffa19e9422|r"
-local GREEN, BLUE, MUTED = { 0.3, 1, 0.42 }, { 0.49, 0.79, 1 }, { 0.63, 0.62, 0.58 }
+local GREEN, MUTED = { 0.3, 1, 0.42 }, { 0.63, 0.62, 0.58 }
 
 --- The player alone in Goldshire with a listing for the Deadmines, or without one, and what the addon asks the game.
 local function Start(isListed)
@@ -47,7 +47,7 @@ test("the panel opens with the first whisper, also without a group", function()
     local interface, questions = Start()
     equal(interface.read(), {})
     Write("Mira Sol", "Player-1")
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Where?" })
+    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "no data", "Where?" })
     game.pass(60)
     equal(questions, {}, "nobody asks but the player")
 end)
@@ -67,7 +67,18 @@ test("the button asks where they are, and the answer takes its place", function(
     equal(interface.getColor("asking..."), MUTED)
     Answer("Mira Sol", "Stormwind City")
     equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Stormwind City", "3-10 min" })
-    equal({ interface.getColor("Stormwind City"), interface.getColor("3-10 min") }, { BLUE, GREEN })
+    equal({ interface.getColor("Stormwind City"), interface.getColor("3-10 min") }, { MUTED, GREEN })
+    equal(interface.getIcon(MIRA), nil, "nobody knows what they are doing")
+end)
+
+test("of who is in the zone of the dungeon it says so, and gives no time", function()
+    local interface = Start()
+    Write("Mira Sol", "Player-1")
+    interface.clickOn("Where?")
+    Answer("Mira Sol", "Westfall")
+    local area = "dungeon zone, |cffa19e94Westfall|r"
+    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, area })
+    equal(interface.getColor(area), GREEN)
 end)
 
 test("while one is asked for, the button of the others does nothing", function()

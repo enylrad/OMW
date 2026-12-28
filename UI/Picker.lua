@@ -14,7 +14,8 @@ local L, Theme = ns.L, ns.Theme
 local Picker = {}
 ns.Picker = Picker
 
-local WIDTH = 300 -- the plaque and the list
+local WIDTH = 248 -- the plaque, and the list at least
+local ORNAMENT_WIDTH = 16 -- of each end of the plaque
 local ARROW_WIDTH, ARROW_HEIGHT = 12, 5
 local ARROW_MARGIN = 4 -- before the arrow
 local LIST_HEIGHT = 300 -- fifteen lines. What does not fit is scrolled
@@ -120,11 +121,11 @@ function Picker:Create(parent)
     local arrow = picker:CreateTexture(nil, "OVERLAY")
     arrow:SetAtlas(Theme.ARROW)
     arrow:SetSize(ARROW_WIDTH, ARROW_HEIGHT)
-    arrow:SetPoint("RIGHT", -Theme.PLAQUE_HEIGHT, 0) -- clear of the ornament of the end
+    arrow:SetPoint("RIGHT", -ORNAMENT_WIDTH, 0)
 
     picker.label = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     picker.label:SetPoint("CENTER", 0, 1)
-    picker.label:SetWidth(WIDTH - 2 * (Theme.PLAQUE_HEIGHT + ARROW_WIDTH + ARROW_MARGIN))
+    picker.label:SetWidth(WIDTH - 2 * (ORNAMENT_WIDTH + ARROW_WIDTH + ARROW_MARGIN))
     picker.label:SetWordWrap(false)
 
     picker.menuMixin = look

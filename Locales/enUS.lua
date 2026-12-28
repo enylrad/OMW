@@ -8,9 +8,9 @@ ns.Locales.enUS = {
     PANEL_YOU = "You",
     PANEL_GROUP = "Group",
     PANEL_COUNT = "%d of %d at the door",
-    PANEL_COUNT_INSIDE = "%s, %d inside (not confirmed)",
+    PANEL_COUNT_INSIDE = "%s, %d maybe inside",
     PANEL_BLIND = "From here I see no positions",
-    PANEL_TO_PLAYER = "I do not know its door: the times are to you",
+    PANEL_TO_PLAYER = "Door not known: times are to you",
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
     PANEL_EMPTY = "Nobody yet. Your group and who whispers to you will be here.",
 
@@ -40,7 +40,7 @@ ns.Locales.enUS = {
     STATE_MOVING = "moving",
     STATE_ON_THE_WAY = "on the way",
     STATE_ELSEWHERE = "not coming this way",
-    STATE_WITH_ZONE = "%s, in %s",
+    STATE_WITH_ZONE = "%s, %s",
     STATE_IN_ZONE = "in %s",
     STATE_WAITING = "...",
 

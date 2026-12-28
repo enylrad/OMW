@@ -56,6 +56,7 @@ for _, name in ipairs({
     "SetAlpha",
     "SetClampedToScreen",
     "SetColorTexture",
+    "SetDesaturated",
     "SetDrawLayer",
     "SetFontObject",
     "SetHeight",
@@ -96,6 +97,10 @@ methods.AttachFontString = methods.CreateFontString
 
 function methods.SetTexture(self, path)
     self.path = path
+end
+
+function methods.SetTexCoord(self, ...)
+    self.piece = { ... }
 end
 
 function methods.SetAtlas(self, atlas)
@@ -320,6 +325,17 @@ function interface.getColor(text)
             return widget.color
         end
     end
+end
+
+--- The piece of the image that is beside this text, from 0 to 1: left, right, top and bottom. Nil without an icon.
+function interface.getIcon(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            local icon = widget.parent.icon
+            return icon and icon.isShown and icon.piece or nil
+        end
+    end
+    error("nothing on the screen says " .. text)
 end
 
 --- Returns the first visible widget with a script, such as the button that answers to "OnClick".

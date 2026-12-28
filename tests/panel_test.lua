@@ -74,7 +74,10 @@ test("in Spanish it speaks Spanish", function()
     game.locale = "esES"
     local interface = Start(1)
     interface.type("")
-    equal(interface.read(), { "OMW?", "Grupo", "0 de 2 en la puerta", "Aldric Vey", "...", "Tú", "..." })
+    equal(
+        interface.read(),
+        { "OMW?", "Grupo", "Sin tiempos: el anuncio debe tener una sola mazmorra", "Aldric Vey", "...", "Tú", "..." }
+    )
 end)
 
 test("a command that does not exist tells how to open the panel", function()
@@ -96,7 +99,7 @@ local function StartJourney()
     game.positions.party2, game.positions.party3 = AWAY, HERE
     game.zones.party1, game.zoneNames[WESTFALL] = WESTFALL, "Westfall"
     game.dead.party2 = true
-    game.classes.party1 = "MAGE"
+    game.classes.party1, game.levels.party1 = "MAGE", 19
     local interface = suite.useInterface()
     game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
     game.party = 3
@@ -117,6 +120,7 @@ test("the panel says what each one is doing, the player the last, and how many a
         "2 of 4 at the door",
         "Aldric Vey",
         "in Westfall",
+        "5-15 min",
         "Mira Sol",
         "dead",
         "Borin Tak",
@@ -141,7 +145,7 @@ test("the panel changes by itself, and counts apart who is inside", function()
     game.offline.party2 = true
     game.pass(20)
     local texts = interface.read()
-    equal({ texts[3], texts[7], texts[9] }, {
+    equal({ texts[3], texts[8], texts[10] }, {
         "1 of 4 at the door, 1 inside (not confirmed)",
         "offline",
         "inside (not confirmed)",
@@ -153,7 +157,7 @@ test("who joins has a line, and who leaves has none", function()
     game.names.party4 = { "Ysel", "Dorn" }
     ChangeGroup(4)
     local texts = interface.read()
-    equal({ #texts, texts[10], texts[12] }, { 13, "Ysel Dorn", "You" })
+    equal({ #texts, texts[11], texts[13] }, { 14, "Ysel Dorn", "You" })
     ChangeGroup(1)
     equal(interface.read(), {
         "OMW?",
@@ -161,6 +165,7 @@ test("who joins has a line, and who leaves has none", function()
         "1 of 2 at the door",
         "Aldric Vey",
         "in Westfall",
+        "5-15 min",
         "You",
         "at the door",
     })
@@ -171,8 +176,10 @@ test("while the player cannot be placed the panel says so, and gives no count", 
     game.positions.player = nil
     game.pass(2)
     local texts = interface.read()
-    equal({ #texts, texts[3], texts[4], texts[5] }, { 11, "From here I see no positions", "Aldric Vey", "in Westfall" })
+    equal({ #texts, texts[3], texts[4], texts[5] }, { 12, "From here I see no positions", "Aldric Vey", "in Westfall" })
+    equal(texts[6], "5-15 min", "the last one that was known")
     equal(interface.getColor("Aldric Vey"), { 0.63, 0.62, 0.58 })
+    equal(interface.getColor("5-15 min"), { 0.63, 0.62, 0.58 })
     game.positions.player = HERE
     game.pass(2)
     equal(interface.read()[3], "2 of 4 at the door")
@@ -209,4 +216,44 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     ns.World:SetData({ places = { dock }, links = { crossing } })
     game.pass(50)
     equal(interface.read()[5], "at the dock for 1 min, in Westfall")
+end)
+
+test("when the latest is not known the time is a least, and on a flight there is none", function()
+    local interface, ns = StartJourney()
+    local flight = { from = 1, to = 2, seconds = 600, kind = "LONG_FLIGHT" }
+    local places = {
+        { north = 3000, west = 0, lands = { 1 }, stop = "FLIGHT" },
+        { north = 0, west = 0, lands = { WESTFALL }, stop = "FLIGHT" },
+    }
+    ns.World:SetData({ places = places, links = { flight } })
+    ns.Estimate:SetDoors({ DOOR })
+    game.zones.party1 = 1
+    game.pass(6)
+    equal(interface.read()[6], "5+ min")
+    game.taxi.party1 = true
+    game.pass(6)
+    local texts = interface.read()
+    equal({ texts[5], texts[6] }, { "flying", "Mira Sol" })
+end)
+
+test("without a destination there are no times, and the panel says what is missing", function()
+    local interface, ns = StartJourney()
+    ns.Destination:Choose(nil)
+    game.pass(2)
+    local texts = interface.read()
+    equal({ texts[2], texts[3] }, { "Group", "No times: the listing has to name only one dungeon" })
+    equal({ texts[5], texts[6] }, { "in Westfall", "Mira Sol" })
+end)
+
+test("without a known door the times are to the player, who needs none", function()
+    local interface, ns = StartJourney()
+    local DALARAN = 1978
+    game.activities[DALARAN] = { fullName = "Dalaran", categoryID = 2 }
+    game.zones.player = WESTFALL
+    ns.Destination:Choose(DALARAN)
+    game.pass(2)
+    local texts = interface.read()
+    equal({ texts[2], texts[3] }, { "Dalaran", "I do not know its door: the times are to you" })
+    equal(texts[6], "5-15 min")
+    equal({ texts[#texts - 1], texts[#texts] }, { "You", "in Westfall" })
 end)

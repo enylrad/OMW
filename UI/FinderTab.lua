@@ -29,7 +29,7 @@ local function CreateTab(finder)
     tab = CreateFrame("Frame", nil, finder, Theme.TAB)
     tab:SetPoint("TOPLEFT", finder.WhoListingTab, "BOTTOMLEFT", 0, -GAP)
     tab.Icon:SetTexture(Theme.ICON)
-    tab.Icon:SetSize(Theme.TAB_ICON_SIZE, Theme.TAB_ICON_SIZE)
+    tab:SetFillToInterior(true) -- as the ones of the finder: the game gives the icon its size
     tab:SetScript("OnEnter", ShowHelp)
     tab:SetCustomOnMouseUpHandler(function(_, button, isInside)
         if button == "LeftButton" and isInside then

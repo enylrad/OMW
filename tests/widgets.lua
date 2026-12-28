@@ -15,6 +15,7 @@ local widgets = {} -- in the order they were created
 --- Gives a frame what LargeSideTabButtonTemplate brings with it.
 local function AddTabPieces(tab)
     tab.Icon = tab:CreateTexture()
+    function tab.SetFillToInterior() end
     function tab.SetCustomOnMouseUpHandler(_, handler)
         tab.scripts.OnMouseUp = handler
     end

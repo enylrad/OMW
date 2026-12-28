@@ -20,7 +20,6 @@ ns.Theme = {
     CHECK = "common-dropdown-icon-checkmark-yellow",
 
     ICON = [[Interface\AddOns\OMW\Media\Icon]], -- of the addon
-    TAB_ICON_SIZE = 30, -- as the ones of the finder
 
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,

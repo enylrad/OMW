@@ -162,12 +162,9 @@ local function DescribeTime(member)
     return latest and L["TIME_RANGE"]:format(soonest, latest) or L["TIME_AT_LEAST"]:format(soonest)
 end
 
---- What the player has to know to read the panel, or nil. The count makes no sense beside any of these.
+--- What the player has to know to read the panel, or nil.
 local function DescribeNotice()
-    return ns.Sampler.isBlind and L["PANEL_BLIND"]
-        or not ns.Destination.name and L["PANEL_NO_DESTINATION"]
-        or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"]
-        or nil
+    return ns.Sampler.isBlind and L["PANEL_BLIND"] or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"] or nil
 end
 
 local function FillRow(row, member, isBlind)
@@ -193,7 +190,7 @@ local function DescribeCount(total)
 end
 
 --- Puts the rows one under another, and makes the window as high as they need.
-local function Arrange(frame, count, hasNotice)
+local function Arrange(frame, count, hasNotice, hasCount)
     local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
         frame.rows[i] = frame.rows[i] or CreateRow(frame, i % 2 == 1)
@@ -203,15 +200,16 @@ local function Arrange(frame, count, hasNotice)
         row:SetShown(i <= count)
     end
     frame.notice:SetShown(hasNotice)
-    frame.footer:SetShown(not hasNotice)
-    frame:SetHeight(top + count * ROW_HEIGHT + (hasNotice and ROW_MARGIN or FOOTER_HEIGHT) + Theme.WINDOW_BOTTOM)
+    frame.footer:SetShown(hasCount)
+    frame:SetHeight(top + count * ROW_HEIGHT + (hasCount and FOOTER_HEIGHT or ROW_MARGIN) + Theme.WINDOW_BOTTOM)
 end
 
 local function Fill(frame)
     local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
-    Arrange(frame, #members, notice ~= nil)
+    local hasCount = ns.Destination.name ~= nil and not notice -- how many are at the door, when it is known which one
+    Arrange(frame, #members, notice ~= nil, hasCount)
     frame.notice:SetText(notice)
-    frame.picker.label:SetText(ns.Destination.name or L["PICKER_CHOOSE"])
+    frame.picker.label:SetText(ns.Destination.name or L["PANEL_GROUP"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end

@@ -78,10 +78,10 @@ end)
 
 test("the texts follow the language of the game, and English where there is none", function()
     local answers = {
-        enUS = "|cff4fc3f7OMW?|r /omw opens and closes the panel with your group.",
-        esES = "|cff4fc3f7OMW?|r /omw abre y cierra el panel con tu grupo.",
-        esMX = "|cff4fc3f7OMW?|r /omw abre y cierra el panel con tu grupo.",
-        deDE = "|cff4fc3f7OMW?|r /omw opens and closes the panel with your group.",
+        enUS = "|cff4fc3f7OMW?|r /omwparty opens and closes the panel with your group.",
+        esES = "|cff4fc3f7OMW?|r /omwparty abre y cierra el panel con tu grupo.",
+        esMX = "|cff4fc3f7OMW?|r /omwparty abre y cierra el panel con tu grupo.",
+        deDE = "|cff4fc3f7OMW?|r /omwparty opens and closes the panel with your group.",
     }
     for locale, answer in pairs(answers) do
         game.locale, game.chat = locale, {}

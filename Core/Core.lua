@@ -8,7 +8,7 @@
 
 local _, ns = ...
 
--- What each word after /omw does: { [word] = function(rest of the line) }.
+-- What each word after /omwparty does: { [word] = function(rest of the line) }.
 ns.commands = {}
 
 --------------------------------------------------------------------------------

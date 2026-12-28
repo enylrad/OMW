@@ -15,7 +15,7 @@ ns:RegisterEvent("PLAYER_LOGIN", function()
     ns:CallModules("OnLogin")
 end)
 
-SLASH_OMW1 = "/omw"
+SLASH_OMW1 = "/omwparty" -- not /omw, which is the command of OnMyWay GPS
 SlashCmdList.OMW = function(input)
     local word, rest = input:match("^%s*(%S*)%s*(.-)%s*$")
     local command = ns.commands[word]

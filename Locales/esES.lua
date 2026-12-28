@@ -3,7 +3,7 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.esES = {
-    COMMAND_HELP = "/omw abre y cierra el panel con tu grupo.",
+    COMMAND_HELP = "/omwparty abre y cierra el panel con tu grupo.",
 
     PANEL_YOU = "Tú",
     PANEL_GROUP = "Grupo",
@@ -72,8 +72,8 @@ ns.Locales.esES = {
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 
-    DEBUG_ON = "Registro de depuración encendido. No guarda nombres. /omw debug lo apaga y /omw log lo enseña.",
-    DEBUG_OFF = "Registro de depuración apagado. /omw log clear borra lo que contiene.",
+    DEBUG_ON = "Registro de depuración encendido. No guarda nombres. /omwparty debug lo apaga y /omwparty log lo enseña.",
+    DEBUG_OFF = "Registro de depuración apagado. /omwparty log clear borra lo que contiene.",
     LOG_COUNT = "Entradas en el registro de depuración: %d",
     LOG_CLEARED = "El registro de depuración está vacío.",
 }

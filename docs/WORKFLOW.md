@@ -54,28 +54,28 @@ packager leaves it out, and it speaks only English.
 
 | Command | What it asks |
 | --- | --- |
-| `/omw probe env` | The client, and what it hides from addons where the player is |
-| `/omw probe self` | Where the character is, how fast it goes, its hearthstone |
-| `/omw probe taxi` | The flight masters. With the flight map open, also which ones can be reached |
-| `/omw probe entrances` | The entrances of dungeons that the game shows on its maps |
-| `/omw probe all` | The four above |
-| `/omw probe party` | Everything the game says of each one in the group |
-| `/omw probe comms` | If the addons of a group can talk to each other. Somebody else in it has to type it too, in the same minute |
-| `/omw probe lfg` | What the finder shows right now: the zone, the level and the class of who is listed. Search first, with its button |
-| `/omw probe finder` | If the finder still works, buttons and all, while the addon writes in its rows and under its help. It stays until a `/reload` |
-| `/omw probe whisper` | For ten minutes, what is known of who whispers, and what the `/who` that the player types says of them |
-| `/omw probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
-| `/omw probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
-| `/omw probe status [activity]` | What the addon believes that each one is doing and how long they need, and every change until `status off` |
+| `/omwparty probe env` | The client, and what it hides from addons where the player is |
+| `/omwparty probe self` | Where the character is, how fast it goes, its hearthstone |
+| `/omwparty probe taxi` | The flight masters. With the flight map open, also which ones can be reached |
+| `/omwparty probe entrances` | The entrances of dungeons that the game shows on its maps |
+| `/omwparty probe all` | The four above |
+| `/omwparty probe party` | Everything the game says of each one in the group |
+| `/omwparty probe comms` | If the addons of a group can talk to each other. Somebody else in it has to type it too, in the same minute |
+| `/omwparty probe lfg` | What the finder shows right now: the zone, the level and the class of who is listed. Search first, with its button |
+| `/omwparty probe finder` | If the finder still works, buttons and all, while the addon writes in its rows and under its help. It stays until a `/reload` |
+| `/omwparty probe whisper` | For ten minutes, what is known of who whispers, and what the `/who` that the player types says of them |
+| `/omwparty probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
+| `/omwparty probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
+| `/omwparty probe status [activity]` | What the addon believes that each one is doing and how long they need, and every change until `status off` |
 
-A word after the command is its label, such as `/omw probe env inside`. The line in the chat says how many answers came
-and how many were secret or missing. The whole report is in `OMWDB.dev`, in
+A word after the command is its label, such as `/omwparty probe env inside`. The line in the chat says how many answers
+came and how many were secret or missing. The whole report is in `OMWDB.dev`, in
 `_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 40
 reports are kept, and every mark.
 
 The group goes to the dungeon of its listing, or else to the one that you look for in the finder. With a number,
-`/omw probe status 802` chooses another one, as the list of the panel does. What it says is only in the chat, with the
-names.
+`/omwparty probe status 802` chooses another one, as the list of the panel does. What it says is only in the chat, with
+the names.
 
 ## The travel data
 
@@ -85,7 +85,7 @@ that Git ignores.
 
 What the tables do not say is in `tools/data/manual.json`, with where it comes from: which zone and faction each dock is
 of, the tram and the portals, where one zone joins another, and which zone each dungeon is in. A boat or a zeppelin is
-there only if its route is, and a door marked in the game (`/omw probe mark`) replaces the one of the client.
+there only if its route is, and a door marked in the game (`/omwparty probe mark`) replaces the one of the client.
 
 The dungeons that are new in Forever have no door in the tables. Some have a rough one in `manual.json` (`isRough`): the
 point of the map that several guides agree on. It is good to know how far the dungeon is, and never says that somebody
@@ -102,9 +102,9 @@ result with flights that were timed in the game: add the ones that you time.
 
 | Command | What it does |
 | --- | --- |
-| `/omw debug` | Turns the log on or off. It stays that way after a `/reload` |
-| `/omw log` | Shows the last entries |
-| `/omw log clear` | Forgets them all |
+| `/omwparty debug` | Turns the log on or off. It stays that way after a `/reload` |
+| `/omwparty log` | Shows the last entries |
+| `/omwparty log clear` | Forgets them all |
 
 The last 2,000 entries are in `OMWDB.debug`, in the same file as the reports of the probe, after a `/reload`. Each one
 is a line: the moment, in epoch seconds, what happened, who (`ME`, `P1`, `P2`... or `-` for nobody) and its values. The

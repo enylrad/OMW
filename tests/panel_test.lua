@@ -2,7 +2,7 @@ local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
 local WAITS = "|cff4fc3f7OMW?|r The panel will be here when you are in a group of up to five."
-local OPEN = 7 -- texts on the screen with two in the group
+local OPEN = 6 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with the interface, and with so many others in the group.
 local function Start(others, saved)
@@ -74,10 +74,7 @@ test("in Spanish it speaks Spanish", function()
     game.locale = "esES"
     local interface = Start(1)
     interface.type("")
-    equal(
-        interface.read(),
-        { "OMW?", "Elige la mazmorra", "Sin tiempos hasta que elijas la mazmorra", "Aldric Vey", "...", "Tú", "..." }
-    )
+    equal(interface.read(), { "OMW?", "Grupo", "Aldric Vey", "...", "Tú", "..." })
 end)
 
 test("a command that does not exist tells how to open the panel", function()
@@ -255,13 +252,16 @@ test("when the latest is not known the time is a least, and on a flight there is
     equal({ texts[5], texts[6] }, { "flying", "Mira Sol" })
 end)
 
-test("without a destination there are no times, and the panel says what is missing", function()
+test("without a dungeon it is only the group, with no times and no count", function()
     local interface, ns = StartJourney()
     ns.Destination:Choose(nil)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3] }, { "Choose the dungeon", "No times until you choose the dungeon" })
-    equal({ texts[5], texts[6] }, { "in Westfall", "Mira Sol" })
+    equal({ texts[2], texts[3] }, { "Group", "Aldric Vey" })
+    equal({ texts[4], texts[5] }, { "in Westfall", "Mira Sol" })
+    for _, text in ipairs(texts) do
+        equal(text:find("at the door", 1, true) or text:find(" min$"), nil, text)
+    end
 end)
 
 test("without a known door the times are to the player, who needs none", function()

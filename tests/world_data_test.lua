@@ -1,0 +1,48 @@
+local suite = ...
+local test, equal = suite.test, suite.equal
+
+-- Flights of the Alliance timed in the game, in seconds: { from, to, seconds }, with the numbers of the flight masters.
+local TIMED_FLIGHTS = {
+    { 5, 2, 112 },
+    { 2, 5, 113 },
+    { 32, 39, 157 },
+    { 2, 6, 259.2 },
+    { 2, 19, 244.4 },
+    { 6, 2, 210.3 },
+    { 79, 39, 103 },
+    { 27, 26, 85 },
+    { 26, 32, 675 },
+    { 6, 7, 128 },
+    { 32, 37, 334 },
+    { 2, 12, 116 },
+    { 26, 37, 291 },
+    { 2, 7, 342.5 },
+    { 7, 19, 490 },
+    { 2, 14, 443.2 },
+    { 2, 3276, 244.6 },
+    { 6, 3276, 282.4 },
+}
+local TOLERANCE = 0.015 -- of the time
+
+test("the flights last what they do in the game", function()
+    local data = suite.load().WorldData
+    for _, flight in ipairs(TIMED_FLIGHTS) do
+        local from, to, timed = unpack(flight)
+        local seconds
+        for _, link in ipairs(data.links) do
+            if data.places[link.from].taxiNode == from and data.places[link.to].taxiNode == to then
+                seconds = link.seconds
+            end
+        end
+        local label = from .. " > " .. to .. ": " .. tostring(seconds)
+        equal(seconds ~= nil and math.abs(seconds - timed) <= timed * TOLERANCE, true, label)
+    end
+end)
+
+test("the world of the game is there from the start", function()
+    local world = suite.login().World
+    local lakeshire = { north = -9429, west = -2231, land = 1433 }
+    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", knowsFlights = true }
+    local seconds = world:GetSeconds(world:FindRoutes({ lakeshire }, traveler), 1453, -8833, 479)
+    equal(seconds, 113, "from the flight master of Stormwind")
+end)

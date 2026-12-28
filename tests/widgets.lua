@@ -132,6 +132,10 @@ end
 
 methods.IsVisible = IsVisible
 
+function methods.IsShown(self)
+    return self.isShown
+end
+
 --- Hiding something hides what is inside, and the game tells it to all of them.
 function methods.SetShown(self, isShown)
     assert(type(isShown) == "boolean", "SetShown takes true or false")
@@ -397,7 +401,10 @@ end
 
 --- Shows a listing in a row of the finder, and gives the row. The game uses the same one again for another listing.
 function interface.showListing(result, row)
-    row = row or NewWidget("Button", _G.UIParent)
+    if not row then
+        row = NewWidget("Button", _G.UIParent)
+        row.PartyIcon = NewWidget("Texture", row) -- the crown of a group
+    end
     row.resultID = result
     _G.LFGBrowseSearchEntry_Update(row)
     return row

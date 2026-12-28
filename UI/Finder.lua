@@ -18,10 +18,11 @@ local Finder = ns:NewModule("Finder")
 local TITLE = "OMW?"
 
 -- Where the texts go in a row, in from its corners: in line with the name and with the last text of the game. Measured
--- on a screenshot. A row is wider than what is drawn of it.
+-- on screenshots. A row is bigger than what is drawn of it.
 local RIGHT_MARGIN = 15
-local TIME_TOP = 6
-local ZONE_BOTTOM = 10
+local TIME_TOP = 13.5
+local TIME_TOP_OF_GROUP = 9.5 -- higher, because the icons of a full group reach under the time
+local ZONE_BOTTOM = 11.5
 
 local HELP_GAP = 4 -- under the help of the game
 
@@ -57,7 +58,6 @@ end
 
 local function CreateLabels(row)
     local time = row:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    time:SetPoint("TOPRIGHT", -RIGHT_MARGIN, -TIME_TOP)
     local zone = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     zone:SetPoint("BOTTOMRIGHT", -RIGHT_MARGIN, ZONE_BOTTOM)
     zone:SetTextColor(unpack(Theme.PLACE))
@@ -75,6 +75,7 @@ local function FillRow(row)
     elseif place and place.range then
         text, color = DescribeRange(place.range, true)
     end
+    time:SetPoint("TOPRIGHT", -RIGHT_MARGIN, -(row.PartyIcon:IsShown() and TIME_TOP_OF_GROUP or TIME_TOP))
     time:SetText(text)
     time:SetTextColor(unpack(color))
     zone:SetText(place and place.area or "")

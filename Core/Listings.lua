@@ -7,8 +7,9 @@
     names, so the name says the map, and Estimate the range from there. It can be
     the name of a dungeon too: then they are in it, and nobody knows for how long.
 
-    The range goes to the dungeon of the player, or else to the one of the
-    listing. It is the zone of when the finder answered: they may have moved.
+    The range goes to the dungeon of the listing, which is the one that its row
+    says. When there are several, to the one of the player if it is one of them.
+    It is the zone of when the finder answered: they may have moved.
 
     The names of who is in a listing are not read, and nothing of it is kept.
 ------------------------------------------------------------------------------]]
@@ -71,9 +72,19 @@ local function GetOnlyActivity(activities)
     return only
 end
 
+--- The dungeon of the player when a listing is for it, or nil.
+local function GetSharedActivity(activities)
+    local wanted = ns.Destination:GetActivity()
+    for _, activity in ipairs(activities) do
+        if activity == wanted then
+            return activity
+        end
+    end
+end
+
 --- Where the range of a listing goes to, or nil if it is not known.
 local function GetGoal(activities)
-    local activity = ns.Destination:GetActivity() or GetOnlyActivity(activities)
+    local activity = GetSharedActivity(activities) or GetOnlyActivity(activities)
     if not activity then
         return nil
     end

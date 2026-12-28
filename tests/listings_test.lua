@@ -92,13 +92,19 @@ test("who is in a dungeon is told apart, by the name of the finder or the one of
     equal(Start("The Buried City").Listings:GetPlace(LISTING), { area = "The Buried City", isInside = true })
 end)
 
-test("the range goes to the dungeon of the player before the one of the listing", function()
+test("the range goes to the dungeon of the listing, also when the player goes to another one", function()
     local ns = Start("Low Hills")
+    ns.Destination:Choose(KEEP)
     equal(GetRange(ns), AT_MINE_FROM_HILLS)
+end)
+
+test("of a listing for several dungeons, it goes to the one of the player", function()
+    local ns = Start("Low Hills", { MINE, KEEP })
+    equal(GetRange(ns), nil)
     ns.Destination:Choose(KEEP)
     equal(GetRange(ns), { soonest = 0, latest = 5, nearness = "SAME_ZONE" })
-    ns.Destination:Choose(nil)
-    equal(GetRange(ns), AT_MINE_FROM_HILLS)
+    ns.Destination:Choose(CRYPT)
+    equal(GetRange(ns), nil, "it is not for that one")
 end)
 
 test("a listing for several dungeons has a range only if they are parts of the same one", function()

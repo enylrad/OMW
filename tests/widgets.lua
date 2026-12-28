@@ -126,6 +126,10 @@ function methods.SetPoint(self, ...)
     self.place = { ... }
 end
 
+function methods.ClearAllPoints(self)
+    self.place = nil
+end
+
 function methods.GetPoint(self)
     return unpack(self.place, 1, 5)
 end

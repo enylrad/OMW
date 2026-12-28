@@ -12,7 +12,8 @@
     It also remembers where the player left it.
 
     While the finder is open the panel is there too, if there is anybody to show.
-    Without anybody it is only there if the player asks for it with the tab.
+    Without anybody it is only there if the player asks for it with the tab. What
+    appears with the finder open does it under that tab.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -28,6 +29,7 @@ local SIDE_MARGIN = 14
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local EMPTY_HEIGHT = 36 -- two lines
+local TAB_MARGIN = 4 -- between the tab in the finder and the panel
 local FOOTER_HEIGHT = 36
 
 local ARRIVED_SECONDS = 30 -- with everybody at the door, before it closes: enough to read it
@@ -60,6 +62,20 @@ local function CreateCloseButton(frame)
     end)
 end
 
+local tab -- the one in the finder, while the finder is open
+local isUnderTab = false
+
+--- Puts the window under the tab in the finder, or where the player left it.
+local function Place(frame, saved)
+    isUnderTab = tab ~= nil
+    frame:ClearAllPoints()
+    if tab then
+        frame:SetPoint("TOPLEFT", tab, "BOTTOMLEFT", 0, -TAB_MARGIN)
+    else
+        frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    end
+end
+
 --- Lets the player drag the window from anywhere, and remembers where it ends.
 local function MakeMovable(frame, saved)
     frame:SetMovable(true)
@@ -73,8 +89,8 @@ local function MakeMovable(frame, saved)
         frame:StopMovingOrSizing()
         local point, _, relativePoint, x, y = frame:GetPoint(1)
         saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
+        isUnderTab = false
     end)
-    frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
 end
 
 local function CreateWindow(saved)
@@ -300,6 +316,9 @@ function Panel:Refresh()
         Fill(self.frame)
     end
     if isShown ~= wasShown then
+        if isShown then
+            Place(self.frame, self.saved)
+        end
         self.frame:SetShown(isShown)
         ns:SendMessage(ns.MESSAGES.PANEL_CHANGED, isShown)
     end
@@ -322,9 +341,13 @@ function Panel:Toggle()
 end
 
 --- Shows the panel while the finder is open, if there is anybody to show. After it, all is as it was before.
-function Panel:SetFinderOpen(isOpen)
-    isWithFinder, isEmptyWanted = isOpen, false
+--- @param finderTab table|nil the tab of the panel in the finder, or nil when it closes
+function Panel:SetFinderOpen(finderTab)
+    tab, isWithFinder, isEmptyWanted = finderTab, finderTab ~= nil, false
     self:Refresh()
+    if not tab and isUnderTab and self:IsShown() then
+        Place(self.frame, self.saved)
+    end
 end
 
 --- Opens it if there is somebody and somewhere to go, and the player is not there already.

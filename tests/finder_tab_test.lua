@@ -81,6 +81,53 @@ for _, close in ipairs({ "click", "clickTab", "type" }) do
     end)
 end
 
+--- Where the panel is: under the tab, or so many units from a point of the screen.
+local function GetPlace(interface)
+    local place = interface.getPlace()
+    return place[2] == interface.finderTab and "TAB" or { place[1], place[4], place[5] }
+end
+
+local CENTER = { "CENTER", 0, 0 }
+
+test("with the finder the panel appears under the tab, and without it in its own place", function()
+    local interface = Start(1)
+    interface.openFinder()
+    equal(GetPlace(interface), "TAB")
+    _G.LFGParentFrame:Hide()
+    interface.type("")
+    equal(GetPlace(interface), CENTER)
+end)
+
+test("opened with the tab it is under it, and goes to its own place when the finder closes", function()
+    local interface = Start(1)
+    interface.openFinder()
+    interface.clickTab()
+    interface.clickTab()
+    equal(GetPlace(interface), "TAB")
+    _G.LFGParentFrame:Hide()
+    equal(GetPlace(interface), CENTER)
+end)
+
+test("a panel that was on the screen does not move with the finder", function()
+    local interface = Start(1)
+    interface.type("")
+    interface.openFinder()
+    equal(GetPlace(interface), CENTER)
+end)
+
+test("where the player drags it from the tab is its place from then on", function()
+    local interface = Start(1)
+    interface.openFinder()
+    interface.clickTab()
+    interface.clickTab()
+    interface.drag("TOPLEFT", _G.UIParent, "TOPLEFT", 40, -60)
+    _G.LFGParentFrame:Hide()
+    equal(GetPlace(interface), { "TOPLEFT", 40, -60 })
+    interface.type("")
+    _G.LFGParentFrame:Show()
+    equal(GetPlace(interface), "TAB", "it appears again")
+end)
+
 test("only the left button of the mouse answers", function()
     local interface = Start(1)
     interface.openFinder()

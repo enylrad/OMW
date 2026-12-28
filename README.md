@@ -65,7 +65,7 @@ tests/    the tests of the addon, and the made-up game and interface they run ag
 UI/       the panel of the group and the list of dungeons, with the art of the game
 tools/    linking into the game, setup, the generator of Data/ and the checks of npm run check
 tooling/  the guards behind the git hooks
-docs/     how a change is made (WORKFLOW.md)
+docs/     how a change is made (WORKFLOW.md), and the description of the addon on CurseForge (CURSEFORGE.md)
 ```
 
 ## License

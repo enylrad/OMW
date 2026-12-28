@@ -1,0 +1,139 @@
+# 🏃 OMW?
+
+### Everybody says "omw". OMW? tells you who really is.
+
+In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says they are on the way, and you wait at the door without knowing who is flying, who is fishing and who has not left the inn. OMW? shows you **what each one is doing and how long they need**.
+
+🎮 **Only for World of Warcraft: Forever** · 🌍 **English and Spanish** · _En español, más abajo_ ⬇️
+
+***
+
+## 🚀 Get started
+
+1.  Install it. There is nothing to set up.
+2.  Form a group for a dungeon in the finder. The panel opens by itself.
+3.  Go to the door. It closes when you go in, or when everybody has arrived.
+
+🤝 **Nobody else needs it.** It works even if you are the only one in the group with the addon.
+
+***
+
+## ✨ What you get
+
+### 👀 What each one is doing
+
+*   🟢 **On the way**, or **not coming this way**, and for how long.
+*   🦅 **Flying**, and to where when it can be known. On a boat or a zeppelin too.
+*   ⚓ **Waiting** at the dock, the zeppelin tower or the flight master.
+*   🟠 **Stopped**, with the minutes and the zone.
+*   🚪 **At the door**, dead, offline or inside.
+
+### ⏱️ How long they need
+
+*   Always **a range**, such as _5-10 min_. It counts the flights, the boats, the zeppelins and the tram of the game.
+*   When nobody can tell the most, it says so: _20+ min_.
+*   Point at a line to see the zone, the time and **what is not known**.
+
+### 🗺️ The right dungeon
+
+*   It follows the one of your listing, or the one you look for in the finder.
+*   Going somewhere else? **Click on its name** and choose any other.
+
+***
+
+## 🤓 Honest by design
+
+*   ❓ **It never makes up a time.** The hearthstone, the mount and the flights of others cannot be known, so they are part of the range.
+*   🚫 **It never invites, whispers or searches on its own.**
+*   🔐 **It saves nobody's name.**
+
+## ⌨️ Commands
+
+| Command | What it does |
+| --- | --- |
+| <code>/omw</code> | 🏃 Open or close the panel |
+| <code>/omw debug</code> | 🐞 Turn on or off a log that helps to find a fault. It has no names |
+| <code>/omw log</code> | 📜 Show the end of that log |
+
+## ⚠️ Good to know
+
+*   The game does not tell who is inside a dungeon. The addon works it out from where they were last seen, and says _not confirmed_.
+*   The game does not tell where the door of most of the new dungeons is. The addon **learns it when you walk in**. Until then, the times are to you.
+*   It is for groups of up to five. In a raid, the panel is not there.
+
+## 🐞 Found a bug? Have an idea?
+
+Tell us in the comments or on [GitHub](https://github.com/enylrad/OMW/issues/new/choose). The text of the error helps a lot (turn errors on with `/console scriptErrors 1`). Please hide the names of other players in your screenshots.
+
+💚 OMW? is free and open source. See you at the door!
+
+***
+
+# 🏃 OMW? en español
+
+### Todos dicen "voy". OMW? te dice quién va de verdad.
+
+En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dicen que van de camino y tú esperas en la puerta sin saber quién vuela, quién pesca y quién no ha salido de la posada. OMW? te enseña **qué hace cada uno y cuánto le falta**.
+
+🎮 **Solo para World of Warcraft: Forever**
+
+***
+
+## 🚀 Para empezar
+
+1.  Instálalo. No hay que configurar nada.
+2.  Forma un grupo para una mazmorra en el buscador. El panel se abre solo.
+3.  Ve a la puerta. Se cierra cuando entras o cuando han llegado todos.
+
+🤝 **Nadie más lo necesita.** Funciona aunque seas la única persona del grupo que lo tiene.
+
+***
+
+## ✨ Qué trae
+
+### 👀 Qué hace cada uno
+
+*   🟢 **De camino**, o **no viene hacia aquí**, y desde hace cuánto.
+*   🦅 **Volando**, y hacia dónde cuando se puede saber. También en barco o en zepelín.
+*   ⚓ **Esperando** en el muelle, en la torre del zepelín o en el maestro de vuelo.
+*   🟠 **Parado**, con los minutos y la zona.
+*   🚪 **En la puerta**, muerto, desconectado o dentro.
+
+### ⏱️ Cuánto le falta
+
+*   Siempre **un rango**, como _5-10 min_. Cuenta con los vuelos, los barcos, los zepelines y el tranvía del juego.
+*   Cuando no se puede saber el máximo, lo dice: _20+ min_.
+*   Pasa el ratón por una línea para ver la zona, el tiempo y **lo que no se sabe**.
+
+### 🗺️ La mazmorra correcta
+
+*   Sigue la de tu anuncio, o la que buscas en el buscador.
+*   ¿Vais a otra? **Haz clic en su nombre** y elige la que quieras.
+
+***
+
+## 🤓 Sincero ante todo
+
+*   ❓ **Nunca se inventa un tiempo.** La piedra de hogar, la montura y los vuelos de los demás no se pueden saber, así que van dentro del rango.
+*   🚫 **Nunca invita, susurra ni busca por su cuenta.**
+*   🔐 **No guarda el nombre de nadie.**
+
+## ⌨️ Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| <code>/omw</code> | 🏃 Abre o cierra el panel |
+| <code>/omw debug</code> | 🐞 Enciende o apaga un registro que ayuda a encontrar fallos. No lleva nombres |
+| <code>/omw log</code> | 📜 Enseña el final de ese registro |
+
+## ⚠️ Conviene saber
+
+*   El juego no dice quién está dentro de una mazmorra. El addon lo deduce de dónde se le vio por última vez, y pone _sin confirmar_.
+*   El juego no dice dónde está la puerta de la mayoría de las mazmorras nuevas. El addon **la aprende cuando entras andando**. Hasta entonces, los tiempos son hasta ti.
+*   Es para grupos de hasta cinco. En una banda, el panel no sale.
+
+## 🐞 ¿Has visto un fallo? ¿Tienes una idea?
+
+Cuéntanoslo en los comentarios o en [GitHub](https://github.com/enylrad/OMW/issues/new/choose). El texto del error ayuda mucho (actívalos con `/console scriptErrors 1`). Tapa los nombres de otros jugadores en tus capturas, por favor.
+
+💚 OMW? es gratis y de código abierto. ¡Nos vemos en la puerta!

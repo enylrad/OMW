@@ -139,6 +139,7 @@ chore(release): 0.1.0
 | `CHANGELOG.md` | In the pull request of each release |
 | `CONTRIBUTING.md` | How to take part changes |
 | `docs/WORKFLOW.md` | Something in the process failed |
+| `docs/CURSEFORGE.md` | What a player can do changes. It is the description of the addon on CurseForge, in both languages |
 
 `.claude/rules/general/` names nothing of this repository, so it can be copied as it is to any other of the owner. A new
 rule goes there only if it would be true with another language and another product.

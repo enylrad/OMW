@@ -119,6 +119,18 @@ local function StartJourney()
     return interface, ns
 end
 
+test("of a flight of the player it says where to, and of the others only that they fly", function()
+    local interface = StartJourney()
+    game.flights = { { nodeID = 26, name = "Auberdine, Darkshore", slotIndex = 1, state = 1 } }
+    game.fire("TAXIMAP_OPENED", 1)
+    _G.TakeTaxiNode(1)
+    game.taxi.player, game.taxi.party1 = true, true
+    game.pass(2)
+    local texts = interface.read()
+    equal({ texts[4], texts[5] }, { "Aldric Vey", "flying" })
+    equal({ texts[#texts - 1], texts[#texts] }, { "You", "flying to Auberdine" })
+end)
+
 test("the panel says what each one is doing, the player the last, and how many are at the door", function()
     local interface = StartJourney()
     equal(interface.read(), {

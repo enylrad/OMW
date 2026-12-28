@@ -24,6 +24,7 @@ local game = {
     offline = {}, -- true for each unit that is
     dead = {},
     taxi = {},
+    flights = nil, -- the flight masters of the flight map that is open: { nodeID, name, slotIndex, state }
     -- Of the group finder: { fullName, categoryID, groupFinderActivityGroupID, mapID, and the suggested levels }.
     activities = {},
     activityGroups = {}, -- the groups that the finder puts them in
@@ -227,6 +228,29 @@ _G.C_Map = {
         return game.zoneNames[map] and { mapID = map, name = game.zoneNames[map] }
     end,
 }
+
+function _G.GetTaxiMapID()
+    return game.flights and 1463 or nil
+end
+
+_G.C_TaxiMap = {
+    GetAllTaxiNodes = function(map)
+        assert(map == 1463, "it is not the map that is open")
+        return game.flights
+    end,
+}
+
+--- They do nothing here. What the addon hooks to them runs when a test calls them.
+function _G.TakeTaxiNode() end
+function _G.TaxiRequestEarlyLanding() end
+
+function _G.hooksecurefunc(name, hook)
+    local original = assert(_G[name], name)
+    _G[name] = function(...)
+        original(...)
+        hook(...)
+    end
+end
 
 _G.C_LFGList = {
     GetActivityInfoTable = function(activity)

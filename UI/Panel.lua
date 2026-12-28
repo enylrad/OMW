@@ -130,12 +130,20 @@ end
 -- The states of who is somewhere outside, on the ground: the zone tells where.
 local STATES_WITH_ZONE = { STOPPED = true, MOVING = true, AT_DOCK = true, AT_ZEPPELIN = true, AT_FLIGHT_MASTER = true }
 
+--- Where somebody flies to, or only that they fly. Of "Auberdine, Darkshore", the first part is enough.
+local function DescribeFlight(member)
+    local _, _, name = ns.Flight:Get(member)
+    return name and L["STATE_FLYING_TO"]:format(name:match("^[^,]+") or name) or L["STATE_FLYING"]
+end
+
 --- What somebody is doing, and its color. The zone goes along where it says more than the state.
 local function DescribeState(member)
     local state = ns.Status:Get(member)
     local color = state and Theme.STATES[state] or Theme.WHITE
     local text = state and L["STATE_" .. state] or L["STATE_WAITING"]
-    if state and not STATES_WITH_ZONE[state] then
+    if state == "FLYING" then
+        return DescribeFlight(member), color
+    elseif state and not STATES_WITH_ZONE[state] then
         return text, color
     end
     local minutes = ns.Status:GetStoppedMinutes(member) or 0

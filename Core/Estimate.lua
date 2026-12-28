@@ -40,6 +40,7 @@ local LATEST_DETOUR = 1.6
 
 local SOONEST_FLIGHT = 1 / 1.2 -- with the perk of Forever that makes the flights 20 % faster
 local LATEST_FLIGHT = 1
+local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and nobody knows how long it takes
 
 local TELEPORT_SECONDS = 10
 
@@ -64,7 +65,8 @@ local NEAR_MINUTES = 10
 -- A range has to be seen this many times in a row before it takes the place of the one that is told.
 local SAMPLES_TO_CHANGE = 3
 
---- While somebody is carried, they are not where their place says, and nobody knows yet where they will get off.
+--- While somebody is carried, they are not where their place says, and only of a flight of the player it is known where
+--- they will get off.
 local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 local memories = {} -- { [member] = memory }, see NewMemory
@@ -248,6 +250,27 @@ function Estimate:FromZone(traveler, zone)
     end
 end
 
+--- The same for who flies and is known to go to a flight master.
+--- @param traveler table see Estimate:FromPoint
+--- @param to number the flight master, as the game numbers it
+--- @param from number|nil the one where they took off
+--- @param elapsed number seconds since then
+--- @return number|nil soonest, number|nil latest
+function Estimate:FromFlight(traveler, to, from, elapsed)
+    local land, north, west = ns.World:GetFlightMaster(to)
+    if not land then
+        return nil
+    end
+    local soonest, latest = self:FromPoint(traveler, land, north, west)
+    local flight = ns.World:GetFlightSeconds(from, to)
+    if not soonest or not flight then
+        return soonest, nil
+    end
+    local left = flight * LATEST_FLIGHT + LATE_LANDING_SECONDS - elapsed
+    soonest = soonest + math.max(0, flight * SOONEST_FLIGHT - elapsed)
+    return soonest, latest and left >= 0 and latest + left or nil
+end
+
 --- How far a zone is from the doors, in a word: "SAME_ZONE", "NEAR", "FAR" or "OTHER_CONTINENT". Nil if nobody knows.
 --- @param zone number
 --- @param latest number|nil seconds from there, see Estimate:FromZone
@@ -290,8 +313,12 @@ local function UpdateTraveler(traveler, unit)
     traveler.faction = ns.Client:GetFaction(unit) or traveler.faction or ns.Client:GetFaction("player")
 end
 
---- The range of a member in seconds, from where the game says that they are.
+--- The range of a member in seconds, from where the game says that they are, or from where they will land.
 local function Calculate(member, traveler)
+    local to, from, _, startedAt = ns.Flight:Get(member)
+    if to and traveler.faction then
+        return Estimate:FromFlight(traveler, to, from, GetTime() - startedAt)
+    end
     local zone = ns.Client:GetZone(member.unit)
     if not zone or not traveler.faction or IS_CARRIED[ns.Status:Get(member)] then
         return nil

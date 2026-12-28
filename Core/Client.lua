@@ -60,3 +60,32 @@ function Client:GetName(unit)
     end
     return name, surname
 end
+
+--- True or false as the game says it, or nil if it is secret.
+local function SafeBoolean(value)
+    if ns.IsSecret(value) then
+        return nil
+    end
+    return value == true
+end
+
+--- Returns whether a unit is online. Nil if the game does not tell.
+--- @param unit string
+--- @return boolean|nil
+function Client:IsConnected(unit)
+    return SafeBoolean(UnitIsConnected(unit))
+end
+
+--- Returns whether a unit is dead or a ghost. Nil if the game does not tell.
+--- @param unit string
+--- @return boolean|nil
+function Client:IsDead(unit)
+    return SafeBoolean(UnitIsDeadOrGhost(unit))
+end
+
+--- Returns whether a unit is on a flight path. Nil if the game does not tell, and false for anybody who is far.
+--- @param unit string
+--- @return boolean|nil
+function Client:IsOnTaxi(unit)
+    return SafeBoolean(UnitOnTaxi(unit))
+end

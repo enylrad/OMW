@@ -51,9 +51,9 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 | Command | What it does |
 | --- | --- |
-| <code>/omw</code> | 🏃 Open or close the panel |
-| <code>/omw debug</code> | 🐞 Turn on or off a log that helps to find a fault. It has no names |
-| <code>/omw log</code> | 📜 Show the end of that log |
+| <code>/omwparty</code> | 🏃 Open or close the panel |
+| <code>/omwparty debug</code> | 🐞 Turn on or off a log that helps to find a fault. It has no names |
+| <code>/omwparty log</code> | 📜 Show the end of that log |
 
 ## ⚠️ Good to know
 
@@ -122,9 +122,9 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 
 | Comando | Qué hace |
 | --- | --- |
-| <code>/omw</code> | 🏃 Abre o cierra el panel |
-| <code>/omw debug</code> | 🐞 Enciende o apaga un registro que ayuda a encontrar fallos. No lleva nombres |
-| <code>/omw log</code> | 📜 Enseña el final de ese registro |
+| <code>/omwparty</code> | 🏃 Abre o cierra el panel |
+| <code>/omwparty debug</code> | 🐞 Enciende o apaga un registro que ayuda a encontrar fallos. No lleva nombres |
+| <code>/omwparty log</code> | 📜 Enseña el final de ese registro |
 
 ## ⚠️ Conviene saber
 

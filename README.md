@@ -38,8 +38,8 @@ the tools, and the tests of the addon, in Lua 5.1 and against a made-up game (`n
 `.githooks` run the formatter and the linter on each commit, and every check on each push.
 
 To load the working copy in the game, link it into its AddOns folder, and `/reload` after each change. A new file
-needs the game started again. `/omw` shows the panel of the group, where a click on the dungeon chooses another one, and
-`/console scriptErrors 1` shows the errors:
+needs the game started again. `/omwparty` shows the panel of the group, where a click on the dungeon chooses another
+one, and `/console scriptErrors 1` shows the errors:
 
 ```powershell
 ./tools/link-wow.ps1                                   # the default WoW folder
@@ -47,8 +47,8 @@ needs the game started again. `/omw` shows the panel of the group, where a click
 ./tools/link-wow.ps1 -Remove                           # remove the link
 ```
 
-`/omw debug` turns on a log of what the addon sees and decides, off by default and without names, and `/omw log` shows
-the end of it. `/omw probe` asks the game what no document says for sure: see
+`/omwparty debug` turns on a log of what the addon sees and decides, off by default and without names, and
+`/omwparty log` shows the end of it. `/omwparty probe` asks the game what no document says for sure: see
 [WORKFLOW.md](docs/WORKFLOW.md#asking-the-game).
 
 ### Structure

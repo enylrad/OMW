@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     OMW? - Probe (developer tool, never packaged)
-    /omw probe
+    /omwparty probe
 
     Asks the game what it answers, because no document says it for sure. Each
     command prints a line in the chat and saves its report in OMWDB.dev, which

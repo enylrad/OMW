@@ -88,7 +88,7 @@ end)
 test("a command that does not exist tells how to open the panel", function()
     local interface = Start(1)
     interface.type("something")
-    equal(game.chat, { "|cff4fc3f7OMW?|r /omw opens and closes the panel with your group." })
+    equal(game.chat, { "|cff4fc3f7OMW?|r /omwparty opens and closes the panel with your group." })
     equal(interface.read(), {})
 end)
 

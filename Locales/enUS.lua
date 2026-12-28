@@ -3,7 +3,7 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.enUS = {
-    COMMAND_HELP = "/omw opens and closes the panel with your group.",
+    COMMAND_HELP = "/omwparty opens and closes the panel with your group.",
 
     PANEL_YOU = "You",
     PANEL_GROUP = "Group",
@@ -62,8 +62,8 @@ ns.Locales.enUS = {
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 
-    DEBUG_ON = "The debug log is on. It keeps no names. /omw debug turns it off, and /omw log shows it.",
-    DEBUG_OFF = "The debug log is off. /omw log clear forgets what it holds.",
+    DEBUG_ON = "The debug log is on. It keeps no names. /omwparty debug turns it off, and /omwparty log shows it.",
+    DEBUG_OFF = "The debug log is off. /omwparty log clear forgets what it holds.",
     LOG_COUNT = "Entries in the debug log: %d",
     LOG_CLEARED = "The debug log is empty.",
 }

@@ -7,7 +7,7 @@ All notable changes to OMW? are documented here. The format follows
 ## [0.1.0] - 2026-12-28
 
 - A panel with your group opens by itself when there is a dungeon to go to. It closes when you go in, or when everybody
-  has arrived. `/omw` opens and closes it at any time.
+  has arrived. `/omwparty` opens and closes it at any time.
 - For each player: on the way, not coming this way, flying, on a boat or a zeppelin, waiting for one, at the flight
   master, stopped, at the door, inside, dead or offline.
 - How long each one needs, always as a range. It counts the flights, the boats, the zeppelins and the tram.
@@ -20,7 +20,7 @@ All notable changes to OMW? are documented here. The format follows
 ## [0.1.0] - 2026-12-28 (Español)
 
 - Un panel con tu grupo se abre solo cuando hay una mazmorra a la que ir. Se cierra cuando entras, o cuando han llegado
-  todos. `/omw` lo abre y lo cierra cuando quieras.
+  todos. `/omwparty` lo abre y lo cierra cuando quieras.
 - De cada jugador: de camino, no viene hacia aquí, volando, en un barco o un zepelín, esperándolo, en el maestro de
   vuelo, parado, en la puerta, dentro, muerto o desconectado.
 - Cuánto le falta a cada uno, siempre como un rango. Cuenta los vuelos, los barcos, los zepelines y el tranvía.

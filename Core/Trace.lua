@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Trace
     The debug log: what the addon saw and decided, to find out later why it said
-    what it said. It is off until the player turns it on with /omw debug.
+    what it said. It is off until the player turns it on with /omwparty debug.
 
     An entry is a line in OMWDB.debug, which the game writes to the disk on
     /reload and on logout: "<epoch seconds> <what> <who> <values...>".

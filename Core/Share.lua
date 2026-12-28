@@ -19,7 +19,9 @@
     The 1 is the version. Another one is not understood, so it is ignored.
 
     Not everybody can send them: the trial accounts cannot, and the game does not
-    tell it. Whoever says nothing counts as somebody without the addon. The game
+    tell it. Whoever says nothing counts as somebody without the addon. They still
+    hear, but after a /reload they cannot ask again, so while there is somebody
+    like that in the group the gear is told again now and then. The game
     gives back to the player what reaches the group, so it is known if theirs does.
 ------------------------------------------------------------------------------]]
 
@@ -43,6 +45,7 @@ local KNOWN_VERSION = "^1 "
 local UNKNOWN = 0
 local MAX_LENGTH = 40 -- of a message, and more than any of them needs
 local LONGEST_FLIGHT = 3600 -- seconds, and far more than any takes
+local REPEAT_SECONDS = 60 -- seldom: it is only for who cannot ask, and most of them do not have the addon
 local SEND_SECONDS = 2 -- between what there is to say and saying it, so that many reasons are one message
 
 local flights = {} -- { [member] = { to, from, startedAt } }, what the others said
@@ -304,6 +307,21 @@ ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function(_, name)
     end
 end)
 
+--- Tells the gear again if there is somebody who never said anything. A flight that is not over goes along.
+local function RepeatForSilent()
+    for _, member in ipairs(ns.Roster.members) do
+        if not member.isPlayer and not Share:HasAddon(member) then
+            hasGearNews = true
+            SendSoon()
+            return
+        end
+    end
+end
+
 function Share:OnInitialize()
     C_ChatInfo.RegisterAddonMessagePrefix(PREFIX)
+end
+
+function Share:OnLogin()
+    C_Timer.NewTicker(REPEAT_SECONDS, RepeatForSilent)
 end

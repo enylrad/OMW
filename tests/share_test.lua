@@ -288,3 +288,17 @@ test("nothing of what the others say is saved", function()
     end
     Look(_G.OMWDB)
 end)
+
+test("the gear is told again while somebody says nothing, who may have forgotten it and cannot ask", function()
+    game.gear[1] = { 30, 40 }
+    Start(2)
+    game.pass(10)
+    equal(Read(), { { "OMWParty", HELLO, "PARTY" }, { "OMWParty", "1 GEAR 75 0", "PARTY" } })
+    Hear("1 GEAR 80 0")
+    game.pass(120)
+    local again = { "OMWParty", "1 GEAR 75 0", "PARTY" }
+    equal(Read(), { again, again }, "once a minute, for the other one")
+    Hear("1 GEAR 80 0", "Mira Sol")
+    game.pass(120)
+    equal(Read(), {}, "both can ask")
+end)

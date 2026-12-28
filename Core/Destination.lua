@@ -50,7 +50,8 @@ end
 
 --- Tells the other modules where the group goes.
 local function Apply(activity, name)
-    local doors = activity and ns.World:GetDoors(activity)
+    local info = activity and C_LFGList.GetActivityInfoTable(activity)
+    local doors = info and ns.Entrances:GetDoors(activity, info.mapID)
     Destination.name, Destination.isToPlayer = name, activity ~= nil and not doors
     ns.Status:SetDoors(doors or {})
     ns.Estimate:SetDoors(doors or {})
@@ -81,6 +82,11 @@ function Destination:Choose(activity)
         Apply(activity, name)
     end
     return name
+end
+
+--- Looks again at the doors of the dungeon, when there is another one.
+function Destination:Refresh()
+    Apply(saved.activity or nil, self.name)
 end
 
 --- Reads the listing of the group. Without one, everything stays as it was.

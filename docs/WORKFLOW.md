@@ -76,6 +76,10 @@ What the tables do not say is in `tools/data/manual.json`, with where it comes f
 of, the tram and the portals, where one zone joins another, and which zone each dungeon is in. A boat or a zeppelin is
 there only if its route is, and a door marked in the game (`/omw probe mark`) replaces the one of the client.
 
+The dungeons that are new in Forever have no door in the tables. The addon learns the door of a dungeon when the player
+walks into it, and saves it in `OMWDB.entrances`, by the map of the dungeon. No command is needed: the game writes the
+file when the character logs out. From there, a door can be brought to `manual.json` for everybody.
+
 When the game changes its flights, change the build there and run it again. `tests/world_data_test.lua` compares the
 result with flights that were timed in the game: add the ones that you time.
 

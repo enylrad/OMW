@@ -25,6 +25,7 @@ local game = {
     dead = {},
     taxi = {},
     activities = {}, -- of the group finder: { fullName, categoryID, mapID }
+    dungeon = nil, -- the map of the one where the player is, or nil
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     party = 0, -- how many others are in the group
     isRaid = false,
@@ -165,6 +166,11 @@ end
 
 function _G.GetNumGroupMembers()
     return game.party > 0 and game.party + 1 or 0
+end
+
+--- Only what the addon reads of it: the kind of place, and its map.
+function _G.GetInstanceInfo()
+    return "", game.dungeon and "party" or "none", 0, "", 0, 0, false, game.dungeon or 0
 end
 
 _G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded yet

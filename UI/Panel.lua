@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
-    The window with the group: a line for each one, with what they are doing, and
-    how many are at the door. /omw opens and closes it, and while it is open it
+    The window with the group: a line for each one, with what they are doing and
+    how long they need, and how many are at the door. /omw opens and closes it, and while it is open it
     is on the screen only when there is a group. It remembers both that and where
     the player left it.
 ------------------------------------------------------------------------------]]
@@ -11,7 +11,7 @@ local L, Theme = ns.L, ns.Theme
 
 local Panel = ns:NewModule("Panel")
 
-local WIDTH = 424 -- the longest state with the longest name of a capital fits
+local WIDTH = 494 -- the longest state with the longest name of a capital fits
 local PLAQUE_WIDTH = 250
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
@@ -19,6 +19,7 @@ local SIDE_MARGIN = 14
 local ROW_HEIGHT = 20
 local ROW_MARGIN = 8 -- inside a row, before and after its texts
 local NAME_WIDTH = 120
+local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local FOOTER_HEIGHT = 36
 local DIVIDER_HEIGHT = 7
@@ -61,8 +62,12 @@ local function CreateRow(frame, hasStripe)
     row.name:SetPoint("LEFT", ROW_MARGIN, 0)
     row.name:SetWidth(NAME_WIDTH)
     row.state = CreateText(row)
+    row.time = CreateText(row)
+    row.time:SetPoint("RIGHT", -ROW_MARGIN, 0)
+    row.time:SetWidth(TIME_WIDTH)
+    row.time:SetJustifyH("RIGHT")
     row.state:SetPoint("LEFT", row.name, "RIGHT", ROW_MARGIN, 0)
-    row.state:SetPoint("RIGHT", -ROW_MARGIN, 0)
+    row.state:SetPoint("RIGHT", row.time, "LEFT", -ROW_MARGIN, 0)
     return row
 end
 
@@ -124,7 +129,6 @@ local function CreateWindow(saved)
     frame.notice = CreateText(frame)
     frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + ROW_MARGIN, -CONTENT_TOP)
     frame.notice:SetTextColor(unpack(Theme.GOLD))
-    frame.notice:SetText(L["PANEL_BLIND"])
     frame.rows = {}
     frame.footer = CreateFooter(frame)
     CreateCloseButton(frame)
@@ -158,11 +162,34 @@ local function DescribeState(member)
     return state and L["STATE_WITH_ZONE"]:format(text, zone) or L["STATE_IN_ZONE"]:format(zone), color
 end
 
+-- The states of who has arrived, or of who nothing is known: a time would say something else.
+local STATES_WITHOUT_TIME = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true, OFFLINE = true, NO_DATA = true }
+
+--- How long somebody needs, or nothing when it cannot be told.
+local function DescribeTime(member)
+    local soonest, latest = ns.Estimate:Get(member)
+    local isDoor = member.isPlayer and ns.Destination.isToPlayer
+    if not soonest or isDoor or STATES_WITHOUT_TIME[ns.Status:Get(member)] then
+        return ""
+    end
+    return latest and L["TIME_RANGE"]:format(soonest, latest) or L["TIME_AT_LEAST"]:format(soonest)
+end
+
+--- What the player has to know to read the panel, or nil. The count makes no sense beside any of these.
+local function DescribeNotice()
+    return ns.Sampler.isBlind and L["PANEL_BLIND"]
+        or not ns.Destination.name and L["PANEL_NO_DESTINATION"]
+        or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"]
+        or nil
+end
+
 local function FillRow(row, member, isBlind)
     local class = RAID_CLASS_COLORS[ns.Client:GetClass(member.unit)]
     local text, color = DescribeState(member)
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
     row.state:SetText(text)
+    row.time:SetText(DescribeTime(member))
+    row.time:SetTextColor(unpack(isBlind and Theme.MUTED or Theme.WHITE))
     if isBlind then
         row.name:SetTextColor(unpack(Theme.MUTED))
         row.state:SetTextColor(unpack(Theme.MUTED))
@@ -179,8 +206,8 @@ local function DescribeCount(total)
 end
 
 --- Puts the rows one under another, and makes the window as high as they need.
-local function Arrange(frame, count, isBlind)
-    local top = CONTENT_TOP + (isBlind and NOTICE_HEIGHT or 0)
+local function Arrange(frame, count, hasNotice)
+    local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
         frame.rows[i] = frame.rows[i] or CreateRow(frame, i % 2 == 1)
         local row, y = frame.rows[i], -(top + (i - 1) * ROW_HEIGHT)
@@ -188,14 +215,15 @@ local function Arrange(frame, count, isBlind)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)
         row:SetShown(i <= count)
     end
-    frame.notice:SetShown(isBlind)
-    frame.footer:SetShown(not isBlind)
-    frame:SetHeight(top + count * ROW_HEIGHT + (isBlind and ROW_MARGIN or FOOTER_HEIGHT) + Theme.WINDOW_BOTTOM)
+    frame.notice:SetShown(hasNotice)
+    frame.footer:SetShown(not hasNotice)
+    frame:SetHeight(top + count * ROW_HEIGHT + (hasNotice and ROW_MARGIN or FOOTER_HEIGHT) + Theme.WINDOW_BOTTOM)
 end
 
 local function Fill(frame)
-    local members, isBlind = ns.Roster.members, ns.Sampler.isBlind
-    Arrange(frame, #members, isBlind)
+    local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
+    Arrange(frame, #members, notice ~= nil)
+    frame.notice:SetText(notice)
     frame.destination:SetText(ns.Destination.name or L["PANEL_GROUP"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
@@ -244,4 +272,4 @@ local function OnChange()
 end
 ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, OnChange)
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, OnChange)
-ns:RegisterMessage(ns.MESSAGES.SAMPLED, OnChange) -- the states have changed by then: Status loads before
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, OnChange) -- the states and the times have changed by then: Core/ loads before

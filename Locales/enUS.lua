@@ -10,6 +10,8 @@ ns.Locales.enUS = {
     PANEL_COUNT = "%d of %d at the door",
     PANEL_COUNT_INSIDE = "%s, %d inside (not confirmed)",
     PANEL_BLIND = "From here I see no positions",
+    PANEL_NO_DESTINATION = "No times: the listing has to name only one dungeon",
+    PANEL_TO_PLAYER = "I do not know its door: the times are to you",
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
 
     STATE_OFFLINE = "offline",
@@ -30,6 +32,9 @@ ns.Locales.enUS = {
     STATE_WITH_ZONE = "%s, in %s",
     STATE_IN_ZONE = "in %s",
     STATE_WAITING = "...",
+
+    TIME_RANGE = "%d-%d min",
+    TIME_AT_LEAST = "%d+ min",
 
     DEBUG_ON = "The debug log is on. It keeps no names. /omw debug turns it off, and /omw log shows it.",
     DEBUG_OFF = "The debug log is off. /omw log clear forgets what it holds.",

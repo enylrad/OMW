@@ -10,6 +10,8 @@ ns.Locales.esES = {
     PANEL_COUNT = "%d de %d en la puerta",
     PANEL_COUNT_INSIDE = "%s, %d dentro (sin confirmar)",
     PANEL_BLIND = "Desde aquí no veo posiciones",
+    PANEL_NO_DESTINATION = "Sin tiempos: el anuncio debe tener una sola mazmorra",
+    PANEL_TO_PLAYER = "No conozco su puerta: los tiempos son hasta ti",
     PANEL_WAITS = "El panel aparecerá cuando estés en un grupo de hasta cinco.",
 
     STATE_OFFLINE = "desconectado",
@@ -30,6 +32,9 @@ ns.Locales.esES = {
     STATE_WITH_ZONE = "%s, en %s",
     STATE_IN_ZONE = "en %s",
     STATE_WAITING = "...",
+
+    TIME_RANGE = "%d-%d min",
+    TIME_AT_LEAST = "%d+ min",
 
     DEBUG_ON = "Registro de depuración encendido. No guarda nombres. /omw debug lo apaga y /omw log lo enseña.",
     DEBUG_OFF = "Registro de depuración apagado. /omw log clear borra lo que contiene.",

@@ -14,7 +14,15 @@ Options.MIN_SCALE, Options.MAX_SCALE, Options.SCALE_STEP = 70, 130, 5 -- percent
 Options.ONLY_BROKEN = 0
 Options.GEAR_WARNINGS = { 70, 50, 30, Options.ONLY_BROKEN } -- what is left of the gear, in percent
 
+Options.GAME_LANGUAGE = "GAME" -- the one that the client has
+Options.LANGUAGES = {} -- the codes of the ones that the addon speaks
+for locale in pairs(ns.Locales) do
+    Options.LANGUAGES[#Options.LANGUAGES + 1] = locale
+end
+table.sort(Options.LANGUAGES)
+
 Options.DEFAULTS = {
+    language = Options.GAME_LANGUAGE, -- used from the next time that the interface loads
     opensForDungeon = true,
     opensWithFinder = true,
     closesWhenArrived = true,
@@ -28,6 +36,9 @@ Options.DEFAULTS = {
 
 --- The values that are not only yes or no.
 local IS_VALID = {
+    language = function(value)
+        return value == Options.GAME_LANGUAGE or tContains(Options.LANGUAGES, value)
+    end,
     scale = function(value)
         return value >= Options.MIN_SCALE and value <= Options.MAX_SCALE
     end,
@@ -60,5 +71,8 @@ function Options:OnInitialize()
         if not IsValid(name, self.saved[name]) then
             self.saved[name] = default
         end
+    end
+    if self.saved.language ~= Options.GAME_LANGUAGE then -- before anything shows a text: only Core/ has started
+        ns:UseLanguage(self.saved.language)
     end
 end

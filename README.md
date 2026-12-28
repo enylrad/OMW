@@ -19,7 +19,8 @@ repository: see [Development](#development).
 - It needs no setup: it appears when the group forms, or when somebody whispers to you while you look for people, and
   hides when you enter the dungeon.
 - It never invites, whispers or asks the game about somebody on its own.
-- It speaks English, Spanish, French, German, Portuguese and Italian.
+- It speaks English, Spanish, French, German, Portuguese and Italian: the one of the game, or another one chosen in its
+  options.
 
 ## Development
 

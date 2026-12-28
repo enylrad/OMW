@@ -17,6 +17,16 @@ local function DescribePercent(value)
     return L["OPTION_PERCENT"]:format(value)
 end
 
+--- Each language says its own name, for who does not understand the one that is there.
+local function ListLanguages()
+    local list = Settings.CreateControlTextContainer()
+    list:Add(ns.Options.GAME_LANGUAGE, L["OPTION_LANGUAGE_GAME"])
+    for _, locale in ipairs(ns.Options.LANGUAGES) do
+        list:Add(locale, ns.Locales[locale]["LANGUAGE_NAME"])
+    end
+    return list:GetData()
+end
+
 local function ListAsking()
     local list = Settings.CreateControlTextContainer()
     list:Add(false, L["OPTION_ASK_BUTTON"])
@@ -54,6 +64,9 @@ function Page:OnLogin()
     local function AddCheckbox(name, text)
         Settings.CreateCheckbox(category, RegisterOption(category, name, text))
     end
+
+    AddHeader(L["OPTIONS_LANGUAGE"])
+    Settings.CreateDropdown(category, RegisterOption(category, "language", L["OPTION_LANGUAGE"]), ListLanguages)
 
     AddHeader(L["OPTIONS_PANEL"])
     AddCheckbox("opensForDungeon", L["OPTION_OPENS_FOR_DUNGEON"])

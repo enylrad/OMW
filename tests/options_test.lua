@@ -8,6 +8,8 @@ local GOLDSHIRE = { -9465, 65, 0, 0 }
 local HELLO, BYE = "1 HELLO", "1 BYE"
 
 local UNTOUCHED = {
+    "Language",
+    "Language (after a /reload) | The one of the game",
     "The panel",
     "Open it by itself when going to a dungeon | yes",
     "Open it with the finder | yes",
@@ -71,7 +73,7 @@ test("what the player chooses is there after a /reload", function()
     interface.setOption("Warn of worn gear", "Only if broken")
     interface.setOption("Open it with the finder", false)
     local options = Start(0, _G.OMWDB).readOptions()
-    equal({ options[3], options[5], options[12] }, {
+    equal({ options[5], options[7], options[14] }, {
         "Open it with the finder | no",
         "Size | 120%",
         "Warn of worn gear | Only if broken",
@@ -209,4 +211,22 @@ test("the log is the same one as the one of the command", function()
     interface.type("debug")
     local options = interface.readOptions()
     equal(options[#options], "Log to find faults | no")
+end)
+
+test("the player can choose another language, and it is used from the next /reload", function()
+    local _, ns = Start(1)
+    ns.Options:Set("language", "itIT")
+    equal(ns.L["PANEL_GROUP"], "Group", "half of the screen would be in each one")
+    local interface
+    interface, ns = Start(1, _G.OMWDB)
+    equal(interface.readOptions()[2], "Lingua (dopo un /reload) | Italiano")
+    ns.Options:Set("language", ns.Options.GAME_LANGUAGE)
+    _, ns = Start(1, _G.OMWDB)
+    equal(ns.L["PANEL_GROUP"], "Group")
+end)
+
+test("a language that the addon does not speak any more is the one of the game", function()
+    game.locale = "esES"
+    local _, ns = Start(1, { schema = 1, options = { language = "xxXX" } })
+    equal({ ns.Options:Get("language"), ns.L["PANEL_GROUP"] }, { ns.Options.GAME_LANGUAGE, "Grupo" })
 end)

@@ -3,6 +3,8 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.deDE = {
+    LANGUAGE_NAME = "Deutsch",
+
     COMMAND_HELP = "/omwparty öffnet und schließt das Fenster mit Eurer Gruppe.",
 
     PANEL_YOU = "Ihr",
@@ -80,6 +82,10 @@ ns.Locales.deDE = {
 
     TIME_RANGE = "%d-%d Min.",
     TIME_AT_LEAST = "%d+ Min.",
+
+    OPTIONS_LANGUAGE = "Sprache",
+    OPTION_LANGUAGE = "Sprache (nach einem /reload)",
+    OPTION_LANGUAGE_GAME = "Die des Spiels",
 
     OPTIONS_PANEL = "Das Fenster",
     OPTION_OPENS_FOR_DUNGEON = "Von selbst öffnen, wenn es zu einem Dungeon geht",

@@ -74,7 +74,8 @@ that wago.tools publishes, for the build named in `tools/data/tables.mjs`. The t
 that Git ignores.
 
 What the tables do not say is in `tools/data/manual.json`, with where it comes from: which zone and faction each dock is
-of, the tram and the portals. A boat or a zeppelin is there only if its route is.
+of, the tram and the portals, where one zone joins another, and which zone each dungeon is in. A boat or a zeppelin is
+there only if its route is, and a door marked in the game (`/omw probe mark`) replaces the one of the client.
 
 When the game changes its flights, change the build there and run it again. `tests/world_data_test.lua` compares the
 result with flights that were timed in the game: add the ones that you time.

@@ -50,7 +50,7 @@ test("a boat takes the crossing, and as much as a whole turn of waiting", functi
     traveler.waitFactor = 1
     equal(FromMenethil(), 105 + 334)
     traveler.faction = "Horde"
-    equal(FromMenethil(), nil)
+    equal(FromMenethil() > 10000, true, "on foot to the boat of Booty Bay, and across Kalimdor")
 end)
 
 test("the world of the game is there from the start", function()
@@ -59,4 +59,38 @@ test("the world of the game is there from the start", function()
     local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", knowsFlights = true }
     local seconds = world:GetSeconds(world:FindRoutes({ lakeshire }, traveler), 1453, -8833, 479)
     equal(seconds, 113, "from the flight master of Stormwind")
+end)
+
+--- Minutes on foot at 7 yards per second, without a flight nor a wait, from somewhere to a dungeon.
+local function GetMinutes(world, activity, zone, north, west)
+    local traveler = { secondsPerYard = 1 / 7, flightFactor = 1, waitFactor = 0, faction = "Alliance", known = {} }
+    local routes = world:FindRoutes(world:GetDoors(activity), traveler)
+    local seconds = world:GetSeconds(routes, world:GetLand(zone, north, west), north, west)
+    return seconds and math.floor(seconds / 60 + 0.5)
+end
+
+test("one can walk from zone to zone, and not over the sea", function()
+    local world = suite.login().World
+    local DEADMINES, WAILING_CAVERNS, ZUL_FARRAK = 799, 796, 808
+    equal(GetMinutes(world, DEADMINES, 1453, -8833, 479), 6, "from Stormwind")
+    equal(GetMinutes(world, WAILING_CAVERNS, 1454, 1600, -4400), 8, "from Orgrimmar")
+    equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), nil, "from Mount Hyjal, which only has flights")
+end)
+
+test("every zone with a flight master or a door is joined to the world", function()
+    local ns = suite.login()
+    local data, routes = ns.WorldData, {}
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        local traveler =
+            { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = faction, knowsFlights = true }
+        routes[faction] = ns.World:FindRoutes(data.doors[799], traveler)
+    end
+    for i, place in ipairs(data.places) do
+        local isJoined = false
+        for faction in pairs(routes) do
+            local isTheirs = not place.faction or place.faction == faction
+            isJoined = isJoined or isTheirs and routes[faction].seconds[i] ~= nil
+        end
+        equal(isJoined, true, "place " .. i)
+    end
 end)

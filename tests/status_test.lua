@@ -353,12 +353,16 @@ test("telling the states makes no garbage, however long the group lasts", functi
         return true
     end
     _G.geterrorhandler = function() end
+    local function Sample(times)
+        for _ = 1, times do
+            ns:SendMessage(ns.MESSAGES.SAMPLED)
+        end
+    end
     collectgarbage("collect")
     collectgarbage("stop")
+    Sample(1) -- after a collection, the first one makes room for the calls
     local before = collectgarbage("count")
-    for _ = 1, 1000 do
-        ns:SendMessage(ns.MESSAGES.SAMPLED)
-    end
+    Sample(1000)
     local grown = collectgarbage("count") - before
     collectgarbage("restart")
     equal(grown < 1, true, grown .. " KB")

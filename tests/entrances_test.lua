@@ -88,6 +88,25 @@ test("the same door again is not another one, and there is a limit", function()
     )
 end)
 
+test("an old place of the player, which the game can tell as they go in, is not the door", function()
+    local TELDRASSIL, LANDING = 1438, { 8643, 841, 0, 1 }
+    local ns = Start()
+    WalkTo(300, 400, ALTERAC)
+    game.positions.player, game.zones.player = LANDING, TELDRASSIL
+    Load(DALARAN_MAP)
+    local door = { north = 300, west = 400, continent = KINGDOMS, land = ALTERAC, radius = 40, isMeasured = true }
+    equal(ns.Entrances:GetDoors(DALARAN, DALARAN_MAP), { door })
+end)
+
+test("who appears somewhere else and goes in at once did not walk there, and teaches nothing", function()
+    local ns = Start()
+    WalkTo(300, 400, ALTERAC)
+    game.positions.player = { 900, 400, 0, KINGDOMS }
+    game.pass(1)
+    Load(DALARAN_MAP)
+    equal(ns.Entrances:GetDoors(DALARAN, DALARAN_MAP), nil)
+end)
+
 test("who stands still is summoned, and teaches nothing", function()
     local ns = Start()
     WalkTo(300, 400, ALTERAC)

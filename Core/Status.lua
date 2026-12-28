@@ -201,7 +201,8 @@ end
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
     local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
-    local stop, wait, place = ns.World:FindStop(land, north, west)
+    local faction = ns.Client:GetFaction(member.unit) or ns.Client:GetFaction("player")
+    local stop, wait, place = ns.World:FindStop(land, north, west, faction)
     if stop then
         memory.stop, memory.stopSeenAt = stop, now
     end

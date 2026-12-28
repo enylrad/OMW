@@ -4,9 +4,10 @@
 
     The world is a list of places where a journey can change: flight masters,
     docks, the ends of the tram and the passes between two zones. It is made of
-      places  { north, west, lands, faction, stop, taxiNode }, in yards. The faction,
-              "Alliance" or "Horde", is only there when the other one cannot use
-              the place, and the stop, see STOP_DISTANCES, when one waits there
+      places  { north, west, lands, faction, class, stop, taxiNode }, in yards.
+              The faction, "Alliance" or "Horde", and the class are only there when
+              nobody else can use the place, and the stop, see STOP_DISTANCES, when
+              one waits there
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
       zones   { [map] = { north, south, west, east, continent } }, the rectangle
               that the map of each one draws
@@ -141,13 +142,15 @@ end
 --- What stops beside a point: "BOAT", "ZEPPELIN" or "FLIGHT", and how many seconds it can take to leave. Nil if nothing
 --- does.
 --- @param land number|nil
+--- @param faction string|nil the one of who is there: the flight masters of both can be a few yards from each other
 --- @return string|nil stop, number|nil wait, number|nil place its number
-function World:FindStop(land, north, west)
+function World:FindStop(land, north, west, faction)
     local near = placesOfLand[land]
     local nearest, best = nil, math.huge
     for i = 1, near and #near or 0 do
         local place = places[near[i]]
-        local distance = place.stop and GetDistance(place, north, west) or math.huge
+        local isTheirs = not place.faction or not faction or place.faction == faction
+        local distance = place.stop and isTheirs and GetDistance(place, north, west) or math.huge
         if distance < best and distance <= STOP_DISTANCES[place.stop] then
             nearest, best = near[i], distance
         end
@@ -185,6 +188,17 @@ function World:GetFlightMaster(taxiNode)
     end
 end
 
+--- The only flight that leaves from a place. Nil if there is none, or more than one.
+--- @param place number
+--- @return number|nil to the number of its flight master in the game
+--- @return number|nil from the one of the place
+function World:GetOnlyFlight(place)
+    local links = linksFrom[place]
+    if links and #links == 1 and links[1].kind ~= self.KINDS.RIDE then
+        return places[links[1].to].taxiNode, places[place].taxiNode
+    end
+end
+
 --- Seconds that a flight takes, without landing on its way. Nil if nobody knows.
 --- @param from number|nil the number of a flight master in the game
 --- @param to number
@@ -213,8 +227,8 @@ local function GetLinkSeconds(link, traveler)
 end
 
 local function IsOpen(place, traveler)
-    local faction = places[place].faction
-    return not faction or faction == traveler.faction
+    local faction, class = places[place].faction, places[place].class
+    return (not faction or faction == traveler.faction) and (not class or class == traveler.class)
 end
 
 --- Notes a shorter way from a place, if it is one.
@@ -250,6 +264,7 @@ end
 ---   flightFactor    how much of the usual time their flights take
 ---   waitFactor      how much of the longest wait they have for a boat: 0 for none, 1 for all
 ---   faction         "Alliance" or "Horde"
+---   class           as the game calls it, or nil when it should not count
 ---   knowsFlights    true if they know every flight master
 ---   known           otherwise, { [place] = true } with the ones they know
 --- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds

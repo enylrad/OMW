@@ -1,10 +1,13 @@
 --[[----------------------------------------------------------------------------
     OMW? - Flight
-    Where the player flies to, and since when.
+    Where somebody flies to, and since when.
 
-    The game does not tell it while they fly, and of the others it never does. It
-    is noted when the player chooses it in the flight map, and kept through a
-    /reload. Whoever lands before, on demand, goes nobody knows where.
+    The game does not tell it while they fly. Of the player it is noted when they
+    choose it in the flight map, and kept through a /reload. Whoever lands before,
+    on demand, goes nobody knows where.
+
+    There are flight masters with only one flight, such as the one of the druids,
+    who has no map. Of whoever was seen leaving from there, it is that one.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,12 +15,14 @@ local _, ns = ...
 local Flight = ns:NewModule("Flight")
 
 local CURRENT = 0 -- Enum.FlightPathState.Current: the flight master that the player talks to
+local NO_MAP = 0 -- the parent of the map of the whole world
 local LOOK_SECONDS = 2
 local TAKE_OFF_SECONDS = 10 -- what the game can take to put the player on the flight, also after a /reload
 
 local saved -- { to, from, name, startedAt }, as in Flight:Get, or false in all of them
 local nodes = {} -- the flight masters of the map that is open, as the game gives them
 local waitingSince = false -- since when the player should be flying and is not, as of GetTime
+local names = {} -- { [number of a flight master] = its name }, or false for the ones that the game does not know
 local ticker -- it looks for the landing while there is a flight, also when the player is alone
 
 local function Forget()
@@ -28,7 +33,24 @@ local function Forget()
     end
 end
 
---- Where a member flies to, or nil if they do not fly or nobody knows. Only of the player it can be known.
+--- The name of a flight master in the language of the game, or nil. The maps of the zones do not have all of them, and
+--- the one of the continent does.
+local function GetName(taxiNode)
+    local map = ns.World:GetZone(ns.World:GetFlightMaster(taxiNode))
+    while names[taxiNode] == nil do
+        for _, node in ipairs(C_TaxiMap.GetTaxiNodesForMap(map)) do
+            names[node.nodeID] = node.name
+        end
+        local info = C_Map.GetMapInfo(map)
+        map = info and info.parentMapID or NO_MAP
+        if names[taxiNode] == nil and map == NO_MAP then
+            names[taxiNode] = false
+        end
+    end
+    return names[taxiNode] or nil
+end
+
+--- Where a member flies to, or nil if they do not fly or nobody knows.
 --- @return number|nil to the number of the flight master in the game
 --- @return number|nil from the one where they took off
 --- @return string|nil name of the place where they land, in the language of the game
@@ -36,6 +58,13 @@ end
 function Flight:Get(member)
     if member.isPlayer and saved.to and ns.Client:IsOnTaxi("player") then
         return saved.to, saved.from, saved.name, saved.startedAt
+    end
+    local place, elapsed = ns.Status:GetRide(member)
+    if place and ns.Status:Get(member) == "FLYING" then
+        local to, from = ns.World:GetOnlyFlight(place)
+        if to then
+            return to, from, GetName(to), GetTime() - elapsed
+        end
     end
 end
 

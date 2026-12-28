@@ -326,6 +326,7 @@ test("of a flight of the player there is one, from where they will land", functi
     local _, ns = StartGroup()
     game.zones.player, game.levels.player, game.classes.player = FAR, 20, "WARRIOR"
     game.taxi.player = true
+    ns.Destination.isToPlayer = false -- the doors of this test are the ones of a dungeon
     local startedAt = _G.GetTime()
     ns.Flight.Get = function(_, member)
         if member.isPlayer then

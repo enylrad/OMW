@@ -362,6 +362,8 @@ function Estimate:GetApproach(member, north, west, toNorth, toWest)
     local isDoor = member.isPlayer and ns.Destination.isToPlayer
     if not zone or isDoor or not memory or not memory.traveler.faction then
         return nil
+    elseif groupGoal == playerGoal and not ns.Destination.name then -- nobody said that they were coming
+        return nil
     end
     local land = ns.World:GetLand(zone, toNorth, toWest)
     return ns.World:GetApproach(GetSoonestRoutes(groupGoal, memory.traveler), land, north, west, toNorth, toWest)

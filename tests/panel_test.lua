@@ -2,7 +2,7 @@ local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
 local WAITS = "|cff4fc3f7OMW?|r The panel will be here when you are in a group of up to five."
-local OPEN = 6 -- texts on the screen with two in the group and no dungeon
+local OPEN = 7 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with the interface, and with so many others in the group.
 local function Start(others, saved)
@@ -82,7 +82,7 @@ test("in Spanish it speaks Spanish", function()
     game.locale = "esES"
     local interface = Start(1)
     interface.type("")
-    equal(interface.read(), { "OMW?", "Grupo", "Aldric Vey", "...", "Tú", "..." })
+    equal(interface.read(), { "OMW?", "Grupo", "Tiempos hasta ti", "Aldric Vey", "...", "Tú", "..." })
 end)
 
 test("a command that does not exist tells how to open the panel", function()
@@ -381,16 +381,21 @@ test("the help goes away with the line, and with the panel", function()
     equal(interface.readHelp(), {})
 end)
 
-test("without a dungeon it is only the group, with no times and no count", function()
+test("without a dungeon it is only the group, with the times to the player and no count", function()
     local interface, ns = StartJourney()
+    game.zones.player = WESTFALL
     ns.Destination:Choose(nil)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3] }, { "Group", "Aldric Vey" })
-    equal({ texts[4], texts[5] }, { "in Westfall", "Mira Sol" })
-    for _, text in ipairs(texts) do
-        equal(text:find("at the door", 1, true) or text:find(" min$"), nil, text)
-    end
+    equal({ texts[2], texts[3], texts[4] }, { "Group", "Times are to you", "Aldric Vey" })
+    equal({ texts[5], texts[6], texts[7] }, { "in Westfall", "5-15 min", "Mira Sol" })
+    equal(
+        { texts[#texts - 1], texts[#texts] },
+        { "You", "in Westfall" },
+        "the player needs none, and there is no count"
+    )
+    interface.pointAt("Aldric Vey")
+    equal(interface.readHelp()[3], "To you | 5-15 min")
 end)
 
 test("without a known door the times are to the player, who needs none", function()

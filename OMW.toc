@@ -24,6 +24,7 @@ Core\Trace.lua
 Core\Roster.lua
 Core\Sampler.lua
 Core\Status.lua
+Core\World.lua
 
 UI\Theme.lua
 UI\Panel.lua

@@ -1,0 +1,159 @@
+--[[----------------------------------------------------------------------------
+    OMW? - World
+    How long it takes to reach a door, for somebody who travels in a given way.
+
+    The world is a list of places where a journey can change: flight masters,
+    docks, the ends of the tram and the passes between two zones. It is made of
+      places  { north, west, lands, faction }, in yards. The faction, "Alliance" or
+              "Horde", is only there when the other one cannot use the place
+      links   { from, to, seconds, kind, wait }, one way each: see KINDS
+    A land is a part of the world that can be walked from end to end without
+    leaving it. Almost always it is a zone, with the number of its map. A pass is
+    a place of two lands, and it is the only way to walk from one to the other.
+
+    What is not in the list is not possible: nobody is sent across the sea or
+    through a mountain. Where there is no way, there is no time.
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+
+local World = ns:NewModule("World")
+
+--- What a link is, and what it asks of the traveler.
+World.KINDS = {
+    FLIGHT = "FLIGHT", -- from one flight master to the next: both have to be known
+    LONG_FLIGHT = "LONG_FLIGHT", -- without landing on the ones between: only for who knows them all
+    RIDE = "RIDE", -- a boat, a zeppelin or the tram: it makes wait, `wait` seconds at most
+}
+
+local places = {}
+local placesOfLand = {} -- { [land] = { place, ... } }
+local linksTo = {} -- { [place] = { link, ... } }, the ones that end there
+
+local function Append(lists, key, item)
+    local list = lists[key]
+    if not list then
+        list = {}
+        lists[key] = list
+    end
+    list[#list + 1] = item
+end
+
+--- Changes the world. Until the first time, there is nothing in it.
+--- @param data table { places, links }, see above
+function World:SetData(data)
+    places, placesOfLand, linksTo = data.places, {}, {}
+    for place, details in ipairs(places) do
+        for _, land in ipairs(details.lands) do
+            Append(placesOfLand, land, place)
+        end
+    end
+    for _, link in ipairs(data.links) do
+        Append(linksTo, link.to, link)
+    end
+end
+
+--------------------------------------------------------------------------------
+-- Routes
+--------------------------------------------------------------------------------
+
+local function GetDistance(point, north, west)
+    return math.sqrt((north - point.north) ^ 2 + (west - point.west) ^ 2)
+end
+
+--- Seconds of a link for a traveler, or nil if it is not for them.
+local function GetLinkSeconds(link, traveler)
+    if link.kind == World.KINDS.RIDE then
+        return link.seconds + link.wait * traveler.waitFactor
+    end
+    local isKnown = traveler.knowsFlights
+        or link.kind == World.KINDS.FLIGHT and traveler.known[link.from] and traveler.known[link.to]
+    return isKnown and link.seconds * traveler.flightFactor or nil
+end
+
+local function IsOpen(place, traveler)
+    local faction = places[place].faction
+    return not faction or faction == traveler.faction
+end
+
+--- Notes a shorter way from a place, if it is one.
+local function Offer(routes, place, seconds)
+    if IsOpen(place, routes.traveler) and seconds < (routes.seconds[place] or math.huge) then
+        routes.seconds[place] = seconds
+    end
+end
+
+--- Offers to every place of a land the way that goes on foot to a point of it.
+local function OfferOnFoot(routes, land, point, secondsFromPoint)
+    for _, place in ipairs(placesOfLand[land] or {}) do
+        local distance = GetDistance(point, places[place].north, places[place].west)
+        Offer(routes, place, distance * routes.traveler.secondsPerYard + secondsFromPoint)
+    end
+end
+
+local function FindNearest(seconds, isDone)
+    local nearest
+    for place, value in pairs(seconds) do
+        if not isDone[place] and (not nearest or value < seconds[nearest]) then
+            nearest = place
+        end
+    end
+    return nearest
+end
+
+--- Finds the shortest way to the doors from every place, going backwards from them. It takes a while and it creates
+--- tables, so it is done once for each way of traveling, and not each time that somebody moves.
+--- @param doors table[] { north, west, land }
+--- @param traveler table
+---   secondsPerYard  on the ground, with its detours
+---   flightFactor    how much of the usual time their flights take
+---   waitFactor      how much of the longest wait they have for a boat: 0 for none, 1 for all
+---   faction         "Alliance" or "Horde"
+---   knowsFlights    true if they know every flight master
+---   known           otherwise, { [place] = true } with the ones they know
+--- @return table routes for World:GetSeconds
+function World:FindRoutes(doors, traveler)
+    local routes = { doors = doors, traveler = traveler, seconds = {} }
+    for _, door in ipairs(doors) do
+        OfferOnFoot(routes, door.land, door, 0)
+    end
+    local isDone = {}
+    local place = FindNearest(routes.seconds, isDone)
+    while place do
+        isDone[place] = true
+        local seconds = routes.seconds[place]
+        for _, land in ipairs(places[place].lands) do
+            OfferOnFoot(routes, land, places[place], seconds)
+        end
+        for _, link in ipairs(linksTo[place] or {}) do
+            local ride = GetLinkSeconds(link, traveler)
+            if ride then
+                Offer(routes, link.from, ride + seconds)
+            end
+        end
+        place = FindNearest(routes.seconds, isDone)
+    end
+    return routes
+end
+
+--- Seconds to the nearest door from a point of a land. Nil if there is no way that the addon knows of.
+--- @param routes table see World:FindRoutes
+--- @param land number
+--- @return number|nil
+function World:GetSeconds(routes, land, north, west)
+    local secondsPerYard, best = routes.traveler.secondsPerYard, math.huge
+    for i = 1, #routes.doors do
+        local door = routes.doors[i]
+        if door.land == land then
+            best = math.min(best, GetDistance(door, north, west) * secondsPerYard)
+        end
+    end
+    local near = placesOfLand[land]
+    for i = 1, near and #near or 0 do
+        local seconds = routes.seconds[near[i]]
+        if seconds then
+            best = math.min(best, GetDistance(places[near[i]], north, west) * secondsPerYard + seconds)
+        end
+    end
+    return best < math.huge and best or nil
+end

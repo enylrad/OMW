@@ -1,0 +1,396 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+--[[
+    A made-up world on a line, in yards. The capital of the Alliance and a zone are 7000 apart, with a zone between them
+    that nobody can cross on foot:
+
+      STORMWIND            FAR                    PLAIN   pass   HILLS             ISLE
+      flight 0             flight 20000           flight 7000     dock 9000        dock 30000
+                                                  7000 to 8000    8000 to 9000
+]]
+local STORMWIND, ORGRIMMAR, FAR, PLAIN, HILLS, ISLE = 1453, 1454, 1, 2, 3, 4
+
+local PLACES = {
+    { north = 0, west = 0, lands = { STORMWIND }, stop = "FLIGHT", faction = "Alliance", taxiNode = 10 },
+    { north = 20000, west = 0, lands = { FAR }, stop = "FLIGHT", taxiNode = 20 },
+    { north = 7000, west = 0, lands = { PLAIN }, stop = "FLIGHT", taxiNode = 30 },
+    { north = 8000, west = 0, lands = { PLAIN, HILLS } },
+    { north = 9000, west = 0, lands = { HILLS }, stop = "BOAT" },
+    { north = 30000, west = 0, lands = { ISLE }, stop = "BOAT" },
+    { north = -5000, west = 0, lands = { ORGRIMMAR }, stop = "FLIGHT", faction = "Horde" },
+}
+local LINKS = {
+    { from = 1, to = 3, seconds = 240, kind = "FLIGHT" },
+    { from = 2, to = 1, seconds = 600, kind = "FLIGHT" },
+    { from = 2, to = 3, seconds = 720, kind = "LONG_FLIGHT" },
+    { from = 6, to = 5, seconds = 100, wait = 300, kind = "RIDE" },
+}
+local ZONES = {
+    [PLAIN] = { north = 8000, south = 7000, west = 500, east = -500, continent = 0 },
+    [HILLS] = { north = 9000, south = 8000, west = 500, east = -500, continent = 0 },
+    [FAR] = { north = 20500, south = 19500, west = 500, east = -500, continent = 0 },
+    [ISLE] = { north = 30500, south = 29500, west = 500, east = -500, continent = 1 },
+}
+local PLAIN_DOOR = { north = 7700, west = 0, continent = 0, land = PLAIN }
+
+local function Round(seconds)
+    return seconds and math.floor(seconds + 0.5)
+end
+
+--- Returns a function that gives { soonest, latest } from a point, in whole seconds, for somebody of the Alliance.
+local function Start(links)
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = links or LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    return function(land, north, level, class, faction)
+        local traveler = { faction = faction or "Alliance", level = level, class = class }
+        local soonest, latest = ns.Estimate:FromPoint(traveler, land, north, 0)
+        return { Round(soonest), Round(latest) }
+    end
+end
+
+test("on the ground it depends on the level and the class", function()
+    local get = Start()
+    equal(get(PLAIN, 6300, 19, "WARRIOR"), { 230, 320 }, "1400 yards on foot")
+    equal(get(PLAIN, 6300, 40, "WARRIOR"), { 144, 320 }, "maybe with a mount")
+    equal(get(PLAIN, 6300, 60, "WARRIOR"), { 115, 200 }, "with one or the other")
+    equal(get(PLAIN, 6300, 19, "DRUID"), { 230, 320 })
+    equal(get(PLAIN, 6300, 20, "DRUID"), { 164, 320 })
+    equal(get(PLAIN, 6300, 20, "HUNTER"), { 177, 320 })
+end)
+
+test("without the level or the class the range is as wide as it can be", function()
+    equal(Start()(PLAIN, 6300), { 115, 320 })
+end)
+
+test("a flight may be faster, and without stops only for who knows them all", function()
+    local get = Start()
+    equal(get(STORMWIND, 0, 20), { 200 + 115, 240 + 160 })
+    equal(get(FAR, 20000, 20), { 600 + 115, 600 + 240 + 160 })
+end)
+
+test("a boat may be leaving, or have just left", function()
+    equal(Start()(ISLE, 30000, 20), { 314, 697 })
+end)
+
+test("where only who knows every flight master gets, there is no latest", function()
+    equal(Start({ LINKS[1], LINKS[3] })(FAR, 20000, 20), { 715, nil })
+end)
+
+test("where nobody gets, there is no range", function()
+    local get = Start()
+    equal(get(ORGRIMMAR, -5000, 20, "WARRIOR", "Horde"), {})
+    equal(get(99, 0, 20), {}, "a zone that is not in the data")
+end)
+
+test("on a flight it is what is left of it, and then the way from where it lands", function()
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    local function Get(to, from, elapsed)
+        local traveler = { faction = "Alliance", level = 20, class = "WARRIOR" }
+        local soonest, latest = ns.Estimate:FromFlight(traveler, to, from, elapsed)
+        return { Round(soonest), Round(latest) }
+    end
+    equal(Get(30, 20, 0), { 600 + 115, 720 + 30 + 160 }, "taking off")
+    equal(Get(30, 20, 300), { 300 + 115, 420 + 30 + 160 })
+    equal(Get(30, 20, 700), { 115, 20 + 30 + 160 }, "about to land")
+    equal(Get(30, 20, 751), { 115 }, "it should have landed")
+    equal(Get(30, 10, 60), { 140 + 115, 180 + 30 + 160 }, "another flight to the same place")
+    equal(Get(30, nil, 0), { 115 }, "nobody knows where it took off")
+    equal(Get(10, 30, 0), { 200 + 115 }, "a flight that is not in the data, and then another one")
+    equal(Get(99, 20, 0), {}, "a place that is not in the data")
+end)
+
+--- Returns a function that gives the range of somebody who is carried, at so many yards north.
+local function StartRide(faction)
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    local traveler = { faction = faction or "Alliance", level = 20, class = "WARRIOR" }
+    return function(isFlight, from, elapsed, north, continent)
+        local soonest, latest = ns.Estimate:FromRide(traveler, isFlight, from, elapsed, north, 0, continent or 0)
+        return { Round(soonest), Round(latest) }
+    end
+end
+
+test("of a flight that goes nobody knows where there is the soonest, and the latest when it can only be one", function()
+    local get, FROM_FAR = StartRide(), 2
+    equal(get(true, FROM_FAR, 0, 18500), { 600 + 115 }, "to the capital or to the plain")
+    equal(get(true, FROM_FAR, 300, 12500), { 300 + 115, 420 + 30 + 160 }, "too far to be in the capital on time")
+    equal(get(true, FROM_FAR, 700, 7100), { 3 + 115, 20 + 30 + 160 }, "about to land")
+end)
+
+test("of who took off nobody knows where, or did not land on time, any flight master will do", function()
+    local get = StartRide()
+    equal(get(true, nil, nil, 12500), { 153 + 115 }, "5500 yards to the one of the plain")
+    equal(get(true, 2, 800, 12500), { 153 + 115 })
+    equal(get(true, 5, 10, 12500), { 153 + 115 }, "nobody flies from a dock")
+    equal(get(true, nil, nil, 12500, 1), {}, "there is none in the other continent")
+end)
+
+test("a boat goes where it goes, and there is nothing more to wait", function()
+    local get, FROM_ISLE = StartRide(), 6
+    equal(get(false, FROM_ISLE, 40, 29000), { 60 + 214, 60 + 297 })
+    equal(get(false, FROM_ISLE, 110, 29000), { 214, 297 }, "arriving")
+    equal(get(false, FROM_ISLE, 140, 29000), {}, "it should be there")
+    equal(get(false, nil, nil, 29000), {}, "nobody saw which one it is")
+end)
+
+test("nobody flies to a place of the other side", function()
+    equal(StartRide("Horde")(true, 1, 0, 0), { 200 + 115, 240 + 30 + 160 })
+    equal(StartRide("Horde")(true, 2, 0, 20000), { 600 + 115, 720 + 30 + 160 }, "the capital is of the Alliance")
+end)
+
+test("a mage may teleport to a capital, if that is better", function()
+    local get = Start()
+    equal(get(FAR, 20000, 20, "MAGE"), { 10 + 315, 1000 })
+    equal(get(FAR, 20000, 19, "MAGE"), { 715, 1000 })
+    equal(get(PLAIN, 6300, 20, "MAGE"), { 230, 320 })
+    equal(get(99, 0, 20, "MAGE"), { 325 }, "from anywhere")
+    equal(get(99, 0, 20, "MAGE", "Horde"), {}, "there is no way from their capitals")
+end)
+
+test("other doors, another range", function()
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS })
+    local traveler = { faction = "Alliance", level = 20 }
+    equal({ ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0) }, {}, "nobody said where the group goes")
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    equal(Round((ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0))), 230)
+    ns.Estimate:SetDoors({ { north = 6300, west = 0, land = PLAIN } })
+    equal({ ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0) }, { 0, 0 })
+end)
+
+test("the soonest is never later than the latest, anywhere in the game", function()
+    local ns = suite.login()
+    local travelers = {
+        { faction = "Alliance", level = 20, class = "MAGE" },
+        { faction = "Horde", level = 60, class = "SHAMAN" },
+        { faction = "Horde" },
+    }
+    for _, activity in ipairs({ 799, 796, 816 }) do
+        ns.Estimate:SetDoors(ns.World:GetDoors(activity))
+        for _, traveler in ipairs(travelers) do
+            for i, place in ipairs(ns.WorldData.places) do
+                local soonest, latest = ns.Estimate:FromPoint(traveler, place.lands[1], place.north + 300, place.west)
+                equal((soonest or math.huge) <= (latest or math.huge), true, activity .. ", place " .. i)
+            end
+        end
+    end
+end)
+
+--------------------------------------------------------------------------------
+-- From a zone
+--------------------------------------------------------------------------------
+
+--- Returns a function that gives { soonest, latest } of a warrior who is somewhere in a zone, and the addon.
+local function StartInZone(pieces)
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES, pieces = pieces })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    return function(zone, class)
+        local traveler = { faction = "Alliance", level = 20, class = class or "WARRIOR" }
+        local soonest, latest = ns.Estimate:FromZone(traveler, zone)
+        return { Round(soonest), Round(latest) }
+    end,
+        ns
+end
+
+test("in a zone the range goes from its best place to its worst", function()
+    local get = StartInZone()
+    equal(get(PLAIN), { 0, 165 }, "at the door, or 721 yards from it at the farthest corner")
+    equal(get(HILLS), { 49, 294 }, "at the pass, or 985 yards from it")
+    equal(get(FAR), { 715, 1129 }, "at the flight master, or 566 yards from it")
+    equal(get(FAR, "MAGE"), { 325, 1129 })
+end)
+
+test("of a zone that is not in the data nothing is known", function()
+    equal(StartInZone()(99), {})
+end)
+
+test("an island of the zone counts, for good and for bad", function()
+    local island = { land = 201, zone = HILLS, north = 9000, south = 8800, west = 500, east = -500 }
+    equal(StartInZone({ island })(HILLS), { 49, nil }, "nobody knows how to leave it")
+end)
+
+test("a zone is told as near or far with a word", function()
+    local _, ns = StartInZone()
+    equal(ns.Estimate:GetNearness(PLAIN, 165), "SAME_ZONE")
+    equal(ns.Estimate:GetNearness(HILLS, 600), "NEAR")
+    equal(ns.Estimate:GetNearness(HILLS, 601), "FAR")
+    equal(ns.Estimate:GetNearness(HILLS), "FAR", "there is a way, but not for anybody")
+    equal(ns.Estimate:GetNearness(ISLE, 60), "OTHER_CONTINENT")
+    equal(ns.Estimate:GetNearness(99, 60), nil)
+    ns.Estimate:SetDoors({})
+    equal(ns.Estimate:GetNearness(PLAIN, 60), nil)
+end)
+
+--------------------------------------------------------------------------------
+-- As it is told
+--------------------------------------------------------------------------------
+
+test("a range grows to round minutes, and hides a latest that says nothing", function()
+    local estimate = suite.load().Estimate
+    local ranges = { -- in minutes: soonest, latest, and what is told
+        { 0, 0, { 0, 1 } },
+        { 1.2, 1.8, { 1, 2 } },
+        { 2, 3, { 2, 5 } },
+        { 3.5, 4.5, { 3, 5 } },
+        { 11, 19, { 10, 20 } },
+        { 1, 9, { 1, 10 } },
+        { 3, 11, { 3 } },
+        { 20, 39, { 20, 40 } },
+        { 35, 40, { 30 } },
+        { 12, nil, { 10 } },
+        { 200, 300, { 90 } },
+    }
+    for _, range in ipairs(ranges) do
+        local soonest, latest, told = unpack(range, 1, 3)
+        local label = soonest .. " to " .. tostring(latest)
+        equal({ estimate:Round(soonest * 60, latest and latest * 60) }, told, label)
+    end
+end)
+
+--------------------------------------------------------------------------------
+-- Of a member
+--------------------------------------------------------------------------------
+
+local function Place(north, continent)
+    game.positions.party1 = north and { north, 0, 0, continent or 0 } or nil
+end
+
+--- A group with somebody of level 20 who is 7000 yards from the door, on foot and in the same zone. Returns a function
+--- that gives their range.
+local function StartGroup()
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player = { 0, 0, 0, 0 }
+    game.levels.party1, game.classes.party1, game.zones.party1 = 20, "WARRIOR", PLAIN
+    game.party = 1
+    Place(700)
+    local ns = suite.login()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    game.pass(2)
+    return function()
+        return { ns.Estimate:Get(ns.Roster.members[2]) }
+    end, ns
+end
+
+test("each member has a range, that gets shorter as they come", function()
+    local get = StartGroup()
+    equal(get(), { 15, 30 }, "7000 yards")
+    Place(3500)
+    game.pass(4)
+    equal(get(), { 15, 30 }, "it is not told until it lasts")
+    game.pass(2)
+    equal(get(), { 10, 20 }, "4200 yards")
+end)
+
+test("a range that comes and goes is not told", function()
+    local get = StartGroup()
+    for _ = 1, 5 do
+        Place(3500)
+        game.pass(4)
+        Place(700)
+        game.pass(2)
+        equal(get(), { 15, 30 })
+    end
+end)
+
+test("of who is in another continent there is the range of the zone", function()
+    local get = StartGroup()
+    Place(nil)
+    game.zones.party1 = ISLE
+    game.pass(6)
+    equal(get(), { 5, 15 }, "at the boat, or 566 yards from it when it has just left")
+end)
+
+test("without a place or a zone there is no range", function()
+    local get = StartGroup()
+    Place(nil)
+    game.zones.party1 = nil
+    game.pass(6)
+    equal(get(), {})
+end)
+
+test("of who is on a flight there is the soonest, from where they are in the air", function()
+    local get = StartGroup()
+    game.taxi.party1 = true
+    game.pass(6)
+    equal(get(), { 3 }, "6300 yards to the flight master, and 700 on foot from it")
+end)
+
+test("of a flight of the player there is one, from where they will land", function()
+    local _, ns = StartGroup()
+    game.zones.player, game.levels.player, game.classes.player = FAR, 20, "WARRIOR"
+    game.taxi.player = true
+    ns.Destination.isToPlayer = false -- the doors of this test are the ones of a dungeon
+    local startedAt = _G.GetTime()
+    ns.Flight.Get = function(_, member)
+        if member.isPlayer then
+            return 30, 20, "Plain", startedAt
+        end
+    end
+    game.pass(20)
+    equal({ ns.Estimate:Get(ns.Roster.members[1]) }, { 10, 15 }, "from 695 to 890 seconds")
+end)
+
+test("while the player sees nobody, the range stays", function()
+    local get = StartGroup()
+    game.positions.player = nil
+    Place(7000)
+    game.pass(20)
+    equal(get(), { 15, 30 })
+end)
+
+test("a level that comes later, or stops coming, makes the range better", function()
+    local get = StartGroup()
+    game.levels.party1 = 60
+    game.pass(6)
+    equal(get(), { 5, 20 })
+    game.levels.party1 = 0
+    game.pass(20)
+    equal(get(), { 5, 20 })
+end)
+
+test("with other doors the range is a new one at once", function()
+    local get, ns = StartGroup()
+    ns.Estimate:SetDoors({ { north = 700, west = 0, continent = 0, land = PLAIN } })
+    equal(get(), {})
+    game.pass(2)
+    equal(get(), { 0, 1 })
+    game.party = 0
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal(get(), {})
+end)
+
+test("telling the ranges makes no garbage", function()
+    local _, ns = StartGroup()
+    _G.xpcall = function(run, _, ...)
+        run(...)
+        return true
+    end
+    _G.geterrorhandler = function() end
+    local function Sample(times)
+        for i = 1, times do
+            Place(i % 2 == 0 and 3500 or 700)
+            game.zones.party1 = i % 3 == 0 and ISLE or PLAIN
+            ns:SendMessage(ns.MESSAGES.SAMPLED)
+        end
+    end
+    Sample(10)
+    -- Placing somebody makes a table in the test, so the places are not changed while it is measured.
+    collectgarbage("collect")
+    collectgarbage("stop")
+    ns:SendMessage(ns.MESSAGES.SAMPLED)
+    local before = collectgarbage("count")
+    for i = 1, 1000 do
+        game.zones.party1 = i % 3 == 0 and ISLE or PLAIN
+        ns:SendMessage(ns.MESSAGES.SAMPLED)
+    end
+    local grown = collectgarbage("count") - before
+    collectgarbage("restart")
+    equal(grown < 1, true, grown .. " KB")
+end)

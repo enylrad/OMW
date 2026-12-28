@@ -1,0 +1,223 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+local HEARTHSTONE, ASTRAL_RECALL, TELEPORT_IRONFORGE, FROSTBOLT = 8690, 556, 3562, 116
+local GOLDSHIRE, IRONFORGE = 87, 1537
+local HERE, THERE = { 0, 0, 0, 0 }, { 5000, 5000, 0, 0 }
+
+--- Logs in with somebody else in the group, both where the game places them, and forgets what was sent until now.
+local function Start()
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player, game.positions.party1 = HERE, HERE
+    game.home, game.areas = "Goldshire", { [GOLDSHIRE] = "Goldshire", [IRONFORGE] = "Ironforge" }
+    game.party = 1
+    local ns = suite.login()
+    game.pass(10)
+    game.sent = {}
+    return ns, ns.Roster.members[1], ns.Roster.members[2]
+end
+
+local function Cast(event, spell, unit)
+    game.fire("UNIT_SPELLCAST_" .. event, unit or "player", "Cast-1", spell)
+end
+
+--- The messages since the last time.
+local function Read()
+    local texts = {}
+    for i, message in ipairs(game.sent) do
+        texts[i] = message[2]
+    end
+    game.sent = {}
+    return texts
+end
+
+local function Hear(text)
+    game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+end
+
+test("the hearthstone of the player goes to their inn, and the group is told", function()
+    local ns, player = Start()
+    Cast("START", HEARTHSTONE)
+    equal({ ns.Teleport:Get(player) }, { "HEARTHSTONE", "Goldshire" })
+    game.pass(4)
+    equal(ns.Status:Get(player), "TELEPORTING")
+    equal(Read(), { "1 TELEPORT 1 87" })
+    Cast("SUCCEEDED", HEARTHSTONE)
+    equal({ ns.Teleport:Get(player) }, {})
+    game.pass(4)
+    equal(Read(), { "1 TELEPORT 0 0" })
+end)
+
+test("nobody waits to know that it begins or ends", function()
+    local ns, player, member = Start()
+    Cast("START", HEARTHSTONE)
+    equal(ns.Status:Get(player), "TELEPORTING")
+    equal(Read(), { "1 TELEPORT 1 87" })
+    game.pass(10)
+    Cast("SUCCEEDED", HEARTHSTONE)
+    equal(ns.Status:Get(player) ~= "TELEPORTING", true)
+    equal(Read(), { "1 TELEPORT 0 0" })
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Status:Get(member), "TELEPORTING")
+    Hear("1 TELEPORT 0 0")
+    equal(ns.Status:Get(member) ~= "TELEPORTING", true)
+end)
+
+test("one that is told before the first look at where they are is shown, and what they do next too", function()
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player, game.positions.party1 = HERE, HERE
+    game.party = 1
+    local ns = suite.login()
+    local member = ns.Roster.members[2]
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Status:Get(member), "TELEPORTING")
+    Hear("1 TELEPORT 0 0")
+    game.pass(30)
+    equal(ns.Status:Get(member), "STOPPED")
+end)
+
+test("beginning and canceling it many times is not a message each time, and the last one is told", function()
+    Start()
+    for _ = 1, 20 do
+        Cast("START", HEARTHSTONE)
+        Cast("INTERRUPTED", HEARTHSTONE)
+    end
+    equal(Read(), { "1 TELEPORT 1 87" })
+    game.pass(3)
+    equal(Read(), { "1 TELEPORT 0 0" })
+end)
+
+test("in the middle of a loading screen of the player, everybody keeps the state they had", function()
+    local ns, _, member = Start()
+    local before = ns.Status:Get(member)
+    game.positions.player = nil
+    game.pass(2)
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Status:Get(member), before)
+end)
+
+test("a teleport out of a group is told to nobody", function()
+    game.party = 0
+    game.names.player = { "Tarn", "Hollow" }
+    suite.login()
+    Cast("START", HEARTHSTONE)
+    Cast("STOP", HEARTHSTONE)
+    game.pass(5)
+    equal(game.sent, {})
+end)
+
+test("a teleport goes to its city, and the one of a shaman to their inn", function()
+    local ns, player = Start()
+    Cast("START", TELEPORT_IRONFORGE)
+    equal({ ns.Teleport:Get(player) }, { "TELEPORT", "Ironforge" })
+    Cast("STOP", TELEPORT_IRONFORGE)
+    Cast("START", ASTRAL_RECALL)
+    equal({ ns.Teleport:Get(player) }, { "TELEPORT", "Goldshire" })
+end)
+
+test("it is over when the player cancels it, and not with another spell", function()
+    local ns, player = Start()
+    Cast("START", HEARTHSTONE)
+    Cast("SUCCEEDED", FROSTBOLT)
+    Cast("INTERRUPTED", HEARTHSTONE, "party1")
+    equal(ns.Teleport:Get(player), "HEARTHSTONE")
+    Cast("INTERRUPTED", HEARTHSTONE)
+    equal(ns.Teleport:Get(player), nil)
+end)
+
+test("the other spells, the ones of others and the secret ones say nothing", function()
+    local ns, player = Start()
+    Cast("START", FROSTBOLT)
+    Cast("START", HEARTHSTONE, "party1")
+    Cast("START", HEARTHSTONE, game.SECRET)
+    Cast("START", game.SECRET)
+    equal(ns.Teleport:Get(player), nil)
+    game.pass(10)
+    equal(Read(), {})
+end)
+
+test("a teleport whose end the game does not tell is not for ever", function()
+    local ns, player = Start()
+    Cast("START", HEARTHSTONE)
+    game.pass(20)
+    equal(ns.Teleport:Get(player), nil)
+    Cast("START", HEARTHSTONE)
+    Cast("STOP", game.SECRET)
+    equal(ns.Teleport:Get(player), nil)
+end)
+
+test("an inn that has no number is not told", function()
+    for _, home in ipairs({ "Nowhere", "", game.SECRET }) do
+        local ns, player = Start()
+        game.home = home
+        Cast("START", HEARTHSTONE)
+        equal({ ns.Teleport:Get(player) }, { "HEARTHSTONE", nil })
+        game.pass(4)
+        equal(Read(), { "1 TELEPORT 1 0" })
+    end
+end)
+
+test("who is asked in the middle of it tells it too", function()
+    Start()
+    Cast("START", HEARTHSTONE)
+    game.pass(3)
+    Read()
+    Hear("1 HELLO")
+    game.pass(3)
+    equal(Read(), { "1 FLIGHT 0 0 0", "1 TELEPORT 1 87" })
+end)
+
+test("the teleport that another says is known until it is over", function()
+    local ns, _, member = Start()
+    Hear("1 TELEPORT 1 87")
+    equal({ ns.Teleport:Get(member) }, { "HEARTHSTONE", "Goldshire" })
+    game.pass(4)
+    equal(ns.Status:Get(member), "TELEPORTING")
+    Hear("1 TELEPORT 0 0")
+    equal(ns.Teleport:Get(member), nil)
+    Hear("1 TELEPORT 2 0")
+    equal({ ns.Teleport:Get(member) }, { "TELEPORT", nil }, "nobody knows where to")
+end)
+
+test("it is over when they appear somewhere else, or if they never say that it ended", function()
+    local ns, _, member = Start()
+    Hear("1 TELEPORT 1 87")
+    game.pass(4)
+    game.positions.party1 = THERE
+    game.pass(4)
+    equal(ns.Teleport:Get(member), nil)
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Teleport:Get(member), "HEARTHSTONE")
+    game.pass(20)
+    equal(ns.Teleport:Get(member), nil)
+end)
+
+test("who left or went offline in the middle of it is not teleporting", function()
+    local ns, _, member = Start()
+    Hear("1 TELEPORT 1 87")
+    game.offline.party1 = true
+    game.pass(8)
+    game.offline.party1 = nil
+    equal(ns.Teleport:Get(member), nil)
+end)
+
+test("what is not a teleport is ignored", function()
+    local ns, _, member = Start()
+    for _, text in ipairs({
+        "1 TELEPORT",
+        "1 TELEPORT 1",
+        "1 TELEPORT 3 87",
+        "1 TELEPORT -1 87",
+        "1 TELEPORT 1 87 1",
+        "1 TELEPORT 1 Goldshire",
+        "2 TELEPORT 1 87",
+        "1 TELEPORT 1 " .. ("9"):rep(60),
+    }) do
+        Hear(text)
+        equal(ns.Teleport:Get(member), nil, text)
+    end
+    for _, area in ipairs({ "12345", ("9"):rep(20) }) do
+        Hear("1 TELEPORT 1 " .. area)
+        equal({ ns.Teleport:Get(member) }, { "HEARTHSTONE", nil }, "a place that the game does not know")
+    end
+end)

@@ -1,0 +1,165 @@
+local suite = ...
+local test, equal = suite.test, suite.equal
+
+-- Flights of the Alliance timed in the game, in seconds: { from, to, seconds }, with the numbers of the flight masters.
+local TIMED_FLIGHTS = {
+    { 5, 2, 112 },
+    { 2, 5, 113 },
+    { 32, 39, 157 },
+    { 2, 6, 259.2 },
+    { 2, 19, 244.4 },
+    { 6, 2, 210.3 },
+    { 79, 39, 103 },
+    { 27, 26, 85 },
+    { 26, 32, 675 },
+    { 6, 7, 128 },
+    { 32, 37, 334 },
+    { 2, 12, 116 },
+    { 26, 37, 291 },
+    { 2, 7, 342.5 },
+    { 7, 19, 490 },
+    { 2, 14, 443.2 },
+    { 2, 3276, 244.6 },
+    { 6, 3276, 282.4 },
+}
+local TOLERANCE = 0.015 -- of the time
+
+test("the flights last what they do in the game", function()
+    local data = suite.load().WorldData
+    for _, flight in ipairs(TIMED_FLIGHTS) do
+        local from, to, timed = unpack(flight)
+        local seconds
+        for _, link in ipairs(data.links) do
+            if data.places[link.from].taxiNode == from and data.places[link.to].taxiNode == to then
+                seconds = link.seconds
+            end
+        end
+        local label = from .. " > " .. to .. ": " .. tostring(seconds)
+        equal(seconds ~= nil and math.abs(seconds - timed) <= timed * TOLERANCE, true, label)
+    end
+end)
+
+test("no flight is faster than the straight line, so none is ruled out while it lasts", function()
+    local world = suite.login().World
+    local data, routes = suite.load().WorldData, { seconds = {}, traveler = { flightFactor = 1 } }
+    for place in ipairs(data.places) do
+        routes.seconds[place] = 0
+    end
+    for i, link in ipairs(data.links) do
+        if link.kind ~= "RIDE" then
+            local from, to = data.places[link.from], data.places[link.to]
+            routes.traveler.faction = to.faction or from.faction or "Alliance"
+            local straight = math.sqrt((from.north - to.north) ^ 2 + (from.west - to.west) ^ 2) / 30
+            equal(straight <= link.seconds + 30, true, "link " .. i .. ": " .. straight .. ", " .. link.seconds)
+            local soonest = world:GetRideSeconds(routes, true, link.from, link.seconds, to.north, to.west)
+            equal(soonest, 0, "link " .. i .. ", landing")
+        end
+    end
+end)
+
+test("every place is in a continent, also the ones in a piece of a zone", function()
+    local world = suite.login().World
+    for i, place in ipairs(suite.load().WorldData.places) do
+        equal(type(world:GetContinent(place.lands[1])), "number", "place " .. i)
+    end
+end)
+
+test("a boat takes the crossing, and as much as a whole turn of waiting", function()
+    local world = suite.login().World
+    local theramore = { north = -4016, west = -4741, land = 1445 }
+    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", known = {} }
+    local function FromMenethil()
+        return world:GetSeconds(world:FindRoutes({ theramore }, traveler), 1437, -3905, -586)
+    end
+    equal(FromMenethil(), 105)
+    traveler.waitFactor = 1
+    equal(FromMenethil(), 105 + 334)
+    traveler.faction = "Horde"
+    equal(FromMenethil() > 10000, true, "on foot to the boat of Booty Bay, and across Kalimdor")
+end)
+
+test("the world of the game is there from the start", function()
+    local world = suite.login().World
+    local lakeshire = { north = -9429, west = -2231, land = 1433 }
+    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", knowsFlights = true }
+    local seconds = world:GetSeconds(world:FindRoutes({ lakeshire }, traveler), 1453, -8833, 479)
+    equal(seconds, 113, "from the flight master of Stormwind")
+end)
+
+--- Minutes on foot at 7 yards per second, without a flight nor a wait, from somewhere to a dungeon.
+local function GetMinutes(world, activity, zone, north, west)
+    local traveler = { secondsPerYard = 1 / 7, flightFactor = 1, waitFactor = 0, faction = "Alliance", known = {} }
+    local routes = world:FindRoutes(world:GetDoors(activity), traveler)
+    local seconds = world:GetSeconds(routes, world:GetLand(zone, north, west), north, west)
+    return seconds and math.floor(seconds / 60 + 0.5)
+end
+
+test("one can walk from zone to zone, and not over the sea", function()
+    local world = suite.login().World
+    local DEADMINES, WAILING_CAVERNS, ZUL_FARRAK = 799, 796, 808
+    equal(GetMinutes(world, DEADMINES, 1453, -8833, 479), 6, "from Stormwind")
+    equal(GetMinutes(world, WAILING_CAVERNS, 1454, 1600, -4400), 8, "from Orgrimmar")
+    equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), nil, "from Mount Hyjal, which only has flights")
+end)
+
+test("a dungeon that is new in Forever has the door that was found in the game", function()
+    local ns = suite.login()
+    local CITY_OF_DALARAN, ALTERAC, HILLSBRAD = 1983, 1416, 1424
+    ns.Estimate:SetDoors(ns.World:GetDoors(CITY_OF_DALARAN))
+    local traveler = { faction = "Alliance", level = 30, class = "WARRIOR" }
+    local soonest = ns.Estimate:FromPoint(traveler, ALTERAC, 376, 523)
+    equal(math.floor(soonest), 0, "at the door")
+    local latest
+    soonest, latest = ns.Estimate:FromPoint(traveler, HILLSBRAD, -711, -515)
+    equal({ ns.Estimate:Round(soonest, latest) }, { 5, 10 }, "2150 yards from Southshore, by the pass")
+end)
+
+test("the door under Ironforge has the place that was found in the game", function()
+    local ns = suite.login()
+    local HALL_OF_THANES, IRONFORGE = 1984, 1455
+    ns.Estimate:SetDoors(ns.World:GetDoors(HALL_OF_THANES))
+    local traveler = { faction = "Alliance", level = 15, class = "PALADIN" }
+    equal(math.floor((ns.Estimate:FromPoint(traveler, IRONFORGE, -4824, -931))), 0, "at the door")
+    local soonest, latest = ns.Estimate:FromPoint(traveler, IRONFORGE, -4821, -1152)
+    equal({ ns.Estimate:Round(soonest, latest) }, { 0, 1 }, "221 yards from the flight master")
+end)
+
+test("a new dungeon that nobody has walked into yet says how far it is, and never who is there", function()
+    local ns = suite.login()
+    local DROWNED_CITY, STRANGLETHORN = 1985, 1434
+    local doors = ns.World:GetDoors(DROWNED_CITY)
+    equal({ #doors, doors[1].radius, doors[1].isMeasured }, { 1, 0, false })
+    ns.Estimate:SetDoors(doors)
+    local traveler = { faction = "Horde", level = 38, class = "WARRIOR" }
+    local soonest, latest = ns.Estimate:FromPoint(traveler, STRANGLETHORN, -12410, 145)
+    equal({ ns.Estimate:Round(soonest, latest) }, { 1, 3 }, "720 yards, from Grom'gol")
+end)
+
+test("only a druid counts on the flight of Nighthaven", function()
+    local ns = suite.login()
+    local MOONGLADE, DARNASSUS = 1450, 1457
+    ns.Estimate:SetDoors({ { north = 9950, west = 2280, land = DARNASSUS } })
+    local function GetSoonest(class)
+        return (ns.Estimate:FromPoint({ faction = "Alliance", level = 20, class = class }, MOONGLADE, 7794, -2403))
+    end
+    equal(GetSoonest("DRUID") < GetSoonest("PRIEST"), true)
+    equal(GetSoonest("PRIEST"), GetSoonest(nil))
+end)
+
+test("every zone with a flight master or a door is joined to the world", function()
+    local ns = suite.login()
+    local data, routes = ns.WorldData, {}
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, knowsFlights = true }
+        traveler.faction, traveler.class = faction, "DRUID" -- there are flight masters only for them
+        routes[faction] = ns.World:FindRoutes(data.doors[799], traveler)
+    end
+    for i, place in ipairs(data.places) do
+        local isJoined = false
+        for faction in pairs(routes) do
+            local isTheirs = not place.faction or place.faction == faction
+            isJoined = isJoined or isTheirs and routes[faction].seconds[i] ~= nil
+        end
+        equal(isJoined, true, "place " .. i)
+    end
+end)

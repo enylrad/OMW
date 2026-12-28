@@ -1,0 +1,302 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+local DEADMINES, STOCKADES, DALARAN, ONYXIA = 799, 802, 9978, 1
+local WESTFALL, ELWYNN = 1436, 1429
+local KINGDOMS = 0
+local DUNGEONS, RAIDS = 2, 114
+
+local AT_DEADMINES = { -11208, 1681, 0, KINGDOMS }
+local GOLDSHIRE = { -9465, 65, 0, KINGDOMS }
+
+--- The addon in a group of two: the player is in Goldshire, and the other one at the door of the Deadmines.
+local function Start(options)
+    options = options or {}
+    game.activities = {
+        [DEADMINES] = { fullName = "Deadmines", categoryID = DUNGEONS },
+        [STOCKADES] = { fullName = "Stormwind Stockades", categoryID = DUNGEONS },
+        [DALARAN] = { fullName = "Dalaran", categoryID = DUNGEONS },
+        [ONYXIA] = { fullName = "Onyxia's Lair", categoryID = RAIDS },
+    }
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player, game.zones.player = GOLDSHIRE, ELWYNN
+    game.positions.party1, game.zones.party1 = AT_DEADMINES, WESTFALL
+    game.levels.party1, game.classes.party1 = 20, "WARRIOR"
+    game.party = options.party or 1
+    game.listing = options.listing
+    return suite.login(options.saved)
+end
+
+local function List(...)
+    game.listing = select("#", ...) > 0 and { ... } or nil
+    game.fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", nil)
+end
+
+local function SetGroup(others)
+    game.party = others
+    game.fire("GROUP_ROSTER_UPDATE")
+end
+
+local function GetState(ns)
+    return ns.Status:Get(ns.Roster.members[2])
+end
+
+test("a listing with one dungeon says where the group goes", function()
+    local ns = Start()
+    equal(ns.Destination.name, nil)
+    List(DEADMINES)
+    game.pass(20)
+    equal(ns.Destination.name, "Deadmines")
+    equal(GetState(ns), "AT_DOOR")
+    equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
+end)
+
+test("with another dungeon everybody is looked at again at once", function()
+    local ns = Start()
+    game.pass(30)
+    equal(GetState(ns), "STOPPED")
+    ns.Destination:Choose(DEADMINES)
+    equal(GetState(ns), "AT_DOOR", "they were there already")
+    equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
+    ns.Destination:Choose(STOCKADES)
+    equal(GetState(ns), "STOPPED")
+    equal((ns.Estimate:Get(ns.Roster.members[2])) > 0, true)
+end)
+
+test("who only passes by the door of the new dungeon is not at it", function()
+    local ns = Start()
+    local function Run(seconds)
+        for _ = 1, seconds do
+            local place = game.positions.party1
+            game.positions.party1 = { place[1] + 7, place[2], place[3], place[4] }
+            game.pass(1)
+        end
+    end
+    game.positions.party1 = { AT_DEADMINES[1] - 140, AT_DEADMINES[2], 0, KINGDOMS }
+    Run(20)
+    ns.Destination:Choose(DEADMINES)
+    equal(GetState(ns) ~= "AT_DOOR", true)
+end)
+
+test("it is read too when the addon starts with the listing made", function()
+    equal(Start({ listing = { DEADMINES } }).Destination.name, "Deadmines")
+end)
+
+test("the destination stays when the group is full and the listing goes away", function()
+    local ns = Start({ listing = { DEADMINES } })
+    List()
+    equal(ns.Destination.name, "Deadmines")
+    equal(suite.login(_G.OMWDB).Destination.name, "Deadmines", "after a /reload")
+end)
+
+test("it ends with the group, and not before", function()
+    local ns = Start({ listing = { DEADMINES }, party = 2 })
+    List()
+    SetGroup(1)
+    equal(ns.Destination.name, "Deadmines")
+    SetGroup(0)
+    equal(ns.Destination.name, nil)
+    equal(_G.OMWDB.destination, { listed = false, chosen = false })
+end)
+
+test("who is listed again without a group keeps it", function()
+    local ns = Start({ listing = { DEADMINES } })
+    SetGroup(0)
+    equal(ns.Destination.name, "Deadmines")
+end)
+
+test("the one that was saved is forgotten if there is no group after a while", function()
+    local ns = Start({ party = 0, saved = { schema = 1, destination = { listed = DEADMINES } } })
+    equal(ns.Destination.name, "Deadmines", "the group may come later")
+    game.pass(10)
+    equal(ns.Destination.name, nil)
+end)
+
+test("with several dungeons there is none until the player chooses it", function()
+    local ns = Start({ listing = { DEADMINES, ONYXIA, STOCKADES } })
+    equal(ns.Destination.name, nil)
+    equal(ns.Destination:Choose(STOCKADES), "Stormwind Stockades")
+    equal(ns.Destination.name, "Stormwind Stockades")
+    List(DEADMINES)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Stormwind Stockades", STOCKADES })
+    ns.Destination:Choose(nil)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Deadmines", nil })
+end)
+
+test("without a listing the player can choose any dungeon, and take it back", function()
+    local ns = Start()
+    ns.Destination:Choose(STOCKADES)
+    equal(suite.login(_G.OMWDB).Destination.name, "Stormwind Stockades", "after a /reload")
+    ns = Start()
+    ns.Destination:Choose(STOCKADES)
+    ns.Destination:Choose(nil)
+    equal(ns.Destination.name, nil)
+end)
+
+test("back from another one, it is the one of a listing that the game took away", function()
+    local ns = Start({ listing = { DEADMINES } })
+    ns.Destination:Choose(STOCKADES)
+    List()
+    ns.Destination:Choose(nil)
+    equal(ns.Destination.name, "Deadmines")
+end)
+
+test("what the player chose ends with the group, though it is listed again", function()
+    local ns = Start({ listing = { DEADMINES } })
+    ns.Destination:Choose(STOCKADES)
+    SetGroup(0)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Deadmines", nil })
+end)
+
+--- The player marks these activities in the window of the finder, and the addon looks at it.
+local function Search(...)
+    _G.LFGBrowseFrame = { ActivityDropdown = { selectedValues = { ... } } }
+    game.pass(2)
+end
+
+test("without a listing it is the one that the player looks for in the finder", function()
+    local ns = Start()
+    Search(STOCKADES)
+    equal(ns.Destination.name, "Stormwind Stockades")
+    Search(DEADMINES)
+    equal(ns.Destination.name, "Deadmines")
+    Search(DEADMINES, STOCKADES)
+    equal(ns.Destination.name, nil, "two of them do not say which")
+    Search(DEADMINES)
+    Search()
+    equal(ns.Destination.name, nil, "none")
+    Search(DEADMINES)
+    Search(ONYXIA)
+    equal(ns.Destination.name, nil, "a raid")
+    Search(DEADMINES)
+    _G.LFGBrowseFrame = nil
+    equal(suite.login(_G.OMWDB).Destination.name, nil, "after a /reload the finder has forgotten it too")
+end)
+
+test("what the player looked for before the group is there with the group, and with the next one", function()
+    local ns = Start({ party = 0 })
+    Search(DEADMINES)
+    SetGroup(1)
+    game.pass(2)
+    equal(ns.Destination.name, "Deadmines")
+    SetGroup(0)
+    game.pass(2)
+    SetGroup(1)
+    game.pass(2)
+    equal(ns.Destination.name, "Deadmines")
+end)
+
+test("the listing wins over what the player looks for, also when the group is full and it goes away", function()
+    local ns = Start({ listing = { DEADMINES } })
+    Search(STOCKADES)
+    equal(ns.Destination.name, "Deadmines")
+    List()
+    game.pass(2)
+    equal(ns.Destination.name, "Deadmines")
+    Search(DALARAN)
+    equal(ns.Destination.name, "Dalaran", "it is another one now")
+end)
+
+test("with several dungeons in the listing, what the player looks for says which", function()
+    local ns = Start()
+    Search(STOCKADES)
+    List(DEADMINES, STOCKADES)
+    game.pass(2)
+    equal(ns.Destination.name, "Stormwind Stockades")
+end)
+
+test("what the player chose here wins over what they look for", function()
+    local ns = Start()
+    ns.Destination:Choose(DEADMINES)
+    Search(STOCKADES)
+    equal(ns.Destination.name, "Deadmines")
+    ns.Destination:Choose(nil)
+    equal(ns.Destination.name, "Stormwind Stockades")
+end)
+
+test("a dungeon has the name that the finder writes", function()
+    local ns = Start()
+    game.activities[DEADMINES].shortName, game.activities[STOCKADES].shortName = "Mines", ""
+    equal(ns.Destination:Choose(DEADMINES), "Mines")
+    equal(ns.Destination:Choose(STOCKADES), "Stormwind Stockades")
+end)
+
+test("the dungeons of the finder go from the lowest level to the highest", function()
+    local ns = Start()
+    local BASIN, KEEP, GROUP = 1983, 1986, 285
+    game.activityGroups = { GROUP }
+    for activity, levels in pairs({ [DEADMINES] = { 17, 26 }, [STOCKADES] = { 22, 32 }, [DALARAN] = { 17, 24 } }) do
+        game.activities[activity].minLevelSuggestion, game.activities[activity].maxLevelSuggestion = unpack(levels)
+        game.activities[activity].groupFinderActivityGroupID = GROUP
+    end
+    for activity, name in pairs({ [KEEP] = "Keep", [BASIN] = "Basin" }) do -- the same levels, and in no group
+        local levels = { minLevelSuggestion = 60, maxLevelSuggestion = 60 }
+        levels.fullName, levels.categoryID = name, DUNGEONS
+        game.activities[activity] = levels
+    end
+    equal(ns.Destination:GetDungeons(), {
+        { activity = DALARAN, name = "Dalaran", minLevel = 17, maxLevel = 24 },
+        { activity = DEADMINES, name = "Deadmines", minLevel = 17, maxLevel = 26 },
+        { activity = STOCKADES, name = "Stormwind Stockades", minLevel = 22, maxLevel = 32 },
+        { activity = BASIN, name = "Basin", minLevel = 60, maxLevel = 60 },
+        { activity = KEEP, name = "Keep", minLevel = 60, maxLevel = 60 },
+    })
+end)
+
+test("a listing for something else is no destination", function()
+    local ns = Start({ listing = { DEADMINES } })
+    List(ONYXIA)
+    equal(ns.Destination.name, nil)
+    List(12345)
+    equal(ns.Destination.name, nil, "an activity that the game does not know")
+    equal(ns.Destination:Choose(ONYXIA), nil)
+end)
+
+test("the same listing again does not start the ranges anew", function()
+    local ns = Start({ listing = { DEADMINES } })
+    game.pass(2)
+    List(DEADMINES)
+    equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
+end)
+
+test("without a known door the ranges are to the player, wherever they go", function()
+    local ns = Start({ listing = { DALARAN } })
+    local member = ns.Roster.members[2]
+    equal({ ns.Destination.name, ns.Destination.isToPlayer }, { "Dalaran", true })
+    game.pass(18)
+    equal(GetState(ns), nil, "nobody is at a door that is not known")
+    local soonest = ns.Estimate:Get(member)
+    equal(soonest >= 3, true, "from the Deadmines to Goldshire: " .. soonest)
+    game.positions.player, game.zones.player = { -11200, 1600, 0, KINGDOMS }, WESTFALL
+    game.pass(2)
+    equal({ ns.Estimate:Get(member) }, { 0, 1 }, "81 yards from the other one")
+    List(DEADMINES)
+    equal(ns.Destination.isToPlayer, false)
+end)
+
+test("without a dungeon the ranges are to the player from the start, and nobody has to come", function()
+    local ns = Start()
+    local member = ns.Roster.members[2]
+    equal({ ns.Destination.name, ns.Destination.isToPlayer }, { nil, true })
+    game.pass(2)
+    equal(ns.Estimate:Get(member) >= 3, true)
+    local north, west, height, continent = unpack(game.positions.party1)
+    for second = 1, 120 do
+        game.positions.party1 = { north + 7 * second, west, height, continent }
+        game.pass(1)
+    end
+    equal(GetState(ns), "MOVING", "it says neither that they come nor that they do not")
+end)
+
+test("while the player cannot be placed nothing changes, and afterwards it follows them again", function()
+    local ns = Start({ listing = { DALARAN } })
+    local member = ns.Roster.members[2]
+    game.pass(20)
+    local before = { ns.Estimate:Get(member) }
+    game.positions.player = nil
+    game.pass(20)
+    equal({ ns.Estimate:Get(member) }, before)
+    game.positions.player, game.zones.player = AT_DEADMINES, WESTFALL
+    game.pass(2)
+    equal({ ns.Estimate:Get(member) }, { 0, 1 })
+end)

@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Share
-    What the addons of a group tell each other: where each one flies to. And so,
-    who has the addon.
+    What the addons of a group tell each other: where each one flies or teleports
+    to. And so, who has the addon.
 
     The game does not say it of the others, so whoever has the addon tells it to
     their group, in messages that nobody sees in the chat:
@@ -10,6 +10,9 @@
       "1 FLIGHT 27 26 35"     flies to 27 from 26 since 35 seconds ago. The
                               numbers are the ones of the flight masters in the
                               game, and 0 is nobody knows, or no flight at all
+      "1 TELEPORT 1 87"       uses the hearthstone, which takes them to the area
+                              87 of the game. A 2 is a teleport, and a 0 is that
+                              it is over. The area 0 is nobody knows
     The 1 is the version. Another one is not understood, so it is ignored.
 
     Not everybody can send them: the trial accounts cannot, and the game does not
@@ -26,6 +29,10 @@ local CHANNEL = "PARTY"
 local SENT = 0 -- Enum.SendAddonMessageResult.Success. It is said to the ones who cannot send too
 local HELLO = "1 HELLO"
 local FLIGHT, FLIGHT_PATTERN = "1 FLIGHT %d %d %d", "^1 FLIGHT (%d+) (%d+) (%d+)$"
+local TELEPORT, TELEPORT_PATTERN = "1 TELEPORT %d %d", "^1 TELEPORT (%d) (%d+)$"
+local TELEPORT_KINDS = { "HEARTHSTONE", "TELEPORT" }
+local TELEPORT_NUMBERS = { HEARTHSTONE = 1, TELEPORT = 2 }
+local TELEPORT_OVER = 0
 local KNOWN_VERSION = "^1 "
 local UNKNOWN = 0
 local MAX_LENGTH = 40 -- of a message, and more than any of them needs
@@ -33,9 +40,10 @@ local LONGEST_FLIGHT = 3600 -- seconds, and far more than any takes
 local SEND_SECONDS = 2 -- between what there is to say and saying it, so that many reasons are one message
 
 local flights = {} -- { [member] = { to, from, startedAt } }, what the others said
+local teleports = {} -- { [member] = { kind, area, toldAt } }, the same
 local talkers = {} -- { [key] = true }, who said anything, which can be before the game tells that they joined
 local isHeard = false -- whether what the player says reaches the group
-local isGreeting, hasNews = false, false -- what the next messages will say
+local isGreeting, hasNews, hasTeleportNews = false, false, false -- what the next messages will say
 local ticker
 
 --- Where a member said that they fly to, or nil. They may have landed since.
@@ -47,6 +55,18 @@ function Share:GetFlight(member)
     local flight = flights[member]
     if flight then
         return flight.to, flight.from, flight.startedAt
+    end
+end
+
+--- What a member said that they are using to go somewhere, or nil. It may be over since.
+--- @param member table one of the others, see Roster
+--- @return string|nil kind see Teleport:GetStarted
+--- @return number|nil area where it takes them, if they know it
+--- @return number|nil toldAt as of GetTime
+function Share:GetTeleport(member)
+    local teleport = teleports[member]
+    if teleport then
+        return teleport.kind, teleport.area, teleport.toldAt
     end
 end
 
@@ -76,6 +96,7 @@ end
 
 local function Send()
     local to, from, startedAt = ns.Flight:GetTaken()
+    local kind, area = ns.Teleport:GetStarted()
     if #ns.Roster.members > 0 then
         if isGreeting then
             Say(HELLO)
@@ -85,8 +106,13 @@ local function Send()
         elseif hasNews then
             Say(FLIGHT:format(UNKNOWN, UNKNOWN, 0))
         end
+        if kind then
+            Say(TELEPORT:format(TELEPORT_NUMBERS[kind], area or UNKNOWN))
+        elseif hasTeleportNews then
+            Say(TELEPORT:format(TELEPORT_OVER, UNKNOWN))
+        end
     end
-    isGreeting, hasNews, ticker = false, false, nil
+    isGreeting, hasNews, hasTeleportNews, ticker = false, false, false, nil
 end
 
 local function SendSoon()
@@ -117,6 +143,19 @@ local function ReadFlight(member, text)
     end
 end
 
+--- Notes what a member says that they are using to go somewhere, or that it is over.
+local function ReadTeleport(member, text)
+    local number, area = text:match(TELEPORT_PATTERN)
+    number, area = tonumber(number), tonumber(area)
+    if number == TELEPORT_OVER then
+        teleports[member] = nil
+    elseif TELEPORT_KINDS[number] then
+        teleports[member] =
+            { kind = TELEPORT_KINDS[number], area = area ~= UNKNOWN and area or nil, toldAt = GetTime() }
+        ns.Trace:WriteMember("TOLD_TELEPORT", member, area)
+    end
+end
+
 ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
     if ns.IsSecret(prefix) or prefix ~= PREFIX or ns.IsSecret(channel) or channel ~= CHANNEL then
         return
@@ -137,6 +176,7 @@ ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
         SendSoon()
     elseif member then
         ReadFlight(member, text)
+        ReadTeleport(member, text)
     end
 end)
 
@@ -148,7 +188,7 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
 end)
 
 local function ForgetMember(member)
-    flights[member], talkers[member.key] = nil, nil
+    flights[member], teleports[member], talkers[member.key] = nil, nil, nil
 end
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
@@ -168,6 +208,11 @@ end)
 
 ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, function()
     hasNews = true
+    SendSoon()
+end)
+
+ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function()
+    hasTeleportNews = true
     SendSoon()
 end)
 

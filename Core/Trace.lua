@@ -34,6 +34,7 @@ local WORDS = {
     FOUND = true, -- it says it again, with the seconds it did not
     JUMPED = true, -- a member appeared somewhere else, with the continent
     TOLD = true, -- the addon of a member said where they fly to, with the number of the flight master
+    TOLD_TELEPORT = true, -- it said that they use the hearthstone or a teleport, with the number of the place
     LEARNED = true, -- the player went in through a door that was not known, with the map of the dungeon
 
     -- What a member is doing, see Status.
@@ -53,6 +54,7 @@ local WORDS = {
     AT_FLIGHT_MASTER = true,
     ON_BOAT = true,
     ON_ZEPPELIN = true,
+    TELEPORTING = true,
     NO_STATE = true, -- none of them any more
 }
 

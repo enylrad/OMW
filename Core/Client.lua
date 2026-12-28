@@ -129,6 +129,19 @@ local function SafeTable(value)
     return not ns.IsSecret(value) and type(value) == "table" and value or {}
 end
 
+--- The name of the place where the inn of the player is, in the language of the game, or nil.
+--- @return string|nil
+function Client:GetHome()
+    return SafeText(GetBindLocation())
+end
+
+--- The name of a place, which is a zone or a part of one, in the language of the game. Nil if there is none.
+--- @param area number the one of the game
+--- @return string|nil
+function Client:GetAreaName(area)
+    return SafeText(C_Map.GetAreaInfo(area))
+end
+
 --- What a listing of the finder says, or nil if it tells nothing of use: it was taken away, it is the one of the
 --- player, or it is secret, as the game makes them inside of a dungeon.
 --- @param result number the one of the finder

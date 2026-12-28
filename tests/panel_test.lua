@@ -276,6 +276,24 @@ test("who has stopped says for how long and where, and who moves says where", fu
     equal(interface.read()[5], "moving")
 end)
 
+test("who uses their hearthstone says where to, without a time, and once there how long they need", function()
+    local interface = StartJourney()
+    equal(interface.read()[6], "5-15 min")
+    game.areas[87] = "Goldshire"
+    local function Hear(text)
+        game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+        game.pass(2)
+    end
+    Hear("1 TELEPORT 1 87")
+    equal(interface.read()[5], "hearthstone to " .. MUTED_WESTFALL:gsub("Westfall", "Goldshire"))
+    Hear("1 TELEPORT 2 0")
+    equal(interface.read()[5], "teleporting")
+    equal(interface.read()[6], "Mira Sol", "nobody knows how long they need from there")
+    game.pass(6)
+    Hear("1 TELEPORT 0 0")
+    equal(interface.read()[6], "5-15 min")
+end)
+
 test("who waits for a boat is at the dock, with for how long and where", function()
     local interface, ns = StartJourney()
     local dock = { north = 3000, west = 0, lands = { WESTFALL }, stop = "BOAT" }

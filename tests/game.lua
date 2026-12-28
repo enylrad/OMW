@@ -21,6 +21,8 @@ local game = {
     levels = {}, -- of each unit
     factions = {}, -- "Alliance", if it is not here
     zoneNames = {}, -- of each map
+    areas = {}, -- the name of each area, which is a zone or a part of one
+    home = "", -- the name of the area of the inn of the player
     parentMaps = {}, -- of each map, the one that has it
     offline = {}, -- true for each unit that is
     dead = {},
@@ -285,6 +287,10 @@ function _G.UnitPosition(unit)
 end
 
 _G.C_Map = {
+    GetAreaInfo = function(area)
+        assert(area < 2 ^ 31, "the game has no such number")
+        return game.areas[area]
+    end,
     GetBestMapForUnit = function(unit)
         return game.zones[unit]
     end,
@@ -293,6 +299,10 @@ _G.C_Map = {
             and { mapID = map, name = game.zoneNames[map], parentMapID = game.parentMaps[map] or 0 }
     end,
 }
+
+function _G.GetBindLocation()
+    return game.home
+end
 
 --- The name of a dungeon from its map. Without one, the game says the zone of the player.
 function _G.GetRealZoneText(map)

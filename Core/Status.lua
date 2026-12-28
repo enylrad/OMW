@@ -5,6 +5,7 @@
       DEAD          dead, or a ghost
       INSIDE        the game lost them beside the door of the dungeon
       MAYBE_INSIDE  the game never said where they are, although they are online
+      TELEPORTING   using the hearthstone or a teleport, see Teleport
       FLYING        on a flight path
       ON_BOAT, ON_ZEPPELIN  as fast as a flight, since they were where one stops
       AT_DOOR       waiting at the door of the dungeon
@@ -289,10 +290,11 @@ local function UpdateInside(memory, member, isLost, hasZone, toMeasured)
     end
 end
 
-local function ChooseState(memory, hasZone)
+local function ChooseState(member, memory, hasZone)
     return memory.isOffline and "OFFLINE"
         or memory.isDead and "DEAD"
         or memory.inside
+        or ns.Teleport:Get(member) and "TELEPORTING"
         or memory.isFlying and RIDING_STATES[memory.vehicle or "FLIGHT"]
         or memory.isAtDoor and "AT_DOOR"
         or memory.isGone and not hasZone and "NO_DATA"
@@ -329,7 +331,7 @@ local function Update(member, memory)
         ForgetSteps(memory)
     end
 
-    local state, previous = ChooseState(memory, hasZone), memory.state
+    local state, previous = ChooseState(member, memory, hasZone), memory.state
     if state ~= previous then
         memory.state = state
         ns.Trace:WriteMember(state or "NO_STATE", member)

@@ -20,6 +20,7 @@ Core\Locale.lua
 Core\Database.lua
 Core\Client.lua
 Core\Flight.lua
+Core\Teleport.lua
 Core\Names.lua
 Core\Trace.lua
 Core\Roster.lua

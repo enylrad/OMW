@@ -46,6 +46,7 @@ ns.Theme = {
         DEAD = { 4, 1 },
         OFFLINE = { 4, 2 },
         NO_DATA = { 4, 3 },
+        TELEPORTING = { 4, 4 },
     },
 
     -- Two arrows, down and up, one beside the other and in white: what is received and what is sent.
@@ -98,5 +99,6 @@ ns.Theme = {
         AT_FLIGHT_MASTER = { 0.49, 0.79, 1 },
         ON_BOAT = { 0.49, 0.79, 1 },
         ON_ZEPPELIN = { 0.49, 0.79, 1 },
+        TELEPORTING = { 0.49, 0.79, 1 },
     },
 }

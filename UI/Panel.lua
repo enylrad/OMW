@@ -4,9 +4,10 @@
     how long they need, and how many are at the door.
 
     It opens by itself when a group has a dungeon to go to, and closes when the
-    player goes into it or the group ends. /omw and its button do the same by hand,
-    and that lasts until somebody joins or the group goes to another dungeon. A
-    /reload changes nothing. It also remembers where the player left it.
+    player goes into it, everybody has arrived or the group ends. /omw and its
+    button do the same by hand, and that lasts until somebody joins or the group
+    goes to another dungeon. A /reload changes nothing. It also remembers where the
+    player left it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -26,6 +27,7 @@ local NOTICE_HEIGHT = 22
 local FOOTER_HEIGHT = 36
 local DIVIDER_HEIGHT = 7
 
+local ARRIVED_SECONDS = 30 -- with everybody at the door, before it closes: enough to read it
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who is in the group. A guess
 
 --------------------------------------------------------------------------------
@@ -272,6 +274,33 @@ local function OpenForJourney()
     end
 end
 
+local closesAt -- while everybody is there, as of GetTime. False once it has closed for them
+local ARRIVED_STATES = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true }
+
+--- Returns whether nobody has to be waited for. While the player sees nobody, or no door is known, it cannot be told.
+local function HasEverybodyArrived()
+    if #ns.Roster.members == 0 or not ns.Destination.name or DescribeNotice() then
+        return false
+    end
+    for _, member in ipairs(ns.Roster.members) do
+        if not ARRIVED_STATES[ns.Status:Get(member)] then
+            return false
+        end
+    end
+    return true
+end
+
+--- Closes it once each time that everybody arrives, so that the player can open it again and look.
+local function CloseWhenArrived()
+    if not HasEverybodyArrived() then
+        closesAt = nil
+    elseif closesAt == nil then
+        closesAt = GetTime() + ARRIVED_SECONDS
+    elseif closesAt and GetTime() >= closesAt then
+        closesAt, Panel.saved.isOpen = false, false
+    end
+end
+
 --- The group that ended while the player was not in the game is not the one that comes next.
 local function ForgetOldGroup()
     local saved, count = Panel.saved, #ns.Roster.members
@@ -339,5 +368,6 @@ ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
 end)
 
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- the states and the times have changed by then: Core/ loads before
+    CloseWhenArrived()
     Panel:Refresh()
 end)

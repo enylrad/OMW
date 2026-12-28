@@ -27,7 +27,7 @@ before it is coded.
 
 ### Publishing
 
-- The steps that only the owner can do: [Before the first version](RELEASING.md#before-the-first-version).
+- **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
 
 ## After 1.0.0
 

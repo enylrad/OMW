@@ -13,15 +13,8 @@ upload it as a beta, which the CurseForge app gives only to who chose to get the
 never had a beta reads only those. That release also takes the word beta out of the README and of
 [CURSEFORGE.md](CURSEFORGE.md).
 
-## Before the first version
-
-Once, and only the owner can do these:
-
-1. Save the token of CurseForge as the secret `CF_API_KEY` of the repository: see [Secrets](#secrets).
-2. Make the repository public, and apply the rulesets of `.github/rulesets/`. While it is private, a tag publishes
-   nothing.
-3. In the project of CurseForge, under *Source*, link the repository, which has to be public. Its automatic packaging
-   stays off: `release.yml` already uploads each version.
+**The project of CurseForge** is the number 1914124, linked to this repository. Its automatic packaging stays off,
+because `release.yml` already uploads each version.
 
 ## Each version
 
@@ -39,8 +32,7 @@ Once, and only the owner can do these:
 5. **Commit** `chore(release): <version>` and open a pull request into `develop`. `npm run check` refuses a version on
    which the TOC and the changelog disagree, or notes that miss a language.
 6. **The owner tries the build in the game**: the `OMW` artifact of that pull request's CI run is the addon exactly as it
-   would be published. Unpack it in the AddOns folder in the place of the link (`tools/link-wow.ps1 -Remove`). While the
-   repository is private the CI is started by hand: `gh workflow run ci.yml --ref release/<version>`.
+   would be published. Unpack it in the AddOns folder in the place of the link (`tools/link-wow.ps1 -Remove`).
 7. **Into `master`.** Once it is merged:
    ```shell
    gh pr create --base master --head develop --title "chore(release): <version>" --body-file <notes>

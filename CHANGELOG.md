@@ -4,7 +4,7 @@ All notable changes to OMW? are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0-beta.1] - 2026-12-28
+## [1.0.0-beta.1] - 2026-12-29
 
 The first version for everybody, and it is a beta: help us to find what is wrong. Tell us of a time that is far from
 real, of a dungeon whose door is not where it should be, or of a text that sounds odd in your language.
@@ -22,7 +22,7 @@ real, of a dungeon whose door is not where it should be, or of a text that sound
 - The time of who has stopped, is not coming or is dead is in gray: it is what they need if they come now.
 - A flight is told to the group as soon as it begins.
 
-## [1.0.0-beta.1] - 2026-12-28 (Español)
+## [1.0.0-beta.1] - 2026-12-29 (Español)
 
 La primera versión para todos, y es una beta: ayúdanos a encontrar lo que falla. Cuéntanos si un tiempo se aleja mucho
 de la realidad, si la puerta de una mazmorra no está donde debería o si un texto suena raro en tu idioma.

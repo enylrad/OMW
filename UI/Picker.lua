@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Picker
     The plaque with the dungeon of the group. A click on it opens the list of the
-    dungeons of the finder: the first line goes with the listing, and any other
+    dungeons of the finder: the first line goes with the finder, and any other
     one is chosen by hand.
 
     The game opens and closes the list, and scrolls it. It takes the looks from
@@ -74,7 +74,7 @@ local function Choose(activity)
     ns.Destination:Choose(activity)
 end
 
---- Adds a line that chooses a dungeon, or the one of the listing without one, and says something else at its end.
+--- Adds a line that chooses a dungeon, or the one of the finder without one, and says something else at its end.
 local function AddLine(list, name, detail, activity)
     local line = list:CreateButton(name, Choose, activity)
     line:AddInitializer(function(button)
@@ -98,7 +98,7 @@ end
 local function FillList(_, list)
     list:SetMinimumWidth(WIDTH)
     list:SetScrollMode(LIST_HEIGHT)
-    AddLine(list, L["PICKER_AUTOMATIC"], L["PICKER_LISTED"])
+    AddLine(list, L["PICKER_AUTOMATIC"], L["PICKER_FINDER"])
     list:CreateTitle(L["PICKER_BY_HAND"])
     for _, dungeon in ipairs(ns.Destination:GetDungeons()) do
         AddLine(list, dungeon.name, DescribeLevels(dungeon), dungeon.activity)

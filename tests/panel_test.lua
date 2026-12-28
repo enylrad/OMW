@@ -280,11 +280,11 @@ local function StartListed()
     return interface
 end
 
-test("a click on the dungeon opens the list of all of them, with the one of the listing first", function()
+test("a click on the dungeon opens the list of all of them, with the one of the finder first", function()
     local interface = StartListed()
     equal(interface.read()[2], "The Deadmines")
     equal(interface.readList(), {
-        "* Automatic | the one listed",
+        "* Automatic | as in the finder",
         "Choose by hand",
         "Karazhan Crypts",
         "The Deadmines | 17-26",
@@ -293,12 +293,12 @@ test("a click on the dungeon opens the list of all of them, with the one of the 
     })
 end)
 
-test("the one that the player chooses is there at once, and Automatic goes back to the listing", function()
+test("the one that the player chooses is there at once, and Automatic goes back to the finder", function()
     local interface = StartListed()
     interface.choose("The Stockades")
     equal(interface.read()[2], "The Stockades")
     local lines = interface.readList()
-    equal({ lines[1], lines[5] }, { "Automatic | the one listed", "* The Stockades | 22-32" })
+    equal({ lines[1], lines[5] }, { "Automatic | as in the finder", "* The Stockades | 22-32" })
     interface.choose("Automatic")
     equal(interface.read()[2], "The Deadmines")
 end)

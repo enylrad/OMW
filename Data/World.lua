@@ -1429,6 +1429,7 @@ ns.WorldData = {
         [1981] = { { north = -3700, west = -2370, continent = 0, land = 1437, radius = 0, isMeasured = false } }, -- Excavation Site: Wetlands
         [1982] = { { north = 1800, west = 170, continent = 0, land = 1420, radius = 0, isMeasured = false } }, -- Ruins of Lordaeron
         [1983] = { { north = 376, west = 523, continent = 0, land = 1416, radius = 40, isMeasured = true } }, -- City of Dalaran
+        [1984] = { { north = -4824, west = -931, continent = 0, land = 1455, radius = 40, isMeasured = true } }, -- Hall of Thanes
         [1978] = { { north = -6120, west = -1250, continent = 1, land = 1449, radius = 0, isMeasured = false } }, -- The Shaper's Terrace
         [1979] = { { north = 4230, west = -5250, continent = 1, land = 1447, radius = 0, isMeasured = false } }, -- Blackmaw Hold
         [1980] = { { north = -2530, west = -4920, continent = 1, land = 1445, radius = 0, isMeasured = false } }, -- Alcaz Prison

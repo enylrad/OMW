@@ -77,6 +77,17 @@ function Share:HasAddon(member)
     return talkers[member.key] == true
 end
 
+--- Returns whether anybody else in the group has the addon, as far as they have said anything.
+--- @return boolean
+function Share:HearsAnybody()
+    for _, member in ipairs(ns.Roster.members) do
+        if self:HasAddon(member) then
+            return true
+        end
+    end
+    return false
+end
+
 --- Returns whether what the player says reaches the others who have the addon.
 --- @return boolean
 function Share:IsHeard()

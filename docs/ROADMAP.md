@@ -10,7 +10,6 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 Whoever has the addon tells their group what the game does not say of the others.
 
-- **Hearthstone and teleports.** That somebody is using one, and where it takes them. Their own addon knows it.
 - **Worn gear.** How worn it is, and if something is broken, in the help of their line. Still to be decided: from how
   much it is worth telling.
 
@@ -59,6 +58,7 @@ The last thing before publishing.
 Only the owner can answer these, by trying it:
 
 - How the game answers the button "Where?": in the chat, or in the window of the finder.
+- Whether it tells the hearthstone of who is near and does not have the addon.
 - Whether the addons can talk to each other inside a dungeon: `/omwparty probe comms`.
 - Whether the thresholds of the states, such as when somebody has stopped, are right in a real group: with
   `/omwparty debug` on, and then a `/reload`.

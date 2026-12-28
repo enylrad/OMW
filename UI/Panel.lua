@@ -283,6 +283,24 @@ local function DescribeDoubt(member)
     return CARRIED_STATES[state] and L["HELP_LANDING"] or L["HELP_AT_LEAST"]
 end
 
+--- Shows the arrows of a line: of somebody else, what goes between them and the player, if they have the addon. Of the
+--- player, what goes between them and the whole group.
+local function FillLink(row, member)
+    local isReceived = member.isPlayer and ns.Share:HearsAnybody() or ns.Share:HasAddon(member)
+    Row.SetLink(row, member.isPlayer or isReceived, isReceived, ns.Share:IsHeard())
+end
+
+--- Says what the arrows of a line mean.
+local function AddLinkHelp(member)
+    local isHeard = ns.Share:IsHeard()
+    if member.isPlayer then
+        Help.AddNote(L[isHeard and "HELP_SENT" or "HELP_NOT_SENT"])
+        Help.AddNote(L[ns.Share:HearsAnybody() and "HELP_RECEIVED" or "HELP_NOT_RECEIVED"])
+    elseif ns.Share:HasAddon(member) then
+        Help.AddNote(L[isHeard and "HELP_LINK" or "HELP_LINK_UNHEARD"])
+    end
+end
+
 --- Tells beside a line of the panel all that is known of who is in it, and what is not.
 local function ShowHelp(row)
     local member = row.member
@@ -293,7 +311,7 @@ local function ShowHelp(row)
     Help.AddLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
     Help.AddNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
     Help.AddNote(DescribeDoubt(member))
-    Help.AddNote(ns.Share:HasAddon(member) and L[ns.Share:IsHeard() and "HELP_LINK" or "HELP_LINK_UNHEARD"])
+    AddLinkHelp(member)
     GameTooltip:Show()
 end
 
@@ -302,7 +320,7 @@ local function FillRow(row, member, isBlind)
     row.member = member
     Row.SetIcon(row, ns.Status:Get(member), isBlind)
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
-    Row.SetLink(row, ns.Share:HasAddon(member), ns.Share:IsHeard())
+    FillLink(row, member)
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
     row.time:SetTextColor(unpack(isBlind and Theme.MUTED or Theme.WHITE))

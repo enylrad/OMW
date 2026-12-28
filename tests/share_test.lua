@@ -193,6 +193,7 @@ test("who says anything has the addon, until they leave or disconnect", function
         return { ns.Share:HasAddon(aldric), ns.Share:HasAddon(mira) }
     end
     equal(Get(), { false, false })
+    equal(ns.Share:HearsAnybody(), false)
     Hear("2 SOMETHING")
     Hear("nonsense", "Mira Sol")
     equal(Get(), { false, false }, "another version does not understand this one")
@@ -201,9 +202,11 @@ test("who says anything has the addon, until they leave or disconnect", function
     equal(Get(), { true, true })
     ns:SendMessage(ns.MESSAGES.STATUS_CHANGED, mira, "OFFLINE", "STOPPED")
     equal(Get(), { true, false })
+    equal(ns.Share:HearsAnybody(), true)
     game.party = 0
     game.fire("GROUP_ROSTER_UPDATE")
     equal(Get(), { false, false })
+    equal(ns.Share:HearsAnybody(), false)
 end)
 
 test("who says hello before the game tells their name has the addon too", function()

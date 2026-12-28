@@ -4,7 +4,7 @@
 ## Notes-esES: Te dice quién viene de verdad a la mazmorra y cuánto le falta.
 ## Notes-esMX: Te dice quién viene de verdad a la mazmorra y cuánto le falta.
 ## Author: enylrad
-## Version: 0.1.0
+## Version: 0.2.0
 ## Category: Dungeons & Raids
 ## Category-enUS: Dungeons & Raids
 ## Category-esES: Mazmorras y bandas

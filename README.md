@@ -14,7 +14,8 @@ repository: see [Development](#development).
 ## What it will and will not do
 
 - It works even if the others do not have it.
-- It needs no setup: it appears when the group forms and hides when you enter the dungeon.
+- It needs no setup: it appears when the group forms, or when somebody whispers to you while you look for people, and
+  hides when you enter the dungeon.
 - It never invites, whispers or asks the game about somebody on its own.
 - It speaks English and Spanish.
 

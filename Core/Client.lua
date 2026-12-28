@@ -49,6 +49,28 @@ function Client:GetZone(unit)
     return SafeNumber(C_Map.GetBestMapForUnit(unit))
 end
 
+local zoneNames = {} -- of each map: the game makes a new table each time it is asked
+
+--- The name of the zone where a unit is, in the language of the game, or nil.
+--- @param unit string
+--- @return string|nil
+function Client:GetZoneName(unit)
+    local map = self:GetZone(unit)
+    if map and not zoneNames[map] then
+        local info = C_Map.GetMapInfo(map)
+        zoneNames[map] = info and info.name
+    end
+    return map and zoneNames[map]
+end
+
+--- The class of a unit as the game calls it in every language, such as "MAGE", or nil.
+--- @param unit string
+--- @return string|nil
+function Client:GetClass(unit)
+    local _, class = UnitClass(unit)
+    return not ns.IsSecret(class) and class or nil
+end
+
 --- The name of a unit as the game gives it, in two parts. Nil if there is nobody, or while the game does not know who
 --- it is, which it tells with a word of its own instead of a name. Either part may be secret: ns.Names looks at that.
 --- @param unit string

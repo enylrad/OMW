@@ -1,6 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
-    The window with the group. /omw opens and closes it, and while it is open it
+    The window with the group: a line for each one, with what they are doing, and
+    how many are at the door. /omw opens and closes it, and while it is open it
     is on the screen only when there is a group. It remembers both that and where
     the player left it.
 ------------------------------------------------------------------------------]]
@@ -14,6 +15,13 @@ local WIDTH = 338
 local PLAQUE_WIDTH = 250
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
+local SIDE_MARGIN = 14
+local ROW_HEIGHT = 20
+local ROW_MARGIN = 8 -- inside a row, before and after its texts
+local NAME_WIDTH = 120
+local NOTICE_HEIGHT = 22
+local FOOTER_HEIGHT = 36
+local DIVIDER_HEIGHT = 7
 
 --------------------------------------------------------------------------------
 -- The window
@@ -29,7 +37,51 @@ local function CreatePlaque(frame)
     label:SetPoint("CENTER", plaque, "CENTER", 0, 1)
     label:SetWidth(PLAQUE_WIDTH - 2 * Theme.PLAQUE_HEIGHT) -- clear of the ornaments of both ends
     label:SetWordWrap(false)
-    label:SetText(L["PANEL_GROUP"])
+    return label
+end
+
+--- A text in one line, cut where it does not fit.
+local function CreateText(frame)
+    local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    text:SetJustifyH("LEFT")
+    text:SetWordWrap(false)
+    return text
+end
+
+--- A line of the group. Its place depends on what is above it, see Arrange.
+local function CreateRow(frame, hasStripe)
+    local row = CreateFrame("Frame", nil, frame)
+    row:SetHeight(ROW_HEIGHT)
+    if hasStripe then
+        local stripe = row:CreateTexture(nil, "BACKGROUND")
+        stripe:SetAtlas(Theme.STRIPE)
+        stripe:SetAllPoints()
+    end
+    row.name = CreateText(row)
+    row.name:SetPoint("LEFT", ROW_MARGIN, 0)
+    row.name:SetWidth(NAME_WIDTH)
+    row.state = CreateText(row)
+    row.state:SetPoint("LEFT", row.name, "RIGHT", ROW_MARGIN, 0)
+    row.state:SetPoint("RIGHT", -ROW_MARGIN, 0)
+    return row
+end
+
+--- How many are at the door, under a line.
+local function CreateFooter(frame)
+    local footer = CreateFrame("Frame", nil, frame)
+    footer:SetHeight(FOOTER_HEIGHT)
+    footer:SetPoint("BOTTOMLEFT", SIDE_MARGIN, Theme.WINDOW_BOTTOM)
+    footer:SetPoint("BOTTOMRIGHT", -SIDE_MARGIN, Theme.WINDOW_BOTTOM)
+    local divider = footer:CreateTexture(nil, "ARTWORK")
+    divider:SetAtlas(Theme.DIVIDER)
+    divider:SetHeight(DIVIDER_HEIGHT)
+    divider:SetPoint("TOPLEFT")
+    divider:SetPoint("TOPRIGHT")
+    footer.count = CreateText(footer)
+    footer.count:SetPoint("LEFT", ROW_MARGIN, 0)
+    footer.count:SetPoint("RIGHT", -ROW_MARGIN, 0)
+    footer.count:SetTextColor(unpack(Theme.GOLD))
+    return footer
 end
 
 local function CreateCloseButton(frame)
@@ -59,7 +111,7 @@ end
 local function CreateWindow(saved)
     local frame = CreateFrame("Frame", nil, UIParent, Theme.WINDOW)
     frame:Hide()
-    frame:SetSize(WIDTH, CONTENT_TOP + Theme.WINDOW_BOTTOM)
+    frame:SetWidth(WIDTH)
     frame.TitleContainer.TitleText:SetFontObject(GameFontHighlight)
     frame.TitleContainer.TitleText:SetText("OMW?")
 
@@ -68,10 +120,76 @@ local function CreateWindow(saved)
     leather:SetPoint("TOPLEFT", Theme.WINDOW_LEFT, -Theme.WINDOW_TOP)
     leather:SetPoint("BOTTOMRIGHT", -Theme.WINDOW_RIGHT, Theme.WINDOW_BOTTOM)
 
-    CreatePlaque(frame)
+    frame.destination = CreatePlaque(frame)
+    frame.notice = CreateText(frame)
+    frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + ROW_MARGIN, -CONTENT_TOP)
+    frame.notice:SetTextColor(unpack(Theme.GOLD))
+    frame.notice:SetText(L["PANEL_BLIND"])
+    frame.rows = {}
+    frame.footer = CreateFooter(frame)
     CreateCloseButton(frame)
     MakeMovable(frame, saved)
     return frame
+end
+
+--------------------------------------------------------------------------------
+-- What it says
+--------------------------------------------------------------------------------
+
+--- What somebody is doing, and its color. Who is in no state is somewhere outside, so their zone says more.
+local function DescribeState(member)
+    local state = ns.Status:Get(member)
+    if state then
+        return L["STATE_" .. state], Theme.STATES[state]
+    end
+    local zone = ns.Client:GetZoneName(member.unit)
+    return zone and L["STATE_IN_ZONE"]:format(zone) or L["STATE_WAITING"], Theme.WHITE
+end
+
+local function FillRow(row, member, isBlind)
+    local class = RAID_CLASS_COLORS[ns.Client:GetClass(member.unit)]
+    local text, color = DescribeState(member)
+    row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
+    row.state:SetText(text)
+    if isBlind then
+        row.name:SetTextColor(unpack(Theme.MUTED))
+        row.state:SetTextColor(unpack(Theme.MUTED))
+    else
+        row.name:SetTextColor((class or HIGHLIGHT_FONT_COLOR):GetRGB())
+        row.state:SetTextColor(unpack(color))
+    end
+end
+
+local function DescribeCount(total)
+    local text = L["PANEL_COUNT"]:format(ns.Status:Count("AT_DOOR"), total)
+    local inside = ns.Status:Count("INSIDE")
+    return inside > 0 and L["PANEL_COUNT_INSIDE"]:format(text, inside) or text
+end
+
+--- Puts the rows one under another, and makes the window as high as they need.
+local function Arrange(frame, count, isBlind)
+    local top = CONTENT_TOP + (isBlind and NOTICE_HEIGHT or 0)
+    for i = 1, math.max(count, #frame.rows) do
+        frame.rows[i] = frame.rows[i] or CreateRow(frame, i % 2 == 1)
+        local row, y = frame.rows[i], -(top + (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", SIDE_MARGIN, y)
+        row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)
+        row:SetShown(i <= count)
+    end
+    frame.notice:SetShown(isBlind)
+    frame.footer:SetShown(not isBlind)
+    frame:SetHeight(top + count * ROW_HEIGHT + (isBlind and ROW_MARGIN or FOOTER_HEIGHT) + Theme.WINDOW_BOTTOM)
+end
+
+local function Fill(frame)
+    local members, isBlind = ns.Roster.members, ns.Sampler.isBlind
+    Arrange(frame, #members, isBlind)
+    frame.destination:SetText(ns.Status.destination or L["PANEL_GROUP"])
+    for i = 2, #members do -- the player is the first one of the group, and the last one here
+        FillRow(frame.rows[i - 1], members[i], isBlind)
+    end
+    FillRow(frame.rows[#members], members[1], isBlind)
+    frame.footer.count:SetText(DescribeCount(#members))
 end
 
 --------------------------------------------------------------------------------
@@ -82,6 +200,9 @@ function Panel:Refresh()
     local isShown = self.saved.isOpen and #ns.Roster.members > 0
     if isShown and not self.frame then
         self.frame = CreateWindow(self.saved)
+    end
+    if isShown then
+        Fill(self.frame)
     end
     if self.frame then
         self.frame:SetShown(isShown)
@@ -106,8 +227,9 @@ ns.commands[""] = function()
     end
 end
 
-local function OnGroupChanged()
+local function OnChange()
     Panel:Refresh()
 end
-ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, OnGroupChanged)
-ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, OnGroupChanged)
+ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, OnChange)
+ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, OnChange)
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, OnChange) -- the states have changed by then: Status loads before

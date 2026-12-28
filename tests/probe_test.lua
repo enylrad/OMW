@@ -278,7 +278,14 @@ test("the marks are the doors, also after a /reload, and a number leaves the one
     local member = ns.Roster.members[2]
     game.pass(20)
     equal(ns.Status:Get(member), "AT_DOOR")
+    equal(ns.Status.destination, nil, "two dungeons")
+    _G.C_LFGList = {
+        GetActivityInfoTable = function(activity)
+            return { fullName = "Dungeon " .. activity }
+        end,
+    }
     _G.SlashCmdList.OMW("probe status 802")
+    equal(ns.Status.destination, "Dungeon 802")
     equal(ns.Status:Get(member), "AT_DOOR", "until it looks again")
     game.pass(20)
     equal(ns.Status:Get(member), nil)

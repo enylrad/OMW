@@ -349,9 +349,12 @@ end
 
 --- Makes the marks the doors that the group goes to: all of them, or the ones of a dungeon. Returns how many.
 local function UseMarks(activity)
-    local doors = {}
+    local doors, dungeons, last = {}, 0, nil
     for _, mark in ipairs(ns.Database.db.dev and Saved().marks or {}) do
         if not activity or mark.activity == activity then
+            if mark.activity ~= last then
+                dungeons, last = dungeons + 1, mark.activity
+            end
             doors[#doors + 1] = {
                 north = mark.north,
                 west = mark.west,
@@ -361,7 +364,9 @@ local function UseMarks(activity)
             }
         end
     end
-    ns.Status:SetDoors(doors)
+    local info = dungeons == 1 and Resolve("C_LFGList.GetActivityInfoTable")
+    info = info and info(last)
+    ns.Status:SetDoors(doors, info and info.fullName or nil)
     return #doors
 end
 

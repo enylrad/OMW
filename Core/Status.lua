@@ -191,11 +191,25 @@ function Status:Get(member)
     return memories[member] and memories[member].state or nil
 end
 
+--- How many of the group are in a state.
+--- @param state string
+--- @return number
+function Status:Count(state)
+    local count = 0
+    for _, memory in pairs(memories) do
+        if memory.state == state then
+            count = count + 1
+        end
+    end
+    return count
+end
+
 --- Says which doors the group goes to. Who was at another one, or inside, is looked at again.
 --- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
 ---   stood there: the place that comes with the game can be off, and is not enough to guess who went in
-function Status:SetDoors(newDoors)
-    doors = newDoors
+--- @param destination string|nil the name of the dungeon, in the language of the game
+function Status:SetDoors(newDoors, destination)
+    doors, self.destination = newDoors, destination
     for _, memory in pairs(memories) do
         memory.isAtDoor, memory.isNeverPlaced, memory.inside = false, false, false
         memory.since.isAtDoor, memory.since.isNeverPlaced = false, false

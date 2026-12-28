@@ -15,6 +15,7 @@
                               it is over. The area 0 is nobody knows
       "1 GEAR 60 2"           60 % is left of their gear, and two pieces are
                               broken
+      "1 BYE"                 they do not want to tell anything any more
     The 1 is the version. Another one is not understood, so it is ignored.
 
     Not everybody can send them: the trial accounts cannot, and the game does not
@@ -30,6 +31,7 @@ local PREFIX = "OMWParty" -- what tells these messages from the ones of other ad
 local CHANNEL = "PARTY"
 local SENT = 0 -- Enum.SendAddonMessageResult.Success. It is said to the ones who cannot send too
 local HELLO = "1 HELLO"
+local BYE = "1 BYE"
 local FLIGHT, FLIGHT_PATTERN = "1 FLIGHT %d %d %d", "^1 FLIGHT (%d+) (%d+) (%d+)$"
 local TELEPORT, TELEPORT_PATTERN = "1 TELEPORT %d %d", "^1 TELEPORT (%d) (%d+)$"
 local TELEPORT_KINDS = { "HEARTHSTONE", "TELEPORT" }
@@ -107,7 +109,7 @@ end
 --- Returns whether what the player says reaches the others who have the addon.
 --- @return boolean
 function Share:IsHeard()
-    return isHeard
+    return isHeard and ns.Options:Get("sharesWithGroup")
 end
 
 --------------------------------------------------------------------------------
@@ -125,7 +127,7 @@ local function Send()
     local to, from, startedAt = ns.Flight:GetTaken()
     local kind, area = ns.Teleport:GetStarted()
     local percent, broken = ns.Gear:GetOwn()
-    if #ns.Roster.members > 0 then
+    if #ns.Roster.members > 0 and ns.Options:Get("sharesWithGroup") then
         if isGreeting then
             Say(HELLO)
         end
@@ -217,6 +219,10 @@ local function ReadGear(member, text)
     end
 end
 
+local function ForgetMember(member)
+    flights[member], teleports[member], gears[member], talkers[member.key] = nil, nil, nil, nil
+end
+
 ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
     if ns.IsSecret(prefix) or prefix ~= PREFIX or ns.IsSecret(channel) or channel ~= CHANNEL then
         return
@@ -227,6 +233,10 @@ ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
     local member = key and FindMember(key)
     if member and member.isPlayer then
         isHeard = true
+        return
+    end
+    if member and text == BYE then
+        ForgetMember(member)
         return
     end
     if key and text:find(KNOWN_VERSION) then
@@ -248,10 +258,6 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
         SendSoon()
     end
 end)
-
-local function ForgetMember(member)
-    flights[member], teleports[member], gears[member], talkers[member.key] = nil, nil, nil, nil
-end
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
     if member.isPlayer then -- with them goes also whoever never got to be in the group
@@ -285,6 +291,17 @@ end)
 ns:RegisterMessage(ns.MESSAGES.GEAR_CHANGED, function()
     hasGearNews = true
     SendSoon()
+end)
+
+ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function(_, name)
+    if name ~= "sharesWithGroup" or #ns.Roster.members == 0 then
+        return
+    elseif ns.Options:Get(name) then
+        isGreeting = true
+        SendSoon()
+    else
+        Say(BYE)
+    end
 end)
 
 function Share:OnInitialize()

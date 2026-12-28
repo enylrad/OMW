@@ -10,8 +10,6 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 ### The panel
 
-- **The rest of the page in Options > AddOns:** telling the group nothing, from how much wear to warn, and asking where
-  who whispers is with any click on the panel. The game only allows a `/who` inside a click or a key of the player.
 - **An arrow that makes the panel wider**, with an animation. The prototype is a page that can be touched, with slow
   motion and two or three ways to compare.
 
@@ -49,6 +47,8 @@ The last thing before publishing.
 
 Only the owner can answer these, by trying it:
 
+- Whether a click anywhere on the panel can ask where who whispers is, as the option offers. The game allows a `/who`
+  inside a click, and a press on a window may not count as one.
 - How the game answers the button "Where?": in the chat, or in the window of the finder.
 - Whether it tells the hearthstone of who is near and does not have the addon.
 - Whether the addons can talk to each other inside a dungeon: `/omwparty probe comms`.

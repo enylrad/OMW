@@ -609,6 +609,7 @@ _G.Settings = {
     end,
     CreateCheckbox = AddControl("checkbox"),
     CreateSlider = AddControl("slider"),
+    CreateDropdown = AddControl("dropdown"),
     CreateSliderOptions = function(min, max, step)
         return {
             min = min,
@@ -619,6 +620,17 @@ _G.Settings = {
             end,
         }
     end,
+    CreateControlTextContainer = function()
+        local choices = {}
+        return {
+            Add = function(_, value, label)
+                choices[#choices + 1] = { value = value, label = label }
+            end,
+            GetData = function()
+                return choices
+            end,
+        }
+    end,
 }
 
 --- What a line of the page says that is chosen.
@@ -626,8 +638,15 @@ local function DescribeChoice(line)
     local value = line.setting.get()
     if line.kind == "slider" then
         return line.options.describe(value)
+    elseif line.kind == "checkbox" then
+        return value and "yes" or "no"
     end
-    return value and "yes" or "no"
+    for _, choice in ipairs(line.options()) do
+        if choice.value == value then
+            return choice.label
+        end
+    end
+    error("nothing in the list is chosen")
 end
 
 --- What the page of the addon says in the options of the game, a text for each line.
@@ -640,15 +659,26 @@ function interface.readOptions()
     return texts
 end
 
---- Changes an option there: with true or false, or a number for the slider.
+--- Changes an option there: with true or false, a number for the slider, or the text of what is chosen in a list.
 function interface.setOption(text, wanted)
     for _, line in ipairs(page) do
         if line.setting and line.setting.text == text then
+            for _, choice in ipairs(line.kind == "dropdown" and line.options() or {}) do
+                if choice.label == wanted then
+                    wanted = choice.value
+                end
+            end
             line.setting.set(wanted)
             return
         end
     end
     error("there is no option called " .. text)
+end
+
+--- Clicks a line, or the window where nothing answers to a click.
+function interface.clickPanel(text)
+    local target = text and FindLine(text) or FindVisible("OnDragStart")
+    assert(target.scripts.OnMouseUp, "nothing answers to a click there")(target, "LeftButton")
 end
 
 --- How big the thing that can be dragged is, where 1 is as the game has it.

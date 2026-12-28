@@ -130,6 +130,15 @@ function _G.time()
     return game.now
 end
 
+function _G.tContains(list, wanted)
+    for _, value in pairs(list) do
+        if value == wanted then
+            return true
+        end
+    end
+    return false
+end
+
 --- Seconds since the computer started, with decimals: only the difference between two of them means something.
 function _G.GetTime()
     return game.now

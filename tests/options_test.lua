@@ -5,6 +5,7 @@ local DEADMINES = 799
 local ELWYNN = 1429
 local DUNGEONS = 2
 local GOLDSHIRE = { -9465, 65, 0, 0 }
+local HELLO, BYE = "1 HELLO", "1 BYE"
 
 local UNTOUCHED = {
     "The panel",
@@ -15,6 +16,10 @@ local UNTOUCHED = {
     "Before inviting",
     "Time and zone in each row of the finder | yes",
     "List of who whispers to you | yes",
+    'Ask where who whispers is | Only with "Where?"',
+    "Your group",
+    "Tell the group where I go and my gear | yes",
+    "Warn of worn gear | From 50%",
     "Help",
     "Log to find faults | no",
 }
@@ -33,13 +38,27 @@ local function Start(others, saved)
     game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
     game.positions.player, game.zones.player = GOLDSHIRE, ELWYNN
     game.listing, game.party = { DEADMINES }, others
-    game.writers = { ["Player-1"] = { class = "MAGE", level = 20 } }
+    game.writers = { ["Player-1"] = { class = "MAGE", level = 20 }, ["Player-2"] = { class = "ROGUE", level = 22 } }
     local interface = suite.useInterface()
     return interface, suite.login(saved)
 end
 
 local function Write(name, guid)
     game.fire("CHAT_MSG_WHISPER", "inv", name, "", "", "", "", 0, 0, "", 0, 1, guid)
+end
+
+local function Hear(text)
+    game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+end
+
+--- What was sent since the last time.
+local function Read()
+    local texts = {}
+    for i, message in ipairs(game.sent) do
+        texts[i] = message[2]
+    end
+    game.sent = {}
+    return texts
 end
 
 test("the page says what the addon does by itself", function()
@@ -49,13 +68,18 @@ end)
 test("what the player chooses is there after a /reload", function()
     local interface = Start(0)
     interface.setOption("Size", 120)
+    interface.setOption("Warn of worn gear", "Only if broken")
     interface.setOption("Open it with the finder", false)
     local options = Start(0, _G.OMWDB).readOptions()
-    equal({ options[3], options[5] }, { "Open it with the finder | no", "Size | 120%" })
+    equal({ options[3], options[5], options[12] }, {
+        "Open it with the finder | no",
+        "Size | 120%",
+        "Warn of worn gear | Only if broken",
+    })
 end)
 
 test("a damaged option is as if nobody had touched it", function()
-    local options = { scale = 900, opensWithFinder = "no", showsWhispers = 1 }
+    local options = { scale = 900, gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
     equal(Start(0, { schema = 1, options = options }).readOptions(), UNTOUCHED)
 end)
 
@@ -112,6 +136,70 @@ test("without the list of whispers nobody who writes is noted", function()
     equal(interface.read(), {})
     interface.setOption("List of who whispers to you", true)
     equal(interface.read(), {})
+end)
+
+test("a click on the panel asks where the next one is, only if the player wants it so", function()
+    local interface, questions = Start(1), {}
+    function _G.C_FriendList.SendWho(filter)
+        questions[#questions + 1] = filter
+    end
+    Write("Borin Tak", "Player-2")
+    Write("Mira Sol", "Player-1")
+    interface.clickPanel()
+    equal(questions, {})
+    interface.setOption("Ask where who whispers is", "With any click on the panel")
+    equal(questions, {}, "choosing it asks nothing")
+    interface.clickPanel()
+    interface.clickPanel()
+    equal(#questions, 1, "one at a time")
+    game.fire(
+        "CHAT_MSG_SYSTEM",
+        _G.WHO_LIST_FORMAT:format("Mira Sol", "Mira Sol", 20, "Human", "Mage", "Elwynn Forest")
+    )
+    interface.clickPanel("Aldric Vey")
+    equal(#questions, 2)
+    equal(questions[2]:find("Borin", 1, true) ~= nil, true)
+    game.pass(60)
+    equal(#questions, 2)
+end)
+
+test("the group stops hearing the player, who still hears them", function()
+    local interface, ns = Start(1)
+    game.pass(10)
+    Read()
+    interface.setOption("Tell the group where I go and my gear", false)
+    equal(Read(), { BYE })
+    Hear(HELLO)
+    Hear("1 GEAR 40 0")
+    game.pass(10)
+    equal(Read(), {})
+    equal({ ns.Gear:Get(ns.Roster.members[2]) }, { 40, 0 })
+    interface.setOption("Tell the group where I go and my gear", true)
+    game.pass(10)
+    equal(Read()[1], HELLO)
+end)
+
+test("who says goodbye is as who never had the addon", function()
+    local _, ns = Start(1)
+    local member = ns.Roster.members[2]
+    Hear("1 GEAR 40 0")
+    equal(ns.Share:HasAddon(member), true)
+    Hear(BYE)
+    equal({ ns.Share:HasAddon(member), ns.Gear:Get(member) }, { false })
+end)
+
+test("the warning of the gear starts where the player says", function()
+    local interface, ns = Start(1)
+    local member = ns.Roster.members[2]
+    Hear("1 GEAR 60 0")
+    equal(ns.Gear:GetWarning(member), nil)
+    interface.setOption("Warn of worn gear", "From 70%")
+    equal(ns.Gear:GetWarning(member), "WORN")
+    interface.setOption("Warn of worn gear", "Only if broken")
+    Hear("1 GEAR 5 0")
+    equal(ns.Gear:GetWarning(member), nil)
+    Hear("1 GEAR 5 1")
+    equal(ns.Gear:GetWarning(member), "BROKEN")
 end)
 
 test("the log is the same one as the one of the command", function()

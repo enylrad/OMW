@@ -138,6 +138,16 @@ function Whispers:Ask(whisper)
     ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
 end
 
+--- The same for the first one who nobody knows where they are, if there is any. Also only for a click.
+function Whispers:AskNext()
+    for _, whisper in ipairs(self:GetAll()) do
+        if not self:GetPlace(whisper) then
+            self:Ask(whisper)
+            return
+        end
+    end
+end
+
 --- The one that the player has asked for, while the game has not answered.
 --- @return table|nil whisper
 function Whispers:GetAsked()

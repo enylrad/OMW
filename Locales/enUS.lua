@@ -84,8 +84,11 @@ ns.Locales.enUS = {
     TIME_AT_LEAST = "%d+ min",
 
     OPTIONS_LANGUAGE = "Language",
-    OPTION_LANGUAGE = "Language (after a /reload)",
+    OPTION_LANGUAGE = "Language of the addon",
     OPTION_LANGUAGE_GAME = "The one of the game",
+    RELOAD_TEXT = "OMW? speaks this language now. To read this page in it too, the interface has to be loaded again.",
+    RELOAD_NOW = "Reload now",
+    RELOAD_LATER = "Later",
 
     OPTIONS_PANEL = "The panel",
     OPTION_OPENS_FOR_DUNGEON = "Open it by itself when going to a dungeon",

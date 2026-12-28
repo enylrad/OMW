@@ -14,15 +14,17 @@ local BASE_LOCALE = "enUS"
 -- Client locales that are served by another table.
 local LOCALE_ALIASES = { esMX = "esES" }
 
-local clientLocale = GetLocale()
 local baseTexts = ns.Locales[BASE_LOCALE]
-local texts = ns.Locales[LOCALE_ALIASES[clientLocale] or clientLocale] or baseTexts
+local texts
 
---- Changes the language of the texts that are asked for from now on. The ones that are on the screen stay.
---- @param locale string one of ns.Locales
+--- Changes the language of the texts that are asked for from now on. Who has some on the screen writes them again.
+--- @param locale string|nil one of ns.Locales, or nil for the one of the client
 function ns:UseLanguage(locale)
-    texts = ns.Locales[locale]
+    locale = locale or GetLocale()
+    texts = ns.Locales[LOCALE_ALIASES[locale] or locale] or baseTexts
 end
+
+ns:UseLanguage() -- until the options are loaded
 
 --- String lookup table. Missing keys fall back to English, then to the key
 --- itself so that a missing translation is visible but never breaks the UI.

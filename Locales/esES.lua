@@ -84,8 +84,11 @@ ns.Locales.esES = {
     TIME_AT_LEAST = "%d+ min",
 
     OPTIONS_LANGUAGE = "Idioma",
-    OPTION_LANGUAGE = "Idioma (tras un /reload)",
+    OPTION_LANGUAGE = "Idioma del addon",
     OPTION_LANGUAGE_GAME = "El del juego",
+    RELOAD_TEXT = "OMW? ya habla en este idioma. Para leer también esta página en él, hay que recargar la interfaz.",
+    RELOAD_NOW = "Recargar ahora",
+    RELOAD_LATER = "Luego",
 
     OPTIONS_PANEL = "El panel",
     OPTION_OPENS_FOR_DUNGEON = "Abrirlo solo al ir a una mazmorra",

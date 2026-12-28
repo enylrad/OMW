@@ -7,9 +7,11 @@ local DUNGEONS = 2
 local GOLDSHIRE = { -9465, 65, 0, 0 }
 local HELLO, BYE = "1 HELLO", "1 BYE"
 
+local LANGUAGE = "Language of the addon"
+
 local UNTOUCHED = {
     "Language",
-    "Language (after a /reload) | The one of the game",
+    "Language of the addon | The one of the game",
     "The panel",
     "Open it by itself when going to a dungeon | yes",
     "Open it with the finder | yes",
@@ -213,20 +215,46 @@ test("the log is the same one as the one of the command", function()
     equal(options[#options], "Log to find faults | no")
 end)
 
-test("the player can choose another language, and it is used from the next /reload", function()
-    local _, ns = Start(1)
-    ns.Options:Set("language", "itIT")
-    equal(ns.L["PANEL_GROUP"], "Group", "half of the screen would be in each one")
-    local interface
-    interface, ns = Start(1, _G.OMWDB)
-    equal(interface.readOptions()[2], "Lingua (dopo un /reload) | Italiano")
-    ns.Options:Set("language", ns.Options.GAME_LANGUAGE)
-    _, ns = Start(1, _G.OMWDB)
-    equal(ns.L["PANEL_GROUP"], "Group")
+test("another language is on the panel at once, and is still there after a /reload", function()
+    local interface, ns = Start(1)
+    Write("Mira Sol", "Player-1")
+    interface.setOption(LANGUAGE, "Italiano")
+    local texts = table.concat(interface.read(), "|")
+    for _, key in ipairs({ "PANEL_YOU", "WHISPER_TITLE", "WHISPER_WHERE" }) do
+        equal(texts:find(ns.Locales.itIT[key], 1, true) ~= nil, true, key)
+    end
+    interface = Start(1, _G.OMWDB)
+    equal(interface.readOptions()[2], "Lingua dell'addon | Italiano")
+    interface.setOption("Lingua dell'addon", "Quella del gioco")
+    equal(select(2, Start(1, _G.OMWDB)).L["PANEL_YOU"], "You")
 end)
 
 test("a language that the addon does not speak any more is the one of the game", function()
     game.locale = "esES"
     local _, ns = Start(1, { schema = 1, options = { language = "xxXX" } })
     equal({ ns.Options:Get("language"), ns.L["PANEL_GROUP"] }, { ns.Options.GAME_LANGUAGE, "Grupo" })
+end)
+
+test("another language offers, in that one, to load the interface again, and the player decides", function()
+    local interface = Start(1)
+    interface.setOption(LANGUAGE, "Español")
+    equal(interface.readWindow(), {
+        "OMW? ya habla en este idioma. Para leer también esta página en él, hay que recargar la interfaz.",
+        "Recargar ahora",
+        "Luego",
+    })
+    interface.clickWindow("Luego")
+    equal({ interface.reloads or 0, interface.readWindow() or "none" }, { 0, "none" })
+    interface.setOption(LANGUAGE, "Italiano")
+    interface.clickWindow("Ricarica ora")
+    equal(interface.reloads, 1)
+end)
+
+test("the window is only for the language, and goes away with the one that the page has", function()
+    local interface = Start(1)
+    interface.setOption("Size", 120)
+    equal(interface.readWindow(), nil)
+    interface.setOption(LANGUAGE, "Italiano")
+    interface.setOption(LANGUAGE, "Quella del gioco")
+    equal(interface.readWindow(), nil)
 end)

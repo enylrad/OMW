@@ -84,8 +84,11 @@ ns.Locales.itIT = {
     TIME_AT_LEAST = "%d+ min",
 
     OPTIONS_LANGUAGE = "Lingua",
-    OPTION_LANGUAGE = "Lingua (dopo un /reload)",
+    OPTION_LANGUAGE = "Lingua dell'addon",
     OPTION_LANGUAGE_GAME = "Quella del gioco",
+    RELOAD_TEXT = "OMW? ora parla questa lingua. Per leggere anche questa pagina in questa lingua, bisogna ricaricare l'interfaccia.",
+    RELOAD_NOW = "Ricarica ora",
+    RELOAD_LATER = "Più tardi",
 
     OPTIONS_PANEL = "Il pannello",
     OPTION_OPENS_FOR_DUNGEON = "Aprilo da solo quando si va a una spedizione",

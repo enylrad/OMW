@@ -84,8 +84,11 @@ ns.Locales.ptBR = {
     TIME_AT_LEAST = "%d+ min",
 
     OPTIONS_LANGUAGE = "Idioma",
-    OPTION_LANGUAGE = "Idioma (após um /reload)",
+    OPTION_LANGUAGE = "Idioma do addon",
     OPTION_LANGUAGE_GAME = "O do jogo",
+    RELOAD_TEXT = "OMW? já fala este idioma. Para ler também esta página nele, é preciso recarregar a interface.",
+    RELOAD_NOW = "Recarregar agora",
+    RELOAD_LATER = "Depois",
 
     OPTIONS_PANEL = "O painel",
     OPTION_OPENS_FOR_DUNGEON = "Abrir sozinho ao ir para uma masmorra",

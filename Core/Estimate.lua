@@ -292,6 +292,21 @@ function Estimate:GetNearness(zone, latest)
     return latest and latest <= NEAR_MINUTES * SECONDS_PER_MINUTE and "NEAR" or "FAR"
 end
 
+--- How many yards a member got closer to where their journey goes on, see World:GetApproach. Nil if nobody knows where
+--- the group goes, or how to get there.
+--- @param north number where they were, and west too
+--- @param toNorth number where they are, and toWest too
+--- @return number|nil
+function Estimate:GetApproach(member, north, west, toNorth, toWest)
+    local memory, zone = memories[member], ns.Client:GetZone(member.unit)
+    local isDoor = member.isPlayer and ns.Destination.isToPlayer
+    if not zone or isDoor or not memory or not memory.traveler.faction then
+        return nil
+    end
+    local land = ns.World:GetLand(zone, toNorth, toWest)
+    return ns.World:GetApproach(GetSoonestRoutes(memory.traveler), land, north, west, toNorth, toWest)
+end
+
 --- How long a member of the group needs, in minutes: from the first to the second one, or that long and maybe much more
 --- if there is only the first. Nil if nobody can tell.
 --- @return number|nil soonest, number|nil latest

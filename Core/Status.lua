@@ -12,7 +12,9 @@
       AT_DOCK, AT_ZEPPELIN, AT_FLIGHT_MASTER  stopped where a boat, a zeppelin or a
                     flight leaves, for no longer than it can take to leave
       STOPPED       in the same place for a while, anywhere else
-      MOVING        on foot or mounted, wherever they go
+      ON_THE_WAY    moving, and closer to the door or to what takes them there
+      ELSEWHERE     moving for some minutes, and no closer
+      MOVING        moving, and it is too soon to tell which of both
     None of them is no state: it is too soon to tell.
 
     The game does not say who is inside a dungeon, so both of those are guesses.
@@ -55,6 +57,14 @@ local ENTER_DOOR_DISTANCE = 150 -- from the door to the last place of who went i
 local STEP_DISTANCE = 15 -- less than this is the same place
 local SET_OFF_DISTANCE = 25 -- and for who has stopped, who may wander around
 
+-- Which way somebody goes is told from the part of their path that takes them closer. No road is straight, so half of
+-- it is enough. It is easier to believe that they come than that they do not.
+local COMING_SHARE = 0.5
+local COMING_SECONDS, COMING_DISTANCE = 60, 100 -- the path that is looked at, and the shortest one that says anything
+local RETURN_SECONDS = 120 -- the same for who was going elsewhere: going around in circles is not coming
+local ELSEWHERE_SHARE = 0.2
+local ELSEWHERE_SECONDS, ELSEWHERE_DISTANCE = 180, 150
+
 -- What each stop of World is for who waits there, and for who left from it.
 local WAITING_STATES = { BOAT = "AT_DOCK", ZEPPELIN = "AT_ZEPPELIN", FLIGHT = "AT_FLIGHT_MASTER" }
 local RIDING_STATES = { BOAT = "ON_BOAT", ZEPPELIN = "ON_ZEPPELIN", FLIGHT = "FLYING" }
@@ -83,6 +93,9 @@ local function NewMemory()
         west = false,
         stillSince = false, -- when they got there, or false if it is to be looked at again
         stoppedMinutes = false,
+        heading = false, -- "ON_THE_WAY", "ELSEWHERE" or false. A pause does not change it
+        headingSince = false, -- since when their path tells where they go
+        elsewhereSince = false,
         jumpedAt = false,
         stop = false, -- where they were last: see World:FindStop
         stopSeenAt = false,
@@ -170,6 +183,7 @@ end
 local function ForgetSteps(memory)
     memory.stillSince, memory.isStopped, memory.isMoving, memory.stoppedMinutes = false, false, false, false
     memory.waitingFor = false
+    memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
 end
 
 --- Notes the stop where somebody is, and whether they can still be waiting there.
@@ -207,6 +221,37 @@ local function UpdateSteps(memory, member)
     UpdateStop(memory, member, now)
 end
 
+--- The part of the path of a member since a moment that took them closer to the door, from 1 for all of it to less than
+--- zero. Nil if the path is too short, or if nobody knows the way.
+local function GetShare(member, since, shortest)
+    local yards, north, west = ns.Sampler:GetPath(member, since)
+    if not yards or yards < shortest then
+        return nil
+    end
+    local approach = ns.Estimate:GetApproach(member, north, west, ns.Sampler:GetPosition(member))
+    return approach and approach / yards
+end
+
+--- Tells who comes from who goes somewhere else. What they did before they stopped, or on a flight, says nothing.
+local function UpdateHeading(memory, member)
+    local now = GetTime()
+    if memory.isStopped or memory.isFlying or not memory.headingSince then
+        memory.headingSince = now
+        return
+    end
+    local seconds = memory.heading == "ELSEWHERE" and RETURN_SECONDS or COMING_SECONDS
+    local share = GetShare(member, math.max(now - seconds, memory.headingSince), COMING_DISTANCE)
+    if share and share >= COMING_SHARE then
+        memory.heading, memory.elsewhereSince = "ON_THE_WAY", false
+        return
+    end
+    local start = now - ELSEWHERE_SECONDS
+    share = start >= memory.headingSince and GetShare(member, start, ELSEWHERE_DISTANCE)
+    if share and share < ELSEWHERE_SHARE then
+        memory.heading, memory.elsewhereSince = "ELSEWHERE", memory.elsewhereSince or start
+    end
+end
+
 --- Guesses who is inside, from how the game stopped placing them.
 local function UpdateInside(memory, member, isLost, hasZone, toMeasured)
     local isNeverPlaced = isLost and not hasZone and #doors > 0 and not ns.Sampler:GetPosition(member)
@@ -231,7 +276,7 @@ local function ChooseState(memory, hasZone)
         or memory.isGone and not hasZone and "NO_DATA"
         or memory.waitingFor and WAITING_STATES[memory.waitingFor]
         or memory.isStopped and "STOPPED"
-        or memory.isMoving and "MOVING"
+        or memory.isMoving and (memory.heading or "MOVING")
 end
 
 local function Update(member, memory)
@@ -255,6 +300,7 @@ local function Update(member, memory)
         elseif not isLost then
             UpdateMovement(memory, member, toEdge)
             UpdateSteps(memory, member)
+            UpdateHeading(memory, member)
         end
         UpdateInside(memory, member, isLost, hasZone, toMeasured)
     elseif memory.isOffline then
@@ -285,6 +331,13 @@ function Status:GetStoppedMinutes(member)
     return memories[member] and memories[member].stoppedMinutes or nil
 end
 
+--- For how many whole minutes a member has been going somewhere else. Nil unless they are.
+--- @return number|nil
+function Status:GetElsewhereMinutes(member)
+    local since = memories[member] and memories[member].elsewhereSince
+    return since and math.floor((GetTime() - since) / SECONDS_PER_MINUTE) or nil
+end
+
 --- How many of the group are in a state.
 --- @param state string
 --- @return number
@@ -306,6 +359,7 @@ function Status:SetDoors(newDoors)
     for _, memory in pairs(memories) do
         memory.isAtDoor, memory.isNeverPlaced, memory.inside = false, false, false
         memory.since.isAtDoor, memory.since.isNeverPlaced = false, false
+        memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
     end
 end
 

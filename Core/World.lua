@@ -38,6 +38,11 @@ World.KINDS = {
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
 
 local places = {}
+
+-- Nobody takes the best way every time. Another one is as good if it takes no longer than this.
+local GOOD_WAY_TIMES = 1.5
+local GOOD_WAY_SECONDS = 60 -- added to that. With more, in some zones almost any direction is a good one
+
 --- Somebody who is only known to be in a zone is looked for in this many rows of as many points.
 local GRID_POINTS = 5
 
@@ -279,6 +284,41 @@ function World:GetSeconds(routes, land, north, west)
         end
     end
     return best < math.huge and best or nil
+end
+
+--- How many yards somebody got closer to a point, or minus infinity if the way through it takes too long.
+local function GetGain(point, secondsPerYard, longest, north, west, toNorth, toWest)
+    local distance = GetDistance(point, north, west)
+    return distance * secondsPerYard <= longest and distance - GetDistance(point, toNorth, toWest) or -math.huge
+end
+
+--- How many yards somebody got closer to where a journey to the doors goes on: a door, or whatever leaves the land,
+--- such as a pass or a flight master. It is the best of the ones that make a good way, so whoever walks away from the
+--- door to take a boat is coming. Less than zero if they are farther from all of them, and nil if there is no way.
+--- @param routes table see World:FindRoutes
+--- @param land number where they are now
+--- @param north number where they were, and west too
+--- @param toNorth number where they are, and toWest too
+--- @return number|nil
+function World:GetApproach(routes, land, north, west, toNorth, toWest)
+    local best = self:GetSeconds(routes, land, north, west)
+    if not best then
+        return nil
+    end
+    local longest, secondsPerYard = best * GOOD_WAY_TIMES + GOOD_WAY_SECONDS, routes.traveler.secondsPerYard
+    local approach = -math.huge
+    for i = 1, #routes.doors do
+        local door = routes.doors[i]
+        if door.land == land then
+            approach = math.max(approach, GetGain(door, secondsPerYard, longest, north, west, toNorth, toWest))
+        end
+    end
+    local near = placesOfLand[land]
+    for i = 1, near and #near or 0 do
+        local left = longest - (routes.seconds[near[i]] or math.huge)
+        approach = math.max(approach, GetGain(places[near[i]], secondsPerYard, left, north, west, toNorth, toWest))
+    end
+    return approach
 end
 
 --- Seconds to the nearest door from the best place of a land: beside a door, or where one leaves it.

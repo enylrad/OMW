@@ -342,11 +342,8 @@ test("the debug log tells the states without a name", function()
     equal({ entries[4], entries[5] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
 end)
 
-test("telling the states makes no garbage, however long the group lasts", function()
-    local get, _, ns = Start()
-    Arrive()
-    Place(nil)
-    game.pass(20)
+--- Tells the states a thousand times, and expects nothing to be left behind.
+local function ExpectNoGarbage(ns)
     -- The made-up one creates a table for the arguments. The one of the game does not.
     _G.xpcall = function(run, _, ...)
         run(...)
@@ -366,6 +363,14 @@ test("telling the states makes no garbage, however long the group lasts", functi
     local grown = collectgarbage("count") - before
     collectgarbage("restart")
     equal(grown < 1, true, grown .. " KB")
+end
+
+test("telling the states makes no garbage, however long the group lasts", function()
+    local get, _, ns = Start()
+    Arrive()
+    Place(nil)
+    game.pass(20)
+    ExpectNoGarbage(ns)
     equal(get(), "INSIDE")
 end)
 
@@ -535,4 +540,136 @@ test("who passed by a dock a while ago and flies is flying", function()
     game.pass(70)
     Travel(30, 40, FAR_UPDATE)
     equal(get(), "FLYING")
+end)
+
+--- A zone with the door at its south, and 6000 yards to the north a flight master from where one flies beside it. The
+--- other member is so many yards north of the door. Returns also a function that moves them for some seconds: so many
+--- yards north and west each second.
+local function StartInZone(north)
+    local get, changes, ns = Start()
+    ns.World:SetData({
+        places = {
+            { north = 6000, west = 0, lands = { WESTFALL }, stop = "FLIGHT" },
+            { north = 100, west = 0, lands = { WESTFALL }, stop = "FLIGHT" },
+        },
+        links = { { from = 1, to = 2, seconds = 180, kind = "FLIGHT" } },
+    })
+    ns.Estimate:SetDoors({ { north = 0, west = 0, continent = KINGDOMS, land = WESTFALL } })
+    game.zones.party1 = WESTFALL
+    Place(north)
+    game.pass(4)
+    local function Walk(seconds, northSpeed, westSpeed)
+        for _ = 1, seconds do
+            local place = game.positions.party1
+            Place(place[1] + northSpeed, place[2] + (westSpeed or 0))
+            game.pass(1)
+        end
+    end
+    return get, Walk, changes, ns
+end
+
+test("who walks to the door is on the way, and soon", function()
+    local get, Walk = StartInZone(3000)
+    Walk(10, -7)
+    equal(get(), "MOVING")
+    Walk(10, -7)
+    equal(get(), "ON_THE_WAY")
+end)
+
+test("telling where they go makes no garbage either", function()
+    local get, Walk, _, ns = StartInZone(3000)
+    Walk(200, 0, 7)
+    ExpectNoGarbage(ns)
+    equal(get(), "ELSEWHERE")
+end)
+
+test("a road that turns is still the way", function()
+    local get, Walk, changes = StartInZone(3000)
+    for _ = 1, 10 do
+        Walk(20, -5, 5)
+        Walk(20, -5, -5)
+    end
+    equal(get(), "ON_THE_WAY")
+    equal(changes, { "none > MOVING", "MOVING > ON_THE_WAY" })
+end)
+
+test("who walks away from the door to take a flight is on the way", function()
+    local get, Walk = StartInZone(4500)
+    Walk(120, 7)
+    equal(get(), "ON_THE_WAY")
+end)
+
+test("who goes somewhere else is told so only after some minutes, and since when", function()
+    local get, Walk, _, ns = StartInZone(2000)
+    Walk(170, 0, 7)
+    equal(get(), "MOVING")
+    Walk(20, 0, 7)
+    equal(get(), "ELSEWHERE")
+    equal(ns.Status:GetElsewhereMinutes(ns.Roster.members[2]), 3)
+    Walk(120, 0, 7)
+    equal(ns.Status:GetElsewhereMinutes(ns.Roster.members[2]), 5)
+end)
+
+test("who was going somewhere else and comes at last is on the way", function()
+    local get, Walk, _, ns = StartInZone(2000)
+    Walk(200, 0, 7)
+    Walk(60, -5.7, -4) -- 1400 yards west and 2000 north of the door
+    equal(get(), "ELSEWHERE", "it may be another turn")
+    Walk(40, -5.7, -4)
+    equal(get(), "ON_THE_WAY")
+    equal(ns.Status:GetElsewhereMinutes(ns.Roster.members[2]), nil)
+end)
+
+test("who goes around in circles does not come, though half of each one does", function()
+    local get, Walk, changes = StartInZone(2000)
+    for _ = 1, 10 do
+        Walk(15, 7)
+        Walk(15, 0, 7)
+        Walk(15, -7)
+        Walk(15, 0, -7)
+    end
+    equal(get(), "ELSEWHERE")
+    equal(changes[#changes]:find("> ELSEWHERE", 1, true) ~= nil, true)
+    local count = #changes
+    Walk(15, 7)
+    Walk(15, 0, 7)
+    Walk(15, -7)
+    equal(#changes, count, "it does not blink")
+end)
+
+test("a pause does not change where they go, and a long one is a stop", function()
+    local get, Walk, changes = StartInZone(3000)
+    Walk(60, -7)
+    game.pass(30)
+    equal(get(), "ON_THE_WAY")
+    game.pass(150)
+    equal(get(), "STOPPED")
+    Walk(10, -7)
+    equal(get(), "ON_THE_WAY")
+    equal(changes[#changes], "STOPPED > ON_THE_WAY")
+end)
+
+test("what they did before a stop, a hearthstone or another dungeon says nothing of where they go", function()
+    local get, Walk, _, ns = StartInZone(3000)
+    Walk(200, 0, 7)
+    equal(get(), "ELSEWHERE")
+    Place(2500)
+    game.pass(4)
+    Walk(4, 7)
+    equal(get(), "MOVING", "after a hearthstone")
+    Walk(60, -7)
+    equal(get(), "ON_THE_WAY")
+    ns.Status:SetDoors({ DOOR })
+    game.pass(2)
+    equal(get(), "MOVING", "with another dungeon")
+end)
+
+test("without a way to the door, or without a dungeon, they only move", function()
+    local get, Walk, _, ns = StartInZone(3000)
+    ns.Estimate:SetDoors({ { north = 0, west = 0, continent = KINGDOMS, land = DARKSHORE } })
+    Walk(300, -7)
+    equal(get(), "MOVING")
+    ns.Estimate:SetDoors({})
+    Walk(300, -7)
+    equal(get(), "MOVING")
 end)

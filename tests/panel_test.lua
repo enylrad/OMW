@@ -251,6 +251,8 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     game.pass(360)
     equal(interface.read()[5], "at the dock for 7 min, in Westfall")
     equal(interface.getColor("at the dock for 7 min, in Westfall"), { 1, 0.7, 0.28 }, "the boat has gone")
+    interface.pointAt("Aldric Vey")
+    equal(interface.readHelp()[5], "They have been there longer than it takes to leave.")
 end)
 
 test("when the latest is not known the time is a least, and on a flight there is one too", function()
@@ -265,10 +267,82 @@ test("when the latest is not known the time is a least, and on a flight there is
     game.zones.party1 = 1
     game.pass(6)
     equal(interface.read()[6], "5+ min")
+    interface.pointAt("Aldric Vey")
+    local help = interface.readHelp()
+    equal(help[#help], "It can take them much longer, for example without the flights.")
     game.taxi.party1 = true
     game.pass(6)
     local texts = interface.read()
     equal({ texts[5], texts[6] }, { "flying", "5-15 min" })
+end)
+
+local RANGE_HELP = "We do not know if they have a mount, which flights they know or where their hearthstone is. "
+    .. "That is why the time is a range."
+
+test("pointing at somebody tells what is known of them and what is not, while the mouse is there", function()
+    local interface = StartJourney()
+    equal(interface.readHelp(), {})
+    local leave = interface.pointAt("Aldric Vey")
+    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 5-15 min", RANGE_HELP })
+    game.pass(80)
+    equal(interface.readHelp()[2], "Status | stopped for 1 min", "it changes with the panel")
+    leave()
+    equal(interface.readHelp(), {})
+    game.pass(2)
+    equal(interface.readHelp(), {})
+end)
+
+test("of who has arrived, or is dead, there is no more to say, and of the player nothing is unknown", function()
+    local interface = StartJourney()
+    interface.pointAt("Borin Tak")
+    equal(interface.readHelp(), { "Borin Tak", "Status | at the door" })
+    interface.pointAt("Mira Sol")
+    equal(interface.readHelp(), { "Mira Sol", "Status | dead" })
+    game.positions.player, game.zones.player = AWAY, WESTFALL
+    game.pass(12)
+    interface.pointAt("You")
+    local texts = interface.readHelp()
+    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 3-15 min" })
+end)
+
+test("the help says what is only a guess", function()
+    local interface = StartJourney()
+    interface.pointAt("Borin Tak")
+    game.positions.party3 = nil
+    game.pass(20)
+    equal(interface.readHelp(), {
+        "Borin Tak",
+        "Status | inside (not confirmed)",
+        "The game does not tell who is inside. It is a guess, from where they were last seen.",
+    })
+end)
+
+test("of who flies nobody knows where to, the help says so", function()
+    local interface, ns = StartJourney()
+    ns.Status.Get = function()
+        return "FLYING"
+    end
+    ns.Estimate.Get = function()
+        return 5, nil
+    end
+    interface.pointAt("Aldric Vey")
+    equal(interface.readHelp(), {
+        "Aldric Vey",
+        "Status | flying",
+        "Zone | Westfall",
+        "To the entrance | 5+ min",
+        "The game does not tell where they are going, so the time can be much longer.",
+    })
+end)
+
+test("the help goes away with the line, and with the panel", function()
+    local interface = StartJourney()
+    interface.pointAt("Borin Tak")
+    ChangeGroup(1)
+    equal(interface.readHelp(), {})
+    interface.pointAt("Aldric Vey")
+    interface.type("")
+    equal(interface.readHelp(), {})
 end)
 
 test("without a dungeon it is only the group, with no times and no count", function()
@@ -293,6 +367,8 @@ test("without a known door the times are to the player, who needs none", functio
     local texts = interface.read()
     equal({ texts[2], texts[3] }, { "Dalaran", "I do not know its door: the times are to you" })
     equal(texts[6], "5-15 min")
+    interface.pointAt("Aldric Vey")
+    equal(interface.readHelp()[3], "To you | 5-15 min")
     equal({ texts[#texts - 1], texts[#texts] }, { "You", "in Westfall" })
 end)
 

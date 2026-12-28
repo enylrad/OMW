@@ -40,6 +40,16 @@ ns.Locales.esES = {
     STATE_IN_ZONE = "en %s",
     STATE_WAITING = "...",
 
+    HELP_STATE = "Estado",
+    HELP_ZONE = "Zona",
+    HELP_TO_DOOR = "A la entrada",
+    HELP_TO_PLAYER = "Hasta ti",
+    HELP_GUESS = "El juego no dice quién está dentro. Es una suposición, por dónde se le vio por última vez.",
+    HELP_OVERDUE = "Lleva ahí más de lo que se tarda en salir.",
+    HELP_LANDING = "El juego no dice a dónde va, así que puede tardar mucho más.",
+    HELP_AT_LEAST = "Puede tardar mucho más, por ejemplo si no tiene los vuelos.",
+    HELP_RANGE = "No sabemos si tiene montura, qué vuelos conoce ni dónde tiene la piedra de hogar. Por eso el tiempo es un rango.",
+
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 

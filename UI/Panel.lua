@@ -148,41 +148,42 @@ local function DescribeFlight(member)
     return name and L["STATE_FLYING_TO"]:format(name:match("^[^,]+") or name) or L["STATE_FLYING"]
 end
 
---- What somebody is doing, and its color. The zone goes along where it says more than the state.
+--- What somebody is doing, and its color. Nil while it is too soon to tell.
 local function DescribeState(member)
     local state = ns.Status:Get(member)
     local color = state and Theme.STATES[state] or Theme.WHITE
-    local text = state and L["STATE_" .. state] or L["STATE_WAITING"]
+    local text = state and L["STATE_" .. state]
     if state == "FLYING" then
         return DescribeFlight(member), color
     elseif state == "ELSEWHERE" then
         return L["STATE_FOR_MINUTES"]:format(text, ns.Status:GetElsewhereMinutes(member)), color
-    elseif state and not STATES_WITH_ZONE[state] then
-        return text, color
     end
-    if ns.Status:IsOverdue(member) then
-        color = Theme.STATES.STOPPED
-    end
-    local minutes = ns.Status:GetStoppedMinutes(member) or 0
+    local minutes = STATES_WITH_ZONE[state] and ns.Status:GetStoppedMinutes(member) or 0
     if minutes > 0 then
         text = L["STATE_FOR_MINUTES"]:format(text, minutes)
     end
-    local zone = ns.Client:GetZoneName(member.unit)
-    if not zone then
-        return text, color
+    return text, ns.Status:IsOverdue(member) and Theme.STATES.STOPPED or color
+end
+
+--- The same for a line of the panel: the zone goes along where it says more than the state.
+local function DescribeStateAndZone(member)
+    local state, text, color = ns.Status:Get(member), DescribeState(member)
+    local zone = (not state or STATES_WITH_ZONE[state]) and ns.Client:GetZoneName(member.unit)
+    if zone then
+        text = text and L["STATE_WITH_ZONE"]:format(text, zone) or L["STATE_IN_ZONE"]:format(zone)
     end
-    return state and L["STATE_WITH_ZONE"]:format(text, zone) or L["STATE_IN_ZONE"]:format(zone), color
+    return text or L["STATE_WAITING"], color
 end
 
 -- The states of who has arrived, or of who nothing is known: a time would say something else.
 local STATES_WITHOUT_TIME = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true, OFFLINE = true, NO_DATA = true }
 
---- How long somebody needs, or nothing when it cannot be told.
+--- How long somebody needs, or nil when it cannot be told.
 local function DescribeTime(member)
     local soonest, latest = ns.Estimate:Get(member)
     local isDoor = member.isPlayer and ns.Destination.isToPlayer
     if not soonest or isDoor or STATES_WITHOUT_TIME[ns.Status:Get(member)] then
-        return ""
+        return nil
     end
     return latest and L["TIME_RANGE"]:format(soonest, latest) or L["TIME_AT_LEAST"]:format(soonest)
 end
@@ -192,19 +193,69 @@ local function DescribeNotice()
     return ns.Sampler.isBlind and L["PANEL_BLIND"] or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"] or nil
 end
 
+local function GetNameColor(member)
+    return (RAID_CLASS_COLORS[ns.Client:GetClass(member.unit)] or HIGHLIGHT_FONT_COLOR):GetRGB()
+end
+
+local GUESSED_STATES = { INSIDE = true, MAYBE_INSIDE = true }
+local CARRIED_STATES = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
+
+--- What is not known of somebody and changes what the panel says, or nil.
+local function DescribeDoubt(member)
+    local state = ns.Status:Get(member)
+    if GUESSED_STATES[state] then
+        return L["HELP_GUESS"]
+    elseif member.isPlayer or not DescribeTime(member) then
+        return nil
+    elseif select(2, ns.Estimate:Get(member)) then
+        return L["HELP_RANGE"]
+    end
+    return CARRIED_STATES[state] and L["HELP_LANDING"] or L["HELP_AT_LEAST"]
+end
+
+local function AddHelpLine(label, text, color)
+    if text then
+        local red, green, blue = unpack(color or Theme.WHITE)
+        GameTooltip:AddDoubleLine(label, text, Theme.GOLD[1], Theme.GOLD[2], Theme.GOLD[3], red, green, blue)
+    end
+end
+
+local function AddHelpNote(text)
+    if text then
+        local red, green, blue = unpack(Theme.MUTED)
+        GameTooltip:AddLine(text, red, green, blue, true) -- in as many lines as it needs
+    end
+end
+
+--- Tells beside a line of the panel all that is known of who is in it, and what is not.
+local function ShowHelp(row)
+    local member = row.member
+    GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+    GameTooltip:SetText(member.key, GetNameColor(member))
+    AddHelpLine(L["HELP_STATE"], DescribeState(member))
+    AddHelpLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
+    AddHelpLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
+    AddHelpNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
+    AddHelpNote(DescribeDoubt(member))
+    GameTooltip:Show()
+end
+
 local function FillRow(row, member, isBlind)
-    local class = RAID_CLASS_COLORS[ns.Client:GetClass(member.unit)]
-    local text, color = DescribeState(member)
+    local text, color = DescribeStateAndZone(member)
+    row.member = member
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
     row.state:SetText(text)
-    row.time:SetText(DescribeTime(member))
+    row.time:SetText(DescribeTime(member) or "")
     row.time:SetTextColor(unpack(isBlind and Theme.MUTED or Theme.WHITE))
     if isBlind then
         row.name:SetTextColor(unpack(Theme.MUTED))
         row.state:SetTextColor(unpack(Theme.MUTED))
     else
-        row.name:SetTextColor((class or HIGHLIGHT_FONT_COLOR):GetRGB())
+        row.name:SetTextColor(GetNameColor(member))
         row.state:SetTextColor(unpack(color))
+    end
+    if row == Panel.pointedRow then
+        ShowHelp(row)
     end
 end
 
@@ -214,11 +265,29 @@ local function DescribeCount(total)
     return inside > 0 and L["PANEL_COUNT_INSIDE"]:format(text, inside) or text
 end
 
+--- Makes a row answer to the mouse, and only to its movement: the clicks go on to the window, which can be dragged.
+local function AddHelp(row)
+    row:EnableMouseMotion(true)
+    row:SetScript("OnEnter", function()
+        Panel.pointedRow = row
+        ShowHelp(row)
+    end)
+    local function Leave()
+        if Panel.pointedRow == row then
+            Panel.pointedRow = nil
+            GameTooltip:Hide()
+        end
+    end
+    row:SetScript("OnLeave", Leave)
+    row:SetScript("OnHide", Leave)
+    return row
+end
+
 --- Puts the rows one under another, and makes the window as high as they need.
 local function Arrange(frame, count, hasNotice, hasCount)
     local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
-        frame.rows[i] = frame.rows[i] or CreateRow(frame, i % 2 == 1)
+        frame.rows[i] = frame.rows[i] or AddHelp(CreateRow(frame, i % 2 == 1))
         local row, y = frame.rows[i], -(top + (i - 1) * ROW_HEIGHT)
         row:SetPoint("TOPLEFT", SIDE_MARGIN, y)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)

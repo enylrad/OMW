@@ -40,6 +40,16 @@ ns.Locales.enUS = {
     STATE_IN_ZONE = "in %s",
     STATE_WAITING = "...",
 
+    HELP_STATE = "Status",
+    HELP_ZONE = "Zone",
+    HELP_TO_DOOR = "To the entrance",
+    HELP_TO_PLAYER = "To you",
+    HELP_GUESS = "The game does not tell who is inside. It is a guess, from where they were last seen.",
+    HELP_OVERDUE = "They have been there longer than it takes to leave.",
+    HELP_LANDING = "The game does not tell where they are going, so the time can be much longer.",
+    HELP_AT_LEAST = "It can take them much longer, for example without the flights.",
+    HELP_RANGE = "We do not know if they have a mount, which flights they know or where their hearthstone is. That is why the time is a range.",
+
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 

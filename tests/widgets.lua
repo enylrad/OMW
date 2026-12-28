@@ -34,6 +34,7 @@ end
 -- What only changes how something looks.
 for _, name in ipairs({
     "EnableMouse",
+    "EnableMouseMotion",
     "CloseMenu",
     "RegisterForDrag",
     "SetAllPoints",
@@ -97,17 +98,39 @@ function methods.SetScript(self, script, handler)
     self.scripts[script] = handler
 end
 
+local function IsVisible(widget)
+    while widget do
+        if not widget.isShown then
+            return false
+        end
+        widget = widget.parent
+    end
+    return true
+end
+
+--- Hiding something hides what is inside, and the game tells it to all of them.
 function methods.SetShown(self, isShown)
     assert(type(isShown) == "boolean", "SetShown takes true or false")
+    local hidden = {}
+    for _, widget in ipairs(isShown and {} or widgets) do
+        if widget.scripts.OnHide and IsVisible(widget) then
+            hidden[#hidden + 1] = widget
+        end
+    end
     self.isShown = isShown
+    for _, widget in ipairs(hidden) do
+        if not IsVisible(widget) then
+            widget.scripts.OnHide(widget)
+        end
+    end
 end
 
 function methods.Show(self)
-    self.isShown = true
+    self:SetShown(true)
 end
 
 function methods.Hide(self)
-    self.isShown = false
+    self:SetShown(false)
 end
 
 --------------------------------------------------------------------------------
@@ -177,19 +200,33 @@ end
 _G.HIGHLIGHT_FONT_COLOR = NewColor(1, 1, 1)
 _G.RAID_CLASS_COLORS = { MAGE = NewColor(0.25, 0.78, 0.92) }
 
+-- The help that the game shows beside what the mouse points at.
+local help = {}
+_G.GameTooltip = {
+    SetOwner = function(_, owner, anchor)
+        assert(IsVisible(owner) and anchor, "the help goes beside something on the screen")
+        help = { isShown = false }
+    end,
+    SetText = function(_, text)
+        help[1] = text
+    end,
+    AddLine = function(_, text)
+        help[#help + 1] = text
+    end,
+    AddDoubleLine = function(_, left, right)
+        help[#help + 1] = left .. " | " .. right
+    end,
+    Show = function()
+        help.isShown = true
+    end,
+    Hide = function()
+        help = {}
+    end,
+}
+
 --------------------------------------------------------------------------------
 -- The player
 --------------------------------------------------------------------------------
-
-local function IsVisible(widget)
-    while widget do
-        if not widget.isShown then
-            return false
-        end
-        widget = widget.parent
-    end
-    return true
-end
 
 --- What can be read on the screen, in the order it was created.
 function interface.read()
@@ -219,6 +256,25 @@ local function FindVisible(script)
         end
     end
     error("nothing on the screen has " .. script)
+end
+
+--- Takes the mouse over the line with this text, and gives a function that takes it away.
+function interface.pointAt(text)
+    for _, widget in ipairs(widgets) do
+        local line = widget.text == text and IsVisible(widget) and widget.parent
+        if line and line.scripts.OnEnter then
+            line.scripts.OnEnter(line)
+            return function()
+                line.scripts.OnLeave(line)
+            end
+        end
+    end
+    error("nothing answers to the mouse at " .. text)
+end
+
+--- What the help beside the mouse says, a text for each line.
+function interface.readHelp()
+    return help.isShown and { unpack(help) } or {}
 end
 
 function interface.click()

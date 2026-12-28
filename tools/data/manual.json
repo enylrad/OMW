@@ -186,7 +186,7 @@
         ]
     },
     "doors": {
-        "source": "The client has where a ghost goes back in for the dungeons of the original game (Map.Corpse). It was 3 yards off the only door marked in the game. The zone is noted here, and the place only when it was marked. The dungeons that are new in Forever have none, so they need a mark.",
+        "source": "The client has where a ghost goes back in for the dungeons of the original game (Map.Corpse). It was 3 yards off the only door marked in the game. The zone is noted here, and the place only when it was marked. The dungeons that are new in Forever have none: each one is here from when somebody walked through its door in the game.",
         "list": [
             { "map": 33, "zone": "Silverpine Forest" },
             { "map": 34, "zone": "Stormwind City", "north": -8764.5, "west": 846.5, "isMeasured": true, "source": "Marked in the game, 2026-12-27" },
@@ -206,7 +206,8 @@
             { "map": 329, "zone": "Eastern Plaguelands", "activities": [816], "note": "Only the main gate" },
             { "map": 349, "zone": "Desolace", "isRough": true, "note": "The way in is a cave, and the portals are deep in it" },
             { "map": 389, "zone": "Orgrimmar" },
-            { "map": 429, "zone": "Feralas", "isRough": true, "note": "Each wing has a door of its own" }
+            { "map": 429, "zone": "Feralas", "isRough": true, "note": "Each wing has a door of its own" },
+            { "map": 2959, "zone": "Alterac Mountains", "north": 375.7, "west": 522.7, "isMeasured": true, "source": "Walked through in the game, 2026-12-28" }
         ]
     }
 }

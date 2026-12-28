@@ -1406,5 +1406,6 @@ ns.WorldData = {
         [828] = { { north = 2892, west = -811, continent = 0, land = 1420, radius = 80, isMeasured = false } }, -- Scarlet Monastery - Cathedral
         [829] = { { north = 2892, west = -811, continent = 0, land = 1420, radius = 80, isMeasured = false } }, -- Scarlet Monastery - Library
         [837] = { { north = -7523, west = -1233, continent = 0, land = 1428, radius = 40, isMeasured = false } }, -- Upper Blackrock Spire
+        [1983] = { { north = 376, west = 523, continent = 0, land = 1416, radius = 40, isMeasured = true } }, -- City of Dalaran
     },
 }

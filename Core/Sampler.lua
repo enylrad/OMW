@@ -172,6 +172,28 @@ function Sampler:GetSpeed(member, seconds)
     end
 end
 
+--- How much ground a member has covered since a moment, with all its turns, and where they were then. Nil while the
+--- game does not say where they are.
+--- @param since number as of GetTime. What was before they appeared somewhere else does not count
+--- @return number|nil yards, number|nil north, number|nil west
+function Sampler:GetPath(member, since)
+    local track = tracks[member]
+    local place = track and GetPlace(track, 0)
+    if not place or track.isStale or track.lostAt then
+        return nil
+    end
+    local yards = 0
+    for back = 1, track.count - 1 do
+        if track.at[place] <= since then
+            break
+        end
+        local before = GetPlace(track, back)
+        yards = yards + GetDistance(track, before, track.north[place], track.west[place])
+        place = before
+    end
+    return yards, track.north[place], track.west[place]
+end
+
 --- Since when the game does not say where a member is, or nil if it does.
 --- @return number|nil time as of GetTime
 function Sampler:GetLostTime(member)

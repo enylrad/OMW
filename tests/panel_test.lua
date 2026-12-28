@@ -115,6 +115,22 @@ local function StartJourney()
     return interface, ns
 end
 
+test("who comes and who goes somewhere else are told apart", function()
+    local interface, ns = StartJourney()
+    local state = "ON_THE_WAY"
+    ns.Status.Get = function(_, member)
+        return not member.isPlayer and state or nil
+    end
+    ns.Status.GetElsewhereMinutes = function()
+        return 6
+    end
+    ns.Panel:Refresh()
+    equal(interface.read()[5], "on the way, in Westfall")
+    state = "ELSEWHERE"
+    ns.Panel:Refresh()
+    equal(interface.read()[5], "not coming this way for 6 min")
+end)
+
 test("of a flight of the player it says where to, and of the others only that they fly", function()
     local interface = StartJourney()
     game.flights = { { nodeID = 26, name = "Auberdine, Darkshore", slotIndex = 1, state = 1 } }

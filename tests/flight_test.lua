@@ -77,3 +77,62 @@ test("who landed while the game was closed does not fly any more", function()
     game.pass(12)
     equal({ Get(ns), _G.OMWDB.flight.to }, { {}, false })
 end)
+
+local MOONGLADE_ZONE, TELDRASSIL, KALIMDOR_MAP = 1450, 1438, 1414
+local NIGHTHAVEN, KALIMDOR = 7794, 1
+
+--- Logs in beside the flight masters of Nighthaven with somebody else, and with the world of the game. Returns a
+--- function that takes both to the west, which is where they fly.
+local function StartInNighthaven(faction)
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.party = 1
+    for _, unit in ipairs({ "player", "party1" }) do
+        game.positions[unit], game.zones[unit] = { NIGHTHAVEN, -2403, 0, KALIMDOR }, MOONGLADE_ZONE
+        game.factions[unit], game.classes[unit] = faction, "DRUID"
+    end
+    game.zoneNames[TELDRASSIL], game.zoneNames[KALIMDOR_MAP] = "Teldrassil", "Kalimdor"
+    game.parentMaps[TELDRASSIL] = KALIMDOR_MAP
+    game.flightMasters[KALIMDOR_MAP] = { { nodeID = RUT_THERAN, name = "Rut'theran Village, Teldrassil" } }
+    local ns = suite.login()
+    game.pass(20)
+    return ns,
+        function(seconds)
+            for second = 1, seconds do
+                for _, unit in ipairs({ "player", "party1" }) do
+                    game.positions[unit] = { NIGHTHAVEN, -2403 + 30 * second, 0, KALIMDOR }
+                end
+                game.pass(1)
+            end
+        end
+end
+
+test("the flight of the druids has no map, and it is known by where it leaves from, also of the others", function()
+    local ns, Fly = StartInNighthaven("Alliance")
+    local member = ns.Roster.members[2]
+    equal(Get(ns, member), {}, "on the ground")
+    game.taxi.player = true
+    Fly(30)
+    for _, traveler in ipairs(ns.Roster.members) do
+        local to, _, name, startedAt = ns.Flight:Get(traveler)
+        equal({ to, name }, { RUT_THERAN, "Rut'theran Village, Teldrassil" })
+        equal(math.abs(_G.GetTime() - 30 - startedAt) <= 2, true, "since they took off")
+    end
+end)
+
+test("the one of the Horde is beside it, and goes somewhere else", function()
+    local THUNDER_BLUFF = 22
+    local ns, Fly = StartInNighthaven("Horde")
+    Fly(30)
+    local to, _, name = ns.Flight:Get(ns.Roster.members[2])
+    equal({ to, name }, { THUNDER_BLUFF, nil }, "the game does not tell its name here")
+end)
+
+test("beside a flight master with several flights nobody knows which one it is", function()
+    local ns, Fly = StartInNighthaven("Alliance")
+    local MOONGLADE_NORTH, MOONGLADE_WEST = 7458, -2487
+    game.positions.party1 = { MOONGLADE_NORTH, MOONGLADE_WEST, 0, KALIMDOR }
+    game.pass(20)
+    Fly(30)
+    equal(ns.Status:Get(ns.Roster.members[2]), "FLYING")
+    equal(Get(ns, ns.Roster.members[2]), {})
+end)

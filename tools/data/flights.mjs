@@ -12,8 +12,10 @@ const LONGEST_SHORTCUT = 200;
 
 const FACTION_FLAGS = { 1: ['Alliance'], 2: ['Horde'], 3: ['Alliance', 'Horde'] };
 const ALL_FACTION_FLAGS = 3;
-/** They are not for everybody: Nighthaven is for druids, and the towers for who holds them. */
-const SPECIAL_NODES = new Set([62, 63, 84, 85, 86, 87]);
+/** The towers of the Eastern Plaguelands are only for who holds them. */
+const TOWER_NODES = new Set([84, 85, 86, 87]);
+/** The ones of Nighthaven take only a class, and only where their own leg goes. */
+const CLASS_NODES = new Map([62, 63].map((id) => [id, 'DRUID']));
 
 const getDistance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
@@ -87,7 +89,7 @@ export function buildFlights(tables, zones, pieces = []) {
     const continents = new Set(zones.map((zone) => zone.continent));
     const nodes = tables.taxiNodes
         .map((row) => ({ ...row, id: Number(row.ID), factions: FACTION_FLAGS[row.Flags & ALL_FACTION_FLAGS] }))
-        .filter((row) => row.factions && continents.has(Number(row.ContinentID)) && !SPECIAL_NODES.has(row.id));
+        .filter((row) => row.factions && continents.has(Number(row.ContinentID)) && !TOWER_NODES.has(row.id));
     const factionsOf = new Map(nodes.map((node) => [node.id, node.factions]));
     const legs = readLegs(tables, factionsOf);
     const arrivals = new Set([...legs.values()].flatMap((byEnd) => [...byEnd.keys()]));
@@ -101,6 +103,7 @@ export function buildFlights(tables, zones, pieces = []) {
             ...point,
             lands: [findLand(findZoneByName(zones, node.Name_lang, point), pieces, point)],
             faction: node.factions.length === 1 ? node.factions[0] : undefined,
+            class: CLASS_NODES.get(node.id),
             stop: 'FLIGHT',
             taxiNode: node.id,
         };
@@ -119,7 +122,7 @@ export function buildFlights(tables, zones, pieces = []) {
     }
     for (const faction of ['Alliance', 'Horde']) {
         const own = used.filter((node) => node.factions.includes(faction)).map((node) => node.id);
-        for (const from of own) {
+        for (const from of own.filter((id) => !CLASS_NODES.has(id))) {
             for (const [to, chain] of findChains(from, own, legs)) {
                 if (to !== from && !legs.get(from)?.has(to)) {
                     const path = chain.nodes.slice(1).map((node, i) => legs.get(chain.nodes[i]).get(node));

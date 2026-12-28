@@ -5,7 +5,7 @@ import { parseCsv } from './tables.mjs';
 import { readZones } from './zones.mjs';
 
 const [ALLIANCE, HORDE, BOTH, NOBODY] = [1025, 1026, 1027, 1024];
-const DRUID_NODE = 62;
+const [DRUID_NODE, TOWER_NODE] = [62, 84];
 
 /** A made-up continent: a zone from 0 to 10000 in both directions, with a city in its first 1000 yards. */
 const zones = readZones({
@@ -100,10 +100,22 @@ test('what is not a flight master for everybody is left out', () => {
         node(2, 'Transport, Boats', 3000, NOBODY),
         node(3, 'Battle, Somewhere', 4500, ALLIANCE, '30'),
         node(4, 'Alone, Plain', 4500, ALLIANCE),
+        node(TOWER_NODE, 'Tower, Plain', 6000, ALLIANCE),
+    ];
+    const legs = [2, 3, TOWER_NODE].map((from) => ({ from, to: 1, points: [[0, 0], [3000, 0]] }));
+    assert.deepEqual(buildFlights(makeTables(nodes, legs), zones), { places: [], links: [] });
+});
+
+test('the one of the druids is only for them, and flies only where its leg goes', () => {
+    const nodes = [
+        node(1, 'Keep, Plain', 1500, ALLIANCE),
+        node(2, 'Port, Plain', 4500, ALLIANCE),
         node(DRUID_NODE, 'Nighthaven, Plain', 6000, ALLIANCE),
     ];
-    const legs = [2, 3, DRUID_NODE].map((from) => ({ from, to: 1, points: [[0, 0], [3000, 0]] }));
-    assert.deepEqual(buildFlights(makeTables(nodes, legs), zones), { places: [], links: [] });
+    const legs = [[DRUID_NODE, 1], [1, 2]].map(([from, to]) => ({ from, to, points: [[0, 0], [3000, 0]] }));
+    const { places, links } = buildFlights(makeTables(nodes, legs), zones);
+    assert.deepEqual(describe({ places, links }), ['1 > 2 100 FLIGHT', '62 > 1 100 FLIGHT']);
+    assert.deepEqual(places.map((place) => place.class), [undefined, undefined, 'DRUID']);
 });
 
 test('a flight master in a city is in the city, and any other in the zone of its name', () => {

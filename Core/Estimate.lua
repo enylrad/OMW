@@ -44,6 +44,8 @@ local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and n
 
 local TELEPORT_SECONDS = 10
 
+local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
+
 --- The maps of the capitals. Almost everybody has their flight masters.
 local CAPITALS = {
     Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
@@ -70,7 +72,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 local memories = {} -- { [member] = memory }, see NewMemory
 local doors = {}
-local soonestRoutes = {} -- { [faction] = { [speed] = routes } }
+local soonestRoutes = {} -- { [faction] = { [class] = { [speed] = routes } } }
 local latestRoutes = {} -- { [faction] = { [speed] = { [land] = routes } } }
 
 --- The table inside of another one, which is made if it is not there.
@@ -118,13 +120,15 @@ local function GetCommonFlights(faction, land)
 end
 
 local function GetSoonestRoutes(traveler)
-    local routes, speed = Reach(soonestRoutes, traveler.faction), GetSoonestSpeed(traveler)
+    local routes = Reach(Reach(soonestRoutes, traveler.faction), traveler.class or UNKNOWN_CLASS)
+    local speed = GetSoonestSpeed(traveler)
     routes[speed] = routes[speed]
         or ns.World:FindRoutes(doors, {
             secondsPerYard = SOONEST_DETOUR / speed,
             flightFactor = SOONEST_FLIGHT,
             waitFactor = 0,
             faction = traveler.faction,
+            class = traveler.class,
             knowsFlights = true,
         })
     return routes[speed]

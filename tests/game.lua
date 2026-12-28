@@ -21,9 +21,11 @@ local game = {
     levels = {}, -- of each unit
     factions = {}, -- "Alliance", if it is not here
     zoneNames = {}, -- of each map
+    parentMaps = {}, -- of each map, the one that has it
     offline = {}, -- true for each unit that is
     dead = {},
     taxi = {},
+    flightMasters = {}, -- the ones in each map: { nodeID, name }
     flights = nil, -- the flight masters of the flight map that is open: { nodeID, name, slotIndex, state }
     -- Of the group finder: { fullName, categoryID, groupFinderActivityGroupID, mapID, and the suggested levels }.
     activities = {},
@@ -225,7 +227,8 @@ _G.C_Map = {
         return game.zones[unit]
     end,
     GetMapInfo = function(map)
-        return game.zoneNames[map] and { mapID = map, name = game.zoneNames[map] }
+        return game.zoneNames[map]
+            and { mapID = map, name = game.zoneNames[map], parentMapID = game.parentMaps[map] or 0 }
     end,
 }
 
@@ -237,6 +240,9 @@ _G.C_TaxiMap = {
     GetAllTaxiNodes = function(map)
         assert(map == 1463, "it is not the map that is open")
         return game.flights
+    end,
+    GetTaxiNodesForMap = function(map)
+        return game.flightMasters[map] or {}
     end,
 }
 

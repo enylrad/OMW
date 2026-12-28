@@ -114,12 +114,23 @@ test("a dungeon that is new in Forever has the door that was found in the game",
     equal({ ns.Estimate:Round(soonest, latest) }, { 5, 10 }, "2150 yards from Southshore, by the pass")
 end)
 
+test("only a druid counts on the flight of Nighthaven", function()
+    local ns = suite.login()
+    local MOONGLADE, DARNASSUS = 1450, 1457
+    ns.Estimate:SetDoors({ { north = 9950, west = 2280, land = DARNASSUS } })
+    local function GetSoonest(class)
+        return (ns.Estimate:FromPoint({ faction = "Alliance", level = 20, class = class }, MOONGLADE, 7794, -2403))
+    end
+    equal(GetSoonest("DRUID") < GetSoonest("PRIEST"), true)
+    equal(GetSoonest("PRIEST"), GetSoonest(nil))
+end)
+
 test("every zone with a flight master or a door is joined to the world", function()
     local ns = suite.login()
     local data, routes = ns.WorldData, {}
     for _, faction in ipairs({ "Alliance", "Horde" }) do
-        local traveler =
-            { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = faction, knowsFlights = true }
+        local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, knowsFlights = true }
+        traveler.faction, traveler.class = faction, "DRUID" -- there are flight masters only for them
         routes[faction] = ns.World:FindRoutes(data.doors[799], traveler)
     end
     for i, place in ipairs(data.places) do

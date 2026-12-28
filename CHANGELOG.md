@@ -4,6 +4,35 @@ All notable changes to OMW? are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-28
+
+- The addons of a group now talk to each other. Of who has OMW? too, the panel tells where they are flying to, when they
+  use the hearthstone or a teleport and where it takes them, and how worn their gear is.
+- Two arrows beside a name tell who has it: green when what they tell reaches you, and when what you tell reaches the
+  group. Trial accounts can listen, but not tell.
+- A shirt beside a name warns of worn gear: amber when half of it or less is left, red when something is broken. Point
+  at the line to see how much.
+- The panel is smaller, with two lines for each player and an icon for what they are doing.
+- The finder has a new tab, the boot, that opens and closes the panel. While the finder is open, the panel is under it.
+- A pin beside the close button keeps the panel on the screen when the finder closes.
+- In a group without a dungeon, the panel tells how long each one needs to reach you.
+- When everybody is at the door, the panel closes by itself only if the group is full.
+
+## [0.3.0] - 2026-12-28 (Español)
+
+- Los addons de un grupo ahora se hablan entre ellos. De quien también tiene OMW?, el panel dice hacia dónde vuela,
+  cuándo usa la piedra de hogar o un teletransporte y a dónde le lleva, y lo gastado que está su equipo.
+- Dos flechas junto al nombre dicen quién lo tiene: en verde cuando te llega lo que dice, y cuando lo que dices tú llega
+  al grupo. Las cuentas de prueba pueden escuchar, pero no decir nada.
+- Una camiseta junto al nombre avisa del equipo gastado: naranja cuando queda la mitad o menos, y roja si hay algo roto.
+  Pasa el ratón por la línea para ver cuánto queda.
+- El panel es más pequeño, con dos líneas por jugador y un icono de lo que está haciendo.
+- El buscador tiene una pestaña nueva, la bota, que abre y cierra el panel. Con el buscador abierto, el panel sale
+  debajo.
+- Una chincheta junto al botón de cerrar deja el panel en la pantalla cuando cierras el buscador.
+- En un grupo sin mazmorra, el panel dice cuánto tarda cada uno en llegar hasta ti.
+- Cuando todos están en la puerta, el panel solo se cierra por sí mismo si el grupo está completo.
+
 ## [0.2.0] - 2026-12-28
 
 - Before you invite: each row of the finder says how long the leader needs to reach the dungeon of that listing, and the

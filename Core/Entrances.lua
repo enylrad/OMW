@@ -23,6 +23,7 @@ local LOOK_SECONDS = 1
 -- Who is summoned into a dungeon stands still, and is not at its door. Who walks in was moving a moment before.
 local WALK_SECONDS = 3
 
+local JUMP_DISTANCE = 100 -- yards. Farther than this between two looks, nobody has walked
 local SAME_DOOR_DISTANCE = 60 -- yards. Two doors of the same dungeon are farther from each other
 local DATA_DOOR_DISTANCE = 150 -- what the client tells of a door that was learned is not farther from it
 local RADIUS = 40 -- around a door, for who waits beside it
@@ -43,14 +44,26 @@ end
 -- Learning
 --------------------------------------------------------------------------------
 
+--- Returns whether the player cannot have walked to a point from where they were seen last.
+local function IsJump(north, west, continent)
+    if not seen.north then
+        return false
+    end
+    local distance = math.sqrt((north - seen.north) ^ 2 + (west - seen.west) ^ 2)
+    return continent ~= seen.continent or distance > JUMP_DISTANCE
+end
+
 --- Notes where the player is. It runs all the time, so it creates no table.
-local function Look()
+--- @param isLeaving boolean when a loading screen begins. The game was seen to answer then with where the player had
+---   landed some minutes before, in another continent
+local function Look(isLeaving)
     local north, west, continent = ns.Client:GetPosition("player")
-    if not north then
+    local isJump = north and IsJump(north, west, continent)
+    if not north or isJump and isLeaving then
         return
     end
     if north ~= seen.north or west ~= seen.west then
-        seen.north, seen.west, seen.movedAt = north, west, GetTime()
+        seen.north, seen.west, seen.movedAt = north, west, not isJump and GetTime() or nil
     end
     seen.continent, seen.zone = continent, ns.Client:GetZone("player") or seen.zone
 end
@@ -74,7 +87,7 @@ local function Keep(map, door)
 end
 
 ns:RegisterEvent("PLAYER_LEAVING_WORLD", function()
-    Look()
+    Look(true)
     local isWalking = seen.movedAt and seen.zone and GetTime() - seen.movedAt <= WALK_SECONDS
     left = isWalking and { north = seen.north, west = seen.west, continent = seen.continent, zone = seen.zone } or nil
 end)
@@ -93,7 +106,9 @@ function Entrances:OnInitialize()
 end
 
 function Entrances:OnLogin()
-    C_Timer.NewTicker(LOOK_SECONDS, Look)
+    C_Timer.NewTicker(LOOK_SECONDS, function()
+        Look(false)
+    end)
 end
 
 --------------------------------------------------------------------------------

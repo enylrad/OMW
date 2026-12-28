@@ -21,7 +21,7 @@ globals = {
 read_globals = {
     "C_EventUtils", "C_FriendList", "C_LFGList", "C_Map", "C_TaxiMap", "C_Timer", "CreateFrame", "DEFAULT_CHAT_FRAME",
     "GameFontHighlight", "GameTooltip", "GetInstanceInfo", "GetLocale", "GetNumGroupMembers", "GetRealZoneText",
-    "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR", "IsInRaid", "LFGBrowseFrame", "RAID_CLASS_COLORS", "UIParent",
+    "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR", "IsInRaid", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "RAID_CLASS_COLORS", "UIParent",
     "UNKNOWNOBJECT", "UnitClass", "UnitExists", "UnitFactionGroup", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitLevel",
     "UnitName", "UnitOnTaxi", "UnitPosition",
     "geterrorhandler", "hooksecurefunc", "issecretvalue", "time",

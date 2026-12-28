@@ -36,6 +36,14 @@ ns.Theme = {
     BRONZE = { 0.54, 0.39, 0.22 }, -- of a border, as the frame of a window
     GOLD = { 1, 0.82, 0 },
     MUTED = { 0.63, 0.62, 0.58 }, -- what is not of now, or not known
+    PLACE = { 0.49, 0.79, 1 }, -- the name of a zone, where it is alone
+    NEARNESS = { -- of who is still to be invited: see Estimate:GetNearness
+        SAME_ZONE = { 0.3, 1, 0.42 },
+        NEAR = { 0.3, 1, 0.42 },
+        FAR = { 1, 0.82, 0 },
+        OTHER_CONTINENT = { 1, 0.6, 0.28 },
+        INSIDE = { 1, 0.6, 0.28 }, -- in a dungeon, which nobody knows when they will leave
+    },
     STATES = {
         OFFLINE = { 0.71, 0.69, 0.65 },
         DEAD = { 1, 0.5, 0.5 },

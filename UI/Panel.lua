@@ -11,7 +11,7 @@
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
-local L, Theme = ns.L, ns.Theme
+local L, Theme, Help = ns.L, ns.Theme, ns.Help
 
 local Panel = ns:NewModule("Panel")
 
@@ -189,7 +189,7 @@ local function DescribeTime(member)
     if not soonest or isDoor or STATES_WITHOUT_TIME[ns.Status:Get(member)] then
         return nil
     end
-    return latest and L["TIME_RANGE"]:format(soonest, latest) or L["TIME_AT_LEAST"]:format(soonest)
+    return Help.DescribeRange(soonest, latest)
 end
 
 --- What the player has to know to read the panel, or nil.
@@ -217,30 +217,16 @@ local function DescribeDoubt(member)
     return CARRIED_STATES[state] and L["HELP_LANDING"] or L["HELP_AT_LEAST"]
 end
 
-local function AddHelpLine(label, text, color)
-    if text then
-        local red, green, blue = unpack(color or Theme.WHITE)
-        GameTooltip:AddDoubleLine(label, text, Theme.GOLD[1], Theme.GOLD[2], Theme.GOLD[3], red, green, blue)
-    end
-end
-
-local function AddHelpNote(text)
-    if text then
-        local red, green, blue = unpack(Theme.MUTED)
-        GameTooltip:AddLine(text, red, green, blue, true) -- in as many lines as it needs
-    end
-end
-
 --- Tells beside a line of the panel all that is known of who is in it, and what is not.
 local function ShowHelp(row)
     local member = row.member
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetText(member.key, GetNameColor(member))
-    AddHelpLine(L["HELP_STATE"], DescribeState(member))
-    AddHelpLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
-    AddHelpLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
-    AddHelpNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
-    AddHelpNote(DescribeDoubt(member))
+    Help.AddLine(L["HELP_STATE"], DescribeState(member))
+    Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
+    Help.AddLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
+    Help.AddNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
+    Help.AddNote(DescribeDoubt(member))
     GameTooltip:Show()
 end
 

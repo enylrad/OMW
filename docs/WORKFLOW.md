@@ -60,6 +60,7 @@ packager leaves it out, and it speaks only English.
 | `/omwparty probe entrances` | The entrances of dungeons that the game shows on its maps |
 | `/omwparty probe all` | The four above |
 | `/omwparty probe party` | Everything the game says of each one in the group |
+| `/omwparty probe raid` | The same in a raid, with a watch and the messages, for a minute. Somebody else in it has to type it too, at the same time |
 | `/omwparty probe comms` | If the addons of a group can talk to each other. Somebody else in it has to type it too, in the same minute |
 | `/omwparty probe lfg` | What the finder shows right now: the zone, the level and the class of who is listed. Search first, with its button |
 | `/omwparty probe finder` | If the finder still works, buttons and all, while the addon writes in its rows and under its help. It stays until a `/reload` |

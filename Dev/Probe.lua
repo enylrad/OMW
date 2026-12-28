@@ -24,6 +24,7 @@ local HEARTHSTONE = 6948 -- item
 local FREQUENT_FLIER = 1225490 -- the spell that makes its owner fly faster
 local WORLD, KALIMDOR, EASTERN_KINGDOMS = 947, 1414, 1415 -- maps
 local MAX_PARTY = 4 -- the others in a group of five
+local MAX_RAID = 40 -- with the player
 local SPEED_SECONDS = 20 -- the time a shown speed is measured over
 local LAST_RESTRICTION = 5 -- of Enum.AddOnRestrictionType, which starts at 0
 
@@ -193,13 +194,19 @@ function questions.entrances(report)
 end
 
 --- The player and the others of the group, as the names the game gives to their place in it: "party1", never who it is.
+--- In a raid the ones of the party of the player are there twice, also as "raid2", and the player is one of the raid.
 local function GetGroup()
     local units = { "player" }
-    for i = 1, MAX_PARTY do
-        local unit = "party" .. i
-        if UnitExists(unit) then
-            units[#units + 1] = unit
+    local function AddUnits(kind, most)
+        for i = 1, most do
+            if UnitExists(kind .. i) then
+                units[#units + 1] = kind .. i
+            end
         end
+    end
+    AddUnits("party", MAX_PARTY)
+    if IsInRaid() then
+        AddUnits("raid", MAX_RAID)
     end
     if #units == 1 then
         ns:Print("probe: you are in no group, so this only says something of you.")
@@ -210,6 +217,8 @@ end
 --- Everything that the game may say of each one in the group.
 function questions.party(report)
     for _, unit in ipairs(GetGroup()) do
+        Read(report, false, "UnitIsUnit", unit, "player")
+        Read(report, false, "UnitInParty", unit)
         Read(report, false, "UnitIsConnected", unit)
         Read(report, false, "UnitIsDeadOrGhost", unit)
         Read(report, false, "UnitPosition", unit)
@@ -772,6 +781,18 @@ end
 -- Commands
 --------------------------------------------------------------------------------
 
+--- All that has to be known of a raid, with one command: what the game says of each one now and for a minute, and
+--- whether the addons can talk in it. For the last one, somebody else has to type it too.
+local function AskRaid(label)
+    if not IsInRaid() then
+        ns:Print("raid: this is for a raid, and you are in none.")
+        return
+    end
+    Ask("party", label)
+    Watch(WATCH_SECONDS, label)
+    Exchange(label)
+end
+
 local ALONE = { "env", "self", "taxi", "entrances" } -- what "all" asks, in order
 
 function ns.commands.probe(input)
@@ -783,6 +804,8 @@ function ns.commands.probe(input)
     elseif command == "watch" then
         local seconds = tonumber(first)
         Watch(math.min(math.max(seconds or WATCH_SECONDS, 1), MAX_WATCH_SECONDS), seconds and second or first)
+    elseif command == "raid" then
+        AskRaid(first)
     elseif command == "comms" then
         Exchange(first)
     elseif command == "finder" then
@@ -796,7 +819,7 @@ function ns.commands.probe(input)
     elseif questions[command] then
         Ask(command, first)
     else
-        ns:Print("probe env | self | taxi | entrances | all | party | comms | lfg | finder | whisper [label]")
+        ns:Print("probe env | self | taxi | entrances | all | party | raid | comms | lfg | finder | whisper [label]")
         ns:Print("probe watch [seconds] [label] | mark <activity> [door] | status [activity or off]")
     end
 end

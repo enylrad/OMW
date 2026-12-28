@@ -30,7 +30,9 @@ The last thing before publishing.
 
 - Today the panel is not there in a raid, and the addon sends nothing.
 - To be decided: how many lines fit, whether to show everybody or only who is missing, and the doors of the raids.
-- To be asked to the game: whether it tells the position of the others as it does in a group.
+- To be asked to the game, with `/omwparty probe raid`: whether it tells the position of the others as it does in a
+  group, and whether the addons can talk.
+- An idea for the prototype: when the group becomes a raid, the panel goes from one look to the other with an animation.
 
 ### Publishing
 

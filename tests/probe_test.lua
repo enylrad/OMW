@@ -266,6 +266,37 @@ test("out of a group, the player is told so", function()
     equal(Answers()["UnitPosition(party1)"], nil)
 end)
 
+test("a raid is asked with one command, also the ones who are in another party of it", function()
+    local ask, sent = StartTalk()
+    game.isRaid = true
+    game.names.raid1, game.names.raid2 = { "Tarn", "Hollow" }, { "Tester", "Stone" }
+    game.positions.raid2 = { -600, -2100, 90, 1 }
+    local exists = _G.UnitExists
+    _G.UnitExists = function(unit)
+        return unit ~= "party1" and exists(unit)
+    end
+    ask("raid far")
+    game.pass(5)
+    game.positions.raid2 = { -607, -2100, 90, 1 }
+    game.pass(70)
+    local reports = _G.OMWDB.dev.probe
+    equal({ reports[1].question, reports[2].question, reports[3].question }, { "party", "watch", "comms" })
+    equal({ reports[1].label, reports[2].label, reports[3].label }, { "far", "far", "far" })
+    equal(reports[1].answers["UnitPosition(raid2)"], { -600, -2100, 90, 1 })
+    equal(reports[1].answers["UnitPosition(raid3)"], nil)
+    equal(#reports[2].answers.lines.raid2, 2)
+    equal({ sent[1], sent[2] }, { { "typed group", "PARTY" }, { "typed raid", "RAID" } })
+    equal(IsSaved("Tester", _G.OMWDB), false)
+end)
+
+test("out of a raid, its command saves nothing", function()
+    local ask, sent = StartTalk()
+    game.chat = {}
+    ask("raid")
+    equal(game.chat, { "|cff4fc3f7OMW?|r raid: this is for a raid, and you are in none." })
+    equal({ _G.OMWDB.dev, #sent }, { nil, 0 })
+end)
+
 test("a watch saves a line only when something changes, with its second", function()
     game.party = 1
     game.positions.party1 = { -600, -2100, 90, 1 }

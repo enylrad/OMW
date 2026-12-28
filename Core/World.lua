@@ -4,7 +4,7 @@
 
     The world is a list of places where a journey can change: flight masters,
     docks, the ends of the tram and the passes between two zones. It is made of
-      places  { north, west, lands, faction, stop }, in yards. The faction,
+      places  { north, west, lands, faction, stop, taxiNode }, in yards. The faction,
               "Alliance" or "Horde", is only there when the other one cannot use
               the place, and the stop, see STOP_DISTANCES, when one waits there
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
@@ -47,6 +47,7 @@ local doorsOfActivity = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
 local waits = {} -- { [place] = seconds }, the longest one of what leaves from there
 local linksTo = {} -- { [place] = { link, ... } }, the ones that end there
+local flightMasters = {} -- { [taxiNode] = place }
 
 local function Append(lists, key, item)
     local list = lists[key]
@@ -65,8 +66,11 @@ end
 --- @param data table { places, links, zones, pieces, doors }, see above
 function World:SetData(data)
     zones, pieces, doorsOfActivity = data.zones or {}, data.pieces or {}, data.doors or {}
-    places, placesOfLand, waits, linksTo = data.places, {}, {}, {}
+    places, placesOfLand, waits, linksTo, flightMasters = data.places, {}, {}, {}, {}
     for place, details in ipairs(places) do
+        if details.taxiNode then
+            flightMasters[details.taxiNode] = place
+        end
         for _, land in ipairs(details.lands) do
             Append(placesOfLand, land, place)
         end
@@ -149,6 +153,29 @@ function World:ForEachFlight(land, run)
     for _, place in ipairs(placesOfLand[land] or {}) do
         if places[place].stop == "FLIGHT" then
             run(place)
+        end
+    end
+end
+
+--- Where a flight master is. Nil if it is not one of the data.
+--- @param taxiNode number its number in the game
+--- @return number|nil land, number|nil north, number|nil west
+function World:GetFlightMaster(taxiNode)
+    local place = places[flightMasters[taxiNode]]
+    if place then
+        return place.lands[1], place.north, place.west
+    end
+end
+
+--- Seconds that a flight takes, without landing on its way. Nil if nobody knows.
+--- @param from number|nil the number of a flight master in the game
+--- @param to number
+--- @return number|nil
+function World:GetFlightSeconds(from, to)
+    local start, links = flightMasters[from], linksTo[flightMasters[to]]
+    for i = 1, start and links and #links or 0 do
+        if links[i].from == start and links[i].kind ~= self.KINDS.RIDE then
+            return links[i].seconds
         end
     end
 end

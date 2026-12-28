@@ -24,6 +24,7 @@ ns.Locales.esES = {
     STATE_INSIDE = "dentro (sin confirmar)",
     STATE_MAYBE_INSIDE = "quizá dentro",
     STATE_FLYING = "volando",
+    STATE_FLYING_TO = "volando hacia %s",
     STATE_AT_DOOR = "en la puerta",
     STATE_NO_DATA = "sin datos",
     STATE_STOPPED = "parado",

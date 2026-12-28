@@ -12,9 +12,9 @@ local test, equal, game = suite.test, suite.equal, suite.game
 local STORMWIND, ORGRIMMAR, FAR, PLAIN, HILLS, ISLE = 1453, 1454, 1, 2, 3, 4
 
 local PLACES = {
-    { north = 0, west = 0, lands = { STORMWIND }, stop = "FLIGHT", faction = "Alliance" },
-    { north = 20000, west = 0, lands = { FAR }, stop = "FLIGHT" },
-    { north = 7000, west = 0, lands = { PLAIN }, stop = "FLIGHT" },
+    { north = 0, west = 0, lands = { STORMWIND }, stop = "FLIGHT", faction = "Alliance", taxiNode = 10 },
+    { north = 20000, west = 0, lands = { FAR }, stop = "FLIGHT", taxiNode = 20 },
+    { north = 7000, west = 0, lands = { PLAIN }, stop = "FLIGHT", taxiNode = 30 },
     { north = 8000, west = 0, lands = { PLAIN, HILLS } },
     { north = 9000, west = 0, lands = { HILLS }, stop = "BOAT" },
     { north = 30000, west = 0, lands = { ISLE }, stop = "BOAT" },
@@ -82,6 +82,25 @@ test("where nobody gets, there is no range", function()
     local get = Start()
     equal(get(ORGRIMMAR, -5000, 20, "WARRIOR", "Horde"), {})
     equal(get(99, 0, 20), {}, "a zone that is not in the data")
+end)
+
+test("on a flight it is what is left of it, and then the way from where it lands", function()
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    local function Get(to, from, elapsed)
+        local traveler = { faction = "Alliance", level = 20, class = "WARRIOR" }
+        local soonest, latest = ns.Estimate:FromFlight(traveler, to, from, elapsed)
+        return { Round(soonest), Round(latest) }
+    end
+    equal(Get(30, 20, 0), { 600 + 115, 720 + 30 + 160 }, "taking off")
+    equal(Get(30, 20, 300), { 300 + 115, 420 + 30 + 160 })
+    equal(Get(30, 20, 700), { 115, 20 + 30 + 160 }, "about to land")
+    equal(Get(30, 20, 751), { 115 }, "it should have landed")
+    equal(Get(30, 10, 60), { 140 + 115, 180 + 30 + 160 }, "another flight to the same place")
+    equal(Get(30, nil, 0), { 115 }, "nobody knows where it took off")
+    equal(Get(10, 30, 0), { 200 + 115 }, "a flight that is not in the data, and then another one")
+    equal(Get(99, 20, 0), {}, "a place that is not in the data")
 end)
 
 test("a mage may teleport to a capital, if that is better", function()
@@ -261,6 +280,20 @@ test("of who is on a flight there is no range yet", function()
     game.taxi.party1 = true
     game.pass(6)
     equal(get(), {})
+end)
+
+test("of a flight of the player there is one, from where they will land", function()
+    local _, ns = StartGroup()
+    game.zones.player, game.levels.player, game.classes.player = FAR, 20, "WARRIOR"
+    game.taxi.player = true
+    local startedAt = _G.GetTime()
+    ns.Flight.Get = function(_, member)
+        if member.isPlayer then
+            return 30, 20, "Plain", startedAt
+        end
+    end
+    game.pass(20)
+    equal({ ns.Estimate:Get(ns.Roster.members[1]) }, { 10, 15 }, "from 695 to 890 seconds")
 end)
 
 test("while the player sees nobody, the range stays", function()

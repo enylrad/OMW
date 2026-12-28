@@ -24,6 +24,7 @@ ns.Locales.enUS = {
     STATE_INSIDE = "inside (not confirmed)",
     STATE_MAYBE_INSIDE = "maybe inside",
     STATE_FLYING = "flying",
+    STATE_FLYING_TO = "flying to %s",
     STATE_AT_DOOR = "at the door",
     STATE_NO_DATA = "no data",
     STATE_STOPPED = "stopped",

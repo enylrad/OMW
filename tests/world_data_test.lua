@@ -77,6 +77,18 @@ test("one can walk from zone to zone, and not over the sea", function()
     equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), nil, "from Mount Hyjal, which only has flights")
 end)
 
+test("a dungeon that is new in Forever has the door that was found in the game", function()
+    local ns = suite.login()
+    local CITY_OF_DALARAN, ALTERAC, HILLSBRAD = 1983, 1416, 1424
+    ns.Estimate:SetDoors(ns.World:GetDoors(CITY_OF_DALARAN))
+    local traveler = { faction = "Alliance", level = 30, class = "WARRIOR" }
+    local soonest = ns.Estimate:FromPoint(traveler, ALTERAC, 376, 523)
+    equal(math.floor(soonest), 0, "at the door")
+    local latest
+    soonest, latest = ns.Estimate:FromPoint(traveler, HILLSBRAD, -711, -515)
+    equal({ ns.Estimate:Round(soonest, latest) }, { 5, 10 }, "2150 yards from Southshore, by the pass")
+end)
+
 test("every zone with a flight master or a door is joined to the world", function()
     local ns = suite.login()
     local data, routes = ns.WorldData, {}

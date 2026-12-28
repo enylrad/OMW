@@ -97,6 +97,7 @@ ns.MESSAGES = setmetatable({
     MEMBER_JOINED = "OMW_MEMBER_JOINED", -- member, see Roster
     MEMBER_LEFT = "OMW_MEMBER_LEFT", -- member, which has no unit any more
     SAMPLED = "OMW_SAMPLED", -- the Sampler looked at everybody
+    DESTINATION_CHANGED = "OMW_DESTINATION_CHANGED", -- another dungeon, or another door of it: see Destination
     STATUS_CHANGED = "OMW_STATUS_CHANGED", -- member, state, previous state: see Status. Nil for none
 }, {
     __index = function(_, name)

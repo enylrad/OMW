@@ -64,8 +64,8 @@ and how many were secret or missing. The whole report is in `OMWDB.dev`, in
 `_forever_\WTF\Account\<account>\SavedVariables\OMW.lua`, after a `/reload`. It holds no name of a player. The last 40
 reports are kept, and every mark.
 
-The group goes to the dungeon of its listing. With a number, `/omw probe status 802` chooses another one, until the
-group ends or its listing changes. What it says is only in the chat, with the names.
+The group goes to the dungeon of its listing. With a number, `/omw probe status 802` chooses another one, as the list of
+the panel does. What it says is only in the chat, with the names.
 
 ## The travel data
 

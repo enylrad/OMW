@@ -13,6 +13,9 @@ Thumbs.db
 tools/bin/
 node_modules/
 
+# Tables of the game client, downloaded by npm run build:data
+tools/data/tables/
+
 # Secrets: the packager reads its upload tokens from here when it runs on a computer
 .env
 

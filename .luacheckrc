@@ -27,3 +27,6 @@ read_globals = {
 
 -- Translated texts are one string per line, however long.
 files["Locales/"] = { max_line_length = false }
+
+-- Generated, one record per line.
+files["Data/"] = { max_line_length = false }

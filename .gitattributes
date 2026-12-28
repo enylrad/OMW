@@ -4,6 +4,9 @@
 # StyLua writes LF and refuses anything else, so the code is LF on every machine.
 *.lua text eol=lf
 
+# Written by npm run build:data: GitHub folds it in a pull request.
+Data/World.lua linguist-generated=true
+
 # Run by a POSIX shell or on a Linux runner: a CRLF would break the shebang.
 .githooks/* text eol=lf
 *.sh text eol=lf

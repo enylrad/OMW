@@ -39,7 +39,7 @@ local function Append(lists, key, item)
     list[#list + 1] = item
 end
 
---- Changes the world. Until the first time, there is nothing in it.
+--- Changes the world. The one of the game, in Data/World.lua, is there from the start.
 --- @param data table { places, links }, see above
 function World:SetData(data)
     places, placesOfLand, linksTo = data.places, {}, {}
@@ -51,6 +51,10 @@ function World:SetData(data)
     for _, link in ipairs(data.links) do
         Append(linksTo, link.to, link)
     end
+end
+
+function World:OnInitialize()
+    self:SetData(ns.WorldData)
 end
 
 --------------------------------------------------------------------------------

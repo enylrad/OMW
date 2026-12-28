@@ -67,6 +67,15 @@ Until the addon knows where the group goes, every mark is a door for it, also af
 `/omw probe status 802` leaves only the ones of that dungeon until the next `/reload`. What it says is only in the
 chat, with the names.
 
+## The travel data
+
+`Data/World.lua` is generated, and never edited by hand. `npm run build:data` writes it from the tables of the client
+that wago.tools publishes, for the build named in `tools/data/tables.mjs`. The tables are downloaded once into a folder
+that Git ignores.
+
+When the game changes its flights, change the build there and run it again. `tests/world_data_test.lua` compares the
+result with flights that were timed in the game: add the ones that you time.
+
 ## The debug log
 
 `Core/Trace.lua` tells why the addon said what it said, after a real group. It ships with the addon, off by default.

@@ -200,6 +200,10 @@ _G.C_ChatInfo = {
 --------------------------------------------------------------------------------
 
 function _G.UnitExists(unit)
+    local place = tonumber(unit:match("^raid(%d+)$"))
+    if place then
+        return game.isRaid and place <= _G.GetNumGroupMembers()
+    end
     return unit == "player" or (tonumber(unit:match("^party(%d)$")) or math.huge) <= game.party
 end
 

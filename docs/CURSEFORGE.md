@@ -58,7 +58,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 ## ⚠️ Good to know
 
 *   The game does not tell who is inside a dungeon. The addon works it out from where they were last seen, and says _not confirmed_.
-*   The game does not tell where the door of most of the new dungeons is. The addon **learns it when you walk in**. Until then, the times are to you.
+*   The game does not tell where the door of the new dungeons is, and for most of them the addon only knows it roughly. There are times, but it does not tell who is at the door until it **learns it when you walk in**.
 *   It is for groups of up to five. In a raid, the panel is not there.
 
 ## 🐞 Found a bug? Have an idea?
@@ -129,7 +129,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 ## ⚠️ Conviene saber
 
 *   El juego no dice quién está dentro de una mazmorra. El addon lo deduce de dónde se le vio por última vez, y pone _sin confirmar_.
-*   El juego no dice dónde está la puerta de la mayoría de las mazmorras nuevas. El addon **la aprende cuando entras andando**. Hasta entonces, los tiempos son hasta ti.
+*   El juego no dice dónde está la puerta de las mazmorras nuevas, y de la mayoría el addon solo la conoce más o menos. Hay tiempos, pero no dice quién está en la puerta hasta que **la aprende cuando entras andando**.
 *   Es para grupos de hasta cinco. En una banda, el panel no sale.
 
 ## 🐞 ¿Has visto un fallo? ¿Tienes una idea?

@@ -12,7 +12,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 1.  Install it. There is nothing to set up.
 2.  Form a group for a dungeon in the finder. The panel opens by itself.
-3.  Go to the door. It closes when you go in, or when everybody has arrived.
+3.  Go to the door. It closes when you go in, or when the five of you are there.
 
 🤝 **Nobody else needs it.** It works even if you are the only one in the group with the addon.
 
@@ -90,7 +90,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 
 1.  Instálalo. No hay que configurar nada.
 2.  Forma un grupo para una mazmorra en el buscador. El panel se abre solo.
-3.  Ve a la puerta. Se cierra cuando entras o cuando han llegado todos.
+3.  Ve a la puerta. Se cierra cuando entras o cuando ya estáis los cinco.
 
 🤝 **Nadie más lo necesita.** Funciona aunque seas la única persona del grupo que lo tiene.
 

@@ -12,6 +12,10 @@ ns.Locales.esES = {
     PANEL_BLIND = "Desde aquí no veo posiciones",
     PANEL_TO_PLAYER = "No conozco su puerta: los tiempos son hasta ti",
     PANEL_WAITS = "El panel aparecerá cuando estés en un grupo de hasta cinco.",
+    PANEL_EMPTY = "Aún no hay nadie. Aquí saldrán tu grupo y quien te susurre.",
+
+    TAB_HELP = "Quién viene de camino y cuánto le falta.",
+    TAB_CLICK = "Haz clic para abrir o cerrar el panel.",
 
     PICKER_AUTOMATIC = "Automático",
     PICKER_FINDER = "la del buscador",

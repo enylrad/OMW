@@ -15,7 +15,6 @@ local _, ns = ...
 
 local Whispers = ns:NewModule("Whispers")
 
-local GROUP_SIZE = 5
 local KEEP_SECONDS = 600 -- after that they have found another group, or are somewhere else. A guess
 local MAX_WHISPERS = 8 -- what fits under a group without hiding the game
 
@@ -80,7 +79,7 @@ end
 --- Returns whether the player looks for people for a dungeon: only then it matters who writes.
 local function IsLooking()
     local count = #ns.Roster.members
-    if not ns.Destination:GetActivity() or count >= GROUP_SIZE then
+    if not ns.Destination:GetActivity() or count >= ns.Roster.GROUP_SIZE then
         return false
     end
     return C_LFGList.GetActiveEntryInfo() ~= nil or count > 0 and ns.Client:IsLeader()

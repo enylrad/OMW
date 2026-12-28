@@ -6,16 +6,20 @@
 
     It opens by itself when a group has a dungeon to go to, and when somebody
     writes and nobody else is in that list. It closes when the player goes into
-    it, everybody has arrived or the group ends. The command and its button do the
-    same by hand, and that lasts until somebody joins or the group
-    goes to another dungeon. A /reload changes nothing. It also remembers where the
-    player left it.
+    it, the group is full and has arrived, or the group ends. The command, its
+    button and the tab in the finder do the same by hand, and that lasts until
+    somebody joins or the group goes to another dungeon. A /reload changes nothing.
+    It also remembers where the player left it.
+
+    While the finder is open the panel is there too, if there is anybody to show.
+    Without anybody it is only there if the player asks for it with the tab.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 local L, Theme, Help, Row = ns.L, ns.Theme, ns.Help, ns.Row
 
 local Panel = ns:NewModule("Panel")
+ns.Panel = Panel
 
 local WIDTH = 494 -- the longest state with the longest name of a capital fits
 local PLAQUE_MARGIN = 6 -- above and below
@@ -90,6 +94,10 @@ local function CreateWindow(saved)
     frame.notice = Row.CreateText(frame)
     frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + Row.MARGIN, -CONTENT_TOP)
     frame.notice:SetTextColor(unpack(Theme.GOLD))
+    frame.empty = Row.CreateText(frame)
+    frame.empty:SetPoint("TOP", 0, -CONTENT_TOP)
+    frame.empty:SetTextColor(unpack(Theme.MUTED))
+    frame.empty:SetText(L["PANEL_EMPTY"])
     frame.rows = {}
     frame.whispers = ns.WhisperList.Create(frame)
     frame.footer = CreateFooter(frame)
@@ -158,10 +166,15 @@ local function DescribeTime(member)
     return Help.DescribeRange(soonest, latest)
 end
 
+--- Returns whether there is anybody to show.
+local function HasSomebody()
+    return #ns.Roster.members > 0 or #ns.Whispers:GetAll() > 0
+end
+
 --- What the player has to know to read the panel, or nil. Without a group nobody is looked at, so nobody is missed.
 local function DescribeNotice()
     return ns.Sampler.isBlind and #ns.Roster.members > 0 and L["PANEL_BLIND"]
-        or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"]
+        or ns.Destination.isToPlayer and HasSomebody() and L["PANEL_TO_PLAYER"]
         or nil
 end
 
@@ -223,7 +236,8 @@ end
 
 --- Puts the rows one under another, and makes the window as high as they need.
 local function Arrange(frame, count, hasNotice, hasCount)
-    local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or 0)
+    local isEmpty = not HasSomebody()
+    local top = CONTENT_TOP + ((hasNotice or isEmpty) and NOTICE_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
         frame.rows[i] = frame.rows[i] or Row.Create(frame, i % 2 == 1, NAME_WIDTH, TIME_WIDTH, ShowHelp)
         local row, y = frame.rows[i], -(top + (i - 1) * Row.HEIGHT)
@@ -234,6 +248,7 @@ local function Arrange(frame, count, hasNotice, hasCount)
     top = top + count * Row.HEIGHT
     top = top + ns.WhisperList.Fill(frame.whispers, top, SIDE_MARGIN)
     frame.notice:SetShown(hasNotice)
+    frame.empty:SetShown(isEmpty)
     frame.footer:SetShown(hasCount)
     frame:SetHeight(top + (hasCount and FOOTER_HEIGHT or Row.MARGIN) + Theme.WINDOW_BOTTOM)
 end
@@ -258,27 +273,53 @@ end
 -- When it is there
 --------------------------------------------------------------------------------
 
---- Returns whether there is anybody to show.
-local function HasSomebody()
-    return #ns.Roster.members > 0 or #ns.Whispers:GetAll() > 0
+local isWithFinder = false -- the finder is open, and the player has not closed the panel since
+local isEmptyWanted = false -- the player asked for it in the finder, also with nobody to show
+
+local function IsWanted()
+    if HasSomebody() then
+        return Panel.saved.isOpen or isWithFinder
+    end
+    return isEmptyWanted
+end
+
+function Panel:IsShown()
+    return self.frame ~= nil and self.frame:IsShown()
 end
 
 function Panel:Refresh()
-    local isShown = self.saved.isOpen and HasSomebody()
+    local wasShown, isShown = self:IsShown(), IsWanted()
     if isShown and not self.frame then
         self.frame = CreateWindow(self.saved)
     end
     if isShown then
         Fill(self.frame)
     end
-    if self.frame then
+    if isShown ~= wasShown then
         self.frame:SetShown(isShown)
+        ns:SendMessage(ns.MESSAGES.PANEL_CHANGED, isShown)
     end
 end
 
 --- Opens or closes the panel. With nobody to show, an open one waits for them.
 function Panel:SetOpen(isOpen)
     self.saved.isOpen = isOpen
+    if not isOpen then
+        isWithFinder, isEmptyWanted = false, false
+    end
+    self:Refresh()
+end
+
+--- Opens or closes the panel from the finder, where it is there also with nobody to show.
+function Panel:Toggle()
+    local isOpen = not self:IsShown()
+    isEmptyWanted = isOpen
+    self:SetOpen(isOpen)
+end
+
+--- Shows the panel while the finder is open, if there is anybody to show. After it, all is as it was before.
+function Panel:SetFinderOpen(isOpen)
+    isWithFinder, isEmptyWanted = isOpen, false
     self:Refresh()
 end
 
@@ -292,9 +333,10 @@ end
 local closesAt -- while everybody is there, as of GetTime. False once it has closed for them
 local ARRIVED_STATES = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true }
 
---- Returns whether nobody has to be waited for. While the player sees nobody, or no door is known, it cannot be told.
+--- Returns whether nobody has to be waited for: the group is full, and all of them are there. While the
+--- player sees nobody, or no door is known, it cannot be told.
 local function HasEverybodyArrived()
-    if #ns.Roster.members == 0 or not ns.Destination.name or DescribeNotice() then
+    if #ns.Roster.members < ns.Roster.GROUP_SIZE or not ns.Destination.name or DescribeNotice() then
         return false
     end
     for _, member in ipairs(ns.Roster.members) do
@@ -306,6 +348,7 @@ local function HasEverybodyArrived()
 end
 
 --- Closes it once each time that everybody arrives, so that the player can open it again and look.
+--- While the finder is open it stays: it goes away with it.
 local function CloseWhenArrived()
     if not HasEverybodyArrived() then
         closesAt = nil
@@ -342,7 +385,7 @@ function Panel:OnLogin()
 end
 
 ns.commands[""] = function()
-    Panel:SetOpen(not Panel.saved.isOpen)
+    Panel:SetOpen(not (Panel:IsShown() or Panel.saved.isOpen))
     if Panel.saved.isOpen and not HasSomebody() then
         ns:Print(L["PANEL_WAITS"])
     end

@@ -12,6 +12,10 @@ ns.Locales.enUS = {
     PANEL_BLIND = "From here I see no positions",
     PANEL_TO_PLAYER = "I do not know its door: the times are to you",
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
+    PANEL_EMPTY = "Nobody yet. Your group and who whispers to you will be here.",
+
+    TAB_HELP = "Who is on the way, and how long they need.",
+    TAB_CLICK = "Click to open or close the panel.",
 
     PICKER_AUTOMATIC = "Automatic",
     PICKER_FINDER = "as in the finder",

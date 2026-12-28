@@ -12,6 +12,22 @@ local game = ...
 local interface = {}
 local widgets = {} -- in the order they were created
 
+--- Gives a frame what LargeSideTabButtonTemplate brings with it.
+local function AddTabPieces(tab)
+    tab.Icon = tab:CreateTexture()
+    function tab.SetFillToInterior() end
+    function tab.SetCustomOnMouseUpHandler(_, handler)
+        tab.scripts.OnMouseUp = handler
+    end
+    function tab.SetChecked(_, isChecked)
+        assert(type(isChecked) == "boolean", "SetChecked takes true or false")
+        tab.isChecked = isChecked
+    end
+    tab.scripts.OnLeave = function()
+        _G.GameTooltip:Hide()
+    end
+end
+
 -- What a template of the game brings with it: the texts, by the path of their names.
 local TEMPLATE_TEXTS = { DefaultPanelBaseTemplate = { "TitleContainer", "TitleText" } }
 
@@ -78,6 +94,10 @@ end
 methods.AttachTexture = methods.CreateTexture
 methods.AttachFontString = methods.CreateFontString
 
+function methods.SetTexture(self, path)
+    self.path = path
+end
+
 function methods.SetAtlas(self, atlas)
     self.atlas = atlas
 end
@@ -141,7 +161,7 @@ function methods.IsShown(self)
     return self.isShown
 end
 
---- Hiding something hides what is inside, and the game tells it to all of them.
+--- Hiding something hides what is inside, and the game tells it to all of them. Showing is only told to itself here.
 function methods.SetShown(self, isShown)
     assert(type(isShown) == "boolean", "SetShown takes true or false")
     local hidden = {}
@@ -150,7 +170,11 @@ function methods.SetShown(self, isShown)
             hidden[#hidden + 1] = widget
         end
     end
+    local wasShown = self.isShown
     self.isShown = isShown
+    if isShown and not wasShown and self.scripts.OnShow then
+        self.scripts.OnShow(self)
+    end
     for _, widget in ipairs(hidden) do
         if not IsVisible(widget) then
             widget.scripts.OnHide(widget)
@@ -216,6 +240,10 @@ function _G.CreateFrame(kind, _, parent, template)
     for _, name in ipairs(TEMPLATE_TEXTS[template] or {}) do
         holder[name] = NewWidget("FontString", holder)
         holder = holder[name]
+    end
+    if template == "LargeSideTabButtonTemplate" then
+        AddTabPieces(frame)
+        interface.finderTab = frame
     end
     return frame
 end
@@ -424,7 +452,17 @@ function interface.openFinder()
         frame:Show()
     end
     function _G.LFGBrowseSearchEntry_Update() end
+    _G.LFGParentFrame = NewWidget("Frame", _G.UIParent)
+    _G.LFGParentFrame:Hide()
+    _G.LFGParentFrame.WhoListingTab = NewWidget("Frame", _G.LFGParentFrame) -- the last one of the game
     game.fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
+    _G.LFGParentFrame:Show()
+end
+
+--- Clicks the tab of the addon in the finder, with the left button if no other is given.
+function interface.clickTab(button)
+    assert(IsVisible(interface.finderTab), "the tab is not on the screen")
+    interface.finderTab.scripts.OnMouseUp(interface.finderTab, button or "LeftButton", true)
 end
 
 --- Shows a listing in a row of the finder, and gives the row. The game uses the same one again for another listing.

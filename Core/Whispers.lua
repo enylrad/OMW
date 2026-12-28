@@ -4,7 +4,8 @@
 
     A whisper brings the name, the class and the level of who wrote it, and not
     where they are. That is known if they have a listing in the finder too. Of
-    the rest there is no data.
+    the rest there is no data until the player asks the game, with a click for
+    each one: the addon never asks by itself.
 
     What they wrote is not read. Who wrote lives in the memory for some minutes,
     and nothing of it is saved.
@@ -18,10 +19,14 @@ local GROUP_SIZE = 5
 local KEEP_SECONDS = 600 -- after that they have found another group, or are somewhere else. A guess
 local MAX_WHISPERS = 8 -- what fits under a group without hiding the game
 
+local ANSWER_SECONDS = 5 -- what a /who can take. The game does not say when it will not answer. A guess
+
 local NONE = {}
 
 local whispers = {} -- { key, class, level, area, areaTime, writtenTime }, the last one who wrote first
 local searchTime -- when the finder answered, as of GetTime
+local asked -- the one that the player has asked for, until the game answers. Or nil
+local answerTimer
 
 --------------------------------------------------------------------------------
 -- Who wrote
@@ -54,6 +59,10 @@ local function ForgetOld()
     end
 end
 
+local function SetArea(whisper, area, time)
+    whisper.area, whisper.areaTime, whisper.place = area, time, nil
+end
+
 --- Notes where who wrote is, of the ones who have a listing in the finder.
 local function ReadFinder()
     if not searchTime then
@@ -63,7 +72,7 @@ local function ReadFinder()
         local _, whisper = Find(ns.Names:GetKey(ns.Client:GetListingLeader(result)))
         local leader = whisper and select(2, ns.Client:GetListing(result))
         if leader and leader.area then
-            whisper.area, whisper.areaTime, whisper.place = leader.area, searchTime, nil
+            SetArea(whisper, leader.area, searchTime)
         end
     end
 end
@@ -101,6 +110,64 @@ local function Hear(key, guid)
     C_Timer.NewTicker(KEEP_SECONDS, ForgetOld, 1)
     ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
 end
+
+--------------------------------------------------------------------------------
+-- Where they are
+--------------------------------------------------------------------------------
+
+local function StopWaiting()
+    if asked then
+        answerTimer:Cancel()
+        asked = nil
+        ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
+    end
+end
+
+--- Asks the game where somebody who wrote is, with a /who. Nothing while another answer is on its way.
+--- Only for a click of the player: the game refuses it out of one, and the addon promises it.
+--- @param whisper table one of Whispers:GetAll
+function Whispers:Ask(whisper)
+    if asked then
+        return
+    end
+    asked = whisper
+    answerTimer = C_Timer.NewTicker(ANSWER_SECONDS, StopWaiting, 1)
+    local name = C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator(whisper.key)
+    C_FriendList.SendWho(WHO_TAG_EXACT .. name, Enum.SocialWhoOrigin.Item) -- as the game does for a name in the chat
+    ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
+end
+
+--- The one that the player has asked for, while the game has not answered.
+--- @return table|nil whisper
+function Whispers:GetAsked()
+    return asked
+end
+
+--- Notes what a /who says of somebody, whoever asked.
+local function ReadAnswer(name, area)
+    local _, whisper = Find(ns.Names:GetKey(name))
+    if not whisper or not area then
+        return
+    end
+    SetArea(whisper, area, GetTime())
+    if whisper == asked then
+        StopWaiting()
+    else
+        ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
+    end
+end
+
+ns:RegisterEvent("CHAT_MSG_SYSTEM", function(_, text)
+    if whispers[1] then
+        ReadAnswer(ns.Client:ReadWhoLine(text))
+    end
+end)
+
+ns:RegisterEvent("WHO_LIST_UPDATE", function()
+    for _, player in ipairs(whispers[1] and ns.Client:GetWhoResults() or NONE) do
+        ReadAnswer(player.name, player.area)
+    end
+end)
 
 --------------------------------------------------------------------------------
 -- What the others ask

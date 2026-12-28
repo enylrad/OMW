@@ -447,8 +447,6 @@ test("a whisper and its /who are told as one, without any name", function()
 end)
 
 test("a /who that answers in the chat tells the zone, and no name or guild", function()
-    _G.WHO_LIST_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s - %s"
-    _G.WHO_LIST_GUILD_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s <%s> - %s"
     local ask = Start()
     ask("whisper")
     game.fire("CHAT_MSG_WHISPER", "inv", NAME, "", "", NAME, "", 0, 0, "", 0, 7, "Player-1-ABCDEF")
@@ -460,8 +458,8 @@ test("a /who that answers in the chat tells the zone, and no name or guild", fun
     game.fire("CHAT_MSG_SYSTEM", "Tester Stone has come online.")
     game.fire("CHAT_MSG_SYSTEM", game.SECRET)
     equal(Answers().lines, {
-        { format = "WHO_LIST_FORMAT", name = "x x", wrote = true, area = "Westfall" },
-        { format = "WHO_LIST_GUILD_FORMAT", name = "x x", wrote = false, area = "Duskwood" },
+        { name = "x x", wrote = true, area = "Westfall" },
+        { name = "x x", wrote = false, area = "Duskwood" },
         { text = "<secret>" },
     })
     for _, text in ipairs({ NAME, "Mira Sol", "Late" }) do

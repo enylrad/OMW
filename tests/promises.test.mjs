@@ -37,13 +37,16 @@ const FORBIDDEN = new Set([
     'RunMacroText',
 ]);
 
-/** The forbidden names in a piece of Lua, as "line: name". */
-function brokenPromises(lua) {
+// What the owner decided that the player may do with a click, and the only file that has it. Its test makes it up.
+const WITH_A_CLICK = { 'Core/Whispers.lua': ['SendWho'], 'tests/whispers_test.lua': ['SendWho'] };
+
+/** The forbidden names in a piece of Lua, as "line: name", but for the ones that its file may have. */
+function brokenPromises(lua, allowed = []) {
     const found = [];
     walk(luaparse.parse(lua, { luaVersion: '5.1', locations: true, comments: false }), (node) => {
         const text = node.type === 'StringLiteral' ? stringValue(node) : node.name;
         // A text may hold the whole path of a function, such as "C_LFGList.Search".
-        for (const name of String(text).split(/\W/).filter((word) => FORBIDDEN.has(word))) {
+        for (const name of String(text).split(/\W/).filter((word) => FORBIDDEN.has(word) && !allowed.includes(word))) {
             found.push(`${node.loc.start.line}: ${name}`);
         }
     });
@@ -53,7 +56,9 @@ function brokenPromises(lua) {
 test('the addon never invites, writes to anybody or searches', () => {
     const files = listFiles('.', '.lua');
     assert.notEqual(files.length, 0);
-    const problems = files.flatMap((file) => brokenPromises(readText(file)).map((problem) => `${file}:${problem}`));
+    const problems = files.flatMap((file) =>
+        brokenPromises(readText(file), WITH_A_CLICK[file]).map((problem) => `${file}:${problem}`),
+    );
     assert.deepEqual(problems, []);
 });
 
@@ -68,6 +73,13 @@ describe('a broken promise is found', () => {
     for (const [what, [lua, problem]] of Object.entries(BROKEN)) {
         test(what, () => assert.deepEqual(brokenPromises(lua), [problem]));
     }
+});
+
+test('what a file may do with a click is refused in the others, and nothing else is allowed in it', () => {
+    const allowed = WITH_A_CLICK['Core/Whispers.lua'];
+    assert.deepEqual(brokenPromises('C_FriendList.SendWho("x")', allowed), []);
+    assert.deepEqual(brokenPromises('C_FriendList.SendWho("x")', WITH_A_CLICK['UI/Panel.lua']), ['1: SendWho']);
+    assert.deepEqual(brokenPromises('InviteUnit("x")', allowed), ['1: InviteUnit']);
 });
 
 test('what the addon says to other addons and reads from the game is not a broken promise', () => {

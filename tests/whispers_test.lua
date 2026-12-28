@@ -154,6 +154,72 @@ test("the finder says where who wrote is, before or after they write", function(
     equal(ns.Whispers:GetPlace(mira).area, "Westfall", "the last that was known stays")
 end)
 
+--- Notes what the addon asks the game, which a test has to expect.
+local function HearQuestions()
+    local questions = {}
+    function _G.C_FriendList.SendWho(filter, origin)
+        questions[#questions + 1] = filter
+        equal(origin, _G.Enum.SocialWhoOrigin.Item)
+    end
+    return questions
+end
+
+local function AnswerInChat(name, area)
+    game.fire("CHAT_MSG_SYSTEM", _G.WHO_LIST_FORMAT:format(name, name, 20, "Human", "Mage", area))
+end
+
+test("nobody is asked for until the player does it, and the answer in the chat says where they are", function()
+    local ns = Start()
+    local questions = HearQuestions()
+    Write(MIRA)
+    Write(BORIN)
+    game.pass(60)
+    equal(questions, {})
+    local mira = ns.Whispers:GetAll()[2]
+    ns.Whispers:Ask(mira)
+    equal(questions, { "x-Mira-Sol" })
+    equal(ns.Whispers:GetAsked() == mira, true)
+    game.fire("CHAT_MSG_SYSTEM", "Borin Tak has come online.")
+    game.fire("CHAT_MSG_SYSTEM", game.SECRET)
+    AnswerInChat("Mira-Sol", "Westfall")
+    equal({ mira.area, mira.areaTime, ns.Whispers:GetAsked() }, { "Westfall", _G.GetTime() })
+    equal(ns.Whispers:GetPlace(mira).range.nearness, "SAME_ZONE")
+end)
+
+test("the answer can come in the window of the game, and also to a /who that the player types", function()
+    local ns = Start()
+    Write(MIRA)
+    game.found = {
+        { fullName = game.SECRET, area = "Westfall" },
+        { fullName = "Borin Tak", area = "Westfall" },
+        { fullName = "Mira Sol", area = "Elwynn Forest" },
+    }
+    game.fire("WHO_LIST_UPDATE")
+    equal(ns.Whispers:GetAll()[1].area, "Elwynn Forest")
+end)
+
+test("only one is asked for at a time, and without an answer the player can ask again", function()
+    local ns = Start()
+    local questions = HearQuestions()
+    Write(MIRA)
+    Write(BORIN)
+    local borin, mira = unpack(ns.Whispers:GetAll())
+    ns.Whispers:Ask(mira)
+    ns.Whispers:Ask(borin)
+    equal(#questions, 1)
+    game.pass(5)
+    equal(ns.Whispers:GetAsked(), nil)
+    ns.Whispers:Ask(borin)
+    game.pass(4)
+    AnswerInChat("Mira Sol", "Westfall")
+    equal(ns.Whispers:GetAsked() == borin, true, "it is the late answer of the other")
+    equal(mira.area, "Westfall")
+    AnswerInChat("Borin Tak", "Westfall")
+    ns.Whispers:Ask(mira)
+    game.pass(3)
+    equal(ns.Whispers:GetAsked() == mira, true, "the wait of the one before does not end this one")
+end)
+
 test("the range follows the dungeon of the player", function()
     local ns = Start()
     Find(MIRA, "Stormwind City")

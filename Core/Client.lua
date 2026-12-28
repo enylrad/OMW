@@ -181,6 +181,38 @@ function Client:GetWriter(guid)
     return SafeText(class), level and level > 0 and level or nil
 end
 
+-- How the game writes each player of a /who in the chat. The one with a guild goes first: the other would read a part
+-- of the guild as the zone.
+local whoPatterns = {}
+for i, format in ipairs({ WHO_LIST_GUILD_FORMAT, WHO_LIST_FORMAT }) do
+    local pattern = format:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%s", "(.-)"):gsub("%%d", "(%%d+)")
+    whoPatterns[i] = "^" .. pattern .. "$"
+end
+
+--- What a line of the game in the chat says of a player, when it answers a /who. Nil if it says anything else.
+--- @param text any
+--- @return string|nil name, string|nil area where they are, in the language of the game
+function Client:ReadWhoLine(text)
+    text = SafeText(text)
+    for _, pattern in ipairs(text and whoPatterns or {}) do
+        local found = { text:match(pattern) }
+        if found[1] then
+            return found[1], SafeText(found[#found])
+        end
+    end
+end
+
+--- What the last /who found when its answer went to the window of the game, and not to the chat.
+--- @return table[] players { name, area }: the name as the game gives it, for ns.Names
+function Client:GetWhoResults()
+    local players = {}
+    for i = 1, SafeNumber(C_FriendList.GetNumWhoResults()) or 0 do
+        local found = SafeTable(C_FriendList.GetWhoInfo(i))
+        players[i] = { name = found.fullName, area = SafeText(found.area) }
+    end
+    return players
+end
+
 --- Returns whether the player leads the group. False without one.
 --- @return boolean
 function Client:IsLeader()

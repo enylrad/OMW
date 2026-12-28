@@ -35,6 +35,7 @@ local game = {
     results = {}, -- the listings that the finder shows, by their number: { info, leader }, as the game gives each
     writers = {}, -- who can write to the player, by their GUID: { name, class, level }
     isLeader = false,
+    found = {}, -- who the last /who found, as the game gives each: { fullName, level, filename, area }
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     party = 0, -- how many others are in the group
     isRaid = false,
@@ -168,6 +169,29 @@ end
 function _G.UnitExists(unit)
     return unit == "player" or (tonumber(unit:match("^party(%d)$")) or math.huge) <= game.party
 end
+
+-- As the client has them in English.
+_G.WHO_LIST_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s - %s"
+_G.WHO_LIST_GUILD_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s <%s> - %s"
+_G.WHO_TAG_EXACT = "x-"
+_G.Enum = { SocialWhoOrigin = { Item = 3 } }
+
+_G.C_NameUtil = {
+    ReplaceSurnameSeparatorWithLinkSeparator = function(name)
+        return (name:gsub(" ", "-"))
+    end,
+}
+
+--- What a /who found when it went to the window of the game. Asking is not here, so that a test which makes the addon
+--- do it has to say so: see whispers_test.lua.
+_G.C_FriendList = {
+    GetNumWhoResults = function()
+        return #game.found, #game.found
+    end,
+    GetWhoInfo = function(i)
+        return game.found[i]
+    end,
+}
 
 function _G.UnitIsGroupLeader(unit)
     assert(unit == "player", "nobody asks for the others")

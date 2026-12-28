@@ -39,7 +39,7 @@ local LANDED_SECONDS = 6
 local AT_DOOR_SECONDS = 6
 local GONE_SECONDS = 10 -- more than most loading screens
 local NEVER_PLACED_SECONDS = 20
-local STOPPED_SECONDS = 45 -- longer than a fight, or a talk with a merchant
+local STOPPED_SECONDS = 20 -- three or four changes of place of somebody far. With 45 it seemed not to notice
 local BOARD_SECONDS = 60 -- from the dock until a boat is fast enough to be noticed, seen every few seconds
 local TAKE_FLIGHT_SECONDS = 180 -- to choose a flight. Whoever is there for longer is doing something else
 local LATE_SECONDS = 60 -- beyond the longest wait for a boat
@@ -85,6 +85,7 @@ local function NewMemory()
         isDead = false,
         isFlying = false,
         isAtDoor = false,
+        isOnTaxi = false, -- the game says that they fly, and it is not a guess
         isGone = false, -- the game does not say where they are
         isNeverPlaced = false,
         isStopped = false,
@@ -173,14 +174,19 @@ local function UpdateVehicle(memory, wasFlying)
         end
     elseif wasFlying and not memory.isFlying then
         memory.vehicle, memory.from, memory.leftAt = false, false, false
+        memory.isMoving = false -- until they take a step on the ground
     end
 end
 
 local function UpdateMovement(memory, member, toEdge)
     local speed, wasFlying = ns.Sampler:GetSpeed(member, SPEED_SECONDS), memory.isFlying
-    if ns.Client:IsOnTaxi(member.unit) then -- the game says it only of who is near
+    local wasOnTaxi = memory.isOnTaxi
+    memory.isOnTaxi = ns.Client:IsOnTaxi(member.unit) == true
+    if memory.isOnTaxi then -- the game says it only of who is near
         memory.isFlying, memory.since.isFlying, memory.stop = true, false, "FLIGHT"
         memory.stopSeenAt = GetTime()
+    elseif wasOnTaxi and member.isPlayer then -- anybody else may have only gone away
+        memory.isFlying = false
     else
         local isFast, isSlow = speed and speed >= FLYING_SPEED, speed and speed < LANDED_SPEED
         Settle(memory, "isFlying", isFast, FLYING_SECONDS, isSlow, LANDED_SECONDS)

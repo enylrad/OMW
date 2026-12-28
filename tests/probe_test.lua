@@ -315,14 +315,14 @@ test("the status shows everybody, and tells the changes until it is told not to"
     game.party = 1
     game.positions.player, game.positions.party1 = { 500, 0, 0, 0 }, { 600, 0, 0, 0 }
     local ask = Start()
-    game.pass(30)
+    game.pass(12)
     ask("status")
     equal({ game.chat[2], game.chat[3], game.chat[4] }, {
         "|cff4fc3f7OMW?|r you: none, 0.0 yd/s, no estimate",
         "|cff4fc3f7OMW?|r Aldric Vey: none, 0.0 yd/s, no estimate",
     })
     game.chat, game.dead.party1 = {}, true
-    game.pass(10)
+    game.pass(6)
     equal(game.chat, { "|cff4fc3f7OMW?|r Aldric Vey: DEAD, 0.0 yd/s, no estimate" })
     ask("status off")
     game.chat, game.dead.party1 = {}, nil

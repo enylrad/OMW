@@ -20,7 +20,7 @@ globals = {
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
     "C_EventUtils", "C_LFGList", "C_Map", "C_TaxiMap", "C_Timer", "CreateFrame", "DEFAULT_CHAT_FRAME",
-    "GameFontHighlight", "GetInstanceInfo", "GetLocale", "GetNumGroupMembers", "GetTaxiMapID", "GetTime",
+    "GameFontHighlight", "GameTooltip", "GetInstanceInfo", "GetLocale", "GetNumGroupMembers", "GetTaxiMapID", "GetTime",
     "HIGHLIGHT_FONT_COLOR", "IsInRaid", "LFGBrowseFrame", "RAID_CLASS_COLORS", "UIParent", "UNKNOWNOBJECT", "UnitClass",
     "UnitExists", "UnitFactionGroup", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitLevel", "UnitName", "UnitOnTaxi",
     "UnitPosition",

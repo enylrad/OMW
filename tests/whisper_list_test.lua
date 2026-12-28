@@ -47,7 +47,7 @@ test("the panel opens with the first whisper, also without a group", function()
     local interface, questions = Start()
     equal(interface.read(), {})
     Write("Mira Sol", "Player-1")
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "no data", "Where?" })
+    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "No data", "Where?" })
     game.pass(60)
     equal(questions, {}, "nobody asks but the player")
 end)
@@ -63,8 +63,8 @@ test("the button asks where they are, and the answer takes its place", function(
     Write("Mira Sol", "Player-1")
     interface.clickOn("Where?")
     equal(questions, { "x-Mira-Sol" })
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "asking..." })
-    equal(interface.getColor("asking..."), MUTED)
+    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Asking..." })
+    equal(interface.getColor("Asking..."), MUTED)
     Answer("Mira Sol", "Stormwind City")
     equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Stormwind City", "3-10 min" })
     equal({ interface.getColor("Stormwind City"), interface.getColor("3-10 min") }, { MUTED, GREEN })
@@ -76,7 +76,7 @@ test("of who is in the zone of the dungeon it says so, and gives no time", funct
     Write("Mira Sol", "Player-1")
     interface.clickOn("Where?")
     Answer("Mira Sol", "Westfall")
-    local area = "dungeon zone, |cffa19e94Westfall|r"
+    local area = "Dungeon zone, |cffa19e94Westfall|r"
     equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, area })
     equal(interface.getColor(area), GREEN)
 end)
@@ -99,12 +99,12 @@ test("the help says how to know where they are, and then how old that is", funct
     local leave = interface.pointAt(MIRA)
     equal(interface.readHelp(), {
         "Mira Sol",
-        "Zone | no data",
+        "Zone | No data",
         "A whisper does not say where they are. The button asks the game, as a /who does.",
     })
     Answer("Mira Sol", "Westfall")
     local help = interface.readHelp()
-    equal({ help[2], help[3], help[5] }, { "Zone | Westfall", "To the entrance | 0-10 min", "Seen | just now" })
+    equal({ help[2], help[3], help[5] }, { "Zone | Westfall", "To the entrance | 0-10 min", "Seen | Just now" })
     equal(help[6], "Click to ask the game again where they are.")
     leave()
     game.pass(180)

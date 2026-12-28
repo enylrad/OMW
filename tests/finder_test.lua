@@ -54,8 +54,8 @@ end)
 test("the color tells near, far and another continent apart", function()
     local interface = Start()
     local row = interface.showListing(List("Westfall"))
-    equal(interface.read(), { "dungeon zone", "Westfall" })
-    equal(interface.getColor("dungeon zone"), GREEN)
+    equal(interface.read(), { "Dungeon zone", "Westfall" })
+    equal(interface.getColor("Dungeon zone"), GREEN)
     interface.showListing(List("Elwynn Forest"), row)
     equal(interface.read(), { "3+ min", "Elwynn Forest" })
     equal(interface.getColor("3+ min"), GOLD)
@@ -67,8 +67,8 @@ end)
 test("who is in the dungeon of the listing is told apart from who is in another one", function()
     local interface = Start()
     local row = interface.showListing(List("Maraudon"))
-    equal(interface.read(), { "in another dungeon", "Maraudon" })
-    equal(interface.getColor("in another dungeon"), ORANGE)
+    equal(interface.read(), { "In another dungeon", "Maraudon" })
+    equal(interface.getColor("In another dungeon"), ORANGE)
     interface.pointAtListing(row)
     equal(interface.readHelp(), {
         "OMW?",
@@ -76,8 +76,8 @@ test("who is in the dungeon of the listing is told apart from who is in another 
         "They are in another dungeon, and nobody knows for how long.",
     })
     interface.showListing(List("Maraudon", MARAUDON), row)
-    equal(interface.read(), { "in the dungeon", "Maraudon" })
-    equal(interface.getColor("in the dungeon"), GREEN)
+    equal(interface.read(), { "In the dungeon", "Maraudon" })
+    equal(interface.getColor("In the dungeon"), GREEN)
     interface.pointAtListing(row)
     equal(interface.readHelp()[3], "They are in the dungeon already.")
 end)
@@ -99,7 +99,7 @@ test("the rows change with the dungeon that the player chooses", function()
     interface.showListing(List("Westfall", DEADMINES, STOCKADES)):Hide()
     equal(interface.read(), { "Stormwind City" })
     ns.Destination:Choose(STOCKADES)
-    equal(interface.read(), { "dungeon zone", "Stormwind City" })
+    equal(interface.read(), { "Dungeon zone", "Stormwind City" })
 end)
 
 test("pointing at a row tells the time to the dungeon and to the player, and what is not known", function()
@@ -121,7 +121,7 @@ test("who is in the zone of the player, and far from the dungeon, is in their zo
     interface.pointAtListing(interface.showListing(List("The Barrens")))
     game.positions.player, game.zones.player = { -450, -2650, 0, 1 }, THE_BARRENS
     interface.pointAtListing(interface.showListing(List("The Barrens")))
-    equal(interface.readHelp()[4], "To you | your zone")
+    equal(interface.readHelp()[4], "To you | Your zone")
     equal(interface.readHelp()[3]:find("zone"), nil)
 end)
 
@@ -131,8 +131,8 @@ test("the help says that there is no data, and not nothing", function()
     equal(interface.readHelp(), {
         "OMW?",
         "Zone | Behind the Moon",
-        "To the entrance | no data",
-        "To you | no data",
+        "To the entrance | No data",
+        "To you | No data",
         NOTE,
     })
 end)

@@ -116,6 +116,17 @@ function World:FindStop(land, north, west)
     end
 end
 
+--- Runs a function with the number of each flight master of a land.
+--- @param land number
+--- @param run fun(place: number)
+function World:ForEachFlight(land, run)
+    for _, place in ipairs(placesOfLand[land] or {}) do
+        if places[place].stop == "FLIGHT" then
+            run(place)
+        end
+    end
+end
+
 --------------------------------------------------------------------------------
 -- Routes
 --------------------------------------------------------------------------------
@@ -170,7 +181,7 @@ end
 ---   faction         "Alliance" or "Horde"
 ---   knowsFlights    true if they know every flight master
 ---   known           otherwise, { [place] = true } with the ones they know
---- @return table routes for World:GetSeconds
+--- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds
 function World:FindRoutes(doors, traveler)
     local routes = { doors = doors, traveler = traveler, seconds = {} }
     for _, door in ipairs(doors) do

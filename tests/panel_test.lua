@@ -538,3 +538,52 @@ test("learning the door on the way in does not open it again", function()
     Load(nil)
     equal(IsOpen(interface), false)
 end)
+
+--- Takes everybody to the door, and out of whatever kept them. Returns a function that lets the time pass, and tells if
+--- the panel is still open.
+local function Gather()
+    local interface = StartJourney()
+    game.dead.party2 = nil
+    for _, unit in ipairs({ "party1", "party2", "party3" }) do
+        game.positions[unit] = HERE
+    end
+    return interface, function(seconds)
+        game.pass(seconds)
+        return IsOpen(interface)
+    end
+end
+
+test("it closes when everybody has been at the door for a while, and by hand it opens again", function()
+    local interface, WaitAndLook = Gather()
+    equal(WaitAndLook(30), true, "time to read that they are all there")
+    equal(WaitAndLook(16), false)
+    interface.type("")
+    equal(WaitAndLook(60), true, "it closes only once")
+end)
+
+test("it closes too when some of them are inside already", function()
+    local _, WaitAndLook = Gather()
+    game.pass(12)
+    game.positions.party3 = nil
+    equal(WaitAndLook(50), false)
+end)
+
+test("it does not close while somebody is missing, and waits again for who goes away", function()
+    local _, WaitAndLook = Gather()
+    game.positions.party1 = AWAY
+    equal(WaitAndLook(60), true)
+    game.positions.party1 = HERE
+    game.pass(20)
+    game.positions.party1 = AWAY
+    game.pass(20)
+    game.positions.party1 = HERE
+    equal(WaitAndLook(30), true)
+    equal(WaitAndLook(16), false)
+end)
+
+test("while the player sees nobody it does not close", function()
+    local _, WaitAndLook = Gather()
+    game.pass(12)
+    game.positions.player = nil
+    equal(WaitAndLook(60), true)
+end)

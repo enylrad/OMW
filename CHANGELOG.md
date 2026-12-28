@@ -4,9 +4,10 @@ All notable changes to OMW? are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - 2026-12-28
+## [1.0.0-beta.1] - 2026-12-28
 
-The first version for everybody.
+The first version for everybody, and it is a beta: help us to find what is wrong. Tell us of a time that is far from
+real, of a dungeon whose door is not where it should be, or of a text that sounds odd in your language.
 
 - **Who is really on the way.** A panel opens by itself when your group has a dungeon to go to, and tells what each one
   is doing and how long they need, always as a range. It works even if you are the only one who has OMW?.
@@ -21,9 +22,10 @@ The first version for everybody.
 - The time of who has stopped, is not coming or is dead is in gray: it is what they need if they come now.
 - A flight is told to the group as soon as it begins.
 
-## [1.0.0] - 2026-12-28 (Español)
+## [1.0.0-beta.1] - 2026-12-28 (Español)
 
-La primera versión para todos.
+La primera versión para todos, y es una beta: ayúdanos a encontrar lo que falla. Cuéntanos si un tiempo se aleja mucho
+de la realidad, si la puerta de una mazmorra no está donde debería o si un texto suena raro en tu idioma.
 
 - **Quién viene de verdad.** Un panel se abre solo cuando tu grupo tiene una mazmorra a la que ir, y dice qué hace cada
   uno y cuánto le falta, siempre como un rango. Funciona aunque seas la única persona que tiene OMW?.

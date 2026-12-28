@@ -6,6 +6,8 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 🎮 **Only for World of Warcraft: Forever** · 🌍 **English, Spanish, French, German, Portuguese and Italian** · _En español, más abajo_ ⬇️
 
+🧪 **It is a beta.** Something may be wrong, and telling us helps a lot. The CurseForge app only offers it if you choose to get betas.
+
 ***
 
 ## 🚀 Get started
@@ -96,6 +98,8 @@ Tell us in the comments or on [GitHub](https://github.com/enylrad/OMW/issues/new
 En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dicen que van de camino y tú esperas en la puerta sin saber quién vuela, quién pesca y quién no ha salido de la posada. OMW? te enseña **qué hace cada uno y cuánto le falta**, y antes de invitar, **lo lejos que está cada uno**.
 
 🎮 **Solo para World of Warcraft: Forever** · 🌍 **Inglés, español, francés, alemán, portugués e italiano**
+
+🧪 **Es una beta.** Puede fallar algo, y contárnoslo ayuda mucho. La app de CurseForge solo la ofrece si eliges recibir betas.
 
 ***
 

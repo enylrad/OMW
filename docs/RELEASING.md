@@ -4,11 +4,16 @@
 ask the owner before publishing**: pushing a `v*` tag uploads the addon to CurseForge within seconds, and a published
 file cannot be taken back.
 
-**The first version to be published is 1.0.0.** The 0.x versions only tell how far the addon is: they end at step 5
-below, with their number in the TOC and their notes in the changelog, and have no tag, no release and no file on
-CurseForge.
+**The first version to be published is 1.0.0-beta.1.** The 0.x versions only told how far the addon was: they have their
+number and their notes in the changelog, and no tag, no release and no file on CurseForge.
 
-## Before 1.0.0
+**A beta** is written `1.0.0-beta.1`, and the next one `1.0.0-beta.2`. The word in the tag is what makes the packager
+upload it as a beta, which the CurseForge app gives only to who chose to get them, and which GitHub shows as a
+*Pre-release*. It takes the same steps as any other version. The notes of 1.0.0 will tell everything again, because who
+never had a beta reads only those. That release also takes the word beta out of the README and of
+[CURSEFORGE.md](CURSEFORGE.md).
+
+## Before the first version
 
 Once, and only the owner can do these:
 
@@ -49,7 +54,7 @@ Once, and only the owner can do these:
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
    `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge
    and to the releases of GitHub, with the notes of that version only.
-9. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest* and that the file is
+9. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest*, or a beta as *Pre-release*, and that the file is
    on CurseForge with its notes. Then go back: `git switch develop`.
 10. **Give the owner the description**, always, also when it did not change: `docs/CURSEFORGE.md`, whole and ready to
     paste into the description of the project on CurseForge, and what changed in it since the last version. Its API only

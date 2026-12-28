@@ -39,6 +39,31 @@ test("the flights last what they do in the game", function()
     end
 end)
 
+test("no flight is faster than the straight line, so none is ruled out while it lasts", function()
+    local world = suite.login().World
+    local data, routes = suite.load().WorldData, { seconds = {}, traveler = { flightFactor = 1 } }
+    for place in ipairs(data.places) do
+        routes.seconds[place] = 0
+    end
+    for i, link in ipairs(data.links) do
+        if link.kind ~= "RIDE" then
+            local from, to = data.places[link.from], data.places[link.to]
+            routes.traveler.faction = to.faction or from.faction or "Alliance"
+            local straight = math.sqrt((from.north - to.north) ^ 2 + (from.west - to.west) ^ 2) / 30
+            equal(straight <= link.seconds + 30, true, "link " .. i .. ": " .. straight .. ", " .. link.seconds)
+            local soonest = world:GetRideSeconds(routes, true, link.from, link.seconds, to.north, to.west)
+            equal(soonest, 0, "link " .. i .. ", landing")
+        end
+    end
+end)
+
+test("every place is in a continent, also the ones in a piece of a zone", function()
+    local world = suite.login().World
+    for i, place in ipairs(suite.load().WorldData.places) do
+        equal(type(world:GetContinent(place.lands[1])), "number", "place " .. i)
+    end
+end)
+
 test("a boat takes the crossing, and as much as a whole turn of waiting", function()
     local world = suite.login().World
     local theramore = { north = -4016, west = -4741, land = 1445 }

@@ -533,6 +533,26 @@ test("who leaves from a flight master, or from nowhere known, is flying", functi
     end
 end)
 
+test("it is known where somebody left from, and how long ago, until they get off", function()
+    local FLIGHT_MASTER = 2
+    local _, _, ns = StartAtCoast(500)
+    local member = ns.Roster.members[2]
+    game.pass(60)
+    equal(ns.Status:GetRide(member), nil, "still there")
+    Travel(30, 40, FAR_UPDATE) -- over the zeppelin, 500 yards farther
+    local from, elapsed = ns.Status:GetRide(member)
+    equal({ from, elapsed >= 34 and elapsed <= 42 }, { FLIGHT_MASTER, true }, tostring(elapsed))
+    Travel(7, 30, FAR_UPDATE)
+    equal(ns.Status:GetRide(member), nil, "landed")
+end)
+
+test("nobody knows where from of who was already flying when they joined", function()
+    local get, _, ns = Start()
+    Travel(30, 40, FAR_UPDATE)
+    equal(get(), "FLYING")
+    equal(ns.Status:GetRide(ns.Roster.members[2]), nil)
+end)
+
 test("who passed by a dock a while ago and flies is flying", function()
     local get = StartAtCoast(0)
     game.pass(10)

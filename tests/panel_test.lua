@@ -249,7 +249,7 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     equal(interface.read()[5], "at the dock for 1 min, in Westfall")
 end)
 
-test("when the latest is not known the time is a least, and on a flight there is none", function()
+test("when the latest is not known the time is a least, and on a flight there is one too", function()
     local interface, ns = StartJourney()
     local flight = { from = 1, to = 2, seconds = 600, kind = "LONG_FLIGHT" }
     local places = {
@@ -264,7 +264,7 @@ test("when the latest is not known the time is a least, and on a flight there is
     game.taxi.party1 = true
     game.pass(6)
     local texts = interface.read()
-    equal({ texts[5], texts[6] }, { "flying", "Mira Sol" })
+    equal({ texts[5], texts[6] }, { "flying", "5-15 min" })
 end)
 
 test("without a dungeon it is only the group, with no times and no count", function()

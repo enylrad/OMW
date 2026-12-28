@@ -186,6 +186,28 @@ test("nobody is asked for until the player does it, and the answer in the chat s
     equal(ns.Whispers:GetPlace(mira).range.nearness, "SAME_ZONE")
 end)
 
+test("the answer is read in Russian too, where the game gives the level after the race and the class", function()
+    game.locale = "ruRU"
+    _G.WHO_LIST_FORMAT = "|Hplayer:%1$s|h[%2$s]|h:  |3-6(%4$s), |3-6(%5$s) %3$d-го уровня – %6$s"
+    _G.WHO_LIST_GUILD_FORMAT = "|Hplayer:%1$s|h[%2$s]|h: |3-6(%4$s), |3-6(%5$s) %3$d-го уровня <%6$s> - %7$s"
+    local ns = Start()
+    Write(MIRA)
+    local mira = ns.Whispers:GetAll()[1]
+    local start = "|Hplayer:Mira-Sol|h[Mira-Sol]|h: "
+    local answers = {
+        ["Западный Край"] = start
+            .. " |3-6(Человек), |3-6(Маг) 20-го уровня – Западный Край",
+        ["Элвиннский лес"] = start
+            .. " Человеком, Магом 20-го уровня – Элвиннский лес",
+        ["Сумеречный лес"] = start
+            .. "|3-6(Человек), |3-6(Маг) 20-го уровня <Late - Again> - Сумеречный лес",
+    }
+    for area, answer in pairs(answers) do
+        game.fire("CHAT_MSG_SYSTEM", answer)
+        equal(mira.area, area)
+    end
+end)
+
 test("the answer can come in the window of the game, and also to a /who that the player types", function()
     local ns = Start()
     Write(MIRA)

@@ -76,10 +76,12 @@ local function ReadFinder()
     end
 end
 
---- Returns whether the player looks for people for a dungeon: only then it matters who writes.
+--- Returns whether the player looks for people for a dungeon, and wants the list: only then it matters who writes.
 local function IsLooking()
     local count = #ns.Roster.members
-    if not ns.Destination:GetActivity() or count >= ns.Roster.GROUP_SIZE then
+    if not ns.Options:Get("showsWhispers") then
+        return false
+    elseif not ns.Destination:GetActivity() or count >= ns.Roster.GROUP_SIZE then
         return false
     end
     return C_LFGList.GetActiveEntryInfo() ~= nil or count > 0 and ns.Client:IsLeader()

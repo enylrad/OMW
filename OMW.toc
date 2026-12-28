@@ -18,6 +18,7 @@ Locales\enUS.lua
 Locales\esES.lua
 Core\Locale.lua
 Core\Database.lua
+Core\Options.lua
 Core\Client.lua
 Core\Flight.lua
 Core\Teleport.lua
@@ -44,6 +45,7 @@ UI\Whispers.lua
 UI\Panel.lua
 UI\Finder.lua
 UI\FinderTab.lua
+UI\Options.lua
 
 #@do-not-package@
 Dev\Probe.lua

@@ -41,11 +41,16 @@ local function CreateLabels(row)
     return { time = time, zone = zone }
 end
 
+--- Where who leads a listing is, unless the player does not want to see it.
+local function GetPlace(result)
+    return ns.Options:Get("showsInFinder") and ns.Listings:GetPlace(result) or nil
+end
+
 --- Writes in a row what is known of its listing, or takes away what it said of the one before.
 local function FillRow(row)
     labels[row] = labels[row] or CreateLabels(row)
     local time, zone = labels[row].time, labels[row].zone
-    local place = ns.Listings:GetPlace(row.resultID)
+    local place = GetPlace(row.resultID)
     local text, color = Help.DescribePlace(place)
     time:SetPoint("TOPRIGHT", -RIGHT_MARGIN, -(row.PartyIcon:IsShown() and TIME_TOP_OF_GROUP or TIME_TOP))
     time:SetText(text or "")
@@ -60,7 +65,7 @@ end
 --- Tells under the help of the game what is known of who leads a listing.
 --- @param gameHelp table the frame of the game
 local function ShowHelp(gameHelp, result)
-    local place = ns.Listings:GetPlace(result)
+    local place = GetPlace(result)
     if not place then
         GameTooltip:Hide()
         return
@@ -94,10 +99,13 @@ end
 Finder.OnLogin = Attach
 ns:RegisterEvent("ADDON_LOADED", Attach)
 
-ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function()
+local function FillRows()
     for row in pairs(labels) do
         if row:IsVisible() then
             FillRow(row)
         end
     end
-end)
+end
+
+ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, FillRows)
+ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, FillRows)

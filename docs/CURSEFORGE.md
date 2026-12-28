@@ -55,6 +55,7 @@ The addons of a group tell each other what the game does not say:
 *   Going somewhere else? **Click on its name** and choose any other.
 *   No dungeon? The times are **to you**.
 *   📌 **Pin the panel** to keep it on the screen when the finder closes.
+*   ⚙️ Everything works from the start. To change something, look in **Options > AddOns**.
 
 ***
 
@@ -144,6 +145,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 *   ¿Vais a otra? **Haz clic en su nombre** y elige la que quieras.
 *   ¿Sin mazmorra? Los tiempos son **hasta ti**.
 *   📌 **Clava el panel** para que siga en la pantalla al cerrar el buscador.
+*   ⚙️ Todo funciona desde el principio. Si quieres cambiar algo, está en **Opciones > AddOns**.
 
 ***
 

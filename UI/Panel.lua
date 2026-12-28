@@ -17,6 +17,8 @@
 
     With its pin in, it does not go away with the finder nor when the group has
     arrived, and it stays where it is. Closing it by hand takes the pin out.
+
+    The player can turn off each thing that it does by itself: see Options.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -29,6 +31,7 @@ local WIDTH = 264 -- the state and the zone of almost anybody fit, and pointing 
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
+local PERCENT = 100
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local EMPTY_HEIGHT = 36 -- two lines
@@ -140,6 +143,17 @@ local function MakeMovable(frame, saved)
     end)
 end
 
+--- Gives the window the size that the player chose. The game measures its place with that size too, so what is saved
+--- changes with it, and the window grows from where it is.
+local function Resize(frame, saved)
+    local scale, before = ns.Options:Get("scale") / PERCENT, saved.scale
+    frame:SetScale(scale)
+    if scale ~= before then
+        saved.x, saved.y, saved.scale = saved.x * before / scale, saved.y * before / scale, scale
+        Place(frame, saved)
+    end
+end
+
 local function CreateWindow(saved)
     local frame = CreateFrame("Frame", nil, UIParent, Theme.WINDOW)
     frame:Hide()
@@ -169,6 +183,7 @@ local function CreateWindow(saved)
     frame.footer = CreateFooter(frame)
     frame.pin = CreatePin(frame, CreateCloseButton(frame))
     MakeMovable(frame, saved)
+    Resize(frame, saved)
     return frame
 end
 
@@ -436,10 +451,12 @@ function Panel:Toggle()
     self:SetOpen(isOpen)
 end
 
---- Shows the panel while the finder is open, if there is anybody to show. After it, all is as it was before.
+--- Shows the panel while the finder is open, if there is anybody to show and the player wants it so. After it, all is
+--- as it was before.
 --- @param finderTab table|nil the tab of the panel in the finder, or nil when it closes
 function Panel:SetFinderOpen(finderTab)
-    tab, isWithFinder, isOpenByPin = finderTab, finderTab ~= nil, false
+    tab, isOpenByPin = finderTab, false
+    isWithFinder = finderTab ~= nil and ns.Options:Get("opensWithFinder")
     isEmptyWanted = isEmptyWanted and self.saved.isPinned
     self:Refresh()
     if not tab and isUnderTab and self:IsShown() then
@@ -449,6 +466,9 @@ end
 
 --- Opens it if there is somebody and somewhere to go, and the player is not there already.
 local function OpenForJourney()
+    if not ns.Options:Get("opensForDungeon") then
+        return
+    end
     if ns.Destination.name and HasSomebody() and not ns.Destination:IsReached() then
         Panel.saved.isOpen = true
     end
@@ -474,7 +494,7 @@ end
 --- Closes it once each time that everybody arrives, so that the player can open it again and look.
 --- While the finder is open it stays: it goes away with it. With the pin in it stays too.
 local function CloseWhenArrived()
-    if Panel.saved.isPinned or not HasEverybodyArrived() then
+    if Panel.saved.isPinned or not ns.Options:Get("closesWhenArrived") or not HasEverybodyArrived() then
         closesAt = nil
     elseif closesAt == nil then
         closesAt = GetTime() + ARRIVED_SECONDS
@@ -502,6 +522,7 @@ function Panel:OnInitialize()
         relativePoint = "CENTER",
         x = 0,
         y = 0,
+        scale = 1, -- the one that the place was measured with
     })
 end
 
@@ -551,6 +572,13 @@ end
 
 ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, RefreshNow)
 ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, RefreshNow)
+
+ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function()
+    if Panel.frame then
+        Resize(Panel.frame, Panel.saved)
+    end
+    Panel:Refresh()
+end)
 
 local whisperCount = 0 -- how many wrote, the last time
 

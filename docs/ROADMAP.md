@@ -10,10 +10,8 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 ### The panel
 
-- **A page in Options > AddOns.** The addon has to go on working without touching it. What it could have:
-  - Whether the panel opens with the finder.
-  - Asking where who whispers is without a click on "Where?". The game only allows a `/who` inside a click or a key of
-    the player, so it would have to go with another click of theirs. It also changes a promise of the addon.
+- **The rest of the page in Options > AddOns:** telling the group nothing, from how much wear to warn, and asking where
+  who whispers is with any click on the panel. The game only allows a `/who` inside a click or a key of the player.
 - **An arrow that makes the panel wider**, with an animation. The prototype is a page that can be touched, with slow
   motion and two or three ways to compare.
 
@@ -27,6 +25,8 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 ### The world
 
+- **Remembering how long the flights of the player take**, to tell the next ones with a narrower range. An idea, to be
+  looked at: today the times come from the length of each flight in the game.
 - **Dungeons without a door:** Karazhan Crypts, Demon Fall Canyon and the service entrance of Stratholme.
 - **Doors that are only known roughly**, so nobody is told to be at them: Maraudon, Dire Maul, The Drowned City,
   Blackmaw Hold, Alcaz Prison, Excavation Site: Wetlands, Ruins of Lordaeron, The Shaper's Terrace and Krol'dok

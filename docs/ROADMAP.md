@@ -31,8 +31,8 @@ The last thing before publishing.
 - Today the panel is not there in a raid, and the addon sends nothing.
 - To be decided: how many lines fit, whether to show everybody or only who is missing, and the doors of the raids.
 - The game tells the position and the zone of somebody in another party of the raid and on another continent.
-  The channel `RAID` accepts the messages of the addon. Still to be asked, with `/omwparty probe raid` in two accounts:
-  whether they reach the other parties, and how often the position of who is far away changes.
+  It changes every 5 or 6 seconds, as in a group. The messages of the addon reach the other parties by the channel
+  `RAID`, and not by `PARTY`. Only two players were there: a big raid is still to be tried.
 - For the prototype: in a raid the panel is bigger and simpler, with little text. When the group becomes a raid, it goes
   from one look to the other with an animation.
 

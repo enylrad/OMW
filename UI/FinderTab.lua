@@ -46,10 +46,10 @@ local function Attach()
     end
     CreateTab(LFGParentFrame)
     LFGParentFrame:HookScript("OnShow", function()
-        ns.Panel:SetFinderOpen(true)
+        ns.Panel:SetFinderOpen(tab)
     end)
     LFGParentFrame:HookScript("OnHide", function()
-        ns.Panel:SetFinderOpen(false)
+        ns.Panel:SetFinderOpen(nil)
     end)
 end
 

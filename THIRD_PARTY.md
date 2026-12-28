@@ -6,6 +6,6 @@ OMW? has no code or data from any other addon.
 | --- | --- | --- |
 | Places of the flight masters, the docks and the doors of the dungeons, and how long each flight and crossing takes | `Data/World.lua` | Calculated from the tables of the World of Warcraft: Forever client, as [wago.tools](https://wago.tools) publishes them |
 | Rough places of the doors of seven dungeons that are new in Forever, to 10 yards | `tools/data/manual.json` | The point of the map that several public guides give. No text or data file of theirs is here |
-| The icon of the addon | `Media/Icon.tga` | Made by the owner of the addon with Gemini, an image generator. It copies no art of the game |
+| The icon of the addon and the ones of the panel | `Media/` | Made by the owner of the addon with Gemini, an image generator, and colored afterwards. They copy no art of the game |
 
 World of Warcraft and its data belong to Blizzard Entertainment. This addon is not made or endorsed by Blizzard.

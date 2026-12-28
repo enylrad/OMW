@@ -1,25 +1,30 @@
 --[[----------------------------------------------------------------------------
     OMW? - Row
-    A line of the panel about a player: who, what is known of them and how long
-    they need. Pointing at it shows more.
+    What the panel says of a player, in two lines: who and how long they need, and
+    under it what is known of them, with its icon. Pointing at it shows more.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 local Theme = ns.Theme
 
 local Row = {
-    HEIGHT = 20,
-    MARGIN = 8, -- before and after its texts
+    HEIGHT = 33,
+    MARGIN = 8, -- at both sides, and between its pieces
 }
 ns.Row = Row
+
+local ICON_SIZE = 26
+local TEXT_LEFT = Row.MARGIN + ICON_SIZE + Row.MARGIN
+local TEXT_MARGIN = 3 -- over the first line and under the second one
 
 local DIVIDER_HEIGHT = 7
 
 local pointed -- the row under the mouse, or nil
 
 --- A text in one line, cut where it does not fit.
-function Row.CreateText(frame)
-    local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+--- @param font string|nil name of a font of the game
+function Row.CreateText(frame, font)
+    local text = frame:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
     text:SetJustifyH("LEFT")
     text:SetWordWrap(false)
     return text
@@ -54,11 +59,12 @@ local function FollowMouse(row, window)
     row:SetScript("OnHide", Leave)
 end
 
---- Creates a row with the texts row.name, row.state and row.time. It has no place yet.
+--- Creates a row with the texts row.name, row.time and row.state, and without an icon. It has no place yet.
 --- @param window table the panel, which the row drags
 --- @param hasStripe boolean true for one of every two
+--- @param timeWidth number what the name leaves at its right
 --- @param showHelp fun(row: table) what to do when the mouse points at it
-function Row.Create(window, hasStripe, nameWidth, timeWidth, showHelp)
+function Row.Create(window, hasStripe, timeWidth, showHelp)
     local row = CreateFrame("Button", nil, window)
     row:SetHeight(Row.HEIGHT)
     if hasStripe then
@@ -66,19 +72,38 @@ function Row.Create(window, hasStripe, nameWidth, timeWidth, showHelp)
         stripe:SetAtlas(Theme.STRIPE)
         stripe:SetAllPoints()
     end
+    row.icon = row:CreateTexture(nil, "ARTWORK")
+    row.icon:SetTexture(Theme.STATE_ICONS)
+    row.icon:SetSize(ICON_SIZE, ICON_SIZE)
+    row.icon:SetPoint("LEFT", Row.MARGIN, 0)
+    row.icon:Hide()
     row.name = Row.CreateText(row)
-    row.name:SetPoint("LEFT", Row.MARGIN, 0)
-    row.name:SetWidth(nameWidth)
-    row.state = Row.CreateText(row)
+    row.name:SetPoint("TOPLEFT", TEXT_LEFT, -TEXT_MARGIN)
+    row.name:SetPoint("TOPRIGHT", -(timeWidth + 2 * Row.MARGIN), -TEXT_MARGIN)
+    row.state = Row.CreateText(row, "GameFontHighlightSmall")
+    row.state:SetPoint("BOTTOMLEFT", TEXT_LEFT, TEXT_MARGIN)
+    row.state:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
     row.time = Row.CreateText(row)
-    row.time:SetPoint("RIGHT", -Row.MARGIN, 0)
+    row.time:SetPoint("TOPRIGHT", -Row.MARGIN, -TEXT_MARGIN)
     row.time:SetWidth(timeWidth)
     row.time:SetJustifyH("RIGHT")
-    row.state:SetPoint("LEFT", row.name, "RIGHT", Row.MARGIN, 0)
-    row.state:SetPoint("RIGHT", row.time, "LEFT", -Row.MARGIN, 0)
     row.showHelp = showHelp
     FollowMouse(row, window)
     return row
+end
+
+--- Shows the icon of a state, or none.
+--- @param state string|nil see Status:Get
+--- @param isOld boolean true if it is not of now
+function Row.SetIcon(row, state, isOld)
+    local cell = Theme.STATE_ICON_CELLS[state]
+    row.icon:SetShown(cell ~= nil)
+    if cell then
+        local size = 1 / Theme.STATE_ICONS_SIDE
+        local left, top = (cell[2] - 1) * size, (cell[1] - 1) * size
+        row.icon:SetTexCoord(left, left + size, top, top + size)
+        row.icon:SetDesaturated(isOld)
+    end
 end
 
 --- Tells again what the help of a row says, if the mouse is still there. For after it changes.

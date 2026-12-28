@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
-    The window with the group: a line for each one, with what they are doing and
-    how long they need, and how many are at the door. Under it, who wrote to the
-    player while they look for people.
+    The window with the group: what each one is doing and how long they need, and
+    how many are at the door. Under it, who wrote to the player while they look
+    for people.
 
     It opens by itself when a group has a dungeon to go to, and when somebody
     writes and nobody else is in that list. It closes when the player goes into
@@ -12,7 +12,8 @@
     It also remembers where the player left it.
 
     While the finder is open the panel is there too, if there is anybody to show.
-    Without anybody it is only there if the player asks for it with the tab.
+    Without anybody it is only there if the player asks for it with the tab. What
+    appears with the finder open does it under that tab.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -21,13 +22,14 @@ local L, Theme, Help, Row = ns.L, ns.Theme, ns.Help, ns.Row
 local Panel = ns:NewModule("Panel")
 ns.Panel = Panel
 
-local WIDTH = 494 -- the longest state with the longest name of a capital fits
+local WIDTH = 264 -- the state and the zone of almost anybody fit, and pointing at a line tells the rest
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
-local NAME_WIDTH = 120
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
+local EMPTY_HEIGHT = 36 -- two lines
+local TAB_MARGIN = 4 -- between the tab in the finder and the panel
 local FOOTER_HEIGHT = 36
 
 local ARRIVED_SECONDS = 30 -- with everybody at the door, before it closes: enough to read it
@@ -60,6 +62,20 @@ local function CreateCloseButton(frame)
     end)
 end
 
+local tab -- the one in the finder, while the finder is open
+local isUnderTab = false
+
+--- Puts the window under the tab in the finder, or where the player left it.
+local function Place(frame, saved)
+    isUnderTab = tab ~= nil
+    frame:ClearAllPoints()
+    if tab then
+        frame:SetPoint("TOPLEFT", tab, "BOTTOMLEFT", 0, -TAB_MARGIN)
+    else
+        frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    end
+end
+
 --- Lets the player drag the window from anywhere, and remembers where it ends.
 local function MakeMovable(frame, saved)
     frame:SetMovable(true)
@@ -73,8 +89,8 @@ local function MakeMovable(frame, saved)
         frame:StopMovingOrSizing()
         local point, _, relativePoint, x, y = frame:GetPoint(1)
         saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
+        isUnderTab = false
     end)
-    frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
 end
 
 local function CreateWindow(saved)
@@ -95,7 +111,10 @@ local function CreateWindow(saved)
     frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + Row.MARGIN, -CONTENT_TOP)
     frame.notice:SetTextColor(unpack(Theme.GOLD))
     frame.empty = Row.CreateText(frame)
-    frame.empty:SetPoint("TOP", 0, -CONTENT_TOP)
+    frame.empty:SetPoint("TOPLEFT", SIDE_MARGIN, -CONTENT_TOP)
+    frame.empty:SetPoint("TOPRIGHT", -SIDE_MARGIN, -CONTENT_TOP)
+    frame.empty:SetJustifyH("CENTER")
+    frame.empty:SetWordWrap(true)
     frame.empty:SetTextColor(unpack(Theme.MUTED))
     frame.empty:SetText(L["PANEL_EMPTY"])
     frame.rows = {}
@@ -123,7 +142,7 @@ local STATES_WITH_ZONE = {
 --- Where somebody flies to, or only that they fly. Of "Auberdine, Darkshore", the first part is enough.
 local function DescribeFlight(member)
     local _, _, name = ns.Flight:Get(member)
-    return name and L["STATE_FLYING_TO"]:format(name:match("^[^,]+") or name) or L["STATE_FLYING"]
+    return name and L["STATE_FLYING_TO"]:format(Help.Mute(name:match("^[^,]+") or name)) or L["STATE_FLYING"]
 end
 
 --- What somebody is doing, and its color. Nil while it is too soon to tell.
@@ -148,7 +167,7 @@ local function DescribeStateAndZone(member)
     local state, text, color = ns.Status:Get(member), DescribeState(member)
     local zone = (not state or STATES_WITH_ZONE[state]) and ns.Client:GetZoneName(member.unit)
     if zone then
-        text = text and L["STATE_WITH_ZONE"]:format(text, zone) or L["STATE_IN_ZONE"]:format(zone)
+        text = text and L["STATE_WITH_ZONE"]:format(text, Help.Mute(zone)) or L["STATE_IN_ZONE"]:format(zone)
     end
     return text or L["STATE_WAITING"], color
 end
@@ -214,6 +233,7 @@ end
 local function FillRow(row, member, isBlind)
     local text, color = DescribeStateAndZone(member)
     row.member = member
+    Row.SetIcon(row, ns.Status:Get(member), isBlind)
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
@@ -237,9 +257,9 @@ end
 --- Puts the rows one under another, and makes the window as high as they need.
 local function Arrange(frame, count, hasNotice, hasCount)
     local isEmpty = not HasSomebody()
-    local top = CONTENT_TOP + ((hasNotice or isEmpty) and NOTICE_HEIGHT or 0)
+    local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or isEmpty and EMPTY_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
-        frame.rows[i] = frame.rows[i] or Row.Create(frame, i % 2 == 1, NAME_WIDTH, TIME_WIDTH, ShowHelp)
+        frame.rows[i] = frame.rows[i] or Row.Create(frame, i % 2 == 1, TIME_WIDTH, ShowHelp)
         local row, y = frame.rows[i], -(top + (i - 1) * Row.HEIGHT)
         row:SetPoint("TOPLEFT", SIDE_MARGIN, y)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)
@@ -296,6 +316,9 @@ function Panel:Refresh()
         Fill(self.frame)
     end
     if isShown ~= wasShown then
+        if isShown then
+            Place(self.frame, self.saved)
+        end
         self.frame:SetShown(isShown)
         ns:SendMessage(ns.MESSAGES.PANEL_CHANGED, isShown)
     end
@@ -318,9 +341,13 @@ function Panel:Toggle()
 end
 
 --- Shows the panel while the finder is open, if there is anybody to show. After it, all is as it was before.
-function Panel:SetFinderOpen(isOpen)
-    isWithFinder, isEmptyWanted = isOpen, false
+--- @param finderTab table|nil the tab of the panel in the finder, or nil when it closes
+function Panel:SetFinderOpen(finderTab)
+    tab, isWithFinder, isEmptyWanted = finderTab, finderTab ~= nil, false
     self:Refresh()
+    if not tab and isUnderTab and self:IsShown() then
+        Place(self.frame, self.saved)
+    end
 end
 
 --- Opens it if there is somebody and somewhere to go, and the player is not there already.

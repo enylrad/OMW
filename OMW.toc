@@ -17,7 +17,7 @@
 ## Category-deDE: Dungeons & Schlachtzüge
 ## Category-ptBR: Masmorras e Raides
 ## Category-itIT: Spedizioni e incursioni
-## IconTexture: Interface\Icons\Ability_Rogue_Sprint
+## IconTexture: Interface\AddOns\OMW\Media\Icon
 ## SavedVariables: OMWDB
 
 Core\Core.lua

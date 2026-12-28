@@ -33,8 +33,10 @@ Core\Estimate.lua
 Core\Listings.lua
 
 UI\Theme.lua
+UI\Help.lua
 UI\Picker.lua
 UI\Panel.lua
+UI\Finder.lua
 
 #@do-not-package@
 Dev\Probe.lua

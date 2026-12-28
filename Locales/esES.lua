@@ -50,6 +50,12 @@ ns.Locales.esES = {
     HELP_AT_LEAST = "Puede tardar mucho más, por ejemplo si no tiene los vuelos.",
     HELP_RANGE = "No sabemos si tiene montura, qué vuelos conoce ni dónde tiene la piedra de hogar. Por eso el tiempo es un rango.",
 
+    HELP_IN_DUNGEON = "Está en una mazmorra, y no se sabe por cuánto tiempo.",
+    HELP_LISTING = "La zona es la de tu última búsqueda: puede haberse movido. No sabemos su montura, sus vuelos ni su piedra de hogar.",
+
+    FINDER_SAME_ZONE = "misma zona",
+    FINDER_INSIDE = "dentro",
+
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 

@@ -109,6 +109,17 @@ function methods.SetScript(self, script, handler)
     self.scripts[script] = handler
 end
 
+--- Runs a function after the one that the game has there.
+function methods.HookScript(self, script, hook)
+    local original = self.scripts[script]
+    self.scripts[script] = function(...)
+        if original then
+            original(...)
+        end
+        hook(...)
+    end
+end
+
 local function IsVisible(widget)
     while widget do
         if not widget.isShown then
@@ -118,6 +129,8 @@ local function IsVisible(widget)
     end
     return true
 end
+
+methods.IsVisible = IsVisible
 
 --- Hiding something hides what is inside, and the game tells it to all of them.
 function methods.SetShown(self, isShown)
@@ -216,7 +229,13 @@ local help = {}
 _G.GameTooltip = {
     SetOwner = function(_, owner, anchor)
         assert(IsVisible(owner) and anchor, "the help goes beside something on the screen")
-        help = { isShown = false }
+        help = { isShown = false, owner = owner }
+    end,
+    IsOwned = function(_, frame)
+        return help.owner == frame
+    end,
+    SetPoint = function(_, _, frame)
+        assert(frame == help.owner, "the help goes beside its owner")
     end,
     SetText = function(_, text)
         help[1] = text
@@ -358,6 +377,38 @@ function interface.choose(text)
         end
     end
     error("the list has no " .. text)
+end
+
+--------------------------------------------------------------------------------
+-- The finder of the game
+--------------------------------------------------------------------------------
+
+--- Opens the finder for the first time, which is when the game loads it.
+function interface.openFinder()
+    local gameHelp = NewWidget("Frame", _G.UIParent)
+    gameHelp:Hide()
+    _G.LFGBrowseSearchEntryTooltip = gameHelp
+    function _G.LFGBrowseSearchEntryTooltip_UpdateAndShow(frame)
+        frame:Show()
+    end
+    function _G.LFGBrowseSearchEntry_Update() end
+    game.fire("ADDON_LOADED", "Blizzard_GroupFinder_VanillaStyle")
+end
+
+--- Shows a listing in a row of the finder, and gives the row. The game uses the same one again for another listing.
+function interface.showListing(result, row)
+    row = row or NewWidget("Button", _G.UIParent)
+    row.resultID = result
+    _G.LFGBrowseSearchEntry_Update(row)
+    return row
+end
+
+--- Takes the mouse over a row of the finder, and gives a function that takes it away.
+function interface.pointAtListing(row)
+    _G.LFGBrowseSearchEntryTooltip_UpdateAndShow(_G.LFGBrowseSearchEntryTooltip, row.resultID)
+    return function()
+        _G.LFGBrowseSearchEntryTooltip:Hide()
+    end
 end
 
 --- Types a command in the chat.

@@ -276,6 +276,7 @@ local function ShowHelp(row)
     Help.AddLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
     Help.AddNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
     Help.AddNote(DescribeDoubt(member))
+    Help.AddNote(ns.Share:HasAddon(member) and L[ns.Share:IsHeard() and "HELP_LINK" or "HELP_LINK_UNHEARD"])
     GameTooltip:Show()
 end
 
@@ -284,6 +285,7 @@ local function FillRow(row, member, isBlind)
     row.member = member
     Row.SetIcon(row, ns.Status:Get(member), isBlind)
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
+    Row.SetLink(row, ns.Share:HasAddon(member), ns.Share:IsHeard())
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
     row.time:SetTextColor(unpack(isBlind and Theme.MUTED or Theme.WHITE))

@@ -99,13 +99,13 @@ test("who joins a group in the middle of a flight says it with the hello", funct
     equal(Read(), { { "OMWParty", HELLO, "PARTY" }, { "OMWParty", "1 FLIGHT 27 26 42", "PARTY" } })
 end)
 
-test("a hello is answered with the flight, if there is one, and many of them only once", function()
+test("a hello is always answered, and many of them only once", function()
     Start()
     game.pass(10)
     Read()
     Hear(HELLO)
     game.pass(10)
-    equal(Read(), {}, "there is nothing to say")
+    equal(Read(), { { "OMWParty", "1 FLIGHT 0 0 0", "PARTY" } }, "so that they know that it is there")
     Take()
     game.pass(10)
     Read()
@@ -184,6 +184,48 @@ test("what makes no sense is ignored, and what was known stays", function()
     Hear("1 FLIGHT 0 0 0", SENDER, "PARTY", "Another")
     Hear("1 FLIGHT 0 0 0", SENDER, "PARTY", game.SECRET)
     equal({ ns.Flight:Get(ns.Roster.members[2]) }, before)
+end)
+
+test("who says anything has the addon, until they leave or disconnect", function()
+    local ns = Start(2)
+    local aldric, mira = ns.Roster.members[2], ns.Roster.members[3]
+    local function Get()
+        return { ns.Share:HasAddon(aldric), ns.Share:HasAddon(mira) }
+    end
+    equal(Get(), { false, false })
+    Hear("2 SOMETHING")
+    Hear("nonsense", "Mira Sol")
+    equal(Get(), { false, false }, "another version does not understand this one")
+    Hear(HELLO)
+    Hear("1 FLIGHT 0 0 0", "Mira Sol")
+    equal(Get(), { true, true })
+    ns:SendMessage(ns.MESSAGES.STATUS_CHANGED, mira, "OFFLINE", "STOPPED")
+    equal(Get(), { true, false })
+    game.party = 0
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal(Get(), { false, false })
+end)
+
+test("who says hello before the game tells their name has the addon too", function()
+    local ns = Start()
+    Hear(HELLO, "Mira Sol")
+    game.party = 2
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal(ns.Share:HasAddon(ns.Roster.members[3]), true)
+end)
+
+test("it is known whether what the player says reaches the group", function()
+    for _, case in ipairs({ { false, true }, { true, false }, { "refused", false } }) do
+        game.isMute = case[1]
+        local ns = Start()
+        equal(ns.Share:IsHeard(), false, "nothing was said yet")
+        game.pass(10)
+        equal(ns.Share:IsHeard(), case[2], tostring(case[1]))
+        game.isMute = "refused"
+        Hear(HELLO)
+        game.pass(10)
+        equal(ns.Share:IsHeard(), false)
+    end
 end)
 
 test("nothing of what the others say is saved", function()

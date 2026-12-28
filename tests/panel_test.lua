@@ -76,7 +76,7 @@ test("in Spanish it speaks Spanish", function()
     interface.type("")
     equal(
         interface.read(),
-        { "OMW?", "Grupo", "Sin tiempos: el anuncio debe tener una sola mazmorra", "Aldric Vey", "...", "Tú", "..." }
+        { "OMW?", "Elige la mazmorra", "Sin tiempos hasta que elijas la mazmorra", "Aldric Vey", "...", "Tú", "..." }
     )
 end)
 
@@ -92,6 +92,13 @@ local HERE, AWAY = { 0, 0, 0, 0 }, { 3000, 0, 0, 0 }
 local DEADMINES = 799
 local DOOR = { north = 0, west = 0, continent = 0, land = WESTFALL, radius = 30, isMeasured = true }
 
+--- Puts a dungeon in the finder.
+local function AddDungeon(activity, name, minLevel, maxLevel)
+    local info = { fullName = name, categoryID = 2 }
+    info.minLevelSuggestion, info.maxLevelSuggestion = minLevel, maxLevel
+    game.activities[activity] = info
+end
+
 --- Opens the panel with three more in the group, each one doing something else.
 local function StartJourney()
     game.names.party2, game.names.party3 = { "Mira", "Sol" }, { "Borin", "Tak" }
@@ -104,7 +111,7 @@ local function StartJourney()
     game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
     game.party = 3
     local ns = suite.login()
-    game.activities[DEADMINES] = { fullName = "The Deadmines", categoryID = 2 }
+    AddDungeon(DEADMINES, "The Deadmines", 17, 26)
     ns.World:SetData({ places = {}, links = {}, doors = { [DEADMINES] = { DOOR } } })
     ns.Destination:Choose(DEADMINES)
     interface.type("")
@@ -241,14 +248,14 @@ test("without a destination there are no times, and the panel says what is missi
     ns.Destination:Choose(nil)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3] }, { "Group", "No times: the listing has to name only one dungeon" })
+    equal({ texts[2], texts[3] }, { "Choose the dungeon", "No times until you choose the dungeon" })
     equal({ texts[5], texts[6] }, { "in Westfall", "Mira Sol" })
 end)
 
 test("without a known door the times are to the player, who needs none", function()
     local interface, ns = StartJourney()
     local DALARAN = 1978
-    game.activities[DALARAN] = { fullName = "Dalaran", categoryID = 2 }
+    AddDungeon(DALARAN, "Dalaran", 25, 35)
     game.zones.player = WESTFALL
     ns.Destination:Choose(DALARAN)
     game.pass(2)
@@ -256,4 +263,42 @@ test("without a known door the times are to the player, who needs none", functio
     equal({ texts[2], texts[3] }, { "Dalaran", "I do not know its door: the times are to you" })
     equal(texts[6], "5-15 min")
     equal({ texts[#texts - 1], texts[#texts] }, { "You", "in Westfall" })
+end)
+
+local STOCKADES, BLACKROCK, CRYPTS = 802, 811, 1693
+
+--- Opens the panel of a group that is listed for the Deadmines, with four dungeons in the finder.
+local function StartListed()
+    local interface = Start(1)
+    AddDungeon(DEADMINES, "The Deadmines", 17, 26)
+    AddDungeon(STOCKADES, "The Stockades", 22, 32)
+    AddDungeon(BLACKROCK, "Blackrock Depths", 60, 0)
+    AddDungeon(CRYPTS, "Karazhan Crypts", 0, 0)
+    game.listing = { DEADMINES }
+    game.fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", nil)
+    interface.type("")
+    return interface
+end
+
+test("a click on the dungeon opens the list of all of them, with the one of the listing first", function()
+    local interface = StartListed()
+    equal(interface.read()[2], "The Deadmines")
+    equal(interface.readList(), {
+        "* Automatic | the one listed",
+        "Choose by hand",
+        "Karazhan Crypts",
+        "The Deadmines | 17-26",
+        "The Stockades | 22-32",
+        "Blackrock Depths | 60",
+    })
+end)
+
+test("the one that the player chooses is there at once, and Automatic goes back to the listing", function()
+    local interface = StartListed()
+    interface.choose("The Stockades")
+    equal(interface.read()[2], "The Stockades")
+    local lines = interface.readList()
+    equal({ lines[1], lines[5] }, { "Automatic | the one listed", "* The Stockades | 22-32" })
+    interface.choose("Automatic")
+    equal(interface.read()[2], "The Deadmines")
 end)

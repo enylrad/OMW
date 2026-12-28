@@ -14,6 +14,8 @@ ns.Theme = {
     PLAQUE = "UI-Character-Info-Title", -- the heading of a part of a window
     STRIPE = "UI-Character-Info-Line-Bounce", -- behind one of every two lines
     DIVIDER = "UI-Character-Info-ScrollLine",
+    ARROW = "common-dropdown-c-button-hover-arrow", -- of what opens a list
+    CHECK = "common-dropdown-icon-checkmark-yellow",
 
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
@@ -22,13 +24,16 @@ ns.Theme = {
     WINDOW_BOTTOM = 2,
 
     PLAQUE_HEIGHT = 32,
+    BORDER_WIDTH = 1, -- of what has no frame of the game
 
     -- Where the windows of the game have their close button, and how big.
     CLOSE_BUTTON_SIZE = 28,
     CLOSE_BUTTON_RISE = 3,
 
-    -- Colors of the texts: red, green and blue.
+    -- Colors: red, green and blue.
     WHITE = { 1, 1, 1 },
+    BLACK = { 0, 0, 0 },
+    BRONZE = { 0.54, 0.39, 0.22 }, -- of a border, as the frame of a window
     GOLD = { 1, 0.82, 0 },
     MUTED = { 0.63, 0.62, 0.58 }, -- what is not of now, or not known
     STATES = {

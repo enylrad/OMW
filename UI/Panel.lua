@@ -239,9 +239,11 @@ end
 
 --- What the player has to know to read the panel, or nil. Without a group nobody is looked at, so nobody is missed.
 local function DescribeNotice()
-    return ns.Sampler.isBlind and #ns.Roster.members > 0 and L["PANEL_BLIND"]
-        or ns.Destination.isToPlayer and HasSomebody() and L["PANEL_TO_PLAYER"]
-        or nil
+    if ns.Sampler.isBlind and #ns.Roster.members > 0 then
+        return L["PANEL_BLIND"]
+    elseif ns.Destination.isToPlayer and HasSomebody() then
+        return L[ns.Destination.name and "PANEL_TO_PLAYER" or "PANEL_NO_DUNGEON"]
+    end
 end
 
 local function GetNameColor(member)

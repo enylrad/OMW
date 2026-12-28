@@ -11,6 +11,7 @@ ns.Locales.enUS = {
     PANEL_COUNT_INSIDE = "%s, %d maybe inside",
     PANEL_BLIND = "From here I see no positions",
     PANEL_TO_PLAYER = "Door not known: times are to you",
+    PANEL_NO_DUNGEON = "Times are to you",
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
     PANEL_EMPTY = "Nobody yet. Your group and who whispers to you will be here.",
 

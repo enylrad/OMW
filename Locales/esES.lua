@@ -11,6 +11,7 @@ ns.Locales.esES = {
     PANEL_COUNT_INSIDE = "%s, %d quizá dentro",
     PANEL_BLIND = "Desde aquí no veo posiciones",
     PANEL_TO_PLAYER = "Puerta desconocida: tiempos hasta ti",
+    PANEL_NO_DUNGEON = "Tiempos hasta ti",
     PANEL_WAITS = "El panel aparecerá cuando estés en un grupo de hasta cinco.",
     PANEL_EMPTY = "Aún no hay nadie. Aquí saldrán tu grupo y quien te susurre.",
 

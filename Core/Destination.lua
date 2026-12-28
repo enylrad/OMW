@@ -11,8 +11,8 @@
     until the group ends, also through a /reload. What the player looks for lasts
     as long as it is chosen there.
 
-    Of a dungeon whose door nobody knows, what can be told is how long the others
-    need to reach the player. Then the player is the door.
+    Without a dungeon, or with one whose door nobody knows, what can be told is how
+    long the others need to reach the player. Then the player is the door.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -26,7 +26,7 @@ local NO_ACTIVITY_GROUP = 0 -- where the finder has what is in none of its group
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell that there is a group. A guess
 
 Destination.name = nil -- the dungeon, in the language of the game, or nil
-Destination.isToPlayer = false -- true when the ranges are to the player, because the door is not known
+Destination.isToPlayer = true -- when the ranges are to the player, because there is no dungeon or its door is not known
 
 local saved -- { listed, chosen }: the one of the listing and the one that the player chose here, numbers or false
 local current -- the activity that the group goes to, or nil
@@ -51,7 +51,7 @@ end
 local function Apply(activity, name)
     local info = activity and C_LFGList.GetActivityInfoTable(activity)
     local doors = info and ns.Entrances:GetDoors(activity, info.mapID)
-    Destination.name, Destination.isToPlayer = name, activity ~= nil and not doors
+    Destination.name, Destination.isToPlayer = name, not doors
     ns.Status:SetDoors(doors or {})
     ns.Estimate:SetDoors(doors or {})
     if Destination.isToPlayer then
@@ -218,6 +218,9 @@ end
 function Destination:OnLogin()
     Update()
     ReadListing()
+    if Destination.isToPlayer then
+        FollowPlayer()
+    end
     C_Timer.NewTicker(GROUP_SECONDS, ForgetWithoutGroup, 1)
 end
 

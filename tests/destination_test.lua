@@ -274,6 +274,20 @@ test("without a known door the ranges are to the player, wherever they go", func
     equal(ns.Destination.isToPlayer, false)
 end)
 
+test("without a dungeon the ranges are to the player from the start, and nobody has to come", function()
+    local ns = Start()
+    local member = ns.Roster.members[2]
+    equal({ ns.Destination.name, ns.Destination.isToPlayer }, { nil, true })
+    game.pass(2)
+    equal(ns.Estimate:Get(member) >= 3, true)
+    local north, west, height, continent = unpack(game.positions.party1)
+    for second = 1, 120 do
+        game.positions.party1 = { north + 7 * second, west, height, continent }
+        game.pass(1)
+    end
+    equal(GetState(ns), "MOVING", "it says neither that they come nor that they do not")
+end)
+
 test("while the player cannot be placed nothing changes, and afterwards it follows them again", function()
     local ns = Start({ listing = { DALARAN } })
     local member = ns.Roster.members[2]

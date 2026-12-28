@@ -198,3 +198,12 @@ test("who has stopped says for how long and where, and who moves says where", fu
     game.pass(2)
     equal(interface.read()[5], "moving")
 end)
+
+test("who waits for a boat is at the dock, with for how long and where", function()
+    local interface, ns = StartJourney()
+    local dock = { north = 3000, west = 0, lands = { WESTFALL }, stop = "BOAT" }
+    local crossing = { from = 1, to = 1, seconds = 60, wait = 300, kind = "RIDE" }
+    ns.World:SetData({ places = { dock }, links = { crossing } })
+    game.pass(50)
+    equal(interface.read()[5], "at the dock for 1 min, in Westfall")
+end)

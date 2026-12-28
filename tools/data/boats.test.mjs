@@ -20,7 +20,7 @@ const makeRoute = (points) =>
     }));
 
 const build = (points, stops, rides = []) =>
-    buildRides({ taxiPathNodes: makeRoute(points) }, { boats: [{ path: 7, stops }], rides }, ZONES);
+    buildRides({ taxiPathNodes: makeRoute(points) }, { boats: [{ path: 7, vehicle: 'BOAT', stops }], rides }, ZONES);
 
 const describe = ({ places, links }) =>
     links.map(({ from, to, seconds, wait }) => {
@@ -56,6 +56,7 @@ test('a dock where it stops twice is one place', () => {
     const points = [[0, STOP], [3000, STOP], [100, STOP]];
     const { places } = build(points, [PORT, { ...PORT, name: 'Quay' }, PORT]);
     assert.deepEqual(places.map((place) => place.name), ['Port', 'Quay']);
+    assert.deepEqual(places.map((place) => place.stop), ['BOAT', 'BOAT']);
 });
 
 test('a ride is written by hand, and goes both ways', () => {

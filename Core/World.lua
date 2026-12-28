@@ -4,8 +4,9 @@
 
     The world is a list of places where a journey can change: flight masters,
     docks, the ends of the tram and the passes between two zones. It is made of
-      places  { north, west, lands, faction }, in yards. The faction, "Alliance" or
-              "Horde", is only there when the other one cannot use the place
+      places  { north, west, lands, faction, stop }, in yards. The faction,
+              "Alliance" or "Horde", is only there when the other one cannot use
+              the place, and the stop, see STOP_DISTANCES, when one waits there
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
     A land is a part of the world that can be walked from end to end without
     leaving it. Almost always it is a zone, with the number of its map. A pass is
@@ -26,8 +27,13 @@ World.KINDS = {
     RIDE = "RIDE", -- a boat, a zeppelin or the tram: it makes wait, `wait` seconds at most
 }
 
+--- How far from its place somebody can be while they wait for each vehicle, in yards. Guesses: a boat is placed by its
+--- middle, and a flight master by its feet.
+local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
+
 local places = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
+local waits = {} -- { [place] = seconds }, the longest one of what leaves from there
 local linksTo = {} -- { [place] = { link, ... } }, the ones that end there
 
 local function Append(lists, key, item)
@@ -39,10 +45,14 @@ local function Append(lists, key, item)
     list[#list + 1] = item
 end
 
+local function GetDistance(point, north, west)
+    return math.sqrt((north - point.north) ^ 2 + (west - point.west) ^ 2)
+end
+
 --- Changes the world. The one of the game, in Data/World.lua, is there from the start.
 --- @param data table { places, links }, see above
 function World:SetData(data)
-    places, placesOfLand, linksTo = data.places, {}, {}
+    places, placesOfLand, waits, linksTo = data.places, {}, {}, {}
     for place, details in ipairs(places) do
         for _, land in ipairs(details.lands) do
             Append(placesOfLand, land, place)
@@ -50,6 +60,7 @@ function World:SetData(data)
     end
     for _, link in ipairs(data.links) do
         Append(linksTo, link.to, link)
+        waits[link.from] = math.max(waits[link.from] or 0, link.wait or 0)
     end
 end
 
@@ -57,13 +68,28 @@ function World:OnInitialize()
     self:SetData(ns.WorldData)
 end
 
+--- What stops beside a point: "BOAT", "ZEPPELIN" or "FLIGHT", and how many seconds it can take to leave. Nil if nothing
+--- does.
+--- @param land number|nil
+--- @return string|nil stop, number|nil wait
+function World:FindStop(land, north, west)
+    local near = placesOfLand[land]
+    local nearest, best = nil, math.huge
+    for i = 1, near and #near or 0 do
+        local place = places[near[i]]
+        local distance = place.stop and GetDistance(place, north, west) or math.huge
+        if distance < best and distance <= STOP_DISTANCES[place.stop] then
+            nearest, best = near[i], distance
+        end
+    end
+    if nearest then
+        return places[nearest].stop, waits[nearest]
+    end
+end
+
 --------------------------------------------------------------------------------
 -- Routes
 --------------------------------------------------------------------------------
-
-local function GetDistance(point, north, west)
-    return math.sqrt((north - point.north) ^ 2 + (west - point.west) ^ 2)
-end
 
 --- Seconds of a link for a traveler, or nil if it is not for them.
 local function GetLinkSeconds(link, traveler)

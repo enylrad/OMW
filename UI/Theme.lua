@@ -41,5 +41,10 @@ ns.Theme = {
         NO_DATA = { 0.71, 0.69, 0.65 },
         STOPPED = { 1, 0.7, 0.28 },
         MOVING = { 1, 1, 1 },
+        AT_DOCK = { 0.49, 0.79, 1 },
+        AT_ZEPPELIN = { 0.49, 0.79, 1 },
+        AT_FLIGHT_MASTER = { 0.49, 0.79, 1 },
+        ON_BOAT = { 0.49, 0.79, 1 },
+        ON_ZEPPELIN = { 0.49, 0.79, 1 },
     },
 }

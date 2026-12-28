@@ -59,13 +59,13 @@ function readRoute(rows) {
 /** A list of places where the same one, by name, is only once. Positions start at 1, as in Lua. */
 function createPlaces(zones) {
     const places = [];
-    const add = ({ name, zone, faction }, { north, west, continent }) => {
+    const add = ({ name, zone, faction, stop }, { north, west, continent }) => {
         const found = places.findIndex((place) => place.name === name);
         if (found >= 0) {
             return found + 1;
         }
         const lands = [findZone(zones, zone, { north, west, continent }).id];
-        return places.push({ name, north, west, continent, lands, faction });
+        return places.push({ name, north, west, continent, lands, faction, stop });
     };
     return { places, add };
 }
@@ -81,12 +81,12 @@ export function buildRides({ taxiPathNodes }, manual, zones) {
         }
     };
 
-    for (const { path, stops: names } of manual.boats) {
+    for (const { path, vehicle, stops: names } of manual.boats) {
         const stops = readRoute(taxiPathNodes.filter((row) => Number(row.PathID) === path));
         if (stops.length !== names.length) {
             throw new Error(`Path ${path} has ${stops.length} stops, and ${names.length} are named.`);
         }
-        const docks = stops.map((stop, i) => add(names[i], stop));
+        const docks = stops.map((stop, i) => add({ ...names[i], stop: vehicle }, stop));
         const cycle = stops.reduce((seconds, stop) => seconds + stop.sailing + stop.stay, 0);
         stops.forEach((_, start) => {
             let seconds = 0;

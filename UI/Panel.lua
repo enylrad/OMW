@@ -136,17 +136,20 @@ end
 -- What it says
 --------------------------------------------------------------------------------
 
+-- The states of who is somewhere outside, on the ground: the zone tells where.
+local STATES_WITH_ZONE = { STOPPED = true, MOVING = true, AT_DOCK = true, AT_ZEPPELIN = true, AT_FLIGHT_MASTER = true }
+
 --- What somebody is doing, and its color. The zone goes along where it says more than the state.
 local function DescribeState(member)
     local state = ns.Status:Get(member)
     local color = state and Theme.STATES[state] or Theme.WHITE
     local text = state and L["STATE_" .. state] or L["STATE_WAITING"]
-    if state and state ~= "STOPPED" and state ~= "MOVING" then
+    if state and not STATES_WITH_ZONE[state] then
         return text, color
     end
     local minutes = ns.Status:GetStoppedMinutes(member) or 0
     if minutes > 0 then
-        text = L["STATE_STOPPED_FOR"]:format(minutes)
+        text = L["STATE_FOR_MINUTES"]:format(text, minutes)
     end
     local zone = ns.Client:GetZoneName(member.unit)
     if not zone then

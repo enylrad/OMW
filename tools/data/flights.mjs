@@ -101,6 +101,7 @@ export function buildFlights(tables, zones) {
             ...point,
             lands: [findZoneByName(zones, node.Name_lang, point).id],
             faction: node.factions.length === 1 ? node.factions[0] : undefined,
+            stop: 'FLIGHT',
             taxiNode: node.id,
         };
     });

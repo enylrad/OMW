@@ -430,3 +430,105 @@ test("what somebody did while the player saw nobody is not guessed", function()
     game.pass(4)
     equal(get(), nil)
 end)
+
+local DARKSHORE = 1439
+
+--- A coast with a boat that waits 300 seconds at most, a flight master and a zeppelin, 500 yards from each other. The
+--- other member stands at so many yards from the first of them.
+local function StartAtCoast(north)
+    local get, changes, ns = Start()
+    local function MakePlace(placeNorth, land, stop)
+        return { north = placeNorth, west = 0, lands = { land }, stop = stop }
+    end
+    ns.World:SetData({
+        places = {
+            MakePlace(5000, WESTFALL, "BOAT"),
+            MakePlace(5500, WESTFALL, "FLIGHT"),
+            MakePlace(6000, WESTFALL, "ZEPPELIN"),
+            MakePlace(0, DARKSHORE, "BOAT"),
+        },
+        links = { { from = 1, to = 4, seconds = 100, wait = 300, kind = "RIDE" } },
+    })
+    game.zones.party1 = WESTFALL
+    Place(5000 + north)
+    game.pass(2)
+    return get, changes, ns
+end
+
+test("who stands at a dock is not stopped, until the boat had to come", function()
+    local get, _, ns = StartAtCoast(80)
+    game.pass(60)
+    equal(get(), "AT_DOCK")
+    equal(ns.Status:GetStoppedMinutes(ns.Roster.members[2]), 1)
+    game.pass(280)
+    equal(get(), "AT_DOCK")
+    game.pass(30)
+    equal(get(), "STOPPED")
+end)
+
+test("beside a flight master or a zeppelin it is told too, and farther it is not", function()
+    local expected =
+        { [0] = "AT_DOCK", [120] = "STOPPED", [480] = "AT_FLIGHT_MASTER", [440] = "STOPPED", [950] = "AT_ZEPPELIN" }
+    for north, state in pairs(expected) do
+        equal(StartAtCoast(north)() or "", "")
+        local get = StartAtCoast(north)
+        game.pass(60)
+        equal(get(), state, north)
+    end
+end)
+
+test("choosing a flight takes a while, and not longer", function()
+    local get = StartAtCoast(500)
+    game.pass(170)
+    equal(get(), "AT_FLIGHT_MASTER")
+    game.pass(20)
+    equal(get(), "STOPPED")
+end)
+
+test("who leaves a dock as fast as a flight is on the boat, also at the other side of the sea", function()
+    local get, changes = StartAtCoast(0)
+    game.pass(60)
+    Travel(30, 60, FAR_UPDATE)
+    equal(get(), "ON_BOAT")
+    Place(-900, 0, KALIMDOR)
+    game.zones.party1 = nil
+    Travel(30, 29, FAR_UPDATE)
+    equal(get(), "ON_BOAT")
+    game.zones.party1 = DARKSHORE
+    Place(0, 0, KALIMDOR)
+    game.pass(12)
+    Travel(7, 30, FAR_UPDATE)
+    equal(get(), "MOVING")
+    equal(changes[#changes], "ON_BOAT > MOVING")
+end)
+
+test("a loading screen in the middle of the sea does not turn the boat into a flight", function()
+    local get = StartAtCoast(0)
+    game.pass(60)
+    Travel(30, 60, FAR_UPDATE)
+    Place()
+    game.zones.party1 = nil
+    game.pass(20)
+    equal(get(), "NO_DATA")
+    Place(-900, 0, KALIMDOR)
+    Travel(30, 30, FAR_UPDATE)
+    equal(get(), "ON_BOAT")
+end)
+
+test("who leaves from a flight master, or from nowhere known, is flying", function()
+    for _, north in ipairs({ 500, 250 }) do
+        local get = StartAtCoast(north)
+        game.pass(60)
+        Travel(30, 40, FAR_UPDATE)
+        equal(get(), "FLYING", north)
+    end
+end)
+
+test("who passed by a dock a while ago and flies is flying", function()
+    local get = StartAtCoast(0)
+    game.pass(10)
+    Place(5300)
+    game.pass(70)
+    Travel(30, 40, FAR_UPDATE)
+    equal(get(), "FLYING")
+end)

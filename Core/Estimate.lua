@@ -401,7 +401,7 @@ local function Calculate(member, traveler)
     if IS_CARRIED[state] and north and traveler.faction then
         local place, elapsed = ns.Status:GetRide(member)
         return Estimate:FromRide(traveler, state == "FLYING", place, elapsed, north, west, continent)
-    elseif not zone or not traveler.faction then
+    elseif not zone or not traveler.faction or state == "TELEPORTING" then -- they will not leave from here
         return nil
     end
     if north and not ns.Sampler:GetLostTime(member) then

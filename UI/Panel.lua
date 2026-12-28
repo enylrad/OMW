@@ -192,6 +192,13 @@ local function DescribeFlight(member)
     return name and L["STATE_FLYING_TO"]:format(Help.Mute(name:match("^[^,]+") or name)) or L["STATE_FLYING"]
 end
 
+--- What somebody uses to go somewhere else at once, and where to if it is known.
+local function DescribeTeleport(member)
+    local kind, name = ns.Teleport:Get(member)
+    local key = kind == "HEARTHSTONE" and "STATE_HEARTHSTONE" or "STATE_TELEPORTING"
+    return name and L[key .. "_TO"]:format(Help.Mute(name)) or L[key]
+end
+
 --- What somebody is doing, and its color. Nil while it is too soon to tell.
 local function DescribeState(member)
     local state = ns.Status:Get(member)
@@ -199,6 +206,8 @@ local function DescribeState(member)
     local text = state and L["STATE_" .. state]
     if state == "FLYING" then
         return DescribeFlight(member), color
+    elseif state == "TELEPORTING" then
+        return DescribeTeleport(member), color
     elseif state == "ELSEWHERE" then
         return L["STATE_FOR_MINUTES"]:format(text, ns.Status:GetElsewhereMinutes(member)), color
     end
@@ -219,8 +228,16 @@ local function DescribeStateAndZone(member)
     return text or L["STATE_WAITING"], color
 end
 
--- The states of who has arrived, or of who nothing is known: a time would say something else.
-local STATES_WITHOUT_TIME = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true, OFFLINE = true, NO_DATA = true }
+-- The states of who has arrived, of who nothing is known, and of who is about to be somewhere else: a time would say
+-- something else.
+local STATES_WITHOUT_TIME = {
+    AT_DOOR = true,
+    INSIDE = true,
+    MAYBE_INSIDE = true,
+    OFFLINE = true,
+    NO_DATA = true,
+    TELEPORTING = true,
+}
 
 --- How long somebody needs, or nil when it cannot be told.
 local function DescribeTime(member)

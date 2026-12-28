@@ -69,7 +69,6 @@ local function AddLink(row)
         arrow:SetTexture(Theme.LINK)
         arrow:SetTexCoord((i - 1) / 2, i / 2, 0, 1)
         arrow:SetSize(LINK_SIZE / 2, LINK_SIZE)
-        arrow:SetVertexColor(unpack(Theme.LINK_ON))
         arrow:Hide()
     end
     row.sent:SetPoint("LEFT", row.received, "RIGHT")
@@ -121,18 +120,20 @@ function Row.SetIcon(row, state, isOld)
     row.icon:SetDesaturated(isOld)
 end
 
---- Shows after the name, which is written already, that the addons of both talk to each other.
---- @param hasAddon boolean false for no arrows
---- @param isHeard boolean false if the other one does not receive what the player sends
-function Row.SetLink(row, hasAddon, isHeard)
-    local taken = row.timeWidth + 2 * Row.MARGIN + (hasAddon and LINK_MARGIN + LINK_SIZE or 0)
+--- Shows after the name, which is written already, if the addon of the player receives and sends.
+--- @param hasLink boolean false for no arrows
+--- @param isReceived boolean true if something reaches the player
+--- @param isSent boolean true if what the player sends reaches the others
+function Row.SetLink(row, hasLink, isReceived, isSent)
+    local taken = row.timeWidth + 2 * Row.MARGIN + (hasLink and LINK_MARGIN + LINK_SIZE or 0)
     row.name:SetPoint("TOPRIGHT", -taken, -TEXT_MARGIN)
-    row.received:SetShown(hasAddon)
-    row.sent:SetShown(hasAddon)
-    if hasAddon then
+    row.received:SetShown(hasLink)
+    row.sent:SetShown(hasLink)
+    if hasLink then
         local width = math.min(row.name:GetStringWidth(), row.name:GetWidth())
         row.received:SetPoint("LEFT", row.name, "LEFT", width + LINK_MARGIN, 0)
-        row.sent:SetVertexColor(unpack(isHeard and Theme.LINK_ON or Theme.LINK_OFF))
+        row.received:SetVertexColor(unpack(isReceived and Theme.LINK_ON or Theme.LINK_OFF))
+        row.sent:SetVertexColor(unpack(isSent and Theme.LINK_ON or Theme.LINK_OFF))
     end
 end
 

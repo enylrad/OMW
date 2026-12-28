@@ -356,7 +356,7 @@ test("of who has arrived, or is dead, there is no more to say, and of the player
     game.pass(12)
     interface.pointAt("You")
     local texts = interface.readHelp()
-    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 3-15 min" })
+    equal({ texts[1], texts[#texts - 2] }, { "Tarn Hollow", "To the entrance | 3-15 min" }, "and then its arrows")
 end)
 
 test("the help says what is only a guess", function()
@@ -409,12 +409,34 @@ test("two arrows beside the name tell who has the addon, and pointing at it says
         game.fire("CHAT_MSG_ADDON", "OMWParty", "1 HELLO", "PARTY", "Aldric Vey")
         game.pass(4)
         equal(interface.getLink("Aldric Vey"), { GREEN, isMute and GREY or GREEN })
-        equal({ interface.getLink("Mira Sol"), interface.getLink("You") }, {})
+        equal(interface.getLink("Mira Sol"), nil)
         interface.pointAt("Aldric Vey")
         local help = interface.readHelp()
         equal(help[#help]:find(isMute and "does not reach them" or "You tell each other", 1, true) ~= nil, true)
         interface.pointAt("Mira Sol")
         equal(table.concat(interface.readHelp(), " "):find("OMW?", 1, true), nil)
+    end
+end)
+
+test("the arrows of the player tell if they send and if somebody sends them, and so does their help", function()
+    local GREEN, GREY = { 0.44, 0.88, 0.54 }, { 0.42, 0.39, 0.34 }
+    local function ReadNotes(interface)
+        interface.pointAt("You")
+        local help = interface.readHelp()
+        return { help[#help - 1], help[#help] }
+    end
+    for _, isMute in ipairs({ false, true }) do
+        game.isMute = isMute
+        local interface = StartJourney()
+        local sent = isMute and "What your OMW? says does not reach the group, as with a trial account."
+            or "Your OMW? tells the group where you fly or teleport to."
+        game.pass(4)
+        equal(interface.getLink("You"), { GREY, isMute and GREY or GREEN })
+        equal(ReadNotes(interface), { sent, "Nobody tells you theirs: they do not have OMW?, or cannot send." })
+        game.fire("CHAT_MSG_ADDON", "OMWParty", "1 HELLO", "PARTY", "Aldric Vey")
+        game.pass(4)
+        equal(interface.getLink("You"), { GREEN, isMute and GREY or GREEN })
+        equal(ReadNotes(interface), { sent, "Somebody in the group has OMW? too, and tells you theirs." })
     end
 end)
 

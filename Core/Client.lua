@@ -206,23 +206,37 @@ function Client:GetWriter(guid)
     return SafeText(class), level and level > 0 and level or nil
 end
 
--- How the game writes each player of a /who in the chat. The one with a guild goes first: the other would read a part
--- of the guild as the zone.
-local whoPatterns = {}
-for i, format in ipairs({ WHO_LIST_GUILD_FORMAT, WHO_LIST_FORMAT }) do
-    local pattern = format:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%s", "(.-)"):gsub("%%d", "(%%d+)")
-    whoPatterns[i] = "^" .. pattern .. "$"
+--- What finds a text that the game wrote with a format, and the values it was written with. A language can give them in
+--- another order ("%2$s"), and Russian asks the game to change the ending of some ("|3-6(%4$s)"): those are found with
+--- that mark or without it, as nobody knows if the chat brings it.
+--- @param format string with "%s" and "%d", all of them with a position or none
+--- @return table reader { pattern, places }: places has, for each value of the format, which one of the found is
+local function CreateReader(format)
+    local places, count = {}, 0
+    local pattern = format
+        :gsub("|3%-%d%((%%%d%$s)%)", "%1")
+        :gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0")
+        :gsub("%%(%d*)%%?%$?([sd])", function(position, kind)
+            count = count + 1
+            places[tonumber(position) or count] = count
+            return kind == "d" and "(%d+)" or "(.-)"
+        end)
+    return { pattern = "^" .. pattern .. "$", places = places }
 end
+
+-- How the game writes each player of a /who in the chat, with the name first and where they are last. The one with a
+-- guild goes first: the other would read a part of the guild as the zone.
+local whoReaders = { CreateReader(WHO_LIST_GUILD_FORMAT), CreateReader(WHO_LIST_FORMAT) }
 
 --- What a line of the game in the chat says of a player, when it answers a /who. Nil if it says anything else.
 --- @param text any
 --- @return string|nil name, string|nil area where they are, in the language of the game
 function Client:ReadWhoLine(text)
     text = SafeText(text)
-    for _, pattern in ipairs(text and whoPatterns or {}) do
-        local found = { text:match(pattern) }
+    for _, reader in ipairs(text and whoReaders or {}) do
+        local found, places = { text:match(reader.pattern) }, reader.places
         if found[1] then
-            return found[1], SafeText(found[#found])
+            return found[places[1]], SafeText(found[places[#places]])
         end
     end
 end

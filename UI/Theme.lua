@@ -23,8 +23,8 @@ ns.Theme = {
 
     -- What the button of the pin has inside, out and in, one beside the other. It covers the X of a close button.
     PIN = [[Interface\AddOns\OMW\Media\Pin]],
-    PIN_WIDTH = 22,
-    PIN_HEIGHT = 19,
+    PIN_WIDTH = 24,
+    PIN_HEIGHT = 21,
 
     -- What each one is doing, in one image of so many icons by so many: the row and the column of each state.
     STATE_ICONS = [[Interface\AddOns\OMW\Media\States]],
@@ -64,6 +64,7 @@ ns.Theme = {
     -- Colors: red, green and blue.
     WHITE = { 1, 1, 1 },
     BLACK = { 0, 0, 0 },
+    PIN_FRAME = { 1, 0.84, 0.6 }, -- of the button around the pin that is in, over grey: as the one of the game
     BRONZE = { 0.54, 0.39, 0.22 }, -- of a border, as the frame of a window
     GOLD = { 1, 0.82, 0 },
     MUTED = { 0.63, 0.62, 0.58 }, -- what is not of now, or not known

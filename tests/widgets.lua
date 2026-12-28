@@ -63,6 +63,7 @@ for _, name in ipairs({
     "SetJustifyH",
     "SetMovable",
     "SetSize",
+    "SetVertexColor",
     "SetWidth",
     "SetWordWrap",
 }) do
@@ -90,6 +91,11 @@ end
 function methods.CreateFontString(self)
     return NewWidget("FontString", self)
 end
+
+-- What a button of the game is drawn with.
+methods.GetNormalTexture = methods.CreateTexture
+methods.GetPushedTexture = methods.CreateTexture
+methods.GetHighlightTexture = methods.CreateTexture
 
 -- The pieces of a menu are attached, and not created.
 methods.AttachTexture = methods.CreateTexture

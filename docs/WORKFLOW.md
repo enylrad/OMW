@@ -30,10 +30,8 @@ code.
 
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
 
-**While the repository is private, the checks of a pull request only run by hand**, because GitHub counts the minutes:
-`gh workflow run ci.yml --ref <branch>`. Once it is public they run by themselves, and the owner applies the rules of
-`.github/rulesets/`, so that nothing is merged without them. The `OMW` artifact of a run is the addon as it would be
-published.
+**GitHub runs the same checks on every pull request**, and the rules of `.github/rulesets/` let nothing be merged into
+`develop` or `master` without them. The `OMW` artifact of a run is the addon as it would be published.
 
 ## Trying it in the game
 
@@ -115,8 +113,7 @@ nobody can be known by it.
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. **`master` only
-  takes the merge commit of a release**: see [RELEASING.md](RELEASING.md). GitHub does not enforce it while
-  the repository is private.
+  takes the merge commit of a release**: see [RELEASING.md](RELEASING.md).
 - **One at a time**: `gh pr list --state open` says if there is another, and a non-empty list means stop.
 - **About 400 lines written by hand.** Translations of texts already counted, generated files (the travel data) and a
   formatting pass do not count.

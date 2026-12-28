@@ -8,7 +8,8 @@
 ## Notes-ptBR: Diz quem está mesmo a caminho da masmorra e quanto tempo falta.
 ## Notes-itIT: Ti dice chi sta davvero arrivando alla spedizione e quanto tempo gli serve.
 ## Author: enylrad
-## Version: 0.3.0
+## Version: 1.0.0-beta.1
+## X-Curse-Project-ID: 1914124
 ## Category: Dungeons & Raids
 ## Category-enUS: Dungeons & Raids
 ## Category-esES: Mazmorras y bandas

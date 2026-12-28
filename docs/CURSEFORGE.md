@@ -6,6 +6,12 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 🎮 **Only for World of Warcraft: Forever** · 🌍 **English, Spanish, French, German, Portuguese and Italian** · _En español, más abajo_ ⬇️
 
+🧪 **It is a beta.** Something may be wrong, and telling us helps a lot. The CurseForge app only offers it if you choose to get betas.
+
+![The panel: what each one of the group is doing, and how long they need](https://media.forgecdn.net/attachments/description/null/description_0cb74016-66ef-48d9-a214-d88adba2acfe.png)
+
+_The players in the pictures are made up._
+
 ***
 
 ## 🚀 Get started
@@ -22,9 +28,13 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 ### 📨 Before you invite
 
+![The finder, with the time and the zone of each one](https://media.forgecdn.net/attachments/description/null/description_c9871c50-91a7-413d-aa99-c2c82b362305.png)
+
 *   🔎 **In the finder**, each row says how long the leader needs to reach that dungeon, and their zone.
 *   💬 **Who whispers to you** goes in a list, with their level. Click on **Where?** and the game tells their zone.
 *   Point at any of them to see also how long they need to reach you.
+
+![The list of who whispered to you, with the button that asks where they are](https://media.forgecdn.net/attachments/description/null/description_7ec72098-1d29-4858-8e7a-d3da9853c7dd.png)
 
 ### 👀 What each one is doing
 
@@ -56,7 +66,7 @@ The addons of a group tell each other what the game does not say:
 *   No dungeon? The times are **to you**.
 *   📌 **Pin the panel** to keep it on the screen when the finder closes.
 *   ↔️ **Make it wider** with its arrow, to read the longest places and how worn the gear of each one is.
-*   ⚙️ Everything works from the start. To change something, look in **Options > AddOns**.
+*   ⚙️ Everything works from the start. To change something, such as **its language**, look in **Options > AddOns**.
 
 ***
 
@@ -95,7 +105,11 @@ Tell us in the comments or on [GitHub](https://github.com/enylrad/OMW/issues/new
 
 En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dicen que van de camino y tú esperas en la puerta sin saber quién vuela, quién pesca y quién no ha salido de la posada. OMW? te enseña **qué hace cada uno y cuánto le falta**, y antes de invitar, **lo lejos que está cada uno**.
 
-🎮 **Solo para World of Warcraft: Forever**
+🎮 **Solo para World of Warcraft: Forever** · 🌍 **Inglés, español, francés, alemán, portugués e italiano**
+
+🧪 **Es una beta.** Puede fallar algo, y contárnoslo ayuda mucho. La app de CurseForge solo la ofrece si eliges recibir betas.
+
+🖼️ Las imágenes están más arriba, en inglés. El addon habla español.
 
 ***
 
@@ -147,7 +161,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 *   ¿Sin mazmorra? Los tiempos son **hasta ti**.
 *   📌 **Clava el panel** para que siga en la pantalla al cerrar el buscador.
 *   ↔️ **Ensánchalo** con su flecha, para leer los sitios más largos y cómo está el equipo de cada uno.
-*   ⚙️ Todo funciona desde el principio. Si quieres cambiar algo, está en **Opciones > AddOns**.
+*   ⚙️ Todo funciona desde el principio. Si quieres cambiar algo, como **el idioma**, está en **Opciones > AddOns**.
 
 ***
 

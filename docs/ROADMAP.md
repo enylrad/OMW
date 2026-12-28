@@ -3,8 +3,9 @@
 What is still to be done, and only that. A pull request that finishes something here takes it out, and what the owner
 wants for later is added. What is done is told in the [changelog](../CHANGELOG.md).
 
-The order is the one of the versions. Nothing is published before 1.0.0: see [RELEASING.md](RELEASING.md). Whatever
-changes how something looks or moves needs a prototype that the owner approves before it is coded.
+The order is the one of the versions. The first to be published are the betas of 1.0.0: see
+[RELEASING.md](RELEASING.md). Whatever changes how something looks or moves needs a prototype that the owner approves
+before it is coded.
 
 ## Before 1.0.0
 
@@ -26,7 +27,7 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 ### Publishing
 
-- The steps that only the owner can do: [Before 1.0.0](RELEASING.md#before-100).
+- **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
 
 ## After 1.0.0
 

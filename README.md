@@ -8,10 +8,13 @@ stopped, at the door...) and how long they need, as an honest range and never as
 writes in each row of the finder where who leads the listing is, and how long they need to reach the dungeon. The
 panel lists who whispers to you while you look for people too: a click asks the game where they are, as a `/who` does.
 
-**It is being built.** The first version to be published will be 1.0.0. Until then it is only used from a clone of the
-repository: see [Development](#development).
+## Install
 
-## What it will and will not do
+**It is a beta.** The CurseForge app offers it only to who chose there to get betas. By hand: download the zip of the
+newest of its [releases](https://github.com/enylrad/OMW/releases) and unpack it in `_forever_\Interface\AddOns`. There
+is nothing to set up.
+
+## What it does and does not do
 
 - It works even if the others do not have it. The ones of a group who have it tell each other where they fly or
   teleport to and how worn their gear is, which the game does not say, in messages that are not seen in the chat and

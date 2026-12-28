@@ -155,6 +155,38 @@ function Client:GetListing(result)
         }
 end
 
+--- The numbers of the listings that the finder found the last time, or an empty table.
+--- @return number[]
+function Client:GetListings()
+    local _, results = C_LFGList.GetSearchResults()
+    return SafeTable(results)
+end
+
+--- The name of who leads a listing, as the game gives it. It may be secret: ns.Names looks at that.
+--- @param result number the one of the finder
+--- @return string|nil
+function Client:GetListingLeader(result)
+    return SafeTable(C_LFGList.GetSearchResultInfo(result)).leaderName
+end
+
+--- What the game knows of who wrote to the player: nothing about where they are.
+--- @param guid any as the message brings it
+--- @return string|nil class, number|nil level see Client:GetClass and Client:GetLevel
+function Client:GetWriter(guid)
+    if not SafeText(guid) then
+        return nil
+    end
+    local _, class, _, _, _, _, _, level = GetPlayerInfoByGUID(guid)
+    level = SafeNumber(level)
+    return SafeText(class), level and level > 0 and level or nil
+end
+
+--- Returns whether the player leads the group. False without one.
+--- @return boolean
+function Client:IsLeader()
+    return SafeBoolean(UnitIsGroupLeader("player")) == true
+end
+
 --- Returns whether a unit is online. Nil if the game does not tell.
 --- @param unit string
 --- @return boolean|nil

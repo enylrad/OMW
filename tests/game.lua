@@ -33,6 +33,8 @@ local game = {
     dungeonNames = {}, -- of the map of each one
     dungeon = nil, -- the map of the one where the player is, or nil
     results = {}, -- the listings that the finder shows, by their number: { info, leader }, as the game gives each
+    writers = {}, -- who can write to the player, by their GUID: { name, class, level }
+    isLeader = false,
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     party = 0, -- how many others are in the group
     isRaid = false,
@@ -167,6 +169,19 @@ function _G.UnitExists(unit)
     return unit == "player" or (tonumber(unit:match("^party(%d)$")) or math.huge) <= game.party
 end
 
+function _G.UnitIsGroupLeader(unit)
+    assert(unit == "player", "nobody asks for the others")
+    return game.isLeader
+end
+
+--- Only what the addon reads of it: the class, the same in every language, and the level.
+function _G.GetPlayerInfoByGUID(guid)
+    local writer = game.writers[guid]
+    if writer then
+        return writer.class, writer.class, "", "", 2, writer.name, "", writer.level
+    end
+end
+
 function _G.IsInRaid()
     return game.isRaid
 end
@@ -284,6 +299,13 @@ _G.C_LFGList = {
     end,
     GetActiveEntryInfo = function()
         return game.listing and { activityIDs = game.listing }
+    end,
+    GetSearchResults = function()
+        local results = {}
+        for result in pairs(game.results) do
+            results[#results + 1] = result
+        end
+        return #results, results
     end,
     GetSearchResultInfo = function(result)
         return game.results[result] and game.results[result].info

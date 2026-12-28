@@ -139,26 +139,35 @@ local function GetRange(leader, zone, goal)
     return { soonest = soonest, latest = latest, nearness = nearness }
 end
 
---- Where who leads a listing is, and how long they need to reach the dungeon. Nil if the finder does not tell.
---- @param result number the one of the finder
+--- Where somebody is, and how long they need to reach a dungeon. Nil if it is not known where they are.
+--- @param player table { level, class, area }: see Client:GetListing
+--- @param activities number[] the dungeons that they would go to
+--- @param goal table|nil where the range goes to when it is not to the dungeon. See Estimate:NewGoal
 --- @return table|nil place { area, inside, range }: the name of the place, "ITS_DUNGEON" or "OTHER_DUNGEON" if they are
 ---   in one, and { soonest, latest, nearness } if it is known. See Estimate:Get and Estimate:GetNearness
-function Listings:GetPlace(result)
-    local activities, leader = ns.Client:GetListing(result)
-    if not activities or not leader.area then
+function Listings:Locate(player, activities, goal)
+    if not player.area then
         return nil
     end
-    local zone = GetZone(leader.area)
+    local zone = GetZone(player.area)
     return {
-        area = leader.area,
-        inside = not zone and GetInside(leader.area, activities) or nil,
-        range = GetRange(leader, zone, GetGoal(activities)),
+        area = player.area,
+        inside = not zone and GetInside(player.area, activities) or nil,
+        range = GetRange(player, zone, goal or GetGoal(activities)),
     }
+end
+
+--- Where who leads a listing is, and how long they need to reach its dungeon. Nil if the finder does not tell.
+--- @param result number the one of the finder
+--- @return table|nil place see Listings:Locate
+function Listings:GetPlace(result)
+    local activities, leader = ns.Client:GetListing(result)
+    return activities and self:Locate(leader, activities)
 end
 
 --- How long who leads a listing needs to reach the player. Nil if it is not known.
 --- @param result number the one of the finder
---- @return table|nil range see Listings:GetPlace
+--- @return table|nil range see Listings:Locate
 function Listings:GetRangeToPlayer(result)
     local activities, leader = ns.Client:GetListing(result)
     if activities and leader.area then

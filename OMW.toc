@@ -31,6 +31,7 @@ Core\Entrances.lua
 Core\Destination.lua
 Core\Estimate.lua
 Core\Listings.lua
+Core\Whispers.lua
 
 UI\Theme.lua
 UI\Help.lua

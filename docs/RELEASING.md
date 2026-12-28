@@ -17,11 +17,11 @@ never had a beta reads only those. That release also takes the word beta out of 
 
 Once, and only the owner can do these:
 
-1. Create the project on CurseForge, with [CURSEFORGE.md](CURSEFORGE.md) as its description, and put its number in
-   `OMW.toc`: `## X-Curse-Project-ID: <number>`. `npm run check` refuses a tag without it.
-2. Save the token of CurseForge as the secret `CF_API_KEY` of the repository: see [Secrets](#secrets).
-3. Make the repository public, and apply the rulesets of `.github/rulesets/`. While it is private, a tag publishes
+1. Save the token of CurseForge as the secret `CF_API_KEY` of the repository: see [Secrets](#secrets).
+2. Make the repository public, and apply the rulesets of `.github/rulesets/`. While it is private, a tag publishes
    nothing.
+3. In the project of CurseForge, under *Source*, link the repository, which has to be public. Its automatic packaging
+   stays off: `release.yml` already uploads each version.
 
 ## Each version
 

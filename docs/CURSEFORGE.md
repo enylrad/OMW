@@ -8,6 +8,10 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 🧪 **It is a beta.** Something may be wrong, and telling us helps a lot. The CurseForge app only offers it if you choose to get betas.
 
+![The panel: what each one of the group is doing, and how long they need](https://media.forgecdn.net/attachments/description/null/description_0cb74016-66ef-48d9-a214-d88adba2acfe.png)
+
+_The players in the pictures are made up._
+
 ***
 
 ## 🚀 Get started
@@ -24,9 +28,13 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 ### 📨 Before you invite
 
+![The finder, with the time and the zone of each one](https://media.forgecdn.net/attachments/description/null/description_c9871c50-91a7-413d-aa99-c2c82b362305.png)
+
 *   🔎 **In the finder**, each row says how long the leader needs to reach that dungeon, and their zone.
 *   💬 **Who whispers to you** goes in a list, with their level. Click on **Where?** and the game tells their zone.
 *   Point at any of them to see also how long they need to reach you.
+
+![The list of who whispered to you, with the button that asks where they are](https://media.forgecdn.net/attachments/description/null/description_7ec72098-1d29-4858-8e7a-d3da9853c7dd.png)
 
 ### 👀 What each one is doing
 
@@ -100,6 +108,8 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 🎮 **Solo para World of Warcraft: Forever** · 🌍 **Inglés, español, francés, alemán, portugués e italiano**
 
 🧪 **Es una beta.** Puede fallar algo, y contárnoslo ayuda mucho. La app de CurseForge solo la ofrece si eliges recibir betas.
+
+🖼️ Las imágenes están más arriba, en inglés. El addon habla español.
 
 ***
 

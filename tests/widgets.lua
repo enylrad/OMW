@@ -34,7 +34,6 @@ end
 -- What only changes how something looks.
 for _, name in ipairs({
     "EnableMouse",
-    "EnableMouseMotion",
     "CloseMenu",
     "RegisterForDrag",
     "SetAllPoints",
@@ -49,10 +48,22 @@ for _, name in ipairs({
     "SetSize",
     "SetWidth",
     "SetWordWrap",
-    "StartMoving",
-    "StopMovingOrSizing",
 }) do
     methods[name] = function() end
+end
+
+local moving -- the window that follows the mouse
+
+function methods.StartMoving(self)
+    moving = self
+end
+
+function methods.StopMovingOrSizing()
+    moving = nil
+end
+
+function methods.GetScript(self, script)
+    return self.scripts[script]
 end
 
 function methods.CreateTexture(self)
@@ -258,18 +269,24 @@ local function FindVisible(script)
     error("nothing on the screen has " .. script)
 end
 
---- Takes the mouse over the line with this text, and gives a function that takes it away.
-function interface.pointAt(text)
+--- The line with this text. In the game, what answers to the mouse also keeps its clicks from the window behind.
+local function FindLine(text)
     for _, widget in ipairs(widgets) do
         local line = widget.text == text and IsVisible(widget) and widget.parent
         if line and line.scripts.OnEnter then
-            line.scripts.OnEnter(line)
-            return function()
-                line.scripts.OnLeave(line)
-            end
+            return line
         end
     end
     error("nothing answers to the mouse at " .. text)
+end
+
+--- Takes the mouse over the line with this text, and gives a function that takes it away.
+function interface.pointAt(text)
+    local line = FindLine(text)
+    line.scripts.OnEnter(line)
+    return function()
+        line.scripts.OnLeave(line)
+    end
 end
 
 --- What the help beside the mouse says, a text for each line.
@@ -282,12 +299,20 @@ function interface.click()
     button.scripts.OnClick(button, "LeftButton")
 end
 
+local function Drag(widget, ...)
+    assert(widget.scripts.OnDragStart, "nothing answers to a drag there")(widget, "LeftButton")
+    moving:SetPoint(...)
+    widget.scripts.OnDragStop(widget)
+end
+
 --- Drags what can be dragged, so that the game places it there.
 function interface.drag(...)
-    local frame = FindVisible("OnDragStart")
-    frame.scripts.OnDragStart(frame, "LeftButton")
-    frame:SetPoint(...)
-    frame.scripts.OnDragStop(frame)
+    Drag(FindVisible("OnDragStart"), ...)
+end
+
+--- The same, with the mouse on the line with this text.
+function interface.dragFrom(text, ...)
+    Drag(FindLine(text), ...)
 end
 
 --- Where the thing that can be dragged is.

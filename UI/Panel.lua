@@ -97,7 +97,9 @@ local function MakeMovable(frame, saved)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
-    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStart", function()
+        frame:StartMoving()
+    end)
     frame:SetScript("OnDragStop", function()
         frame:StopMovingOrSizing()
         local point, _, relativePoint, x, y = frame:GetPoint(1)
@@ -267,9 +269,12 @@ local function DescribeCount(total)
     return inside > 0 and L["PANEL_COUNT_INSIDE"]:format(text, inside) or text
 end
 
---- Makes a row answer to the mouse, and only to its movement: the clicks go on to the window, which can be dragged.
-local function AddHelp(row)
-    row:EnableMouseMotion(true)
+--- Makes a row answer to the mouse. The game then keeps the clicks from the window behind, so the row drags it too.
+local function AddHelp(row, frame)
+    row:EnableMouse(true)
+    row:RegisterForDrag("LeftButton")
+    row:SetScript("OnDragStart", frame:GetScript("OnDragStart"))
+    row:SetScript("OnDragStop", frame:GetScript("OnDragStop"))
     row:SetScript("OnEnter", function()
         Panel.pointedRow = row
         ShowHelp(row)
@@ -289,7 +294,7 @@ end
 local function Arrange(frame, count, hasNotice, hasCount)
     local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
-        frame.rows[i] = frame.rows[i] or AddHelp(CreateRow(frame, i % 2 == 1))
+        frame.rows[i] = frame.rows[i] or AddHelp(CreateRow(frame, i % 2 == 1), frame)
         local row, y = frame.rows[i], -(top + (i - 1) * ROW_HEIGHT)
         row:SetPoint("TOPLEFT", SIDE_MARGIN, y)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)

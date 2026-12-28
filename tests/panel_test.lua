@@ -70,6 +70,14 @@ test("the panel is where the player left it, open or closed as it was", function
     equal(Start(1, _G.OMWDB).read(), {})
 end)
 
+test("it can also be dragged from the line of a player", function()
+    local interface = Start(1)
+    interface.type("")
+    interface.dragFrom("Aldric Vey", "TOPLEFT", _G.UIParent, "TOPLEFT", 40, -60)
+    interface = Start(1, _G.OMWDB)
+    equal({ unpack(interface.getPlace(), 3, 5) }, { "TOPLEFT", 40, -60 })
+end)
+
 test("in Spanish it speaks Spanish", function()
     game.locale = "esES"
     local interface = Start(1)

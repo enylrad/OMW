@@ -114,6 +114,16 @@ test("a dungeon that is new in Forever has the door that was found in the game",
     equal({ ns.Estimate:Round(soonest, latest) }, { 5, 10 }, "2150 yards from Southshore, by the pass")
 end)
 
+test("the door under Ironforge has the place that was found in the game", function()
+    local ns = suite.login()
+    local HALL_OF_THANES, IRONFORGE = 1984, 1455
+    ns.Estimate:SetDoors(ns.World:GetDoors(HALL_OF_THANES))
+    local traveler = { faction = "Alliance", level = 15, class = "PALADIN" }
+    equal(math.floor((ns.Estimate:FromPoint(traveler, IRONFORGE, -4824, -931))), 0, "at the door")
+    local soonest, latest = ns.Estimate:FromPoint(traveler, IRONFORGE, -4821, -1152)
+    equal({ ns.Estimate:Round(soonest, latest) }, { 0, 1 }, "221 yards from the flight master")
+end)
+
 test("a new dungeon that nobody has walked into yet says how far it is, and never who is there", function()
     local ns = suite.login()
     local DROWNED_CITY, STRANGLETHORN = 1985, 1434

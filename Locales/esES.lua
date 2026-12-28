@@ -3,6 +3,8 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.esES = {
+    LANGUAGE_NAME = "Español",
+
     COMMAND_HELP = "/omwparty abre y cierra el panel con tu grupo.",
 
     PANEL_YOU = "Tú",
@@ -80,6 +82,10 @@ ns.Locales.esES = {
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
+
+    OPTIONS_LANGUAGE = "Idioma",
+    OPTION_LANGUAGE = "Idioma (tras un /reload)",
+    OPTION_LANGUAGE_GAME = "El del juego",
 
     OPTIONS_PANEL = "El panel",
     OPTION_OPENS_FOR_DUNGEON = "Abrirlo solo al ir a una mazmorra",

@@ -3,6 +3,8 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.itIT = {
+    LANGUAGE_NAME = "Italiano",
+
     COMMAND_HELP = "/omwparty apre e chiude il pannello con il tuo gruppo.",
 
     PANEL_YOU = "Tu",
@@ -80,6 +82,10 @@ ns.Locales.itIT = {
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
+
+    OPTIONS_LANGUAGE = "Lingua",
+    OPTION_LANGUAGE = "Lingua (dopo un /reload)",
+    OPTION_LANGUAGE_GAME = "Quella del gioco",
 
     OPTIONS_PANEL = "Il pannello",
     OPTION_OPENS_FOR_DUNGEON = "Aprilo da solo quando si va a una spedizione",

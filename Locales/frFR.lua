@@ -3,6 +3,8 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.frFR = {
+    LANGUAGE_NAME = "Français",
+
     COMMAND_HELP = "/omwparty ouvre et ferme le panneau de votre groupe.",
 
     PANEL_YOU = "Vous",
@@ -80,6 +82,10 @@ ns.Locales.frFR = {
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
+
+    OPTIONS_LANGUAGE = "Langue",
+    OPTION_LANGUAGE = "Langue (après un /reload)",
+    OPTION_LANGUAGE_GAME = "Celle du jeu",
 
     OPTIONS_PANEL = "Le panneau",
     OPTION_OPENS_FOR_DUNGEON = "L'ouvrir tout seul en allant à un donjon",

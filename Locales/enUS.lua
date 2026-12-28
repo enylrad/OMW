@@ -3,6 +3,8 @@ local _, ns = ...
 
 ns.Locales = ns.Locales or {}
 ns.Locales.enUS = {
+    LANGUAGE_NAME = "English",
+
     COMMAND_HELP = "/omwparty opens and closes the panel with your group.",
 
     PANEL_YOU = "You",
@@ -80,6 +82,10 @@ ns.Locales.enUS = {
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
+
+    OPTIONS_LANGUAGE = "Language",
+    OPTION_LANGUAGE = "Language (after a /reload)",
+    OPTION_LANGUAGE_GAME = "The one of the game",
 
     OPTIONS_PANEL = "The panel",
     OPTION_OPENS_FOR_DUNGEON = "Open it by itself when going to a dungeon",

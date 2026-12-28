@@ -1,0 +1,141 @@
+local suite = ...
+local test, equal = suite.test, suite.equal
+
+--[[
+    A made-up world, with every place on a line and distances easy to add:
+
+      PLAIN 0 to 1000   pass   HILLS 1000 to 3000   sea   ISLE 5000 to 6000      ROCK 9000
+      city 0          at 1000  dock 2000, keep 3000       dock 5000, camp 6000   with nothing
+]]
+local PLAIN, HILLS, ISLE, ROCK = 1, 2, 3, 4
+local CITY, PASS, DOCK, KEEP, ISLE_DOCK, CAMP = 1, 2, 3, 4, 5, 6
+
+local function MakePlaces()
+    return {
+        [CITY] = { north = 0, west = 0, lands = { PLAIN } },
+        [PASS] = { north = 1000, west = 0, lands = { PLAIN, HILLS } },
+        [DOCK] = { north = 2000, west = 0, lands = { HILLS } },
+        [KEEP] = { north = 3000, west = 0, lands = { HILLS } },
+        [ISLE_DOCK] = { north = 5000, west = 0, lands = { ISLE } },
+        [CAMP] = { north = 6000, west = 0, lands = { ISLE } },
+    }
+end
+
+--- Somebody who needs a second for each yard, and knows no flight.
+local function MakeTraveler(changes)
+    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", known = {} }
+    for field, value in pairs(changes or {}) do
+        traveler[field] = value
+    end
+    return traveler
+end
+
+--- Returns a function that gives the seconds from a point of a land to the doors.
+local function Travel(links, doors, traveler, places)
+    local world = suite.load().World
+    world:SetData({ places = places or MakePlaces(), links = links })
+    local routes = world:FindRoutes(doors, traveler or MakeTraveler())
+    return function(land, north, west)
+        return world:GetSeconds(routes, land, north, west or 0)
+    end
+end
+
+local CITY_DOOR = { north = 100, west = 0, land = PLAIN }
+local KEEP_DOOR = { north = 2900, west = 0, land = HILLS }
+local CAMP_DOOR = { north = 5900, west = 0, land = ISLE }
+
+local function Flight(from, to, seconds, kind)
+    return { from = from, to = to, seconds = seconds, kind = kind or "FLIGHT" }
+end
+
+local function Ride(from, to, seconds, wait)
+    return { from = from, to = to, seconds = seconds, wait = wait, kind = "RIDE" }
+end
+
+test("in the same land it is the distance, in a straight line", function()
+    local seconds = Travel({}, { CITY_DOOR })
+    equal(seconds(PLAIN, 400), 300)
+    equal(seconds(PLAIN, 400, 400), 500)
+    equal(seconds(PLAIN, 100), 0)
+end)
+
+test("the way to another land goes through the pass", function()
+    local seconds = Travel({}, { KEEP_DOOR })
+    equal(seconds(PLAIN, 0), 2900)
+    equal(seconds(PLAIN, 1000, 500), 500 + 1900)
+end)
+
+test("without a pass, a flight or a boat there is no way", function()
+    local seconds = Travel({}, { CAMP_DOOR })
+    equal(seconds(HILLS, 3000), nil, "nobody walks over the sea")
+    equal(seconds(ISLE, 5000), 900)
+    equal(seconds(ROCK, 9000), nil, "a land with nothing in it")
+    equal(seconds(nil, 0), nil, "a land that is not known")
+end)
+
+test("a door in a land without places is reached only from there", function()
+    local seconds = Travel({}, { { north = 9000, west = 0, land = ROCK } })
+    equal(seconds(ROCK, 9010), 10)
+    equal(seconds(HILLS, 3000), nil)
+end)
+
+test("a flight is for who knows both ends, and only in its direction", function()
+    local links = { Flight(CITY, KEEP, 200) }
+    local known = { [CITY] = true, [KEEP] = true }
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = known }))(PLAIN, 0), 300)
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ knowsFlights = true }))(PLAIN, 0), 300)
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = { [CITY] = true } }))(PLAIN, 0), 2900)
+    equal(Travel(links, { CITY_DOOR }, MakeTraveler({ known = known }))(HILLS, 3000), 2900)
+end)
+
+test("walking away from the door to take a flight is the way when it is shorter", function()
+    local seconds = Travel({ Flight(CITY, KEEP, 200) }, { KEEP_DOOR }, MakeTraveler({ knowsFlights = true }))
+    equal(seconds(PLAIN, 500), 500 + 200 + 100)
+    equal(seconds(PLAIN, 900), 900 + 200 + 100)
+    equal(seconds(HILLS, 2500), 400)
+end)
+
+test("the flight that does not land on the way is only for who knows every flight", function()
+    local links = { Flight(CITY, DOCK, 200), Flight(DOCK, KEEP, 200), Flight(CITY, KEEP, 350, "LONG_FLIGHT") }
+    local known = { [CITY] = true, [DOCK] = true, [KEEP] = true }
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = known }))(PLAIN, 0), 500)
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ knowsFlights = true }))(PLAIN, 0), 450)
+end)
+
+test("a boat takes what the crossing lasts, and the part of the wait that is asked for", function()
+    local links = { Ride(DOCK, ISLE_DOCK, 60, 300) }
+    equal(Travel(links, { CAMP_DOOR })(HILLS, 2000), 60 + 900)
+    equal(Travel(links, { CAMP_DOOR }, MakeTraveler({ waitFactor = 1 }))(HILLS, 2000), 60 + 300 + 900)
+end)
+
+test("a faster traveler takes less on the ground, and one with the perk less in the air", function()
+    local fast = MakeTraveler({ secondsPerYard = 0.5, flightFactor = 0.8, knowsFlights = true })
+    equal(Travel({ Flight(CITY, KEEP, 200) }, { KEEP_DOOR }, fast)(PLAIN, 100), 50 + 160 + 50)
+end)
+
+test("a place of the other faction is not on the way", function()
+    local places = MakePlaces()
+    places[DOCK].faction = "Horde"
+    local links = { Ride(DOCK, ISLE_DOCK, 60, 300) }
+    equal(Travel(links, { CAMP_DOOR }, MakeTraveler(), places)(HILLS, 2000), nil)
+    equal(Travel(links, { CAMP_DOOR }, MakeTraveler({ faction = "Horde" }), places)(HILLS, 2000), 960)
+end)
+
+test("with several doors, it is the nearest one to each", function()
+    local seconds = Travel({}, { CITY_DOOR, KEEP_DOOR })
+    equal(seconds(PLAIN, 0), 100)
+    equal(seconds(HILLS, 3000), 100)
+end)
+
+test("asking from everywhere, a thousand times, leaves no garbage", function()
+    local seconds = Travel({ Ride(DOCK, ISLE_DOCK, 60, 300) }, { CITY_DOOR, CAMP_DOOR })
+    collectgarbage("collect")
+    collectgarbage("stop")
+    local before = collectgarbage("count")
+    for i = 1, 1000 do
+        seconds(HILLS, i)
+    end
+    local after = collectgarbage("count")
+    collectgarbage("restart")
+    equal(after - before < 1, true, "kilobytes: " .. after - before)
+end)

@@ -1,5 +1,5 @@
 local suite = ...
-local test, equal = suite.test, suite.equal
+local test, equal, game = suite.test, suite.equal, suite.game
 
 --[[
     A made-up world on a line, in yards. The capital of the Alliance and a zone are 7000 apart, with a zone between them
@@ -192,4 +192,131 @@ test("a range grows to round minutes, and hides a latest that says nothing", fun
         local label = soonest .. " to " .. tostring(latest)
         equal({ estimate:Round(soonest * 60, latest and latest * 60) }, told, label)
     end
+end)
+
+--------------------------------------------------------------------------------
+-- Of a member
+--------------------------------------------------------------------------------
+
+local function Place(north, continent)
+    game.positions.party1 = north and { north, 0, 0, continent or 0 } or nil
+end
+
+--- A group with somebody of level 20 who is 7000 yards from the door, on foot and in the same zone. Returns a function
+--- that gives their range.
+local function StartGroup()
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player = { 0, 0, 0, 0 }
+    game.levels.party1, game.classes.party1, game.zones.party1 = 20, "WARRIOR", PLAIN
+    game.party = 1
+    Place(700)
+    local ns = suite.login()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    game.pass(2)
+    return function()
+        return { ns.Estimate:Get(ns.Roster.members[2]) }
+    end, ns
+end
+
+test("each member has a range, that gets shorter as they come", function()
+    local get = StartGroup()
+    equal(get(), { 15, 30 }, "7000 yards")
+    Place(3500)
+    game.pass(4)
+    equal(get(), { 15, 30 }, "it is not told until it lasts")
+    game.pass(2)
+    equal(get(), { 10, 20 }, "4200 yards")
+end)
+
+test("a range that comes and goes is not told", function()
+    local get = StartGroup()
+    for _ = 1, 5 do
+        Place(3500)
+        game.pass(4)
+        Place(700)
+        game.pass(2)
+        equal(get(), { 15, 30 })
+    end
+end)
+
+test("of who is in another continent there is the range of the zone", function()
+    local get = StartGroup()
+    Place(nil)
+    game.zones.party1 = ISLE
+    game.pass(6)
+    equal(get(), { 5, 15 }, "at the boat, or 566 yards from it when it has just left")
+end)
+
+test("without a place or a zone there is no range", function()
+    local get = StartGroup()
+    Place(nil)
+    game.zones.party1 = nil
+    game.pass(6)
+    equal(get(), {})
+end)
+
+test("of who is on a flight there is no range yet", function()
+    local get = StartGroup()
+    game.taxi.party1 = true
+    game.pass(6)
+    equal(get(), {})
+end)
+
+test("while the player sees nobody, the range stays", function()
+    local get = StartGroup()
+    game.positions.player = nil
+    Place(7000)
+    game.pass(20)
+    equal(get(), { 15, 30 })
+end)
+
+test("a level that comes later, or stops coming, makes the range better", function()
+    local get = StartGroup()
+    game.levels.party1 = 60
+    game.pass(6)
+    equal(get(), { 5, 20 })
+    game.levels.party1 = 0
+    game.pass(20)
+    equal(get(), { 5, 20 })
+end)
+
+test("with other doors the range is a new one at once", function()
+    local get, ns = StartGroup()
+    ns.Estimate:SetDoors({ { north = 700, west = 0, continent = 0, land = PLAIN } })
+    equal(get(), {})
+    game.pass(2)
+    equal(get(), { 0, 1 })
+    game.party = 0
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal(get(), {})
+end)
+
+test("telling the ranges makes no garbage", function()
+    local _, ns = StartGroup()
+    _G.xpcall = function(run, _, ...)
+        run(...)
+        return true
+    end
+    _G.geterrorhandler = function() end
+    local function Sample(times)
+        for i = 1, times do
+            Place(i % 2 == 0 and 3500 or 700)
+            game.zones.party1 = i % 3 == 0 and ISLE or PLAIN
+            ns:SendMessage(ns.MESSAGES.SAMPLED)
+        end
+    end
+    Sample(10)
+    -- Placing somebody makes a table in the test, so the places are not changed while it is measured.
+    collectgarbage("collect")
+    collectgarbage("stop")
+    ns:SendMessage(ns.MESSAGES.SAMPLED)
+    local before = collectgarbage("count")
+    for i = 1, 1000 do
+        game.zones.party1 = i % 3 == 0 and ISLE or PLAIN
+        ns:SendMessage(ns.MESSAGES.SAMPLED)
+    end
+    local grown = collectgarbage("count") - before
+    collectgarbage("restart")
+    equal(grown < 1, true, grown .. " KB")
 end)

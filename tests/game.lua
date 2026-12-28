@@ -18,6 +18,8 @@ local game = {
     zones = {}, -- map of each unit
     names = {}, -- of each unit: { name, surname }
     classes = {}, -- such as "MAGE"
+    levels = {}, -- of each unit
+    factions = {}, -- "Alliance", if it is not here
     zoneNames = {}, -- of each map
     offline = {}, -- true for each unit that is
     dead = {},
@@ -168,6 +170,17 @@ _G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded y
 --- The class in the language of the game, and the same in all of them.
 function _G.UnitClass(unit)
     return game.classes[unit], game.classes[unit]
+end
+
+--- Zero for who the client has not loaded.
+function _G.UnitLevel(unit)
+    return game.levels[unit] or 0
+end
+
+--- The side, and its name in the language of the game.
+function _G.UnitFactionGroup(unit)
+    local faction = game.factions[unit] or "Alliance"
+    return faction, faction
 end
 
 function _G.UnitName(unit)

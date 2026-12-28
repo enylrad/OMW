@@ -359,6 +359,7 @@ local function UseMarks(activity)
                 north = mark.north,
                 west = mark.west,
                 continent = mark.continent,
+                land = ns.World:GetLand(mark.zone, mark.north, mark.west),
                 radius = DOOR_RADIUS,
                 isMeasured = true,
             }
@@ -367,6 +368,7 @@ local function UseMarks(activity)
     local info = dungeons == 1 and Resolve("C_LFGList.GetActivityInfoTable")
     info = info and info(last)
     ns.Status:SetDoors(doors, info and info.fullName or nil)
+    ns.Estimate:SetDoors(doors)
     return #doors
 end
 
@@ -416,11 +418,20 @@ end
 
 local isTelling = false -- true to say every change of state in the chat
 
---- One line for the chat, which is not saved: who, their state and how fast they go.
+local function DescribeEstimate(member)
+    local soonest, latest = ns.Estimate:Get(member)
+    if not soonest then
+        return "no estimate"
+    end
+    return latest and ("%d-%d min"):format(soonest, latest) or ("%d+ min"):format(soonest)
+end
+
+--- One line for the chat, which is not saved: who, their state, how fast they go and how long they need.
 local function DescribeMember(member, state)
     local speed = ns.Sampler:GetSpeed(member, SPEED_SECONDS)
     local who = member.isPlayer and "you" or member.key
-    return ("%s: %s, %s"):format(who, state or "none", speed and ("%.1f yd/s"):format(speed) or "speed unknown")
+    speed = speed and ("%.1f yd/s"):format(speed) or "speed unknown"
+    return ("%s: %s, %s, %s"):format(who, state or "none", speed, DescribeEstimate(member))
 end
 
 --- Shows the state of each one in the group, and says every change from then on. "off" ends it.

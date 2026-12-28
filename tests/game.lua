@@ -37,6 +37,7 @@ local game = {
     isLeader = false,
     found = {}, -- who the last /who found, as the game gives each: { fullName, level, filename, area }
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
+    sent = {}, -- the messages for the addons of the others: { prefix, text, channel }
     party = 0, -- how many others are in the group
     isRaid = false,
 }
@@ -161,6 +162,20 @@ function game.pass(seconds)
         end
     end
 end
+
+--------------------------------------------------------------------------------
+-- Messages between addons
+--------------------------------------------------------------------------------
+
+_G.C_ChatInfo = {
+    RegisterAddonMessagePrefix = function()
+        return 0
+    end,
+    SendAddonMessage = function(prefix, text, channel)
+        game.sent[#game.sent + 1] = { prefix, text, channel }
+        return 0
+    end,
+}
 
 --------------------------------------------------------------------------------
 -- The group, and where a unit is

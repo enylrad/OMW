@@ -6,6 +6,8 @@
     choose it in the flight map, and kept through a /reload. Whoever lands before,
     on demand, goes nobody knows where.
 
+    The others say it themselves if they have the addon: see Share.
+
     There are flight masters with only one flight, such as the one of the druids,
     who has no map. Of whoever was seen leaving from there, it is that one.
 ------------------------------------------------------------------------------]]
@@ -26,6 +28,9 @@ local names = {} -- { [number of a flight master] = its name }, or false for the
 local ticker -- it looks for the landing while there is a flight, also when the player is alone
 
 local function Forget()
+    if saved.to then
+        ns:SendMessage(ns.MESSAGES.FLIGHT_CHANGED)
+    end
     saved.to, saved.from, saved.name, saved.startedAt = false, false, false, false
     if ticker then
         ticker:Cancel()
@@ -50,6 +55,14 @@ local function GetName(taxiNode)
     return names[taxiNode] or nil
 end
 
+--- The flight that the player took in the flight map, also before it leaves. Nil without one.
+--- @return number|nil to, number|nil from, number|nil startedAt as in Flight:Get
+function Flight:GetTaken()
+    if saved.to then
+        return saved.to, saved.from or nil, saved.startedAt
+    end
+end
+
 --- Where a member flies to, or nil if they do not fly or nobody knows.
 --- @return number|nil to the number of the flight master in the game
 --- @return number|nil from the one where they took off
@@ -59,8 +72,15 @@ function Flight:Get(member)
     if member.isPlayer and saved.to and ns.Client:IsOnTaxi("player") then
         return saved.to, saved.from, saved.name, saved.startedAt
     end
+    if ns.Status:Get(member) ~= "FLYING" then
+        return nil
+    end
+    local told, origin, startedAt = ns.Share:GetFlight(member)
+    if told then
+        return told, origin, GetName(told), startedAt
+    end
     local place, elapsed = ns.Status:GetRide(member)
-    if place and ns.Status:Get(member) == "FLYING" then
+    if place then
         local to, from = ns.World:GetOnlyFlight(place)
         if to then
             return to, from, GetName(to), GetTime() - elapsed
@@ -106,6 +126,7 @@ local function OnTake(slot)
     saved.startedAt = GetTime()
     if saved.to then
         WaitForLanding()
+        ns:SendMessage(ns.MESSAGES.FLIGHT_CHANGED)
     end
 end
 

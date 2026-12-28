@@ -1,0 +1,204 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+local AUBERDINE, RUT_THERAN = 26, 27
+local TELDRASSIL, KALIMDOR_MAP = 1438, 1414
+local HELLO = "1 HELLO"
+local SENDER = "Aldric Vey"
+
+--- Logs in with others in the group. Whoever the game says that is on a flight counts as flying.
+local function Start(others, saved)
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.names.party2 = { "Mira", "Sol" }
+    game.party = others or 1
+    game.zoneNames[TELDRASSIL], game.zoneNames[KALIMDOR_MAP] = "Teldrassil", "Kalimdor"
+    game.parentMaps[TELDRASSIL] = KALIMDOR_MAP
+    game.flightMasters[KALIMDOR_MAP] = { { nodeID = RUT_THERAN, name = "Rut'theran Village, Teldrassil" } }
+    local ns = suite.login(saved)
+    ns.Status.Get = function(_, member)
+        return game.taxi[member.unit] and "FLYING" or "STOPPED"
+    end
+    return ns
+end
+
+--- What was sent since the last time.
+local function Read()
+    local sent = game.sent
+    game.sent = {}
+    return sent
+end
+
+local function Hear(text, sender, channel, prefix)
+    game.fire("CHAT_MSG_ADDON", prefix or "OMWParty", text, channel or "PARTY", sender or SENDER, "", 0, 0, "", 0)
+end
+
+local function Take()
+    game.flights = {
+        { nodeID = AUBERDINE, name = "Auberdine, Darkshore", slotIndex = 3, state = 0 },
+        { nodeID = RUT_THERAN, name = "Rut'theran Village, Teldrassil", slotIndex = 1, state = 1 },
+    }
+    game.fire("TAXIMAP_OPENED", 1)
+    _G.TakeTaxiNode(1)
+    game.taxi.player = true
+end
+
+test("in a group it says hello once, to the group", function()
+    Start()
+    equal(Read(), {}, "not in the middle of the login")
+    game.pass(60)
+    equal(Read(), { { "OMWParty", HELLO, "PARTY" } })
+    game.party = 2
+    game.fire("GROUP_ROSTER_UPDATE")
+    game.pass(60)
+    equal(Read(), {}, "whoever joins is who says it")
+end)
+
+test("alone or in a raid it says nothing", function()
+    for _, isRaid in ipairs({ false, true }) do
+        game.isRaid = isRaid
+        Start(isRaid and 4 or 0)
+        Take()
+        game.pass(60)
+        Hear(HELLO)
+        game.pass(60)
+        equal(Read(), {})
+        game.taxi.player = nil
+    end
+end)
+
+test("it says the flight that the player takes, and that it is over", function()
+    Start()
+    game.pass(10)
+    Read()
+    Take()
+    game.pass(30)
+    equal(Read(), { { "OMWParty", "1 FLIGHT 27 26 2", "PARTY" } })
+    game.taxi.player = nil
+    game.pass(30)
+    equal(Read(), { { "OMWParty", "1 FLIGHT 0 0 0", "PARTY" } })
+end)
+
+test("it says that nobody knows where it goes when the player asks to land before", function()
+    Start()
+    Take()
+    game.pass(30)
+    Read()
+    _G.TaxiRequestEarlyLanding()
+    game.pass(5)
+    equal(Read(), { { "OMWParty", "1 FLIGHT 0 0 0", "PARTY" } })
+end)
+
+test("who joins a group in the middle of a flight says it with the hello", function()
+    Start(0)
+    Take()
+    game.pass(40)
+    equal(Read(), {})
+    game.party = 1
+    game.fire("GROUP_ROSTER_UPDATE")
+    game.pass(10)
+    equal(Read(), { { "OMWParty", HELLO, "PARTY" }, { "OMWParty", "1 FLIGHT 27 26 42", "PARTY" } })
+end)
+
+test("a hello is answered with the flight, if there is one, and many of them only once", function()
+    Start()
+    game.pass(10)
+    Read()
+    Hear(HELLO)
+    game.pass(10)
+    equal(Read(), {}, "there is nothing to say")
+    Take()
+    game.pass(10)
+    Read()
+    for _ = 1, 100 do
+        Hear(HELLO)
+    end
+    game.pass(10)
+    equal(#Read(), 1)
+    Hear(HELLO, "Tarn Hollow")
+    game.pass(10)
+    equal(Read(), {}, "it hears itself too")
+end)
+
+test("the flight that another says is known, with its name and since when", function()
+    local ns = Start()
+    game.taxi.party1 = true
+    local member = ns.Roster.members[2]
+    Hear("1 FLIGHT 27 26 35", "Aldric-Vey")
+    equal({ ns.Flight:Get(member) }, { RUT_THERAN, AUBERDINE, "Rut'theran Village, Teldrassil", _G.GetTime() - 35 })
+    equal({ ns.Flight:Get(ns.Roster.members[1]) }, {}, "it is not the one of the player")
+    game.taxi.party1 = nil
+    equal({ ns.Flight:Get(member) }, {}, "they are on the ground")
+    game.taxi.party1 = true
+    Hear("1 FLIGHT 0 0 0")
+    equal({ ns.Flight:Get(member) }, {})
+end)
+
+test("where they took off from may not be known", function()
+    local ns = Start()
+    game.taxi.party1 = true
+    Hear("1 FLIGHT 27 0 35")
+    local to, from = ns.Flight:Get(ns.Roster.members[2])
+    equal({ to, from }, { RUT_THERAN, nil })
+end)
+
+test("who left the group and comes back is asked again", function()
+    local ns = Start(2)
+    game.taxi.party1, game.taxi.party2 = true, true
+    Hear("1 FLIGHT 27 26 35")
+    game.party, game.names.party1 = 1, { "Mira", "Sol" }
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal({ ns.Flight:Get(ns.Roster.members[2]) }, {}, "it is somebody else now")
+    game.party, game.names.party2 = 2, { "Aldric", "Vey" }
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal({ ns.Flight:Get(ns.Roster.members[3]) }, {})
+end)
+
+test("what makes no sense is ignored, and what was known stays", function()
+    local ns = Start()
+    game.taxi.party1 = true
+    Hear("1 FLIGHT 27 26 35")
+    local before = { ns.Flight:Get(ns.Roster.members[2]) }
+    for _, text in ipairs({
+        "",
+        "1 FLIGHT",
+        "1 FLIGHT 27 26",
+        "1 FLIGHT 27 26 35 9",
+        "1 FLIGHT 27 26 -5",
+        "1 FLIGHT 27 26 1e3",
+        "1 FLIGHT 27 26 3601",
+        "1 FLIGHT 99999 26 35",
+        "1 FLIGHT 27.5 26 35",
+        "1 FLIGHT 27 26 35\n",
+        "2 FLIGHT 0 0 0",
+        "1 FLIGHT 0 0 " .. ("0"):rep(60),
+        ("x"):rep(255),
+        game.SECRET,
+    }) do
+        Hear(text)
+        equal({ ns.Flight:Get(ns.Roster.members[2]) }, before, tostring(text))
+    end
+    Hear("1 FLIGHT 0 0 0", "Mira Sol")
+    Hear("1 FLIGHT 0 0 0", game.SECRET)
+    Hear("1 FLIGHT 0 0 0", SENDER, "WHISPER")
+    Hear("1 FLIGHT 0 0 0", SENDER, game.SECRET)
+    Hear("1 FLIGHT 0 0 0", SENDER, "PARTY", "Another")
+    Hear("1 FLIGHT 0 0 0", SENDER, "PARTY", game.SECRET)
+    equal({ ns.Flight:Get(ns.Roster.members[2]) }, before)
+end)
+
+test("nothing of what the others say is saved", function()
+    Start()
+    game.taxi.party1 = true
+    _G.SlashCmdList.OMW("debug")
+    Hear("1 FLIGHT 27 26 35")
+    local function Look(value)
+        if type(value) == "table" then
+            for key, inner in pairs(value) do
+                Look(key)
+                Look(inner)
+            end
+        end
+        equal(type(value) == "string" and value:find("Aldric") or nil, nil)
+    end
+    Look(_G.OMWDB)
+end)

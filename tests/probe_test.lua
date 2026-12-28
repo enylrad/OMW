@@ -89,7 +89,8 @@ test("no name of a player is saved, wherever the game gives one", function()
     for _, name in ipairs({ "UnitLevel", "GetUnitSpeed", "IsMounted", "UnitOnTaxi", "GetTaxiMapID", "UnitName" }) do
         _G[name] = GiveName
     end
-    _G.C_ChatInfo = { InChatMessagingLockdown = GiveName, AreOutgoingAddonChatMessagesRestricted = GiveName }
+    _G.C_ChatInfo.InChatMessagingLockdown = GiveName
+    _G.C_ChatInfo.AreOutgoingAddonChatMessagesRestricted = GiveName
     _G.C_TaxiMap = {
         GetTaxiNodesForMap = function()
             return {
@@ -172,6 +173,9 @@ local function StartTalk()
             return 0
         end,
         SendAddonMessage = function(prefix, text, channel, target)
+            if prefix ~= "OMWProbe" then -- the addon talks to the others too
+                return 0
+            end
             sent[#sent + 1] = { text, channel, target }
             if channel == "PARTY" then
                 game.fire("CHAT_MSG_ADDON", prefix, text, channel, "Tarn-Hollow")
@@ -225,6 +229,7 @@ test("nothing is sent until somebody types it, and once at a time", function()
 end)
 
 test("a client where addons cannot talk says so, and nothing fails", function()
+    _G.C_ChatInfo.SendAddonMessage = nil
     Start()("comms")
     game.pass(70)
     equal(Answers().sent["typed group"], { ["<missing>"] = 1 })

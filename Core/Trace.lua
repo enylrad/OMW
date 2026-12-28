@@ -33,6 +33,7 @@ local WORDS = {
     LOST = true, -- the game does not say where a member is
     FOUND = true, -- it says it again, with the seconds it did not
     JUMPED = true, -- a member appeared somewhere else, with the continent
+    TOLD = true, -- the addon of a member said where they fly to, with the number of the flight master
     LEARNED = true, -- the player went in through a door that was not known, with the map of the dungeon
 
     -- What a member is doing, see Status.

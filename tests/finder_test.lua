@@ -7,8 +7,6 @@ local DUNGEONS = 2
 local GOLDSHIRE = { -9465, 65, 0, 0 }
 
 local GREEN, GOLD, ORANGE = { 0.3, 1, 0.42 }, { 1, 0.82, 0 }, { 1, 0.6, 0.28 }
-local NOTE = "The zone is the one of your last search: they may have moved. "
-    .. "We do not know their mount, their flights or their hearthstone."
 
 --- Makes a listing for the Deadmines, or for others, and gives its number.
 local function List(area, ...)
@@ -73,13 +71,12 @@ test("who is in the dungeon of the listing is told apart from who is in another 
     equal(interface.readHelp(), {
         "OMW?",
         "Zone | Maraudon",
-        "They are in another dungeon, and nobody knows for how long.",
     })
     interface.showListing(List("Maraudon", MARAUDON), row)
     equal(interface.read(), { "In the dungeon", "Maraudon" })
     equal(interface.getColor("In the dungeon"), GREEN)
     interface.pointAtListing(row)
-    equal(interface.readHelp()[3], "They are in the dungeon already.")
+    equal(interface.readHelp(), { "OMW?", "Zone | Maraudon" })
 end)
 
 test("a row that the game uses again says nothing of the listing before", function()
@@ -102,7 +99,7 @@ test("the rows change with the dungeon that the player chooses", function()
     equal(interface.read(), { "Dungeon zone", "Stormwind City" })
 end)
 
-test("pointing at a row tells the time to the dungeon and to the player, and what is not known", function()
+test("pointing at a row tells the time to the dungeon and to the player", function()
     local interface = Start()
     local leave = interface.pointAtListing(interface.showListing(List("Westfall")))
     equal(interface.readHelp(), {
@@ -110,7 +107,6 @@ test("pointing at a row tells the time to the dungeon and to the player, and wha
         "Zone | Westfall",
         "To the entrance | 0-10 min",
         "To you | 2+ min",
-        NOTE,
     })
     leave()
     equal(interface.readHelp(), {})
@@ -133,7 +129,6 @@ test("the help says that there is no data, and not nothing", function()
         "Zone | Behind the Moon",
         "To the entrance | No data",
         "To you | No data",
-        NOTE,
     })
 end)
 

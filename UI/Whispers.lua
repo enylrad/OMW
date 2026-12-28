@@ -36,7 +36,7 @@ local function DescribeAge(whisper)
     return minutes > 0 and L["WHISPER_MINUTES_AGO"]:format(minutes) or L["WHISPER_NOW"]
 end
 
---- Tells beside a line all that is known of who wrote, and how to know more.
+--- Tells beside a line all that is known of who wrote.
 local function ShowHelp(row)
     local whisper = row.whisper
     local place = ns.Whispers:GetPlace(whisper)
@@ -45,10 +45,8 @@ local function ShowHelp(row)
     if place then
         Help.AddPlace(place, ns.Whispers:GetRangeToPlayer(whisper))
         Help.AddLine(L["HELP_SEEN"], DescribeAge(whisper))
-        Help.AddNote(L["HELP_ASK_AGAIN"])
     else
         Help.AddLine(L["HELP_ZONE"], L["STATE_NO_DATA"], Theme.MUTED)
-        Help.AddNote(L["HELP_ASK"])
     end
     GameTooltip:Show()
 end

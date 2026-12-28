@@ -305,8 +305,6 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     game.pass(360)
     equal(interface.read()[5], "At the dock 7 min, " .. MUTED_WESTFALL)
     equal(interface.getColor("At the dock 7 min, " .. MUTED_WESTFALL), { 1, 0.7, 0.28 }, "the boat has gone")
-    interface.pointAt("Aldric Vey")
-    equal(interface.readHelp()[5], "They have been there longer than it takes to leave.")
 end)
 
 test("when the latest is not known the time is a least, and on a flight there is one too", function()
@@ -321,23 +319,17 @@ test("when the latest is not known the time is a least, and on a flight there is
     game.zones.party1 = 1
     game.pass(6)
     equal(interface.read()[6], "5+ min")
-    interface.pointAt("Aldric Vey")
-    local help = interface.readHelp()
-    equal(help[#help], "It can take them much longer, for example without the flights.")
     game.taxi.party1 = true
     game.pass(6)
     local texts = interface.read()
     equal({ texts[5], texts[6] }, { "Flying", "5-15 min" })
 end)
 
-local RANGE_HELP = "We do not know if they have a mount, which flights they know or where their hearthstone is. "
-    .. "That is why the time is a range."
-
-test("pointing at somebody tells what is known of them and what is not, while the mouse is there", function()
+test("pointing at somebody tells what is known of them, while the mouse is there", function()
     local interface = StartJourney()
     equal(interface.readHelp(), {})
     local leave = interface.pointAt("Aldric Vey")
-    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 5-15 min", RANGE_HELP })
+    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 5-15 min" })
     game.pass(80)
     equal(interface.readHelp()[2], "Status | Stopped 1 min", "it changes with the panel")
     leave()
@@ -346,7 +338,7 @@ test("pointing at somebody tells what is known of them and what is not, while th
     equal(interface.readHelp(), {})
 end)
 
-test("of who has arrived, or is dead, there is no more to say, and of the player nothing is unknown", function()
+test("of who has arrived, or is dead, there is no time to tell", function()
     local interface = StartJourney()
     interface.pointAt("Borin Tak")
     equal(interface.readHelp(), { "Borin Tak", "Status | At the door" })
@@ -356,10 +348,10 @@ test("of who has arrived, or is dead, there is no more to say, and of the player
     game.pass(12)
     interface.pointAt("You")
     local texts = interface.readHelp()
-    equal({ texts[1], texts[#texts - 2] }, { "Tarn Hollow", "To the entrance | 3-15 min" }, "and then its arrows")
+    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 3-15 min" })
 end)
 
-test("the help says what is only a guess", function()
+test("what is only a guess says so", function()
     local interface = StartJourney()
     interface.pointAt("Borin Tak")
     game.positions.party3 = nil
@@ -367,25 +359,6 @@ test("the help says what is only a guess", function()
     equal(interface.readHelp(), {
         "Borin Tak",
         "Status | Inside (not confirmed)",
-        "The game does not tell who is inside. It is a guess, from where they were last seen.",
-    })
-end)
-
-test("of who flies nobody knows where to, the help says so", function()
-    local interface, ns = StartJourney()
-    ns.Status.Get = function()
-        return "FLYING"
-    end
-    ns.Estimate.Get = function()
-        return 5, nil
-    end
-    interface.pointAt("Aldric Vey")
-    equal(interface.readHelp(), {
-        "Aldric Vey",
-        "Status | Flying",
-        "Zone | Westfall",
-        "To the entrance | 5+ min",
-        "The game does not tell where they are going, so the time can be much longer.",
     })
 end)
 
@@ -399,7 +372,7 @@ test("the help goes away with the line, and with the panel", function()
     equal(interface.readHelp(), {})
 end)
 
-test("two arrows beside the name tell who has the addon, and pointing at it says what they mean", function()
+test("two arrows beside the name tell who has the addon", function()
     local GREEN, GREY = { 0.44, 0.88, 0.54 }, { 0.42, 0.39, 0.34 }
     for _, isMute in ipairs({ false, true }) do
         game.isMute = isMute
@@ -410,33 +383,19 @@ test("two arrows beside the name tell who has the addon, and pointing at it says
         game.pass(4)
         equal(interface.getLink("Aldric Vey"), { GREEN, isMute and GREY or GREEN })
         equal(interface.getLink("Mira Sol"), nil)
-        interface.pointAt("Aldric Vey")
-        local help = interface.readHelp()
-        equal(help[#help]:find(isMute and "does not reach them" or "You tell each other", 1, true) ~= nil, true)
-        interface.pointAt("Mira Sol")
-        equal(table.concat(interface.readHelp(), " "):find("OMW?", 1, true), nil)
     end
 end)
 
-test("the arrows of the player tell if they send and if somebody sends them, and so does their help", function()
+test("the arrows of the player tell if they send and if somebody sends them", function()
     local GREEN, GREY = { 0.44, 0.88, 0.54 }, { 0.42, 0.39, 0.34 }
-    local function ReadNotes(interface)
-        interface.pointAt("You")
-        local help = interface.readHelp()
-        return { help[#help - 1], help[#help] }
-    end
     for _, isMute in ipairs({ false, true }) do
         game.isMute = isMute
         local interface = StartJourney()
-        local sent = isMute and "What your OMW? says does not reach the group, as with a trial account."
-            or "Your OMW? tells the group where you fly or teleport to, and how worn your gear is."
         game.pass(4)
         equal(interface.getLink("You"), { GREY, isMute and GREY or GREEN })
-        equal(ReadNotes(interface), { sent, "Nobody tells you theirs: they do not have OMW?, or cannot send." })
         game.fire("CHAT_MSG_ADDON", "OMWParty", "1 HELLO", "PARTY", "Aldric Vey")
         game.pass(4)
         equal(interface.getLink("You"), { GREEN, isMute and GREY or GREEN })
-        equal(ReadNotes(interface), { sent, "Somebody in the group has OMW? too, and tells you theirs." })
     end
 end)
 

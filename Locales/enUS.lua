@@ -61,21 +61,6 @@ ns.Locales.enUS = {
     GEAR_LEFT = "%d%%",
     GEAR_BROKEN_ONE = "%s, %d broken piece",
     GEAR_BROKEN_MANY = "%s, %d broken pieces",
-    HELP_GUESS = "The game does not tell who is inside. It is a guess, from where they were last seen.",
-    HELP_OVERDUE = "They have been there longer than it takes to leave.",
-    HELP_LANDING = "The game does not tell where they are going, so the time can be much longer.",
-    HELP_AT_LEAST = "It can take them much longer, for example without the flights.",
-    HELP_SENT = "Your OMW? tells the group where you fly or teleport to, and how worn your gear is.",
-    HELP_NOT_SENT = "What your OMW? says does not reach the group, as with a trial account.",
-    HELP_RECEIVED = "Somebody in the group has OMW? too, and tells you theirs.",
-    HELP_NOT_RECEIVED = "Nobody tells you theirs: they do not have OMW?, or cannot send.",
-    HELP_LINK = "They have OMW? too. You tell each other where you fly or teleport to, and how worn your gear is.",
-    HELP_LINK_UNHEARD = "They have OMW? too, and tell you where they fly or teleport to, and how worn their gear is. What yours says does not reach them, as with a trial account.",
-    HELP_RANGE = "We do not know if they have a mount, which flights they know or where their hearthstone is. That is why the time is a range.",
-
-    HELP_ITS_DUNGEON = "They are in the dungeon already.",
-    HELP_OTHER_DUNGEON = "They are in another dungeon, and nobody knows for how long.",
-    HELP_LISTING = "The zone is the one of your last search: they may have moved. We do not know their mount, their flights or their hearthstone.",
 
     FINDER_ITS_ZONE = "Dungeon zone",
     FINDER_YOUR_ZONE = "Your zone",
@@ -89,8 +74,6 @@ ns.Locales.enUS = {
     WHISPER_MINUTES_AGO = "%d min ago",
 
     HELP_SEEN = "Seen",
-    HELP_ASK = "A whisper does not say where they are. The button asks the game, as a /who does.",
-    HELP_ASK_AGAIN = "Click to ask the game again where they are.",
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",

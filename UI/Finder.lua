@@ -11,7 +11,7 @@
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
-local L, Theme, Help = ns.L, ns.Theme, ns.Help
+local Theme, Help = ns.Theme, ns.Help
 
 local Finder = ns:NewModule("Finder")
 
@@ -57,7 +57,7 @@ end
 -- The help
 --------------------------------------------------------------------------------
 
---- Tells under the help of the game what is known of who leads a listing, and what is not.
+--- Tells under the help of the game what is known of who leads a listing.
 --- @param gameHelp table the frame of the game
 local function ShowHelp(gameHelp, result)
     local place = ns.Listings:GetPlace(result)
@@ -69,7 +69,6 @@ local function ShowHelp(gameHelp, result)
     GameTooltip:SetPoint("TOPLEFT", gameHelp, "BOTTOMLEFT", 0, -HELP_GAP)
     GameTooltip:SetText(TITLE, unpack(Theme.GOLD))
     Help.AddPlace(place, ns.Listings:GetRangeToPlayer(result))
-    Help.AddNote(not place.inside and L["HELP_LISTING"])
     GameTooltip:Show()
 end
 

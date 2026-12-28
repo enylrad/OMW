@@ -19,7 +19,7 @@ local _, ns = ...
 local Listings = ns:NewModule("Listings")
 
 local zones -- { [name] = map }, made the first time that it is needed
-local dungeonNames -- { [name] = true }, the same
+local dungeons -- { [name] = { [activity] = true } }, the same. The wings of a dungeon share its name
 local goals = {} -- { [activity] = goal, or false when nobody knows its door }
 
 --------------------------------------------------------------------------------
@@ -40,19 +40,24 @@ local function GetZone(name)
     return zones[name]
 end
 
---- Returns whether a place is a dungeon. The finder and the game do not always call them the same.
-local function IsDungeon(name)
-    if not dungeonNames then
-        dungeonNames = {}
+local function AddDungeon(name, activity)
+    dungeons[name] = dungeons[name] or {}
+    dungeons[name][activity] = true
+end
+
+--- The dungeons that a place can be, or nil if it is none. The finder and the game do not always call them the same.
+local function GetDungeons(name)
+    if not dungeons then
+        dungeons = {}
         for _, dungeon in ipairs(ns.Destination:GetDungeons()) do
             local info = C_LFGList.GetActivityInfoTable(dungeon.activity)
-            dungeonNames[info.fullName] = true
+            AddDungeon(info.fullName, dungeon.activity)
             if info.mapID then
-                dungeonNames[GetRealZoneText(info.mapID)] = true
+                AddDungeon(GetRealZoneText(info.mapID), dungeon.activity)
             end
         end
     end
-    return dungeonNames[name] == true
+    return dungeons[name]
 end
 
 --------------------------------------------------------------------------------
@@ -80,6 +85,21 @@ local function GetSharedActivity(activities)
             return activity
         end
     end
+end
+
+--- Tells apart who is in the dungeon of their listing and who is in another one. Nil if the place is not a dungeon.
+local function GetInside(area, activities)
+    local inside = GetDungeons(area)
+    if not inside then
+        return nil
+    end
+    local shared = GetSharedActivity(activities)
+    for _, activity in ipairs(shared and { shared } or activities) do
+        if inside[activity] then
+            return "ITS_DUNGEON"
+        end
+    end
+    return "OTHER_DUNGEON"
 end
 
 --- Where the range of a listing goes to, or nil if it is not known.
@@ -121,8 +141,8 @@ end
 
 --- Where who leads a listing is, and how long they need to reach the dungeon. Nil if the finder does not tell.
 --- @param result number the one of the finder
---- @return table|nil place { area, isInside, range }: the name of the place, whether it is a dungeon, and
----   { soonest, latest, nearness }, or nil if it is not known. See Estimate:Get and Estimate:GetNearness
+--- @return table|nil place { area, inside, range }: the name of the place, "ITS_DUNGEON" or "OTHER_DUNGEON" if they are
+---   in one, and { soonest, latest, nearness } if it is known. See Estimate:Get and Estimate:GetNearness
 function Listings:GetPlace(result)
     local activities, leader = ns.Client:GetListing(result)
     if not activities or not leader.area then
@@ -131,7 +151,7 @@ function Listings:GetPlace(result)
     local zone = GetZone(leader.area)
     return {
         area = leader.area,
-        isInside = not zone and IsDungeon(leader.area),
+        inside = not zone and GetInside(leader.area, activities) or nil,
         range = GetRange(leader, zone, GetGoal(activities)),
     }
 end

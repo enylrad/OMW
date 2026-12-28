@@ -464,15 +464,18 @@ local function StartAtCoast(north)
     return get, changes, ns
 end
 
-test("who stands at a dock is not stopped, until the boat had to come", function()
+test("who stands at a dock is waiting there, and for too long once the boat had to come", function()
     local get, _, ns = StartAtCoast(80)
+    local member = ns.Roster.members[2]
     game.pass(60)
     equal(get(), "AT_DOCK")
-    equal(ns.Status:GetStoppedMinutes(ns.Roster.members[2]), 1)
+    equal(ns.Status:GetStoppedMinutes(member), 1)
     game.pass(280)
-    equal(get(), "AT_DOCK")
+    equal(ns.Status:IsOverdue(member), false)
     game.pass(30)
-    equal(get(), "STOPPED")
+    equal(ns.Status:IsOverdue(member), true)
+    equal(get(), "AT_DOCK")
+    equal(ns.Status:GetStoppedMinutes(member), 6)
 end)
 
 test("beside a flight master or a zeppelin it is told too, and farther it is not", function()
@@ -487,11 +490,22 @@ test("beside a flight master or a zeppelin it is told too, and farther it is not
 end)
 
 test("choosing a flight takes a while, and not longer", function()
-    local get = StartAtCoast(500)
+    local get, _, ns = StartAtCoast(500)
+    local member = ns.Roster.members[2]
     game.pass(170)
-    equal(get(), "AT_FLIGHT_MASTER")
+    equal(ns.Status:IsOverdue(member), false)
     game.pass(20)
+    equal(ns.Status:IsOverdue(member), true)
+    equal(get(), "AT_FLIGHT_MASTER")
+    Travel(7, 30, FAR_UPDATE)
+    equal(ns.Status:IsOverdue(member), false, "they have left")
+end)
+
+test("who has only stopped is never late for anything", function()
+    local get, _, ns = StartAtCoast(250)
+    game.pass(600)
     equal(get(), "STOPPED")
+    equal(ns.Status:IsOverdue(ns.Roster.members[2]), false)
 end)
 
 test("who leaves a dock as fast as a flight is on the boat, also at the other side of the sea", function()

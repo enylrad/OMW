@@ -1323,6 +1323,59 @@ ns.WorldData = {
         { from = 88, to = 89, seconds = 5, kind = "RIDE", wait = 0 },
         { from = 89, to = 88, seconds = 5, kind = "RIDE", wait = 0 },
     },
+    zones = {
+        [1411] = { continent = 1, south = -1717, east = -7250, north = 1808, west = -1962 }, -- Durotar
+        [1412] = { continent = 1, south = -3835, east = -3675, north = 267, west = 2479 }, -- Mulgore
+        [1413] = { continent = 1, south = -5144, east = -7510, north = 1612, west = 2623 }, -- The Barrens
+        [1416] = { continent = 0, south = -367, east = -2017, north = 1500, west = 783 }, -- Alterac Mountains
+        [1417] = { continent = 0, south = -2533, east = -4467, north = -133, west = -867 }, -- Arathi Highlands
+        [1418] = { continent = 0, south = -7548, east = -4567, north = -5890, west = -2079 }, -- Badlands
+        [1419] = { continent = 0, south = -12800, east = -4592, north = -10567, west = -1242 }, -- Blasted Lands
+        [1420] = { continent = 0, south = 825, east = -1485, north = 3837, west = 3033 }, -- Tirisfal Glades
+        [1421] = { continent = 0, south = -1133, east = -750, north = 1667, west = 3450 }, -- Silverpine Forest
+        [1422] = { continent = 0, south = 500, east = -3883, north = 3367, west = 417 }, -- Western Plaguelands
+        [1423] = { continent = 0, south = 825, east = -6558, north = 3692, west = -2256 }, -- Eastern Plaguelands
+        [1424] = { continent = 0, south = -1733, east = -2133, north = 400, west = 1067 }, -- Hillsbrad Foothills
+        [1425] = { continent = 0, south = -1100, east = -5425, north = 1467, west = -1575 }, -- The Hinterlands
+        [1426] = { continent = 0, south = -7160, east = -3123, north = -3877, west = 1802 }, -- Dun Morogh
+        [1427] = { continent = 0, south = -7587, east = -2554, north = -6100, west = -323 }, -- Searing Gorge
+        [1428] = { continent = 0, south = -8983, east = -3196, north = -7031, west = -267 }, -- Burning Steppes
+        [1429] = { continent = 0, south = -10254, east = -1935, north = -7940, west = 1535 }, -- Elwynn Forest
+        [1430] = { continent = 0, south = -11533, east = -3333, north = -9867, west = -833 }, -- Deadwind Pass
+        [1431] = { continent = 0, south = -11517, east = -1867, north = -9717, west = 833 }, -- Duskwood
+        [1432] = { continent = 0, south = -6327, east = -4752, north = -4487, west = -1994 }, -- Loch Modan
+        [1433] = { continent = 0, south = -10023, east = -3852, north = -8575, west = -1681 }, -- Redridge Mountains
+        [1434] = { continent = 0, south = -15423, east = -4160, north = -11169, west = 2221 }, -- Stranglethorn Vale
+        [1435] = { continent = 0, south = -11150, east = -4517, north = -9621, west = -2223 }, -- Swamp of Sorrows
+        [1436] = { continent = 0, south = -11733, east = -483, north = -9400, west = 3017 }, -- Westfall
+        [1437] = { continent = 0, south = -4904, east = -4525, north = -2148, west = -390 }, -- Wetlands
+        [1438] = { continent = 1, south = 8438, east = -1277, north = 11831, west = 3815 }, -- Teldrassil
+        [1439] = { continent = 1, south = 3967, east = -3608, north = 8333, west = 2942 }, -- Darkshore
+        [1440] = { continent = 1, south = 829, east = -4067, north = 4673, west = 1700 }, -- Ashenvale
+        [1441] = { continent = 1, south = -6900, east = -4833, north = -3967, west = -433 }, -- Thousand Needles
+        [1442] = { continent = 1, south = -340, east = -1637, north = 2917, west = 3246 }, -- Stonetalon Mountains
+        [1443] = { continent = 1, south = -2546, east = -262, north = 452, west = 4233 }, -- Desolace
+        [1444] = { continent = 1, south = -7000, east = -1508, north = -2367, west = 5442 }, -- Feralas
+        [1445] = { continent = 1, south = -5533, east = -6225, north = -2033, west = -975 }, -- Dustwallow Marsh
+        [1446] = { continent = 1, south = -10475, east = -7119, north = -5875, west = -219 }, -- Tanaris
+        [1447] = { continent = 1, south = 1960, east = -8348, north = 5342, west = -3277 }, -- Azshara
+        [1448] = { continent = 1, south = 3300, east = -4108, north = 7133, west = 1642 }, -- Felwood
+        [1449] = { continent = 1, south = -8433, east = -3167, north = -5967, west = 533 }, -- Un'Goro Crater
+        [1450] = { continent = 1, south = 6952, east = -3690, north = 8492, west = -1381 }, -- Moonglade
+        [1451] = { continent = 1, south = -8281, east = -946, north = -5958, west = 2538 }, -- Silithus
+        [1452] = { continent = 1, south = 3800, east = -7417, north = 8533, west = -317 }, -- Winterspring
+        [1453] = { continent = 0, south = -9154, east = -15, north = -7996, west = 1723 }, -- Stormwind City
+        [1454] = { continent = 1, south = 1338, east = -5083, north = 2274, west = -3681 }, -- Orgrimmar
+        [1455] = { continent = 0, south = -5097, east = -1504, north = -4569, west = -714 }, -- Ironforge
+        [1456] = { continent = 1, south = -1546, east = -527, north = -850, west = 517 }, -- Thunder Bluff
+        [1457] = { continent = 1, south = 9533, east = 1880, north = 10238, west = 2938 }, -- Darnassus
+        [1458] = { continent = 0, south = 1238, east = -86, north = 1878, west = 873 }, -- Undercity
+        [2482] = { continent = 1, south = 3990, east = -4396, north = 6304, west = -923 }, -- Mount Hyjal
+        [2521] = { continent = 2991, south = 1248, east = -1331, north = 4956, west = 4231 }, -- Zephras Isle
+        [2548] = { continent = 0, south = -9700, east = -6742, north = -6467, west = -1892 }, -- Riverglades
+        [2652] = { continent = 1, south = -3267, east = -25, north = -1900, west = 2025 }, -- Shen'dralas
+        [2665] = { continent = 2991, south = 1248, east = -1331, north = 4956, west = 4231 }, -- Zephras Isle
+    },
     pieces = {
         { land = 144401, zone = 1444, north = -3800, south = -5000, west = 3900, east = 2950 }, -- Sardor Isle
         { land = 143802, zone = 1438, north = 8950, south = 8400, west = 1300, east = 600 }, -- Rut'theran Village

@@ -26,7 +26,13 @@ local LINKS = {
     { from = 2, to = 3, seconds = 720, kind = "LONG_FLIGHT" },
     { from = 6, to = 5, seconds = 100, wait = 300, kind = "RIDE" },
 }
-local PLAIN_DOOR = { north = 7700, west = 0, land = PLAIN }
+local ZONES = {
+    [PLAIN] = { north = 8000, south = 7000, west = 500, east = -500, continent = 0 },
+    [HILLS] = { north = 9000, south = 8000, west = 500, east = -500, continent = 0 },
+    [FAR] = { north = 20500, south = 19500, west = 500, east = -500, continent = 0 },
+    [ISLE] = { north = 30500, south = 29500, west = 500, east = -500, continent = 1 },
+}
+local PLAIN_DOOR = { north = 7700, west = 0, continent = 0, land = PLAIN }
 
 local function Round(seconds)
     return seconds and math.floor(seconds + 0.5)
@@ -35,7 +41,7 @@ end
 --- Returns a function that gives { soonest, latest } from a point, in whole seconds, for somebody of the Alliance.
 local function Start(links)
     local ns = suite.load()
-    ns.World:SetData({ places = PLACES, links = links or LINKS })
+    ns.World:SetData({ places = PLACES, links = links or LINKS, zones = ZONES })
     ns.Estimate:SetDoors({ PLAIN_DOOR })
     return function(land, north, level, class, faction)
         local traveler = { faction = faction or "Alliance", level = level, class = class }
@@ -113,5 +119,77 @@ test("the soonest is never later than the latest, anywhere in the game", functio
                 equal((soonest or math.huge) <= (latest or math.huge), true, activity .. ", place " .. i)
             end
         end
+    end
+end)
+
+--------------------------------------------------------------------------------
+-- From a zone
+--------------------------------------------------------------------------------
+
+--- Returns a function that gives { soonest, latest } of a warrior who is somewhere in a zone, and the addon.
+local function StartInZone(pieces)
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES, pieces = pieces })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    return function(zone, class)
+        local traveler = { faction = "Alliance", level = 20, class = class or "WARRIOR" }
+        local soonest, latest = ns.Estimate:FromZone(traveler, zone)
+        return { Round(soonest), Round(latest) }
+    end,
+        ns
+end
+
+test("in a zone the range goes from its best place to its worst", function()
+    local get = StartInZone()
+    equal(get(PLAIN), { 0, 165 }, "at the door, or 721 yards from it at the farthest corner")
+    equal(get(HILLS), { 49, 294 }, "at the pass, or 985 yards from it")
+    equal(get(FAR), { 715, 1129 }, "at the flight master, or 566 yards from it")
+    equal(get(FAR, "MAGE"), { 325, 1129 })
+end)
+
+test("of a zone that is not in the data nothing is known", function()
+    equal(StartInZone()(99), {})
+end)
+
+test("an island of the zone counts, for good and for bad", function()
+    local island = { land = 201, zone = HILLS, north = 9000, south = 8800, west = 500, east = -500 }
+    equal(StartInZone({ island })(HILLS), { 49, nil }, "nobody knows how to leave it")
+end)
+
+test("a zone is told as near or far with a word", function()
+    local _, ns = StartInZone()
+    equal(ns.Estimate:GetNearness(PLAIN, 165), "SAME_ZONE")
+    equal(ns.Estimate:GetNearness(HILLS, 600), "NEAR")
+    equal(ns.Estimate:GetNearness(HILLS, 601), "FAR")
+    equal(ns.Estimate:GetNearness(HILLS), "FAR", "there is a way, but not for anybody")
+    equal(ns.Estimate:GetNearness(ISLE, 60), "OTHER_CONTINENT")
+    equal(ns.Estimate:GetNearness(99, 60), nil)
+    ns.Estimate:SetDoors({})
+    equal(ns.Estimate:GetNearness(PLAIN, 60), nil)
+end)
+
+--------------------------------------------------------------------------------
+-- As it is told
+--------------------------------------------------------------------------------
+
+test("a range grows to round minutes, and hides a latest that says nothing", function()
+    local estimate = suite.load().Estimate
+    local ranges = { -- in minutes: soonest, latest, and what is told
+        { 0, 0, { 0, 1 } },
+        { 1.2, 1.8, { 1, 2 } },
+        { 2, 3, { 2, 5 } },
+        { 3.5, 4.5, { 3, 5 } },
+        { 11, 19, { 10, 20 } },
+        { 1, 9, { 1, 10 } },
+        { 3, 11, { 3 } },
+        { 20, 39, { 20, 40 } },
+        { 35, 40, { 30 } },
+        { 12, nil, { 10 } },
+        { 200, 300, { 90 } },
+    }
+    for _, range in ipairs(ranges) do
+        local soonest, latest, told = unpack(range, 1, 3)
+        local label = soonest .. " to " .. tostring(latest)
+        equal({ estimate:Round(soonest * 60, latest and latest * 60) }, told, label)
     end
 end)

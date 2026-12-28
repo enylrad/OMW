@@ -12,6 +12,9 @@
     always the right way round. What cannot be known at all, such as where their
     hearthstone goes, is not in the range.
 
+    Of who is far the game tells only the zone. The soonest is then the one from
+    its best place, and the latest from the worst.
+
     The way to the doors is looked for once for each way of traveling, and kept
     until the doors change.
 ------------------------------------------------------------------------------]]
@@ -45,6 +48,18 @@ local CAPITALS = {
     Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
     Horde = { 1454, 1456, 1458 }, -- Orgrimmar, Thunder Bluff and Undercity
 }
+
+local SECONDS_PER_MINUTE = 60
+
+-- What a range is told with, in minutes. A range always grows to the nearest of these.
+local STEPS = { 0, 1, 2, 3, 5, 10, 15, 20, 30, 40, 60, 90 }
+
+-- When the latest says nothing useful, only the soonest is told, as in "10+ min".
+local LONGEST_MINUTES = 40
+local WIDE_TIMES = 3 -- the latest is this many times the soonest
+local WIDE_MINUTES = 10 -- and longer than this: from one to five minutes is wide, but it helps
+
+local NEAR_MINUTES = 10
 
 local doors = {}
 local soonestRoutes = {} -- { [faction] = { [speed] = routes } }
@@ -138,12 +153,50 @@ local function GetTeleportSeconds(traveler, routes)
     return routes.teleport or nil
 end
 
+--- The soonest of two ways, where nil is no way.
+local function GetSooner(seconds, other)
+    return seconds and other and math.min(seconds, other) or seconds or other
+end
+
+--------------------------------------------------------------------------------
+-- Telling it
+--------------------------------------------------------------------------------
+
+--- The highest step that is not above some minutes.
+local function StepDown(minutes)
+    local found = STEPS[1]
+    for i = 2, #STEPS do
+        found = STEPS[i] <= minutes and STEPS[i] or found
+    end
+    return found
+end
+
+--- The lowest step above some minutes.
+local function StepUp(minutes)
+    for i = 1, #STEPS do
+        if STEPS[i] > minutes then
+            return STEPS[i]
+        end
+    end
+end
+
+--- A range as it is told, in minutes: it never seems more exact than it is.
+--- @param soonest number seconds
+--- @param latest number|nil seconds
+--- @return number soonest, number|nil latest nil when it can be much more
+function Estimate:Round(soonest, latest)
+    soonest, latest = soonest / SECONDS_PER_MINUTE, latest and latest / SECONDS_PER_MINUTE
+    local isWide = latest and latest > WIDE_MINUTES and latest >= soonest * WIDE_TIMES
+    local isTold = latest and latest < LONGEST_MINUTES and not isWide
+    return StepDown(soonest), isTold and StepUp(latest) or nil
+end
+
 --------------------------------------------------------------------------------
 -- What the others ask
 --------------------------------------------------------------------------------
 
 --- Says where the group goes.
---- @param newDoors table[] { north, west, land }, in yards
+--- @param newDoors table[] { north, west, continent, land }, in yards
 function Estimate:SetDoors(newDoors)
     doors, soonestRoutes, latestRoutes = newDoors, {}, {}
 end
@@ -157,11 +210,42 @@ end
 function Estimate:FromPoint(traveler, land, north, west)
     local routes = GetSoonestRoutes(traveler)
     local soonest = ns.World:GetSeconds(routes, land, north, west)
-    local teleport = GetTeleportSeconds(traveler, routes)
-    if teleport and teleport < (soonest or math.huge) then
-        soonest = teleport
-    end
+    soonest = GetSooner(soonest, GetTeleportSeconds(traveler, routes))
     if soonest then
         return soonest, ns.World:GetSeconds(GetLatestRoutes(traveler, land), land, north, west)
     end
+end
+
+--- The same for who is only known to be in a zone.
+--- @param traveler table see Estimate:FromPoint
+--- @param zone number the map of the zone
+--- @return number|nil soonest, number|nil latest
+function Estimate:FromZone(traveler, zone)
+    local routes = GetSoonestRoutes(traveler)
+    local soonest = GetSooner(ns.World:GetZoneSeconds(routes, zone), GetTeleportSeconds(traveler, routes))
+    if soonest then
+        local _, latest = ns.World:GetZoneSeconds(GetLatestRoutes(traveler, zone), zone)
+        return soonest, latest
+    end
+end
+
+--- How far a zone is from the doors, in a word: "SAME_ZONE", "NEAR", "FAR" or "OTHER_CONTINENT". Nil if nobody knows.
+--- @param zone number
+--- @param latest number|nil seconds from there, see Estimate:FromZone
+--- @return string|nil
+function Estimate:GetNearness(zone, latest)
+    local continent, isOther = ns.World:GetContinent(zone), true
+    if not continent or #doors == 0 then
+        return nil
+    end
+    for i = 1, #doors do
+        if ns.World:IsInZone(doors[i].land, zone) then
+            return "SAME_ZONE"
+        end
+        isOther = isOther and doors[i].continent ~= continent
+    end
+    if isOther then
+        return "OTHER_CONTINENT"
+    end
+    return latest and latest <= NEAR_MINUTES * SECONDS_PER_MINUTE and "NEAR" or "FAR"
 end

@@ -352,3 +352,104 @@ test("the status can choose the dungeon, and says how long each one needs", func
     ask("status 9978")
     equal(game.chat[4]:find("Dalaran, which has no known door", 1, true) ~= nil, true)
 end)
+
+--- The finder of the game, with one listing of two players.
+local function ShowListing(leader)
+    local GROUP = "Party-0-123456"
+    _G.C_LFGList.GetSearchResults = function()
+        return 1, { 41 }
+    end
+    _G.C_LFGList.GetSearchResultInfo = function()
+        return { partyGUID = GROUP, activityIDs = { 799, 802 }, numMembers = 2, age = 90, leaderName = NAME }
+    end
+    _G.C_LFGList.GetSearchResultLeaderInfo = function()
+        return leader
+    end
+    _G.C_LFGList.GetSearchResultPlayerInfo = function(_, i)
+        return i == 1 and leader or { name = NAME, level = 21, classFilename = "MAGE", isLeader = false }
+    end
+    return GROUP
+end
+
+test("the listings of the finder are kept with where they are and never with who", function()
+    local group = ShowListing({ name = NAME, level = 22, areaName = "Westfall", classFilename = "ROGUE" })
+    local ask = Start()
+    ask("lfg")
+    local listing = Answers().listings[1]
+    equal(listing.leader, { level = 22, class = "ROGUE", area = "Westfall", isLeader = "<nil>" })
+    equal({ listing.listing, listing.age, listing.activities }, { 1, 90, { 799, 802 } })
+    equal({ listing[2].level, listing[2].area, listing[2].class }, { 21, "<nil>", "MAGE" })
+    ask("lfg moved")
+    equal(Answers().listings[1].listing, 1, "the same listing has the same number")
+    equal({ IsSaved(NAME, _G.OMWDB), IsSaved(group, _G.OMWDB) }, { false, false })
+end)
+
+test("a finder that shows nothing, or that answers in secret, stops nothing", function()
+    ShowListing(game.SECRET)
+    _G.C_LFGList.GetSearchResultInfo = function()
+        return game.SECRET
+    end
+    local ask = Start()
+    ask("lfg")
+    equal({ Answers().listings[1], Answers().stopped }, { "<secret>" })
+    _G.C_LFGList.GetSearchResults = function()
+        return 0, {}
+    end
+    ask("lfg")
+    equal(Answers().total, 0)
+end)
+
+test("writing in the finder needs it open, and tells what the game refuses", function()
+    local interface = suite.useInterface()
+    ShowListing({ name = NAME, areaName = "Westfall" })
+    local ask = Start()
+    ask("finder")
+    equal(_G.OMWDB.dev, nil)
+    local row = _G.CreateFrame("Frame", nil, _G.UIParent)
+    _G.LFGBrowseSearchEntryTooltip = _G.CreateFrame("Frame", nil, _G.UIParent)
+    _G.LFGBrowseSearchEntryTooltip_UpdateAndShow = function() end
+    _G.LFGBrowseSearchEntry_Update = function() end
+    ask("finder")
+    _G.LFGBrowseSearchEntry_Update(row)
+    _G.LFGBrowseSearchEntry_Update(row)
+    _G.LFGBrowseSearchEntryTooltip_UpdateAndShow(_G.LFGBrowseSearchEntryTooltip, 41)
+    equal(interface.read(), { "OMW? probe: Westfall", "OMW? probe" })
+    game.fire("ADDON_ACTION_BLOCKED", "OMW", "Something()")
+    equal(Answers(), { shown = 1, rows = 2, blocked = { ["ADDON_ACTION_BLOCKED Something() by OMW"] = 1 } })
+end)
+
+test("a whisper and its /who are told as one, without any name", function()
+    local GUID, SECRET_TEXT = "Player-1-ABCDEF", "can I come?"
+    _G.C_FriendList = {
+        GetNumWhoResults = function()
+            return 1, 1
+        end,
+        GetWhoInfo = function()
+            return { fullName = "Tester-Stone", level = 30, filename = "MAGE", area = "Westfall" }
+        end,
+    }
+    local ask = Start()
+    ask("whisper")
+    game.fire("CHAT_MSG_WHISPER", SECRET_TEXT, NAME, "", "", NAME, "", 0, 0, "", 0, 7, GUID)
+    game.fire("WHO_LIST_UPDATE")
+    local answers = Answers()
+    equal({ answers.whispers[1].text, answers.whispers[1].sender }, { "<text:11>", "x x" })
+    equal(
+        answers.answers[1],
+        { count = 1, isInWindow = false, { name = "x-x", wrote = true, level = 30, class = "MAGE", area = "Westfall" } }
+    )
+    for _, text in ipairs({ NAME, "Tester-Stone", GUID, SECRET_TEXT }) do
+        equal(IsSaved(text, _G.OMWDB), false, text)
+    end
+    game.pass(600)
+    game.fire("WHO_LIST_UPDATE")
+    equal(#answers.answers, 1, "it has stopped listening")
+end)
+
+test("a whisper that the game keeps secret is told so", function()
+    local ask = Start()
+    ask("whisper")
+    local SECRET = game.SECRET
+    game.fire("CHAT_MSG_WHISPER", SECRET, SECRET, "", "", SECRET, "", 0, 0, "", 0, 7, SECRET)
+    equal(Answers().whispers[1], { text = "<secret>", sender = "<secret>", guid = "<secret>", byGuid = "<nil>" })
+end)

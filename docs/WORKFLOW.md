@@ -61,6 +61,9 @@ packager leaves it out, and it speaks only English.
 | `/omw probe all` | The four above |
 | `/omw probe party` | Everything the game says of each one in the group |
 | `/omw probe comms` | If the addons of a group can talk to each other. Somebody else in it has to type it too, in the same minute |
+| `/omw probe lfg` | What the finder shows right now: the zone, the level and the class of who is listed. Search first, with its button |
+| `/omw probe finder` | If the finder still works, buttons and all, while the addon writes in its rows and under its help. It stays until a `/reload` |
+| `/omw probe whisper` | For ten minutes, what is known of who whispers, and what the `/who` that the player types says of them |
 | `/omw probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
 | `/omw probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
 | `/omw probe status [activity]` | What the addon believes that each one is doing and how long they need, and every change until `status off` |

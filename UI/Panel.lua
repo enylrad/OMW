@@ -301,16 +301,11 @@ function Panel:Refresh()
     end
 end
 
-local function Close()
-    Panel.saved.isOpen, isWithFinder, isEmptyWanted = false, false, false
-end
-
 --- Opens or closes the panel. With nobody to show, an open one waits for them.
 function Panel:SetOpen(isOpen)
-    if isOpen then
-        self.saved.isOpen = true
-    else
-        Close()
+    self.saved.isOpen = isOpen
+    if not isOpen then
+        isWithFinder, isEmptyWanted = false, false
     end
     self:Refresh()
 end
@@ -352,14 +347,14 @@ local function HasEverybodyArrived()
 end
 
 --- Closes it once each time that everybody arrives, so that the player can open it again and look.
+--- While the finder is open it stays: it goes away with it.
 local function CloseWhenArrived()
     if not HasEverybodyArrived() then
         closesAt = nil
     elseif closesAt == nil then
         closesAt = GetTime() + ARRIVED_SECONDS
     elseif closesAt and GetTime() >= closesAt then
-        closesAt = false
-        Close()
+        closesAt, Panel.saved.isOpen = false, false
     end
 end
 

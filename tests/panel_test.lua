@@ -569,6 +569,14 @@ test("it closes when everybody has been at the door for a while, and by hand it 
     equal(WaitAndLook(60), true, "it closes only once")
 end)
 
+test("with the finder open it does not close when everybody arrives, and goes away with the finder", function()
+    local interface, WaitAndLook = Gather()
+    interface.openFinder()
+    equal(WaitAndLook(60), true)
+    _G.LFGParentFrame:Hide()
+    equal(WaitAndLook(1), false)
+end)
+
 test("it closes too when some of them are inside already", function()
     local _, WaitAndLook = Gather()
     game.pass(12)

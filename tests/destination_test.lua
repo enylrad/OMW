@@ -51,6 +51,33 @@ test("a listing with one dungeon says where the group goes", function()
     equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
 end)
 
+test("with another dungeon everybody is looked at again at once", function()
+    local ns = Start()
+    game.pass(30)
+    equal(GetState(ns), "STOPPED")
+    ns.Destination:Choose(DEADMINES)
+    equal(GetState(ns), "AT_DOOR", "they were there already")
+    equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
+    ns.Destination:Choose(STOCKADES)
+    equal(GetState(ns), "STOPPED")
+    equal((ns.Estimate:Get(ns.Roster.members[2])) > 0, true)
+end)
+
+test("who only passes by the door of the new dungeon is not at it", function()
+    local ns = Start()
+    local function Run(seconds)
+        for _ = 1, seconds do
+            local place = game.positions.party1
+            game.positions.party1 = { place[1] + 7, place[2], place[3], place[4] }
+            game.pass(1)
+        end
+    end
+    game.positions.party1 = { AT_DEADMINES[1] - 140, AT_DEADMINES[2], 0, KINGDOMS }
+    Run(20)
+    ns.Destination:Choose(DEADMINES)
+    equal(GetState(ns) ~= "AT_DOOR", true)
+end)
+
 test("it is read too when the addon starts with the listing made", function()
     equal(Start({ listing = { DEADMINES } }).Destination.name, "Deadmines")
 end)
@@ -236,7 +263,7 @@ test("without a known door the ranges are to the player, wherever they go", func
     local ns = Start({ listing = { DALARAN } })
     local member = ns.Roster.members[2]
     equal({ ns.Destination.name, ns.Destination.isToPlayer }, { "Dalaran", true })
-    game.pass(20)
+    game.pass(18)
     equal(GetState(ns), nil, "nobody is at a door that is not known")
     local soonest = ns.Estimate:Get(member)
     equal(soonest >= 3, true, "from the Deadmines to Goldshire: " .. soonest)

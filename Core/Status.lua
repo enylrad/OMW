@@ -389,13 +389,17 @@ function Status:Count(state)
     return count
 end
 
---- Says which doors the group goes to. Who was at another one, or inside, is looked at again.
+--- Says which doors the group goes to. Who was at another one, or inside, is looked at again. Who has been standing at
+--- the new one for a while does not have to wait there again.
 --- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
 ---   stood there: the place that comes with the game can be off, and is not enough to guess who went in
 function Status:SetDoors(newDoors)
     doors = newDoors
-    for _, memory in pairs(memories) do
-        memory.isAtDoor, memory.isNeverPlaced, memory.inside = false, false, false
+    for member, memory in pairs(memories) do
+        local toEdge = GetDoorDistances(member)
+        local isWaiting = memory.stillSince and GetTime() - memory.stillSince >= AT_DOOR_SECONDS
+        memory.isAtDoor = toEdge ~= nil and toEdge <= 0 and isWaiting
+        memory.isNeverPlaced, memory.inside = false, false
         memory.since.isAtDoor, memory.since.isNeverPlaced = false, false
         memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
     end
@@ -409,7 +413,7 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
     memories[member] = nil
 end)
 
-ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
+local function UpdateAll()
     for member, memory in pairs(memories) do
         if ns.Sampler.isBlind then
             ForgetDoubts(memory)
@@ -418,4 +422,7 @@ ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
             Update(member, memory)
         end
     end
-end)
+end
+
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, UpdateAll)
+ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, UpdateAll)

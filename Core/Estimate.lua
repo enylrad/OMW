@@ -433,11 +433,15 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
     memories[member] = nil
 end)
 
-ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- the states have changed by then: Status loads before
+local function UpdateAll()
     if ns.Sampler.isBlind then
         return
     end
     for member, memory in pairs(memories) do
         Update(member, memory)
     end
-end)
+end
+
+-- The states have changed by then: Status loads before.
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, UpdateAll)
+ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, UpdateAll)

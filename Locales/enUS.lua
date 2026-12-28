@@ -15,7 +15,7 @@ ns.Locales.enUS = {
 
     PICKER_CHOOSE = "Choose the dungeon",
     PICKER_AUTOMATIC = "Automatic",
-    PICKER_LISTED = "the one listed",
+    PICKER_FINDER = "as in the finder",
     PICKER_BY_HAND = "Choose by hand",
     PICKER_LEVELS = "%d-%d",
 

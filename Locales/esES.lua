@@ -15,7 +15,7 @@ ns.Locales.esES = {
 
     PICKER_CHOOSE = "Elige la mazmorra",
     PICKER_AUTOMATIC = "Automático",
-    PICKER_LISTED = "la del anuncio",
+    PICKER_FINDER = "la del buscador",
     PICKER_BY_HAND = "Elegir a mano",
     PICKER_LEVELS = "%d-%d",
 

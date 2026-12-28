@@ -687,7 +687,7 @@ local MAX_HEARD = 50 -- whispers or answers in a report
 local MAX_FOUND = 5 -- players of an answer in a report
 local WHO_WINDOW = "LFGWhoListFrame"
 
-local whispers -- { whispers, answers } of the report that is open, or nil
+local whispers -- { whispers, answers, lines } of the report that is open, or nil
 local whisperers = {} -- who wrote, by their key. Only in the memory
 local isHearing = false
 
@@ -730,18 +730,57 @@ local function OnWho()
     ns:Print(("whisper: /who found %s."):format(tostring(answer.count)))
 end
 
+-- How the game writes each player of a /who in the chat. The one with a guild goes first: the other would read a part
+-- of the guild as the zone.
+local WHO_FORMATS = { "WHO_LIST_GUILD_FORMAT", "WHO_LIST_FORMAT" }
+
+--- What a line of a /who says, in order. The first is the name and the last is the zone. Empty if it is not one.
+local function ReadWhoLine(name, text)
+    local format = Resolve(name)
+    if type(format) ~= "string" then
+        return {}
+    end
+    local pattern = format:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%s", "(.-)"):gsub("%%d", "(%%d+)")
+    return { text:match("^" .. pattern .. "$") }
+end
+
+--- A line of the game in the chat. Only the ones that answer a /who are kept, and of them only the zone.
+local function OnSystemLine(_, text)
+    if not whispers or #whispers.lines >= MAX_HEARD then
+        return
+    elseif ns.IsSecret(text) then
+        whispers.lines[#whispers.lines + 1] = { text = Describe(text) }
+        return
+    end
+    for _, name in ipairs(WHO_FORMATS) do
+        local found = ReadWhoLine(name, text)
+        local key = ns.Names:GetKey(found[1])
+        if key then
+            whispers.lines[#whispers.lines + 1] = {
+                format = name,
+                name = GetShape(found[1]),
+                wrote = whisperers[key] == true,
+                area = Describe(found[#found], true),
+            }
+            ns:Print("whisper: /who answered in the chat.")
+            return
+        end
+    end
+end
+
 --- Listens for a while to the whispers that arrive, and to the answers of the /who that the player types.
 local function Hear(label)
     if whispers then
         ns:Print("whisper: it is already listening.")
         return
     end
-    whispers = { whispers = {}, answers = {} }
+    whispers = { whispers = {}, answers = {}, lines = {} }
     Save("whisper", label, whispers)
     if not isHearing then
         isHearing = true
         ns:RegisterEvent("CHAT_MSG_WHISPER", OnWhisper)
         ns:RegisterEvent("WHO_LIST_UPDATE", OnWho)
+        ns:RegisterEvent("CHAT_MSG_SYSTEM", OnSystemLine)
     end
     C_Timer.NewTicker(LISTEN_SECONDS, function()
         ns:Print(("whisper: done, %d heard."):format(#whispers.whispers))

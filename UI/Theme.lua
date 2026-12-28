@@ -42,7 +42,8 @@ ns.Theme = {
         NEAR = { 0.3, 1, 0.42 },
         FAR = { 1, 0.82, 0 },
         OTHER_CONTINENT = { 1, 0.6, 0.28 },
-        INSIDE = { 1, 0.6, 0.28 }, -- in a dungeon, which nobody knows when they will leave
+        ITS_DUNGEON = { 0.3, 1, 0.42 }, -- in the one of their listing
+        OTHER_DUNGEON = { 1, 0.6, 0.28 }, -- nobody knows when they will leave
     },
     STATES = {
         OFFLINE = { 0.71, 0.69, 0.65 },

@@ -33,21 +33,26 @@ local isAttached = false
 -- Words
 --------------------------------------------------------------------------------
 
+--- The words for who is in a dungeon.
+local INSIDE = { ITS_DUNGEON = "FINDER_ITS_DUNGEON", OTHER_DUNGEON = "FINDER_OTHER_DUNGEON" }
+local INSIDE_HELP = { ITS_DUNGEON = "HELP_ITS_DUNGEON", OTHER_DUNGEON = "HELP_OTHER_DUNGEON" }
+
 --- The words of a range, and their color. In the same zone the time says little, unless there is a latest.
 --- @param range table see Listings:GetPlace
+--- @param sameZone string what to say of who is in the same zone
 --- @param isShort boolean true for a row, where the same zone needs no time
-local function DescribeRange(range, isShort)
+local function DescribeRange(range, sameZone, isShort)
     local color = Theme.NEARNESS[range.nearness]
     if range.nearness == "SAME_ZONE" and (isShort or not range.latest) then
-        return L["FINDER_SAME_ZONE"], color
+        return sameZone, color
     end
     return Help.DescribeRange(range.soonest, range.latest), color
 end
 
 --- What the help says of a time that nobody can tell.
-local function DescribeRangeOrDoubt(range)
+local function DescribeRangeOrDoubt(range, sameZone)
     if range then
-        return DescribeRange(range, false)
+        return DescribeRange(range, sameZone, false)
     end
     return L["STATE_NO_DATA"], Theme.MUTED
 end
@@ -70,10 +75,10 @@ local function FillRow(row)
     local time, zone = labels[row].time, labels[row].zone
     local place = ns.Listings:GetPlace(row.resultID)
     local text, color = "", Theme.WHITE
-    if place and place.isInside then
-        text, color = L["FINDER_INSIDE"], Theme.NEARNESS.INSIDE
+    if place and place.inside then
+        text, color = L[INSIDE[place.inside]], Theme.NEARNESS[place.inside]
     elseif place and place.range then
-        text, color = DescribeRange(place.range, true)
+        text, color = DescribeRange(place.range, L["FINDER_ITS_ZONE"], true)
     end
     time:SetPoint("TOPRIGHT", -RIGHT_MARGIN, -(row.PartyIcon:IsShown() and TIME_TOP_OF_GROUP or TIME_TOP))
     time:SetText(text)
@@ -97,11 +102,12 @@ local function ShowHelp(gameHelp, result)
     GameTooltip:SetPoint("TOPLEFT", gameHelp, "BOTTOMLEFT", 0, -HELP_GAP)
     GameTooltip:SetText(TITLE, unpack(Theme.GOLD))
     Help.AddLine(L["HELP_ZONE"], place.area, Theme.PLACE)
-    if place.isInside then
-        Help.AddNote(L["HELP_IN_DUNGEON"])
+    if place.inside then
+        Help.AddNote(L[INSIDE_HELP[place.inside]])
     else
-        Help.AddLine(L["HELP_TO_DOOR"], DescribeRangeOrDoubt(place.range))
-        Help.AddLine(L["HELP_TO_PLAYER"], DescribeRangeOrDoubt(ns.Listings:GetRangeToPlayer(result)))
+        Help.AddLine(L["HELP_TO_DOOR"], DescribeRangeOrDoubt(place.range, L["FINDER_ITS_ZONE"]))
+        local toPlayer = ns.Listings:GetRangeToPlayer(result)
+        Help.AddLine(L["HELP_TO_PLAYER"], DescribeRangeOrDoubt(toPlayer, L["FINDER_YOUR_ZONE"]))
         Help.AddNote(L["HELP_LISTING"])
     end
     GameTooltip:Show()

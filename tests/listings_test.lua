@@ -76,20 +76,31 @@ local AT_MINE_FROM_HILLS = { soonest = 0, latest = 5, nearness = "NEAR" } -- fro
 
 test("the name of the zone of a leader says how far they are", function()
     local ns = Start("Low Hills")
-    equal(ns.Listings:GetPlace(LISTING), { area = "Low Hills", isInside = false, range = AT_MINE_FROM_HILLS })
+    equal(ns.Listings:GetPlace(LISTING), { area = "Low Hills", range = AT_MINE_FROM_HILLS })
     equal(GetRange(Start("Golden Plain")), { soonest = 0, latest = 3, nearness = "SAME_ZONE" })
     equal(GetRange(Start("Far Isle")), { soonest = 10, latest = 30, nearness = "OTHER_CONTINENT" })
 end)
 
 test("of a place that has no map, or no way from it, there is only the name", function()
-    equal(Start("Behind the Moon").Listings:GetPlace(LISTING), { area = "Behind the Moon", isInside = false })
-    equal(Start("Lost Isle").Listings:GetPlace(LISTING), { area = "Lost Isle", isInside = false })
+    equal(Start("Behind the Moon").Listings:GetPlace(LISTING), { area = "Behind the Moon" })
+    equal(Start("Lost Isle").Listings:GetPlace(LISTING), { area = "Lost Isle" })
 end)
 
 test("who is in a dungeon is told apart, by the name of the finder or the one of the game", function()
-    equal(Start("Old Mine").Listings:GetPlace(LISTING), { area = "Old Mine", isInside = true })
-    equal(Start("Grey Keep").Listings:GetPlace(LISTING), { area = "Grey Keep", isInside = true })
-    equal(Start("The Buried City").Listings:GetPlace(LISTING), { area = "The Buried City", isInside = true })
+    equal(Start("Old Mine").Listings:GetPlace(LISTING), { area = "Old Mine", inside = "ITS_DUNGEON" })
+    equal(Start("Grey Keep").Listings:GetPlace(LISTING), { area = "Grey Keep", inside = "OTHER_DUNGEON" })
+    equal(Start("Grey Keep", { MINE, KEEP }).Listings:GetPlace(LISTING).inside, "ITS_DUNGEON")
+end)
+
+test("a wing of a dungeon has the name of all of it", function()
+    equal(Start("The Buried City", { SEWER_GATE }).Listings:GetPlace(LISTING).inside, "ITS_DUNGEON")
+    equal(Start("The Buried City", { MINE }).Listings:GetPlace(LISTING).inside, "OTHER_DUNGEON")
+end)
+
+test("who is in one of the dungeons of their listing, and not in the one of the player, is in another one", function()
+    local ns = Start("Grey Keep", { MINE, KEEP })
+    ns.Destination:Choose(MINE)
+    equal(ns.Listings:GetPlace(LISTING).inside, "OTHER_DUNGEON")
 end)
 
 test("the range goes to the dungeon of the listing, also when the player goes to another one", function()

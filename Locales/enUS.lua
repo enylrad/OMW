@@ -50,11 +50,14 @@ ns.Locales.enUS = {
     HELP_AT_LEAST = "It can take them much longer, for example without the flights.",
     HELP_RANGE = "We do not know if they have a mount, which flights they know or where their hearthstone is. That is why the time is a range.",
 
-    HELP_IN_DUNGEON = "They are in a dungeon, and nobody knows for how long.",
+    HELP_ITS_DUNGEON = "They are in the dungeon already.",
+    HELP_OTHER_DUNGEON = "They are in another dungeon, and nobody knows for how long.",
     HELP_LISTING = "The zone is the one of your last search: they may have moved. We do not know their mount, their flights or their hearthstone.",
 
-    FINDER_SAME_ZONE = "same zone",
-    FINDER_INSIDE = "inside",
+    FINDER_ITS_ZONE = "dungeon zone",
+    FINDER_YOUR_ZONE = "your zone",
+    FINDER_ITS_DUNGEON = "in the dungeon",
+    FINDER_OTHER_DUNGEON = "in another dungeon",
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",

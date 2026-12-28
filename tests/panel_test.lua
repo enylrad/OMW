@@ -650,6 +650,12 @@ test("it closes when everybody has been at the door for a while, and by hand it 
     equal(WaitAndLook(60), true, "it closes only once")
 end)
 
+test("it does not close when everybody arrives if the player does not want it", function()
+    local interface, WaitAndLook = Gather()
+    interface.setOption("Close it when the five of you are there", false)
+    equal(WaitAndLook(90), true)
+end)
+
 test("with the finder open it does not close when everybody arrives, and goes away with the finder", function()
     local interface, WaitAndLook = Gather()
     interface.openFinder()

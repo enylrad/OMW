@@ -126,12 +126,19 @@ function Trace:WriteMember(what, member, ...)
     self:Write(what, member.isPlayer and "player" or member.key, ...)
 end
 
+function Trace:IsOn()
+    return self.saved.isOn
+end
+
 --- Turns the log on or off. What it holds stays.
+function Trace:SetOn(isOn)
+    self.saved.isOn = isOn
+    self:Write("ON", "player")
+end
+
 function ns.commands.debug()
-    local saved = Trace.saved
-    saved.isOn = not saved.isOn
-    ns:Print(saved.isOn and L["DEBUG_ON"] or L["DEBUG_OFF"])
-    Trace:Write("ON", "player")
+    Trace:SetOn(not Trace:IsOn())
+    ns:Print(Trace:IsOn() and L["DEBUG_ON"] or L["DEBUG_OFF"])
 end
 
 --- Shows the last entries, or forgets them all with "clear".

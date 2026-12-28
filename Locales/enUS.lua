@@ -78,6 +78,20 @@ ns.Locales.enUS = {
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 
+    OPTIONS_PANEL = "The panel",
+    OPTION_OPENS_FOR_DUNGEON = "Open it by itself when going to a dungeon",
+    OPTION_OPENS_WITH_FINDER = "Open it with the finder",
+    OPTION_CLOSES_WHEN_ARRIVED = "Close it when the five of you are there",
+    OPTION_SCALE = "Size",
+    OPTION_PERCENT = "%d%%",
+
+    OPTIONS_INVITE = "Before inviting",
+    OPTION_SHOWS_IN_FINDER = "Time and zone in each row of the finder",
+    OPTION_SHOWS_WHISPERS = "List of who whispers to you",
+
+    OPTIONS_HELP = "Help",
+    OPTION_DEBUG = "Log to find faults",
+
     DEBUG_ON = "The debug log is on. It keeps no names. /omwparty debug turns it off, and /omwparty log shows it.",
     DEBUG_OFF = "The debug log is off. /omwparty log clear forgets what it holds.",
     LOG_COUNT = "Entries in the debug log: %d",

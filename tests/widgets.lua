@@ -117,6 +117,10 @@ end
 
 methods.SetTextToFit = methods.SetText
 
+function methods.SetScale(self, scale)
+    self.scale = scale
+end
+
 function methods.GetWidth()
     return 0
 end
@@ -567,6 +571,89 @@ function interface.pointAtListing(row)
     return function()
         _G.LFGBrowseSearchEntryTooltip:Hide()
     end
+end
+
+--------------------------------------------------------------------------------
+-- The options of the game
+--------------------------------------------------------------------------------
+
+local page = {} -- the lines of the page of the addon: headers, and settings with the control that each one has
+local isPageShown = false
+
+local function AddControl(kind)
+    return function(_, setting, options)
+        page[#page + 1] = { kind = kind, setting = setting, options = options }
+    end
+end
+
+function _G.CreateSettingsListSectionHeaderInitializer(text)
+    return { text = text }
+end
+
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+_G.Settings = {
+    RegisterVerticalLayoutCategory = function(name)
+        return { name = name }, {
+            AddInitializer = function(_, header)
+                page[#page + 1] = header
+            end,
+        }
+    end,
+    RegisterProxySetting = function(_, variable, kind, text, default, get, set)
+        assert(variable:find("^OMWParty_"), "the name of a setting is shared with every addon")
+        assert(type(default) == kind and type(get()) == kind, "a setting has values of its type")
+        return { text = text, default = default, get = get, set = set }
+    end,
+    RegisterAddOnCategory = function()
+        isPageShown = true
+    end,
+    CreateCheckbox = AddControl("checkbox"),
+    CreateSlider = AddControl("slider"),
+    CreateSliderOptions = function(min, max, step)
+        return {
+            min = min,
+            max = max,
+            step = step,
+            SetLabelFormatter = function(options, _, describe)
+                options.describe = describe
+            end,
+        }
+    end,
+}
+
+--- What a line of the page says that is chosen.
+local function DescribeChoice(line)
+    local value = line.setting.get()
+    if line.kind == "slider" then
+        return line.options.describe(value)
+    end
+    return value and "yes" or "no"
+end
+
+--- What the page of the addon says in the options of the game, a text for each line.
+function interface.readOptions()
+    assert(isPageShown, "the addon has no page in the options")
+    local texts = {}
+    for _, line in ipairs(page) do
+        texts[#texts + 1] = line.setting and line.setting.text .. " | " .. DescribeChoice(line) or line.text
+    end
+    return texts
+end
+
+--- Changes an option there: with true or false, or a number for the slider.
+function interface.setOption(text, wanted)
+    for _, line in ipairs(page) do
+        if line.setting and line.setting.text == text then
+            line.setting.set(wanted)
+            return
+        end
+    end
+    error("there is no option called " .. text)
+end
+
+--- How big the thing that can be dragged is, where 1 is as the game has it.
+function interface.getScale()
+    return FindVisible("OnDragStart").scale
 end
 
 --- Types a command in the chat.

@@ -78,6 +78,20 @@ ns.Locales.esES = {
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 
+    OPTIONS_PANEL = "El panel",
+    OPTION_OPENS_FOR_DUNGEON = "Abrirlo solo al ir a una mazmorra",
+    OPTION_OPENS_WITH_FINDER = "Abrirlo con el buscador",
+    OPTION_CLOSES_WHEN_ARRIVED = "Cerrarlo solo cuando estéis los cinco",
+    OPTION_SCALE = "Tamaño",
+    OPTION_PERCENT = "%d %%",
+
+    OPTIONS_INVITE = "Antes de invitar",
+    OPTION_SHOWS_IN_FINDER = "Tiempo y zona en cada fila del buscador",
+    OPTION_SHOWS_WHISPERS = "Lista de quien te susurra",
+
+    OPTIONS_HELP = "Ayuda",
+    OPTION_DEBUG = "Registro para encontrar fallos",
+
     DEBUG_ON = "Registro de depuración encendido. No guarda nombres. /omwparty debug lo apaga y /omwparty log lo enseña.",
     DEBUG_OFF = "Registro de depuración apagado. /omwparty log clear borra lo que contiene.",
     LOG_COUNT = "Entradas en el registro de depuración: %d",

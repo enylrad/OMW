@@ -140,6 +140,27 @@ test("who comes and who goes somewhere else are told apart", function()
     equal(interface.read()[5], "Not coming this way 6 min")
 end)
 
+test("the time of who is not coming is gray, and the help says what it is", function()
+    local interface, ns = StartJourney()
+    local state
+    ns.Status.Get = function(_, member)
+        return member.key == "Aldric Vey" and state or nil
+    end
+    ns.Status.GetElsewhereMinutes = function()
+        return 6
+    end
+    interface.pointAt("Aldric Vey")
+    local seen = {}
+    for i, told in ipairs({ "STOPPED", "ELSEWHERE", "DEAD", "ON_THE_WAY" }) do
+        state = told
+        ns.Panel:Refresh()
+        local help = interface.readHelp()
+        seen[i] = { interface.getColor("5-15 min"), help[#help] }
+    end
+    local isNotComing = { { 0.63, 0.62, 0.58 }, "If they come now | 5-15 min" }
+    equal(seen, { isNotComing, isNotComing, isNotComing, { { 1, 1, 1 }, "To the entrance | 5-15 min" } })
+end)
+
 test("of a flight of the player it says where to, and of the others only that they fly", function()
     local interface = StartJourney()
     game.flights = { { nodeID = 26, name = "Auberdine, Darkshore", slotIndex = 1, state = 1 } }

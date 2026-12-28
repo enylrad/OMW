@@ -262,6 +262,9 @@ local STATES_WITHOUT_TIME = {
     TELEPORTING = true,
 }
 
+-- The states of who is not coming now: their time is what they would need, and not when they arrive.
+local STATES_NOT_COMING = { STOPPED = true, ELSEWHERE = true, DEAD = true }
+
 --- How long somebody needs, or nil when it cannot be told.
 local function DescribeTime(member)
     local soonest, latest = ns.Estimate:Get(member)
@@ -311,6 +314,14 @@ local function DescribeGear(member)
     return text, sign and sign.color
 end
 
+--- What the time of somebody is, for the help.
+local function DescribeTimeLabel(member)
+    if STATES_NOT_COMING[ns.Status:Get(member)] then
+        return L[member.isPlayer and "HELP_IF_YOU_GO" or "HELP_IF_THEY_COME"]
+    end
+    return L[ns.Destination.isToPlayer and "HELP_TO_PLAYER" or "HELP_TO_DOOR"]
+end
+
 --- Tells beside a line of the panel all that is known of who is in it.
 local function ShowHelp(row)
     local member = row.member
@@ -318,7 +329,7 @@ local function ShowHelp(row)
     GameTooltip:SetText(member.key, GetNameColor(member))
     Help.AddLine(L["HELP_STATE"], DescribeState(member))
     Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
-    Help.AddLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
+    Help.AddLine(DescribeTimeLabel(member), DescribeTime(member))
     Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
     GameTooltip:Show()
 end
@@ -331,7 +342,8 @@ local function FillRow(row, member, isBlind)
     FillSigns(row, member)
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
-    row.time:SetTextColor(unpack(isBlind and Theme.MUTED or Theme.WHITE))
+    local isComing = not isBlind and not STATES_NOT_COMING[ns.Status:Get(member)]
+    row.time:SetTextColor(unpack(isComing and Theme.WHITE or Theme.MUTED))
     if isBlind then
         row.name:SetTextColor(unpack(Theme.MUTED))
         row.state:SetTextColor(unpack(Theme.MUTED))

@@ -69,7 +69,7 @@ test("it ends with the group, and not before", function()
     equal(ns.Destination.name, "Deadmines")
     SetGroup(0)
     equal(ns.Destination.name, nil)
-    equal(_G.OMWDB.destination, { activity = false })
+    equal(_G.OMWDB.destination, { activity = false, chosen = false })
 end)
 
 test("who is listed again without a group keeps it", function()
@@ -85,20 +85,62 @@ test("the one that was saved is forgotten if there is no group after a while", f
     equal(ns.Destination.name, nil)
 end)
 
-test("with several dungeons one has to be chosen", function()
+test("with several dungeons there is none until the player chooses it", function()
     local ns = Start({ listing = { DEADMINES, ONYXIA, STOCKADES } })
     equal(ns.Destination.name, nil)
-    equal(ns.Destination.choices, {
-        { activity = DEADMINES, name = "Deadmines" },
-        { activity = STOCKADES, name = "Stormwind Stockades" },
-    })
     equal(ns.Destination:Choose(STOCKADES), "Stormwind Stockades")
-    List(DEADMINES, STOCKADES)
-    equal(ns.Destination.name, "Stormwind Stockades", "it is still in the listing")
-    List(DEADMINES, DALARAN)
-    equal(ns.Destination.name, nil, "it is not any more")
+    equal(ns.Destination.name, "Stormwind Stockades")
     List(DEADMINES)
-    equal({ ns.Destination.name, #ns.Destination.choices }, { "Deadmines", 0 })
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Stormwind Stockades", STOCKADES })
+    ns.Destination:Choose(nil)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Deadmines", nil })
+end)
+
+test("without a listing the player can choose any dungeon, and take it back", function()
+    local ns = Start()
+    ns.Destination:Choose(STOCKADES)
+    equal(suite.login(_G.OMWDB).Destination.name, "Stormwind Stockades", "after a /reload")
+    ns = Start()
+    ns.Destination:Choose(STOCKADES)
+    ns.Destination:Choose(nil)
+    equal(ns.Destination.name, nil)
+end)
+
+test("back from another one, it is the one of a listing that the game took away", function()
+    local ns = Start({ listing = { DEADMINES } })
+    ns.Destination:Choose(STOCKADES)
+    List()
+    ns.Destination:Choose(nil)
+    equal(ns.Destination.name, "Deadmines")
+end)
+
+test("what the player chose ends with the group, though it is listed again", function()
+    local ns = Start({ listing = { DEADMINES } })
+    ns.Destination:Choose(STOCKADES)
+    SetGroup(0)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Deadmines", nil })
+end)
+
+test("the dungeons of the finder go from the lowest level to the highest", function()
+    local ns = Start()
+    local BASIN, KEEP, GROUP = 1983, 1986, 285
+    game.activityGroups = { GROUP }
+    for activity, levels in pairs({ [DEADMINES] = { 17, 26 }, [STOCKADES] = { 22, 32 }, [DALARAN] = { 17, 24 } }) do
+        game.activities[activity].minLevelSuggestion, game.activities[activity].maxLevelSuggestion = unpack(levels)
+        game.activities[activity].groupFinderActivityGroupID = GROUP
+    end
+    for activity, name in pairs({ [KEEP] = "Keep", [BASIN] = "Basin" }) do -- the same levels, and in no group
+        local levels = { minLevelSuggestion = 60, maxLevelSuggestion = 60 }
+        levels.fullName, levels.categoryID = name, DUNGEONS
+        game.activities[activity] = levels
+    end
+    equal(ns.Destination:GetDungeons(), {
+        { activity = DALARAN, name = "Dalaran", minLevel = 17, maxLevel = 24 },
+        { activity = DEADMINES, name = "Deadmines", minLevel = 17, maxLevel = 26 },
+        { activity = STOCKADES, name = "Stormwind Stockades", minLevel = 22, maxLevel = 32 },
+        { activity = BASIN, name = "Basin", minLevel = 60, maxLevel = 60 },
+        { activity = KEEP, name = "Keep", minLevel = 60, maxLevel = 60 },
+    })
 end)
 
 test("a listing for something else is no destination", function()

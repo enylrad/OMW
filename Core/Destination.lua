@@ -2,9 +2,9 @@
     OMW? - Destination
     Which dungeon the group goes to.
 
-    It is read from the listing of the group in the finder. A listing with one
-    dungeon needs nobody to say anything. With several, one of them has to be
-    chosen, and until then there is no destination.
+    It is read from the listing of the group in the finder, when it has only one.
+    With several, or without a listing, there is no destination until the player
+    chooses one. What they choose wins over the listing until they say otherwise.
 
     The game takes the listing away when the group is full, so the destination
     stays until the group ends, also through a /reload.
@@ -19,14 +19,16 @@ local Destination = ns:NewModule("Destination")
 
 local DUNGEONS = 2 -- the category of the finder. The others, such as raids and quests, are not for this addon
 
+local NO_ACTIVITY_GROUP = 0 -- where the finder has what is in none of its groups
+
 local FOLLOW_DISTANCE = 200 -- yards that the player moves before the way to them is looked for again
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell that there is a group. A guess
 
 Destination.name = nil -- the dungeon, in the language of the game, or nil
-Destination.choices = {} -- the dungeons of the listing as { activity, name }, when there are several
 Destination.isToPlayer = false -- true when the ranges are to the player, because the door is not known
 
-local saved -- { activity = number or false }
+local saved -- { activity, chosen }: the one of the listing and the one of the player, numbers or false
+local current -- the activity that the group goes to, or nil
 local followed = {} -- the place of the player that the ranges go to
 
 --------------------------------------------------------------------------------
@@ -59,35 +61,88 @@ local function Apply(activity, name)
         followed = {}
         FollowPlayer()
     end
+    ns:SendMessage(ns.MESSAGES.DESTINATION_CHANGED)
 end
 
 --------------------------------------------------------------------------------
 -- Which one
 --------------------------------------------------------------------------------
 
---- The name of a dungeon of the finder, or nil if it is not one.
-local function GetDungeonName(activity)
+--- A dungeon of the finder as the game describes it, or nil if it is not one.
+local function GetDungeon(activity)
     local info = C_LFGList.GetActivityInfoTable(activity)
-    return info and info.categoryID == DUNGEONS and info.fullName or nil
+    return info and info.categoryID == DUNGEONS and info or nil
 end
 
---- Says which dungeon the group goes to.
---- @param activity number|nil the one of the finder, or nil for none
---- @return string|nil name nil if it is not a dungeon, and then there is no destination
-function Destination:Choose(activity)
-    local name = activity and GetDungeonName(activity)
+--- Goes to the one that the player chose, or else to the one of the listing.
+local function Update()
+    local activity = saved.chosen or saved.activity
+    local dungeon = activity and GetDungeon(activity)
+    local name = dungeon and dungeon.fullName or nil
     activity = name and activity or nil
-    if (saved.activity or nil) ~= activity or self.name ~= name then
-        saved.activity = activity or false
+    if current ~= activity or Destination.name ~= name then
+        current = activity
         Apply(activity, name)
     end
-    return name
+end
+
+--- Goes to a dungeon, whatever the listing says, until the group ends.
+--- @param activity number|nil the one of the finder, or nil to go back to the one of the listing
+--- @return string|nil name nil if it is not a dungeon, and then the listing says it too
+function Destination:Choose(activity)
+    local dungeon = activity and GetDungeon(activity)
+    saved.chosen = dungeon and activity or false
+    Update()
+    return dungeon and dungeon.fullName or nil
+end
+
+--- The dungeon that the player chose, or nil when it is the one of the listing.
+function Destination:GetChosen()
+    return saved.chosen or nil
 end
 
 --- Looks again at the doors of the dungeon, when there is another one.
 function Destination:Refresh()
-    Apply(saved.activity or nil, self.name)
+    Apply(current, self.name)
 end
+
+local function IsBefore(dungeon, other)
+    if dungeon.minLevel ~= other.minLevel then
+        return dungeon.minLevel < other.minLevel
+    elseif dungeon.maxLevel ~= other.maxLevel then
+        return dungeon.maxLevel < other.maxLevel
+    end
+    return dungeon.name < other.name
+end
+
+--- Every dungeon that the finder offers, from the lowest level to the highest. A level is 0 when it says none.
+--- @return table[] dungeons { activity, name, minLevel, maxLevel }
+function Destination:GetDungeons()
+    local dungeons = {}
+    local function AddGroup(group)
+        for _, activity in ipairs(C_LFGList.GetAvailableActivities(DUNGEONS, group)) do
+            local info = GetDungeon(activity)
+            if info then
+                dungeons[#dungeons + 1] = {
+                    activity = activity,
+                    name = info.fullName,
+                    minLevel = info.minLevelSuggestion,
+                    maxLevel = info.maxLevelSuggestion,
+                }
+            end
+        end
+    end
+    AddGroup(NO_ACTIVITY_GROUP)
+    for _, group in ipairs(C_LFGList.GetAvailableActivityGroups(DUNGEONS)) do
+        AddGroup(group)
+    end
+    table.sort(dungeons, IsBefore)
+    return dungeons
+end
+
+--------------------------------------------------------------------------------
+-- The listing
+--------------------------------------------------------------------------------
 
 --- Reads the listing of the group. Without one, everything stays as it was.
 local function ReadListing()
@@ -95,36 +150,31 @@ local function ReadListing()
     if not listing then
         return
     end
-    local choices, isChosenThere = {}, false
+    local dungeon, count = false, 0
     for _, activity in ipairs(listing.activityIDs) do
-        local name = GetDungeonName(activity)
-        if name then
-            choices[#choices + 1] = { activity = activity, name = name }
-            isChosenThere = isChosenThere or activity == saved.activity
+        if GetDungeon(activity) then
+            dungeon, count = activity, count + 1
         end
     end
-    Destination.choices = #choices > 1 and choices or {}
-    if #choices <= 1 then
-        Destination:Choose(choices[1] and choices[1].activity)
-    elseif not isChosenThere then
-        Destination:Choose(nil)
-    end
+    saved.activity = count == 1 and dungeon
+    Update()
 end
 
---- Forgets the destination when there is no group, nor a listing to make one.
+--- Without a group, forgets what the player chose, and also the listing if it is not there to make another one.
 local function ForgetWithoutGroup()
-    if #ns.Roster.members == 0 and not C_LFGList.GetActiveEntryInfo() then
-        Destination.choices = {}
-        Destination:Choose(nil)
+    if #ns.Roster.members == 0 then
+        saved.chosen = false
+        saved.activity = C_LFGList.GetActiveEntryInfo() and saved.activity or false
+        Update()
     end
 end
 
 function Destination:OnInitialize()
-    saved = ns.Database:Section("destination", { activity = false })
+    saved = ns.Database:Section("destination", { activity = false, chosen = false })
 end
 
 function Destination:OnLogin()
-    self:Choose(saved.activity or nil)
+    Update()
     ReadListing()
     C_Timer.NewTicker(GROUP_SECONDS, ForgetWithoutGroup, 1)
 end

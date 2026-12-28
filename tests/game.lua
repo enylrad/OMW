@@ -24,7 +24,9 @@ local game = {
     offline = {}, -- true for each unit that is
     dead = {},
     taxi = {},
-    activities = {}, -- of the group finder: { fullName, categoryID, mapID }
+    -- Of the group finder: { fullName, categoryID, groupFinderActivityGroupID, mapID, and the suggested levels }.
+    activities = {},
+    activityGroups = {}, -- the groups that the finder puts them in
     dungeon = nil, -- the map of the one where the player is, or nil
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     party = 0, -- how many others are in the group
@@ -229,6 +231,19 @@ _G.C_Map = {
 _G.C_LFGList = {
     GetActivityInfoTable = function(activity)
         return game.activities[activity]
+    end,
+    GetAvailableActivityGroups = function(category)
+        assert(category, "the game needs a category")
+        return game.activityGroups
+    end,
+    GetAvailableActivities = function(category, group)
+        local found = {}
+        for activity, info in pairs(game.activities) do
+            if info.categoryID == category and (info.groupFinderActivityGroupID or 0) == group then
+                found[#found + 1] = activity
+            end
+        end
+        return found
     end,
     GetActiveEntryInfo = function()
         return game.listing and { activityIDs = game.listing }

@@ -40,6 +40,7 @@ UI\Picker.lua
 UI\Whispers.lua
 UI\Panel.lua
 UI\Finder.lua
+UI\FinderTab.lua
 
 #@do-not-package@
 Dev\Probe.lua

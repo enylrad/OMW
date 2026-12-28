@@ -10,6 +10,7 @@ ns.Theme = {
     -- Pieces of the game.
     WINDOW = "DefaultPanelBaseTemplate", -- the frame and the bar with the title
     CLOSE_BUTTON = "UIPanelCloseButtonNoScripts",
+    TAB = "LargeSideTabButtonTemplate", -- at the right of a window
     BUTTON = "UIPanelButtonTemplate", -- the red one
     LEATHER = "UI-Character-Info-General-BG", -- what is behind a window
     PLAQUE = "UI-Character-Info-Title", -- the heading of a part of a window
@@ -17,6 +18,9 @@ ns.Theme = {
     DIVIDER = "UI-Character-Info-ScrollLine",
     ARROW = "common-dropdown-c-button-hover-arrow", -- of what opens a list
     CHECK = "common-dropdown-icon-checkmark-yellow",
+
+    ICON = [[Interface\AddOns\OMW\Media\Icon]], -- of the addon
+    TAB_ICON_SIZE = 30, -- as the ones of the finder
 
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,

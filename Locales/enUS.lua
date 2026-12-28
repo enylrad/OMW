@@ -59,6 +59,16 @@ ns.Locales.enUS = {
     FINDER_ITS_DUNGEON = "in the dungeon",
     FINDER_OTHER_DUNGEON = "in another dungeon",
 
+    WHISPER_TITLE = "Whispered you",
+    WHISPER_WHERE = "Where?",
+    WHISPER_ASKING = "asking...",
+    WHISPER_NOW = "just now",
+    WHISPER_MINUTES_AGO = "%d min ago",
+
+    HELP_SEEN = "Seen",
+    HELP_ASK = "A whisper does not say where they are. The button asks the game, as a /who does.",
+    HELP_ASK_AGAIN = "Click to ask the game again where they are.",
+
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 

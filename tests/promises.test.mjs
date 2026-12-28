@@ -37,8 +37,12 @@ const FORBIDDEN = new Set([
     'RunMacroText',
 ]);
 
-// What the owner decided that the player may do with a click, and the only file that has it. Its test makes it up.
-const WITH_A_CLICK = { 'Core/Whispers.lua': ['SendWho'], 'tests/whispers_test.lua': ['SendWho'] };
+// What the owner decided that the player may do with a click, and the only file that has it. The tests make it up.
+const WITH_A_CLICK = {
+    'Core/Whispers.lua': ['SendWho'],
+    'tests/whispers_test.lua': ['SendWho'],
+    'tests/whisper_list_test.lua': ['SendWho'],
+};
 
 /** The forbidden names in a piece of Lua, as "line: name", but for the ones that its file may have. */
 function brokenPromises(lua, allowed = []) {

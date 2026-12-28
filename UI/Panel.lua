@@ -1,11 +1,13 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
     The window with the group: a line for each one, with what they are doing and
-    how long they need, and how many are at the door.
+    how long they need, and how many are at the door. Under it, who wrote to the
+    player while they look for people.
 
-    It opens by itself when a group has a dungeon to go to, and closes when the
-    player goes into it, everybody has arrived or the group ends. /omw and its
-    button do the same by hand, and that lasts until somebody joins or the group
+    It opens by itself when a group has a dungeon to go to, and when somebody
+    writes and nobody else is in that list. It closes when the player goes into
+    it, everybody has arrived or the group ends. The command and its button do the
+    same by hand, and that lasts until somebody joins or the group
     goes to another dungeon. A /reload changes nothing. It also remembers where the
     player left it.
 ------------------------------------------------------------------------------]]
@@ -23,7 +25,6 @@ local NAME_WIDTH = 120
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local FOOTER_HEIGHT = 36
-local DIVIDER_HEIGHT = 7
 
 local ARRIVED_SECONDS = 30 -- with everybody at the door, before it closes: enough to read it
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who is in the group. A guess
@@ -38,11 +39,7 @@ local function CreateFooter(frame)
     footer:SetHeight(FOOTER_HEIGHT)
     footer:SetPoint("BOTTOMLEFT", SIDE_MARGIN, Theme.WINDOW_BOTTOM)
     footer:SetPoint("BOTTOMRIGHT", -SIDE_MARGIN, Theme.WINDOW_BOTTOM)
-    local divider = footer:CreateTexture(nil, "ARTWORK")
-    divider:SetAtlas(Theme.DIVIDER)
-    divider:SetHeight(DIVIDER_HEIGHT)
-    divider:SetPoint("TOPLEFT")
-    divider:SetPoint("TOPRIGHT")
+    Row.AddDivider(footer)
     footer.count = Row.CreateText(footer)
     footer.count:SetPoint("LEFT", Row.MARGIN, 0)
     footer.count:SetPoint("RIGHT", -Row.MARGIN, 0)
@@ -94,6 +91,7 @@ local function CreateWindow(saved)
     frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + Row.MARGIN, -CONTENT_TOP)
     frame.notice:SetTextColor(unpack(Theme.GOLD))
     frame.rows = {}
+    frame.whispers = ns.WhisperList.Create(frame)
     frame.footer = CreateFooter(frame)
     CreateCloseButton(frame)
     MakeMovable(frame, saved)
@@ -160,9 +158,11 @@ local function DescribeTime(member)
     return Help.DescribeRange(soonest, latest)
 end
 
---- What the player has to know to read the panel, or nil.
+--- What the player has to know to read the panel, or nil. Without a group nobody is looked at, so nobody is missed.
 local function DescribeNotice()
-    return ns.Sampler.isBlind and L["PANEL_BLIND"] or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"] or nil
+    return ns.Sampler.isBlind and #ns.Roster.members > 0 and L["PANEL_BLIND"]
+        or ns.Destination.isToPlayer and L["PANEL_TO_PLAYER"]
+        or nil
 end
 
 local function GetNameColor(member)
@@ -231,21 +231,26 @@ local function Arrange(frame, count, hasNotice, hasCount)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)
         row:SetShown(i <= count)
     end
+    top = top + count * Row.HEIGHT
+    top = top + ns.WhisperList.Fill(frame.whispers, top, SIDE_MARGIN)
     frame.notice:SetShown(hasNotice)
     frame.footer:SetShown(hasCount)
-    frame:SetHeight(top + count * Row.HEIGHT + (hasCount and FOOTER_HEIGHT or Row.MARGIN) + Theme.WINDOW_BOTTOM)
+    frame:SetHeight(top + (hasCount and FOOTER_HEIGHT or Row.MARGIN) + Theme.WINDOW_BOTTOM)
 end
 
 local function Fill(frame)
     local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
-    local hasCount = ns.Destination.name ~= nil and not notice -- how many are at the door, when it is known which one
+    -- How many are at the door, when it is known which one.
+    local hasCount = #members > 0 and ns.Destination.name ~= nil and not notice
     Arrange(frame, #members, notice ~= nil, hasCount)
     frame.notice:SetText(notice)
     frame.picker.label:SetText(ns.Destination.name or L["PANEL_GROUP"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end
-    FillRow(frame.rows[#members], members[1], isBlind)
+    if members[1] then
+        FillRow(frame.rows[#members], members[1], isBlind)
+    end
     frame.footer.count:SetText(DescribeCount(#members))
 end
 
@@ -253,8 +258,13 @@ end
 -- When it is there
 --------------------------------------------------------------------------------
 
+--- Returns whether there is anybody to show.
+local function HasSomebody()
+    return #ns.Roster.members > 0 or #ns.Whispers:GetAll() > 0
+end
+
 function Panel:Refresh()
-    local isShown = self.saved.isOpen and #ns.Roster.members > 0
+    local isShown = self.saved.isOpen and HasSomebody()
     if isShown and not self.frame then
         self.frame = CreateWindow(self.saved)
     end
@@ -266,15 +276,15 @@ function Panel:Refresh()
     end
 end
 
---- Opens or closes the panel. Out of a group, an open one waits for it.
+--- Opens or closes the panel. With nobody to show, an open one waits for them.
 function Panel:SetOpen(isOpen)
     self.saved.isOpen = isOpen
     self:Refresh()
 end
 
---- Opens it if the group has somewhere to go, and the player is not there already.
+--- Opens it if there is somebody and somewhere to go, and the player is not there already.
 local function OpenForJourney()
-    if ns.Destination.name and #ns.Roster.members > 0 and not ns.Destination:IsReached() then
+    if ns.Destination.name and HasSomebody() and not ns.Destination:IsReached() then
         Panel.saved.isOpen = true
     end
 end
@@ -333,7 +343,7 @@ end
 
 ns.commands[""] = function()
     Panel:SetOpen(not Panel.saved.isOpen)
-    if Panel.saved.isOpen and #ns.Roster.members == 0 then
+    if Panel.saved.isOpen and not HasSomebody() then
         ns:Print(L["PANEL_WAITS"])
     end
 end
@@ -361,6 +371,17 @@ ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function()
     local dungeon = ns.Destination.name or false
     if dungeon ~= Panel.saved.dungeon then -- and not only another door of the same one
         Panel.saved.dungeon = dungeon
+        OpenForJourney()
+    end
+    Panel:Refresh()
+end)
+
+local whisperCount = 0 -- how many wrote, the last time
+
+ns:RegisterMessage(ns.MESSAGES.WHISPERS_CHANGED, function()
+    local before = whisperCount
+    whisperCount = #ns.Whispers:GetAll()
+    if before == 0 and whisperCount > 0 then -- one by one would open it again and again after the player closes it
         OpenForJourney()
     end
     Panel:Refresh()

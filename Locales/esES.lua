@@ -59,6 +59,16 @@ ns.Locales.esES = {
     FINDER_ITS_DUNGEON = "en la mazmorra",
     FINDER_OTHER_DUNGEON = "en otra mazmorra",
 
+    WHISPER_TITLE = "Te han susurrado",
+    WHISPER_WHERE = "¿Dónde?",
+    WHISPER_ASKING = "preguntando...",
+    WHISPER_NOW = "ahora mismo",
+    WHISPER_MINUTES_AGO = "hace %d min",
+
+    HELP_SEEN = "Visto",
+    HELP_ASK = "Un susurro no dice dónde está. El botón se lo pregunta al juego, como hace un /who.",
+    HELP_ASK_AGAIN = "Haz clic para volver a preguntar al juego dónde está.",
+
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",
 

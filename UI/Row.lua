@@ -13,6 +13,8 @@ local Row = {
 }
 ns.Row = Row
 
+local DIVIDER_HEIGHT = 7
+
 local pointed -- the row under the mouse, or nil
 
 --- A text in one line, cut where it does not fit.
@@ -21,6 +23,15 @@ function Row.CreateText(frame)
     text:SetJustifyH("LEFT")
     text:SetWordWrap(false)
     return text
+end
+
+--- Draws the line that divides the panel, at the top of a frame.
+function Row.AddDivider(frame)
+    local divider = frame:CreateTexture(nil, "ARTWORK")
+    divider:SetAtlas(Theme.DIVIDER)
+    divider:SetHeight(DIVIDER_HEIGHT)
+    divider:SetPoint("TOPLEFT")
+    divider:SetPoint("TOPRIGHT")
 end
 
 --- Makes a row answer to the mouse. The game then keeps the clicks from the window behind, so the row drags it too.
@@ -48,7 +59,7 @@ end
 --- @param hasStripe boolean true for one of every two
 --- @param showHelp fun(row: table) what to do when the mouse points at it
 function Row.Create(window, hasStripe, nameWidth, timeWidth, showHelp)
-    local row = CreateFrame("Frame", nil, window)
+    local row = CreateFrame("Button", nil, window)
     row:SetHeight(Row.HEIGHT)
     if hasStripe then
         local stripe = row:CreateTexture(nil, "BACKGROUND")

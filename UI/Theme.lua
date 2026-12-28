@@ -10,6 +10,7 @@ ns.Theme = {
     -- Pieces of the game.
     WINDOW = "DefaultPanelBaseTemplate", -- the frame and the bar with the title
     CLOSE_BUTTON = "UIPanelCloseButtonNoScripts",
+    BUTTON = "UIPanelButtonTemplate", -- the red one
     LEATHER = "UI-Character-Info-General-BG", -- what is behind a window
     PLAQUE = "UI-Character-Info-Title", -- the heading of a part of a window
     STRIPE = "UI-Character-Info-Line-Bounce", -- behind one of every two lines

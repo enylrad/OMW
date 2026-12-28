@@ -5,7 +5,8 @@ An addon for **World of Warcraft: Forever** that tells who is really on the way 
 In Forever nobody teleports to a dungeon: everybody travels on their own. You form a group, they all say "omw", and you
 cannot tell who is coming. OMW? shows, for each player of the group, what they are doing (on the way, flying,
 stopped, at the door...) and how long they need, as an honest range and never as an invented exact time. Before that, it
-writes in each row of the finder where who leads the listing is, and how long they need to reach the dungeon.
+writes in each row of the finder where who leads the listing is, and how long they need to reach the dungeon. The
+panel lists who whispers to you while you look for people too: a click asks the game where they are, as a `/who` does.
 
 **It is being built.** The first version to be published will be 1.0.0. Until then it is only used from a clone of the
 repository: see [Development](#development).
@@ -65,7 +66,8 @@ Data/     the world of the game: flights, boats, passes between zones and doors.
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base) and esES (also used for esMX)
 tests/    the tests of the addon, and the made-up game and interface they run against
-UI/       the panel of the group, the list of dungeons and the rows of the finder, with the art of the game
+UI/       the panel of the group with who whispers under it, the list of dungeons and the rows of the finder, with the
+          art of the game
 tools/    linking into the game, setup, the generator of Data/ and the checks of npm run check
 tooling/  the guards behind the git hooks
 docs/     how a change is made (WORKFLOW.md) and a version published (RELEASING.md), and the description of the addon on

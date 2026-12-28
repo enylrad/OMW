@@ -37,6 +37,7 @@ UI\Theme.lua
 UI\Help.lua
 UI\Row.lua
 UI\Picker.lua
+UI\Whispers.lua
 UI\Panel.lua
 UI\Finder.lua
 

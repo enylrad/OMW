@@ -84,8 +84,11 @@ ns.Locales.deDE = {
     TIME_AT_LEAST = "%d+ Min.",
 
     OPTIONS_LANGUAGE = "Sprache",
-    OPTION_LANGUAGE = "Sprache (nach einem /reload)",
+    OPTION_LANGUAGE = "Sprache des Addons",
     OPTION_LANGUAGE_GAME = "Die des Spiels",
+    RELOAD_TEXT = "OMW? spricht jetzt diese Sprache. Damit auch diese Seite sie zeigt, muss die Benutzeroberfläche neu geladen werden.",
+    RELOAD_NOW = "Jetzt neu laden",
+    RELOAD_LATER = "Später",
 
     OPTIONS_PANEL = "Das Fenster",
     OPTION_OPENS_FOR_DUNGEON = "Von selbst öffnen, wenn es zu einem Dungeon geht",

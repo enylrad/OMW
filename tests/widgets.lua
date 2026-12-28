@@ -682,6 +682,42 @@ _G.Settings = {
     end,
 }
 
+local windows, shownWindow = {}, nil -- the small ones of the game, which ask something
+
+function _G.StaticPopup_AddDefinition(name, definition)
+    windows[name] = definition
+end
+
+function _G.StaticPopup_Show(name)
+    shownWindow = assert(windows[name], "there is no window called " .. name)
+end
+
+function _G.StaticPopup_Hide(name)
+    if shownWindow == windows[name] then
+        shownWindow = nil
+    end
+end
+
+function _G.ReloadUI()
+    interface.reloads = (interface.reloads or 0) + 1
+end
+
+--- What the small window of the game says, with its buttons, or nil when there is none.
+function interface.readWindow()
+    return shownWindow and { shownWindow.text, shownWindow.button1, shownWindow.button2 }
+end
+
+--- Clicks a button of that window, which goes away.
+function interface.clickWindow(text)
+    local window = assert(shownWindow, "there is no window")
+    shownWindow = nil
+    if text == window.button1 then
+        window.OnAccept()
+    else
+        assert(text == window.button2, "there is no button called " .. text)
+    end
+end
+
 --- What a line of the page says that is chosen.
 local function DescribeChoice(line)
     local value = line.setting.get()

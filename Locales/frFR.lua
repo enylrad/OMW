@@ -84,8 +84,11 @@ ns.Locales.frFR = {
     TIME_AT_LEAST = "%d+ min",
 
     OPTIONS_LANGUAGE = "Langue",
-    OPTION_LANGUAGE = "Langue (après un /reload)",
+    OPTION_LANGUAGE = "Langue de l'addon",
     OPTION_LANGUAGE_GAME = "Celle du jeu",
+    RELOAD_TEXT = "OMW? parle maintenant cette langue. Pour lire aussi cette page dans cette langue, il faut recharger l'interface.",
+    RELOAD_NOW = "Recharger maintenant",
+    RELOAD_LATER = "Plus tard",
 
     OPTIONS_PANEL = "Le panneau",
     OPTION_OPENS_FOR_DUNGEON = "L'ouvrir tout seul en allant à un donjon",

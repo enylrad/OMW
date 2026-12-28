@@ -12,6 +12,7 @@ local Page = ns:NewModule("OptionsPage")
 
 local TITLE = "OMW?"
 local PREFIX = "OMWParty_" -- the game wants a name for each setting that no other addon has
+local RELOAD = "OMWPARTY_RELOAD" -- and for each window
 
 local function DescribePercent(value)
     return L["OPTION_PERCENT"]:format(value)
@@ -56,7 +57,36 @@ local function RegisterOption(category, name, text)
     end)
 end
 
+--- The panel changes its language at once, but the game keeps the names of the lines of this page as they were given.
+--- To change them the interface has to load again: a window of the game offers it, and goes away if the player chooses
+--- again the language that the page has.
+local function OfferReload()
+    if ns.Options:Get("language") == Page.language then
+        StaticPopup_Hide(RELOAD)
+        return
+    end
+    StaticPopup_AddDefinition(RELOAD, { -- each time, because its texts are in the language that was just chosen
+        text = L["RELOAD_TEXT"],
+        button1 = L["RELOAD_NOW"],
+        button2 = L["RELOAD_LATER"],
+        OnAccept = function()
+            ReloadUI()
+        end,
+        timeout = 0, -- it does not go away by itself
+        whileDead = true,
+        hideOnEscape = true,
+    })
+    StaticPopup_Show(RELOAD)
+end
+
+ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function(_, name)
+    if name == "language" then
+        OfferReload()
+    end
+end)
+
 function Page:OnLogin()
+    self.language = ns.Options:Get("language")
     local category, layout = Settings.RegisterVerticalLayoutCategory(TITLE)
     local function AddHeader(text)
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(text))

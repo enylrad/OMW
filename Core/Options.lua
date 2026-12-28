@@ -22,7 +22,7 @@ end
 table.sort(Options.LANGUAGES)
 
 Options.DEFAULTS = {
-    language = Options.GAME_LANGUAGE, -- used from the next time that the interface loads
+    language = Options.GAME_LANGUAGE,
     opensForDungeon = true,
     opensWithFinder = true,
     closesWhenArrived = true,
@@ -57,10 +57,15 @@ function Options:Get(name)
     return self.saved[name]
 end
 
+local function ApplyLanguage(saved)
+    ns:UseLanguage(saved.language ~= Options.GAME_LANGUAGE and saved.language or nil)
+end
+
 --- Changes an option, and tells it.
 function Options:Set(name, value)
     if IsValid(name, value) and value ~= self.saved[name] then
         self.saved[name] = value
+        ApplyLanguage(self.saved) -- before anybody hears of it, and writes the texts again
         ns:SendMessage(ns.MESSAGES.OPTION_CHANGED, name)
     end
 end
@@ -72,7 +77,5 @@ function Options:OnInitialize()
             self.saved[name] = default
         end
     end
-    if self.saved.language ~= Options.GAME_LANGUAGE then -- before anything shows a text: only Core/ has started
-        ns:UseLanguage(self.saved.language)
-    end
+    ApplyLanguage(self.saved)
 end

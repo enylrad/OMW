@@ -415,16 +415,27 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
     memories[member] = nil
 end)
 
+local function UpdateIfSeen(member, memory)
+    if ns.Sampler.isBlind then
+        ForgetDoubts(memory)
+        memory.wasUnseen = true
+    else
+        Update(member, memory)
+    end
+end
+
 local function UpdateAll()
     for member, memory in pairs(memories) do
-        if ns.Sampler.isBlind then
-            ForgetDoubts(memory)
-            memory.wasUnseen = true
-        else
-            Update(member, memory)
-        end
+        UpdateIfSeen(member, memory)
     end
 end
 
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, UpdateAll)
 ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, UpdateAll)
+
+-- It lasts a few seconds, so waiting to look again would be to tell it late.
+ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)
+    if memories[member] then
+        UpdateIfSeen(member, memories[member])
+    end
+end)

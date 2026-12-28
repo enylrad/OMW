@@ -45,6 +45,7 @@ local talkers = {} -- { [key] = true }, who said anything, which can be before t
 local isHeard = false -- whether what the player says reaches the group
 local isGreeting, hasNews, hasTeleportNews = false, false, false -- what the next messages will say
 local ticker
+local sentAt = -math.huge -- the last time that something was said, as of GetTime
 
 --- Where a member said that they fly to, or nil. They may have landed since.
 --- @param member table one of the others, see Roster
@@ -112,11 +113,25 @@ local function Send()
             Say(TELEPORT:format(TELEPORT_OVER, UNKNOWN))
         end
     end
-    isGreeting, hasNews, hasTeleportNews, ticker = false, false, false, nil
+    isGreeting, hasNews, hasTeleportNews = false, false, false
+    sentAt = GetTime()
+    if ticker then
+        ticker:Cancel()
+        ticker = nil
+    end
 end
 
 local function SendSoon()
     ticker = ticker or C_Timer.NewTicker(SEND_SECONDS, Send, 1)
+end
+
+--- For what lasts only a few seconds. It waits only if something was said just before.
+local function SendNow()
+    if GetTime() - sentAt >= SEND_SECONDS then
+        Send()
+    else
+        SendSoon()
+    end
 end
 
 --------------------------------------------------------------------------------
@@ -153,7 +168,10 @@ local function ReadTeleport(member, text)
         teleports[member] =
             { kind = TELEPORT_KINDS[number], area = area ~= UNKNOWN and area or nil, toldAt = GetTime() }
         ns.Trace:WriteMember("TOLD_TELEPORT", member, area)
+    else
+        return
     end
+    ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, member)
 end
 
 ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
@@ -211,9 +229,11 @@ ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, function()
     SendSoon()
 end)
 
-ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function()
-    hasTeleportNews = true
-    SendSoon()
+ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)
+    if member and member.isPlayer then
+        hasTeleportNews = true
+        SendNow()
+    end
 end)
 
 function Share:OnInitialize()

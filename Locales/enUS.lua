@@ -60,6 +60,7 @@ ns.Locales.enUS = {
     HELP_IF_THEY_COME = "If they come now",
     HELP_IF_YOU_GO = "If you go now",
     HELP_GEAR = "Gear",
+    PANEL_GEAR = "Gear %d%%",
     GEAR_LEFT = "%d%%",
     GEAR_BROKEN_ONE = "%s, %d broken piece",
     GEAR_BROKEN_MANY = "%s, %d broken pieces",

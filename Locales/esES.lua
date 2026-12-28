@@ -60,6 +60,7 @@ ns.Locales.esES = {
     HELP_IF_THEY_COME = "Si viene ya",
     HELP_IF_YOU_GO = "Si vas ya",
     HELP_GEAR = "Equipo",
+    PANEL_GEAR = "Equipo %d %%",
     GEAR_LEFT = "%d %%",
     GEAR_BROKEN_ONE = "%s, %d pieza rota",
     GEAR_BROKEN_MANY = "%s, %d piezas rotas",

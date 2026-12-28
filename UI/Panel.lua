@@ -18,6 +18,9 @@
     With its pin in, it does not go away with the finder nor when the group has
     arrived, and it stays where it is. Closing it by hand takes the pin out.
 
+    A button makes it wider, with room for the longest texts and for how worn the
+    gear of each one is. It stays as the player left it.
+
     The player can turn off each thing that it does by itself: see Options.
 ------------------------------------------------------------------------------]]
 
@@ -28,6 +31,8 @@ local Panel = ns:NewModule("Panel")
 ns.Panel = Panel
 
 local WIDTH = 264 -- the state and the zone of almost anybody fit, and pointing at a line tells the rest
+local WIDE_WIDTH = 392 -- the longest state and its zone fit, with the gear at their right
+local WIDEN_SECONDS = 0.28
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
@@ -37,6 +42,7 @@ local NOTICE_HEIGHT = 22
 local EMPTY_HEIGHT = 36 -- two lines
 local TAB_MARGIN = 4 -- between the tab in the finder and the panel
 local FOOTER_HEIGHT = 36
+local PIXEL_TOLERANCE = 0.01 -- so that 27.999 pixels, by the error of a division, are 28
 
 local ARRIVED_SECONDS = 30 -- with everybody at the door, before it closes: enough to read it
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who is in the group. A guess
@@ -59,10 +65,25 @@ local function CreateFooter(frame)
     return footer
 end
 
+--- The biggest measure in whole pixels of the screen that is not over the one given.
+local function FloorToPixels(frame, measure)
+    local pixel = PixelUtil.GetPixelToUIUnitFactor() / frame:GetEffectiveScale()
+    return math.floor(measure / pixel + PIXEL_TOLERANCE) * pixel
+end
+
+--- Gives the buttons of the title the size and the height that the game draws in its own windows. Seen in two
+--- screenshots where 28 units are 33.6 pixels: it draws 33. Rounded to the nearest, ours were taller and higher.
+local function FitTitleButtons(frame)
+    local size = FloorToPixels(frame, Theme.CLOSE_BUTTON_SIZE)
+    for _, button in ipairs(frame.titleButtons) do
+        button:SetSize(size, size)
+        PixelUtil.SetRoundLayoutToNearestPixelRecursively(button, true)
+    end
+    frame.titleButtons[1]:SetPoint("TOPRIGHT", 0, FloorToPixels(frame, Theme.CLOSE_BUTTON_RISE))
+end
+
 local function CreateCloseButton(frame)
     local button = CreateFrame("Button", nil, frame, Theme.CLOSE_BUTTON)
-    button:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
-    button:SetPoint("TOPRIGHT", 0, Theme.CLOSE_BUTTON_RISE)
     button:SetScript("OnClick", function()
         Panel:SetOpen(false)
     end)
@@ -79,7 +100,6 @@ end
 --- Creates the pin, beside the close button and with its same frame, so that both look alike.
 local function CreatePin(frame, closeButton)
     local pin = CreateFrame("Button", nil, frame, Theme.CLOSE_BUTTON)
-    pin:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
     pin:SetPoint("RIGHT", closeButton, "LEFT")
     pin.art = pin:CreateTexture(nil, "OVERLAY")
     pin.art:SetTexture(Theme.PIN)
@@ -108,22 +128,29 @@ end
 local tab -- the one in the finder, while the finder is open
 local isUnderTab = false
 
+--- Puts the window where the player left it.
+local function PlaceAsLeft(frame, saved)
+    isUnderTab = false
+    frame:ClearAllPoints()
+    frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+end
+
 --- Puts the window under the tab in the finder, or where the player left it.
 local function Place(frame, saved)
-    isUnderTab = tab ~= nil and not saved.isPinned
-    frame:ClearAllPoints()
-    if isUnderTab then
+    if tab and not saved.isPinned then
+        isUnderTab = true
+        frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", tab, "BOTTOMLEFT", 0, -TAB_MARGIN)
     else
-        frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+        PlaceAsLeft(frame, saved)
     end
 end
 
---- Makes the place where the window is the one where the player left it.
+--- Makes the place where the window is the one where the player left it, from its top left corner.
 local function KeepPlace(frame, saved)
     saved.point, saved.relativePoint = "TOPLEFT", "BOTTOMLEFT"
     saved.x, saved.y = frame:GetLeft(), frame:GetTop()
-    Place(frame, saved)
+    PlaceAsLeft(frame, saved)
 end
 
 --- Lets the player drag the window from anywhere, and remembers where it ends.
@@ -148,10 +175,61 @@ end
 local function Resize(frame, saved)
     local scale, before = ns.Options:Get("scale") / PERCENT, saved.scale
     frame:SetScale(scale)
+    FitTitleButtons(frame)
     if scale ~= before then
         saved.x, saved.y, saved.scale = saved.x * before / scale, saved.y * before / scale, scale
-        Place(frame, saved)
+        if not isUnderTab then
+            PlaceAsLeft(frame, saved)
+        end
     end
+end
+
+local openness = 0 -- how wide the window is, from 0 to 1. In between while it changes
+
+--- Makes the window as wide as it has to be now, and fits its lines in it.
+local function ShowOpenness(frame)
+    local eased = openness * openness * (3 - 2 * openness) -- it starts and ends slowly, the same in both directions
+    frame:SetWidth(WIDTH + (WIDE_WIDTH - WIDTH) * eased)
+    for _, row in ipairs(frame.rows) do
+        Row.SetOpenness(row, eased)
+    end
+end
+
+--- Changes the width a little more, on each frame of the game until it is there.
+local function KeepWidening(frame, elapsed)
+    local goal, step = Panel.saved.isWide and 1 or 0, elapsed / WIDEN_SECONDS
+    openness = goal > openness and math.min(openness + step, goal) or math.max(openness - step, goal)
+    ShowOpenness(frame)
+    if openness == goal then
+        frame:SetScript("OnUpdate", nil)
+    end
+end
+
+--- Makes the window wide or narrow. Its left side does not move.
+local function SetWide(frame, saved, isWide)
+    saved.isWide = isWide
+    if not isUnderTab and saved.point ~= "TOPLEFT" then
+        KeepPlace(frame, saved)
+    end
+    frame:SetScript("OnUpdate", KeepWidening)
+end
+
+--- Creates the button that makes the window wide or narrow, beside the pin. The game changes how it looks.
+local function CreateSizeButton(frame, pin, saved)
+    local button = CreateFrame("Frame", nil, frame, Theme.SIZE_BUTTON)
+    button:SetPoint("RIGHT", pin, "LEFT")
+    if saved.isWide then
+        button:Maximize()
+    else
+        button:Minimize()
+    end
+    button:SetOnMaximizedCallback(function()
+        SetWide(frame, saved, true)
+    end)
+    button:SetOnMinimizedCallback(function()
+        SetWide(frame, saved, false)
+    end)
+    return button
 end
 
 --- With a click anywhere on the panel, if the player wants it so, asks where the next one who whispered is.
@@ -164,7 +242,8 @@ end
 local function CreateWindow(saved)
     local frame = CreateFrame("Frame", nil, UIParent, Theme.WINDOW)
     frame:Hide()
-    frame:SetWidth(WIDTH)
+    frame:SetRoundLayoutToNearestPixel(true) -- its buttons are placed from it
+    openness = saved.isWide and 1 or 0
     frame.TitleContainer.TitleText:SetFontObject(GameFontHighlight)
     frame.TitleContainer.TitleText:SetText("OMW?")
 
@@ -188,7 +267,9 @@ local function CreateWindow(saved)
     frame.rows = {}
     frame.whispers = ns.WhisperList.Create(frame)
     frame.footer = CreateFooter(frame)
-    frame.pin = CreatePin(frame, CreateCloseButton(frame))
+    local closeButton = CreateCloseButton(frame)
+    frame.pin = CreatePin(frame, closeButton)
+    frame.titleButtons = { closeButton, frame.pin, CreateSizeButton(frame, frame.pin, saved) }
     MakeMovable(frame, saved)
     frame:SetScript("OnMouseUp", AskNext)
     Resize(frame, saved)
@@ -322,6 +403,13 @@ local function DescribeTimeLabel(member)
     return L[ns.Destination.isToPlayer and "HELP_TO_PLAYER" or "HELP_TO_DOOR"]
 end
 
+--- Writes at the right of a line how much is left of the gear, which is seen while the panel is wide.
+local function FillGear(row, member)
+    local percent, sign = ns.Gear:Get(member), Theme.GEAR_WARNINGS[ns.Gear:GetWarning(member)]
+    row.extra:SetText(percent and L["PANEL_GEAR"]:format(percent) or "")
+    row.extra:SetTextColor(unpack(sign and sign.color or Theme.MUTED))
+end
+
 --- Tells beside a line of the panel all that is known of who is in it.
 local function ShowHelp(row)
     local member = row.member
@@ -340,6 +428,7 @@ local function FillRow(row, member, isBlind)
     Row.SetIcon(row, ns.Status:Get(member), isBlind)
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
     FillSigns(row, member)
+    FillGear(row, member)
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
     local isComing = not isBlind and not STATES_NOT_COMING[ns.Status:Get(member)]
@@ -397,6 +486,7 @@ local function Fill(frame)
         FillRow(frame.rows[#members], members[1], isBlind)
     end
     frame.footer.count:SetText(DescribeCount(#members))
+    ShowOpenness(frame)
 end
 
 --------------------------------------------------------------------------------
@@ -539,6 +629,7 @@ function Panel:OnInitialize()
     self.saved = ns.Database:Section("panel", {
         isOpen = false,
         isPinned = false,
+        isWide = false,
         groupSize = 0, -- after a /reload, who was already in the group joins again. More than these are new
         dungeon = false, -- the name of the last one, to know when it is another
         point = "CENTER",
@@ -613,6 +704,15 @@ ns:RegisterMessage(ns.MESSAGES.WHISPERS_CHANGED, function()
     end
     Panel:Refresh()
 end)
+
+--- The pixels of the screen are others.
+local function FitAgain()
+    if Panel.frame then
+        FitTitleButtons(Panel.frame)
+    end
+end
+ns:RegisterEvent("UI_SCALE_CHANGED", FitAgain)
+ns:RegisterEvent("DISPLAY_SIZE_CHANGED", FitAgain)
 
 ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
     if not isLogin and not isReload and #ns.Roster.members > 0 and ns.Destination:IsReached() then

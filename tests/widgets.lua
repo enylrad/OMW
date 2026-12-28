@@ -9,6 +9,9 @@
 
 local game = ...
 
+local FRAMES_PER_SECOND = 60
+local TITLE_BUTTONS = { UIPanelCloseButtonNoScripts = true, MaximizeMinimizeButtonFrameTemplate = true }
+
 local interface = {}
 local widgets = {} -- in the order they were created
 
@@ -41,6 +44,29 @@ local metatable = {
     end,
 }
 
+--- Gives a frame what MaximizeMinimizeButtonFrameTemplate brings with it: two buttons, and only one is there.
+local function AddSizePieces(frame)
+    local callbacks = {}
+    frame.MaximizeButton, frame.MinimizeButton =
+        _G.CreateFrame("Button", nil, frame), _G.CreateFrame("Button", nil, frame)
+    local function AddSide(name, button, other)
+        frame["SetOn" .. name .. "dCallback"] = function(_, callback)
+            callbacks[name] = callback
+        end
+        frame[name] = function()
+            if callbacks[name] then
+                callbacks[name](frame)
+            end
+            button:Hide()
+            other:Show()
+        end
+        button.scripts.OnClick = frame[name]
+    end
+    AddSide("Maximize", frame.MaximizeButton, frame.MinimizeButton)
+    AddSide("Minimize", frame.MinimizeButton, frame.MaximizeButton)
+    frame.MaximizeButton:Hide()
+end
+
 local function NewWidget(kind, parent)
     local widget = setmetatable({ kind = kind, parent = parent, isShown = true, scripts = {} }, metatable)
     widgets[#widgets + 1] = widget
@@ -62,8 +88,7 @@ for _, name in ipairs({
     "SetHeight",
     "SetJustifyH",
     "SetMovable",
-    "SetSize",
-    "SetWidth",
+    "SetRoundLayoutToNearestPixel",
     "SetWordWrap",
 }) do
     methods[name] = function() end
@@ -117,8 +142,20 @@ end
 
 methods.SetTextToFit = methods.SetText
 
+function methods.GetEffectiveScale(self)
+    return self.scale or 1
+end
+
 function methods.SetScale(self, scale)
     self.scale = scale
+end
+
+function methods.SetSize(self, width, height)
+    self.size = { width, height }
+end
+
+function methods.SetWidth(self, width)
+    self.width = width
 end
 
 function methods.GetWidth()
@@ -263,6 +300,7 @@ function _G.CreateFrame(kind, _, parent, template)
         return createEventFrame()
     end
     local frame = NewWidget(kind, parent)
+    frame.template = template
     local holder = frame
     for _, name in ipairs(TEMPLATE_TEXTS[template] or {}) do
         holder[name] = NewWidget("FontString", holder)
@@ -271,12 +309,23 @@ function _G.CreateFrame(kind, _, parent, template)
     if template == "LargeSideTabButtonTemplate" then
         AddTabPieces(frame)
         interface.finderTab = frame
+    elseif template == "MaximizeMinimizeButtonFrameTemplate" then
+        AddSizePieces(frame)
+        interface.sizeButton = frame
     end
     return frame
 end
 
 _G.UIParent = NewWidget("Frame")
 _G.GameFontHighlight = {}
+
+interface.unitsPerPixel = 1 -- as the screen of the player has it
+_G.PixelUtil = {
+    SetRoundLayoutToNearestPixelRecursively = function() end,
+    GetPixelToUIUnitFactor = function()
+        return interface.unitsPerPixel
+    end,
+}
 
 local function NewColor(red, green, blue)
     return {
@@ -679,6 +728,42 @@ end
 function interface.clickPanel(text)
     local target = text and FindLine(text) or FindVisible("OnDragStart")
     assert(target.scripts.OnMouseUp, "nothing answers to a click there")(target, "LeftButton")
+end
+
+--- How many pixels each button of the title takes, and how many the last one sticks out over the window.
+function interface.measureTitleButtons()
+    local sizes, rise = {}, nil
+    for _, widget in ipairs(widgets) do
+        if TITLE_BUTTONS[widget.template] then
+            sizes[#sizes + 1] = widget.size[1] / interface.unitsPerPixel
+            rise = rise or widget.place[3] / interface.unitsPerPixel
+        end
+    end
+    return sizes, rise
+end
+
+--- Clicks the button that makes the panel wide or narrow, whichever is there.
+function interface.clickSize()
+    local button = interface.sizeButton
+    button = button.MaximizeButton.isShown and button.MaximizeButton or button.MinimizeButton
+    assert(IsVisible(button), "the button is not on the screen")
+    button.scripts.OnClick(button)
+end
+
+--- Lets the game draw for so long, frame by frame.
+function interface.draw(seconds)
+    for _ = 1, math.floor(seconds * FRAMES_PER_SECOND + 0.5) do
+        for _, widget in ipairs(widgets) do
+            if widget.scripts.OnUpdate and IsVisible(widget) then
+                widget.scripts.OnUpdate(widget, 1 / FRAMES_PER_SECOND)
+            end
+        end
+    end
+end
+
+--- How wide the thing that can be dragged is.
+function interface.getWidth()
+    return FindVisible("OnDragStart").width
 end
 
 --- How big the thing that can be dragged is, where 1 is as the game has it.

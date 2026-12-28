@@ -10,6 +10,7 @@ ns.Theme = {
     -- Pieces of the game.
     WINDOW = "DefaultPanelBaseTemplate", -- the frame and the bar with the title
     CLOSE_BUTTON = "UIPanelCloseButtonNoScripts",
+    SIZE_BUTTON = "MaximizeMinimizeButtonFrameTemplate", -- two buttons in one place, to make a window bigger or smaller
     TAB = "LargeSideTabButtonTemplate", -- at the right of a window
     BUTTON = "UIPanelButtonTemplate", -- the red one
     LEATHER = "UI-Character-Info-General-BG", -- what is behind a window

@@ -738,3 +738,69 @@ test("while the player sees nobody it does not close", function()
     game.positions.player = nil
     equal(WaitAndLook(60), true)
 end)
+
+local NARROW, WIDE = 264, 392
+
+--- What is on the screen of the gear at the right of the lines.
+local function ReadGear(interface)
+    local found = {}
+    for _, text in ipairs(interface.read()) do
+        found[#found + 1] = text:match("^Gear .*")
+    end
+    return found
+end
+
+test("the panel gets wide little by little, with the gear of each one, and narrow again", function()
+    local interface = Start(1)
+    interface.type("")
+    game.fire("CHAT_MSG_ADDON", "OMWParty", "1 GEAR 45 0", "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+    game.pass(2)
+    equal({ interface.getWidth(), ReadGear(interface) }, { NARROW, {} })
+    interface.clickSize()
+    interface.draw(0.1)
+    local width = interface.getWidth()
+    equal({ width > NARROW, width < WIDE, ReadGear(interface) }, { true, true, {} })
+    interface.draw(0.3)
+    equal({ interface.getWidth(), ReadGear(interface) }, { WIDE, { "Gear 45%" } })
+    equal(interface.getColor("Gear 45%"), { 1, 0.7, 0.28 }, "it is worn")
+    interface.clickSize()
+    interface.draw(0.4)
+    equal({ interface.getWidth(), ReadGear(interface) }, { NARROW, {} })
+end)
+
+test("turned back halfway, the panel does not jump", function()
+    local interface = Start(1)
+    interface.type("")
+    interface.clickSize()
+    interface.draw(0.15)
+    local width = interface.getWidth()
+    interface.clickSize()
+    interface.draw(1 / 60)
+    local change = width - interface.getWidth()
+    equal({ change > 0, change < 20 }, { true, true })
+    interface.draw(0.4)
+    equal(interface.getWidth(), NARROW)
+end)
+
+test("it grows to the right from where it is, and is as wide after a /reload", function()
+    local interface = Start(1)
+    interface.type("")
+    interface.clickSize()
+    interface.draw(0.4)
+    local point, _, relativePoint, x, y = unpack(interface.getPlace(), 1, 5)
+    equal({ point, relativePoint, x, y }, { "TOPLEFT", "BOTTOMLEFT", 555, 310 })
+    interface = Start(1, _G.OMWDB)
+    equal(interface.getWidth(), WIDE)
+    interface.clickSize()
+    interface.draw(0.4)
+    equal(interface.getWidth(), NARROW, "the button is the one of a wide panel")
+end)
+
+test("under the tab of the finder it gets wide and stays there", function()
+    local interface = Start(1)
+    interface.openFinder()
+    interface.clickSize()
+    interface.draw(0.4)
+    local point, tab = unpack(interface.getPlace(), 1, 2)
+    equal({ point, tab == interface.finderTab, interface.getWidth() }, { "TOPLEFT", true, WIDE })
+end)

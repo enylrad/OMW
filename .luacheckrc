@@ -26,7 +26,7 @@ read_globals = {
     "GetLocale",
     "GetNumGroupMembers", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
     "IsInRaid", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame",
-    "MinimalSliderWithSteppersMixin", "RAID_CLASS_COLORS", "Settings", "UIParent",
+    "MinimalSliderWithSteppersMixin", "PixelUtil", "RAID_CLASS_COLORS", "Settings", "UIParent",
     "UNKNOWNOBJECT",
     "UnitClass", "UnitExists", "UnitFactionGroup", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitIsGroupLeader",
     "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPosition", "WHO_LIST_FORMAT", "WHO_LIST_GUILD_FORMAT", "WHO_TAG_EXACT",

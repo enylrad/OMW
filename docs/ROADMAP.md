@@ -8,11 +8,6 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 ## Before 1.0.0
 
-### The panel
-
-- **An arrow that makes the panel wider**, with an animation. The prototype is a page that can be touched, with slow
-  motion and two or three ways to compare.
-
 ### Languages
 
 - **French, German, Portuguese and Italian.** Russian too if somebody can review it. Italian only if the client of

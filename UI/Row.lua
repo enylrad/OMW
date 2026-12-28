@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     OMW? - Row
     What the panel says of a player, in two lines: who and how long they need, and
-    under it what is known of them, with its icon. Pointing at it shows more.
+    under it what is known of them, with its icon. Pointing at it shows more. Where
+    the panel is wide there is something else at the right of the second line.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -21,6 +22,8 @@ local LINK_SIZE = 11 -- both arrows together
 local LINK_MARGIN = 5 -- from the name
 local GEAR_SIZE = 13
 local GEAR_MARGIN = 4 -- from the arrows
+
+local EXTRA_FROM = 0.55 -- how wide the panel has to be before there is room for it, from 0 to 1
 
 local DIVIDER_HEIGHT = 7
 
@@ -85,7 +88,14 @@ local function AddGear(row)
     row.gear:Hide()
 end
 
---- Creates a row with the texts row.name, row.time and row.state, and the icon of no data. It has no place yet.
+--- Puts the arrows after the name, or where it is cut.
+local function PlaceLink(row)
+    local width = math.min(row.name:GetStringWidth(), row.name:GetWidth())
+    row.received:SetPoint("LEFT", row.name, "LEFT", width + LINK_MARGIN, 0)
+end
+
+--- Creates a row with the texts row.name, row.time, row.state and row.extra, and the icon of no data. It has no place
+--- yet.
 --- @param window table the panel, which the row drags
 --- @param hasStripe boolean true for one of every two
 --- @param timeWidth number what the name leaves at its right
@@ -108,6 +118,9 @@ function Row.Create(window, hasStripe, timeWidth, showHelp)
     row.state = Row.CreateText(row, "GameFontHighlightSmall")
     row.state:SetPoint("BOTTOMLEFT", TEXT_LEFT, TEXT_MARGIN)
     row.state:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
+    row.extra = Row.CreateText(row, "GameFontHighlightSmall")
+    row.extra:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
+    row.extra:Hide()
     row.time = Row.CreateText(row)
     row.time:SetPoint("TOPRIGHT", -Row.MARGIN, -TEXT_MARGIN)
     row.time:SetWidth(timeWidth)
@@ -151,11 +164,21 @@ function Row.SetSigns(row, hasLink, isReceived, isSent, warning)
     row.received:SetShown(hasLink)
     row.sent:SetShown(hasLink)
     if hasLink then
-        local width = math.min(row.name:GetStringWidth(), row.name:GetWidth())
-        row.received:SetPoint("LEFT", row.name, "LEFT", width + LINK_MARGIN, 0)
+        PlaceLink(row)
         row.received:SetVertexColor(unpack(isReceived and Theme.LINK_ON or Theme.LINK_OFF))
         row.sent:SetVertexColor(unpack(isSent and Theme.LINK_ON or Theme.LINK_OFF))
     end
+end
+
+--- Fits the pieces of a row in the width of the panel, which has changed. It runs on every frame while it does.
+--- @param openness number from 0, as narrow as it gets, to 1
+function Row.SetOpenness(row, openness)
+    local width = row.extra:GetStringWidth()
+    local taken = width > 0 and (width + Row.MARGIN) * openness or 0
+    row.state:SetPoint("BOTTOMRIGHT", -(Row.MARGIN + taken), TEXT_MARGIN)
+    row.extra:SetShown(openness > EXTRA_FROM)
+    row.extra:SetAlpha(math.max(0, openness - EXTRA_FROM) / (1 - EXTRA_FROM))
+    PlaceLink(row)
 end
 
 --- Tells again what the help of a row says, if the mouse is still there. For after it changes.

@@ -116,6 +116,45 @@ local function SafeBoolean(value)
     return value == true
 end
 
+--- Returns the value when it is a text with something in it, or nil.
+local function SafeText(value)
+    if ns.IsSecret(value) or type(value) ~= "string" or value == "" then
+        return nil
+    end
+    return value
+end
+
+--- Returns the value when it is a table that can be read, or an empty one.
+local function SafeTable(value)
+    return not ns.IsSecret(value) and type(value) == "table" and value or {}
+end
+
+--- What a listing of the finder says, or nil if it tells nothing of use: it was taken away, it is the one of the
+--- player, or it is secret, as the game makes them inside of a dungeon.
+--- @param result number the one of the finder
+--- @return table|nil activities the numbers of what it is for
+--- @return table|nil leader { level, class, area }: see Client:GetLevel and Client:GetClass. The area is the name of
+---   where they are, in the language of the game, and nobody tells the one of the rest of the group
+function Client:GetListing(result)
+    local info = SafeTable(C_LFGList.GetSearchResultInfo(result))
+    local isThere = SafeBoolean(info.isDelisted) == false and SafeBoolean(info.hasSelf) == false
+    if not isThere then
+        return nil
+    end
+    local activities = {}
+    for _, activity in ipairs(SafeTable(info.activityIDs)) do
+        activities[#activities + 1] = SafeNumber(activity)
+    end
+    local leader = SafeTable(C_LFGList.GetSearchResultLeaderInfo(result))
+    local level = SafeNumber(leader.level)
+    return activities,
+        {
+            level = level and level > 0 and level or nil,
+            class = SafeText(leader.classFilename),
+            area = SafeText(leader.areaName),
+        }
+end
+
 --- Returns whether a unit is online. Nil if the game does not tell.
 --- @param unit string
 --- @return boolean|nil

@@ -23,7 +23,6 @@ local DUNGEONS = 2 -- the category of the finder. The others, such as raids and 
 
 local NO_ACTIVITY_GROUP = 0 -- where the finder has what is in none of its groups
 
-local FOLLOW_DISTANCE = 200 -- yards that the player moves before the way to them is looked for again
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell that there is a group. A guess
 
 Destination.name = nil -- the dungeon, in the language of the game, or nil
@@ -33,7 +32,7 @@ local saved -- { listed, chosen }: the one of the listing and the one that the p
 local current -- the activity that the group goes to, or nil
 local isListed = false -- true when there is a listing now that says the dungeon
 local searched -- the only dungeon that the player looks for in the finder, or nil. As there, a /reload forgets it
-local followed = {} -- the place of the player that the ranges go to
+local followed -- the goal of Estimate that is the player, while the ranges go to them
 
 --------------------------------------------------------------------------------
 -- Doors
@@ -41,17 +40,11 @@ local followed = {} -- the place of the player that the ranges go to
 
 --- Makes the player the door, unless they are still near the last place where they were it.
 local function FollowPlayer()
-    local north, west, continent = ns.Client:GetPosition("player")
-    if not north then
-        return
+    local goal = ns.Estimate:GetPlayerGoal()
+    if goal and goal ~= followed then
+        followed = goal
+        ns.Estimate:SetGoal(goal)
     end
-    local land = ns.World:GetLand(ns.Client:GetZone("player"), north, west)
-    local isSame = followed.land == land and followed.continent == continent
-    if isSame and math.sqrt((north - followed.north) ^ 2 + (west - followed.west) ^ 2) < FOLLOW_DISTANCE then
-        return
-    end
-    followed = { north = north, west = west, continent = continent, land = land }
-    ns.Estimate:SetDoors({ followed })
 end
 
 --- Tells the other modules where the group goes.
@@ -62,7 +55,7 @@ local function Apply(activity, name)
     ns.Status:SetDoors(doors or {})
     ns.Estimate:SetDoors(doors or {})
     if Destination.isToPlayer then
-        followed = {}
+        followed = nil
         FollowPlayer()
     end
     ns:SendMessage(ns.MESSAGES.DESTINATION_CHANGED)
@@ -109,6 +102,12 @@ end
 --- The dungeon that the player chose, or nil when it is the one of the finder.
 function Destination:GetChosen()
     return saved.chosen or nil
+end
+
+--- The dungeon that the group goes to, or nil if it is not known.
+--- @return number|nil activity
+function Destination:GetActivity()
+    return current
 end
 
 --- Returns whether the player is in the dungeon where the group goes. Of one whose map the finder does not say, being

@@ -64,6 +64,8 @@ local WIDE_MINUTES = 10 -- and longer than this: from one to five minutes is wid
 
 local NEAR_MINUTES = 10
 
+local FOLLOW_DISTANCE = 200 -- yards that the player moves before the way to them is looked for again
+
 -- A range has to be seen this many times in a row before it takes the place of the one that is told.
 local SAMPLES_TO_CHANGE = 3
 
@@ -71,9 +73,20 @@ local SAMPLES_TO_CHANGE = 3
 local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 local memories = {} -- { [member] = memory }, see NewMemory
-local doors = {}
-local soonestRoutes = {} -- { [faction] = { [class] = { [speed] = routes } } }
-local latestRoutes = {} -- { [faction] = { [speed] = { [land] = routes } } }
+
+--- Somewhere to go to, with the ways that were already looked for.
+--- @param doors table[] { north, west, continent, land }, in yards
+--- @return table goal for the functions that take one
+function Estimate:NewGoal(doors)
+    return {
+        doors = doors,
+        soonest = {}, -- { [faction] = { [class] = { [speed] = routes } } }
+        latest = {}, -- { [faction] = { [speed] = { [land] = routes } } }
+    }
+end
+
+local playerGoal -- the player, where they were when it was made, or nil
+local groupGoal = Estimate:NewGoal({}) -- the one of the group, and of whatever is asked without saying which
 
 --- The table inside of another one, which is made if it is not there.
 local function Reach(parent, key)
@@ -104,7 +117,7 @@ local function GetLatestSpeed(traveler)
 end
 
 --- The flight masters that almost anybody has when they are in a land and go to the doors.
-local function GetCommonFlights(faction, land)
+local function GetCommonFlights(doors, faction, land)
     local known = {}
     local function Know(place)
         known[place] = true
@@ -119,11 +132,11 @@ local function GetCommonFlights(faction, land)
     return known
 end
 
-local function GetSoonestRoutes(traveler)
-    local routes = Reach(Reach(soonestRoutes, traveler.faction), traveler.class or UNKNOWN_CLASS)
+local function GetSoonestRoutes(goal, traveler)
+    local routes = Reach(Reach(goal.soonest, traveler.faction), traveler.class or UNKNOWN_CLASS)
     local speed = GetSoonestSpeed(traveler)
     routes[speed] = routes[speed]
-        or ns.World:FindRoutes(doors, {
+        or ns.World:FindRoutes(goal.doors, {
             secondsPerYard = SOONEST_DETOUR / speed,
             flightFactor = SOONEST_FLIGHT,
             waitFactor = 0,
@@ -134,16 +147,16 @@ local function GetSoonestRoutes(traveler)
     return routes[speed]
 end
 
-local function GetLatestRoutes(traveler, land)
+local function GetLatestRoutes(goal, traveler, land)
     local speed = GetLatestSpeed(traveler)
-    local routes = Reach(Reach(latestRoutes, traveler.faction), speed)
+    local routes = Reach(Reach(goal.latest, traveler.faction), speed)
     routes[land] = routes[land]
-        or ns.World:FindRoutes(doors, {
+        or ns.World:FindRoutes(goal.doors, {
             secondsPerYard = LATEST_DETOUR / speed,
             flightFactor = LATEST_FLIGHT,
             waitFactor = 1,
             faction = traveler.faction,
-            known = GetCommonFlights(traveler.faction, land),
+            known = GetCommonFlights(goal.doors, traveler.faction, land),
         })
     return routes[land]
 end
@@ -217,12 +230,32 @@ end
 --------------------------------------------------------------------------------
 
 --- Says where the group goes.
---- @param newDoors table[] { north, west, continent, land }, in yards
-function Estimate:SetDoors(newDoors)
-    doors, soonestRoutes, latestRoutes = newDoors, {}, {}
+--- @param doors table[] see Estimate:NewGoal
+function Estimate:SetDoors(doors)
+    self:SetGoal(self:NewGoal(doors))
+end
+
+--- The same, with a goal that is made already.
+function Estimate:SetGoal(goal)
+    groupGoal = goal
     for _, memory in pairs(memories) do
         Forget(memory)
     end
+end
+
+--- The player as somewhere to go to. It is the same goal while they stay near the place where they were it.
+--- @return table|nil goal nil if the game does not say where they are
+function Estimate:GetPlayerGoal()
+    local north, west, continent = ns.Client:GetPosition("player")
+    if not north then
+        return nil
+    end
+    local land, place = ns.World:GetLand(ns.Client:GetZone("player"), north, west), playerGoal and playerGoal.doors[1]
+    local isSame = place and place.land == land and place.continent == continent
+    if not isSame or math.sqrt((north - place.north) ^ 2 + (west - place.west) ^ 2) >= FOLLOW_DISTANCE then
+        playerGoal = self:NewGoal({ { north = north, west = west, continent = continent, land = land } })
+    end
+    return playerGoal
 end
 
 --- Seconds to the nearest door from a point. Both are nil if there is no way that the addon knows of, and only the
@@ -232,23 +265,25 @@ end
 --- @param land number see World:GetLand
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromPoint(traveler, land, north, west)
-    local routes = GetSoonestRoutes(traveler)
+    local routes = GetSoonestRoutes(groupGoal, traveler)
     local soonest = ns.World:GetSeconds(routes, land, north, west)
     soonest = GetSooner(soonest, GetTeleportSeconds(traveler, routes))
     if soonest then
-        return soonest, ns.World:GetSeconds(GetLatestRoutes(traveler, land), land, north, west)
+        return soonest, ns.World:GetSeconds(GetLatestRoutes(groupGoal, traveler, land), land, north, west)
     end
 end
 
 --- The same for who is only known to be in a zone.
 --- @param traveler table see Estimate:FromPoint
 --- @param zone number the map of the zone
+--- @param goal table|nil the one of the group when there is none
 --- @return number|nil soonest, number|nil latest
-function Estimate:FromZone(traveler, zone)
-    local routes = GetSoonestRoutes(traveler)
+function Estimate:FromZone(traveler, zone, goal)
+    goal = goal or groupGoal
+    local routes = GetSoonestRoutes(goal, traveler)
     local soonest = GetSooner(ns.World:GetZoneSeconds(routes, zone), GetTeleportSeconds(traveler, routes))
     if soonest then
-        local _, latest = ns.World:GetZoneSeconds(GetLatestRoutes(traveler, zone), zone)
+        local _, latest = ns.World:GetZoneSeconds(GetLatestRoutes(goal, traveler, zone), zone)
         return soonest, latest
     end
 end
@@ -283,7 +318,7 @@ end
 --- @param north number where they are, and west and the continent too
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromRide(traveler, isFlight, from, elapsed, north, west, continent)
-    local routes = GetSoonestRoutes(traveler)
+    local routes = GetSoonestRoutes(groupGoal, traveler)
     local soonest, only, left = ns.World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
     if only then
         local _, latest = self:FromPoint(traveler, ns.World:GetPlace(only))
@@ -297,8 +332,10 @@ end
 --- How far a zone is from the doors, in a word: "SAME_ZONE", "NEAR", "FAR" or "OTHER_CONTINENT". Nil if nobody knows.
 --- @param zone number
 --- @param latest number|nil seconds from there, see Estimate:FromZone
+--- @param goal table|nil the one of the group when there is none
 --- @return string|nil
-function Estimate:GetNearness(zone, latest)
+function Estimate:GetNearness(zone, latest, goal)
+    local doors = (goal or groupGoal).doors
     local continent, isOther = ns.World:GetContinent(zone), true
     if not continent or #doors == 0 then
         return nil
@@ -327,7 +364,7 @@ function Estimate:GetApproach(member, north, west, toNorth, toWest)
         return nil
     end
     local land = ns.World:GetLand(zone, toNorth, toWest)
-    return ns.World:GetApproach(GetSoonestRoutes(memory.traveler), land, north, west, toNorth, toWest)
+    return ns.World:GetApproach(GetSoonestRoutes(groupGoal, memory.traveler), land, north, west, toNorth, toWest)
 end
 
 --- How long a member of the group needs, in minutes: from the first to the second one, or that long and maybe much more

@@ -33,8 +33,10 @@ The last thing before publishing.
 - The game tells the position and the zone of somebody in another party of the raid and on another continent.
   It changes every 5 or 6 seconds, as in a group. The messages of the addon reach the other parties by the channel
   `RAID`, and not by `PARTY`. Only two players were there: a big raid is still to be tried.
-- For the prototype: in a raid the panel is bigger and simpler, with little text. When the group becomes a raid, it goes
-  from one look to the other with an animation.
+- In a raid the panel is bigger and simpler, with little text. It changes by itself, with an animation, when the group
+  becomes a raid or stops being one.
+- **Forty players must not be too much**, on the screen or in the messages: they do not all answer at once, and nothing
+  is repeated that a raid does not need.
 
 ### Publishing
 

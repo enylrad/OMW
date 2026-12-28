@@ -11,7 +11,7 @@
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
-local L, Theme, Help = ns.L, ns.Theme, ns.Help
+local L, Theme, Help, Row = ns.L, ns.Theme, ns.Help, ns.Row
 
 local Panel = ns:NewModule("Panel")
 
@@ -19,8 +19,6 @@ local WIDTH = 494 -- the longest state with the longest name of a capital fits
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
-local ROW_HEIGHT = 20
-local ROW_MARGIN = 8 -- inside a row, before and after its texts
 local NAME_WIDTH = 120
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
@@ -34,36 +32,6 @@ local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who
 -- The window
 --------------------------------------------------------------------------------
 
---- A text in one line, cut where it does not fit.
-local function CreateText(frame)
-    local text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    text:SetJustifyH("LEFT")
-    text:SetWordWrap(false)
-    return text
-end
-
---- A line of the group. Its place depends on what is above it, see Arrange.
-local function CreateRow(frame, hasStripe)
-    local row = CreateFrame("Frame", nil, frame)
-    row:SetHeight(ROW_HEIGHT)
-    if hasStripe then
-        local stripe = row:CreateTexture(nil, "BACKGROUND")
-        stripe:SetAtlas(Theme.STRIPE)
-        stripe:SetAllPoints()
-    end
-    row.name = CreateText(row)
-    row.name:SetPoint("LEFT", ROW_MARGIN, 0)
-    row.name:SetWidth(NAME_WIDTH)
-    row.state = CreateText(row)
-    row.time = CreateText(row)
-    row.time:SetPoint("RIGHT", -ROW_MARGIN, 0)
-    row.time:SetWidth(TIME_WIDTH)
-    row.time:SetJustifyH("RIGHT")
-    row.state:SetPoint("LEFT", row.name, "RIGHT", ROW_MARGIN, 0)
-    row.state:SetPoint("RIGHT", row.time, "LEFT", -ROW_MARGIN, 0)
-    return row
-end
-
 --- How many are at the door, under a line.
 local function CreateFooter(frame)
     local footer = CreateFrame("Frame", nil, frame)
@@ -75,9 +43,9 @@ local function CreateFooter(frame)
     divider:SetHeight(DIVIDER_HEIGHT)
     divider:SetPoint("TOPLEFT")
     divider:SetPoint("TOPRIGHT")
-    footer.count = CreateText(footer)
-    footer.count:SetPoint("LEFT", ROW_MARGIN, 0)
-    footer.count:SetPoint("RIGHT", -ROW_MARGIN, 0)
+    footer.count = Row.CreateText(footer)
+    footer.count:SetPoint("LEFT", Row.MARGIN, 0)
+    footer.count:SetPoint("RIGHT", -Row.MARGIN, 0)
     footer.count:SetTextColor(unpack(Theme.GOLD))
     return footer
 end
@@ -122,8 +90,8 @@ local function CreateWindow(saved)
 
     frame.picker = ns.Picker:Create(frame)
     frame.picker:SetPoint("TOP", 0, -(Theme.WINDOW_TOP + PLAQUE_MARGIN))
-    frame.notice = CreateText(frame)
-    frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + ROW_MARGIN, -CONTENT_TOP)
+    frame.notice = Row.CreateText(frame)
+    frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + Row.MARGIN, -CONTENT_TOP)
     frame.notice:SetTextColor(unpack(Theme.GOLD))
     frame.rows = {}
     frame.footer = CreateFooter(frame)
@@ -244,9 +212,7 @@ local function FillRow(row, member, isBlind)
         row.name:SetTextColor(GetNameColor(member))
         row.state:SetTextColor(unpack(color))
     end
-    if row == Panel.pointedRow then
-        ShowHelp(row)
-    end
+    Row.RefreshHelp(row)
 end
 
 local function DescribeCount(total)
@@ -255,40 +221,19 @@ local function DescribeCount(total)
     return inside > 0 and L["PANEL_COUNT_INSIDE"]:format(text, inside) or text
 end
 
---- Makes a row answer to the mouse. The game then keeps the clicks from the window behind, so the row drags it too.
-local function AddHelp(row, frame)
-    row:EnableMouse(true)
-    row:RegisterForDrag("LeftButton")
-    row:SetScript("OnDragStart", frame:GetScript("OnDragStart"))
-    row:SetScript("OnDragStop", frame:GetScript("OnDragStop"))
-    row:SetScript("OnEnter", function()
-        Panel.pointedRow = row
-        ShowHelp(row)
-    end)
-    local function Leave()
-        if Panel.pointedRow == row then
-            Panel.pointedRow = nil
-            GameTooltip:Hide()
-        end
-    end
-    row:SetScript("OnLeave", Leave)
-    row:SetScript("OnHide", Leave)
-    return row
-end
-
 --- Puts the rows one under another, and makes the window as high as they need.
 local function Arrange(frame, count, hasNotice, hasCount)
     local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
-        frame.rows[i] = frame.rows[i] or AddHelp(CreateRow(frame, i % 2 == 1), frame)
-        local row, y = frame.rows[i], -(top + (i - 1) * ROW_HEIGHT)
+        frame.rows[i] = frame.rows[i] or Row.Create(frame, i % 2 == 1, NAME_WIDTH, TIME_WIDTH, ShowHelp)
+        local row, y = frame.rows[i], -(top + (i - 1) * Row.HEIGHT)
         row:SetPoint("TOPLEFT", SIDE_MARGIN, y)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)
         row:SetShown(i <= count)
     end
     frame.notice:SetShown(hasNotice)
     frame.footer:SetShown(hasCount)
-    frame:SetHeight(top + count * ROW_HEIGHT + (hasCount and FOOTER_HEIGHT or ROW_MARGIN) + Theme.WINDOW_BOTTOM)
+    frame:SetHeight(top + count * Row.HEIGHT + (hasCount and FOOTER_HEIGHT or Row.MARGIN) + Theme.WINDOW_BOTTOM)
 end
 
 local function Fill(frame)

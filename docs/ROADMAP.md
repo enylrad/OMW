@@ -10,11 +10,9 @@ changes how something looks or moves needs a prototype that the owner approves b
 
 ### Languages
 
-- **French, German, Portuguese and Italian.** Russian too if somebody can review it. Italian only if the client of
-  Forever has it, which is not known yet. Korean and Chinese are for later.
-- They come after the texts of 0.3 are finished, each one reviewed by somebody who speaks it.
-- Before that, reading the answer of a `/who` has to understand the formats of the game with positions, such as `%1$s`,
-  and the longest texts have to fit in the panel.
+- **Somebody who speaks them has to review French, German, Portuguese and Italian.** They were written with the words of
+  the client, and nobody has read them in the game.
+- **Russian**, if somebody can review it. Korean and Chinese are for later.
 
 ### The world
 

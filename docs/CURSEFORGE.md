@@ -4,7 +4,7 @@
 
 In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says they are on the way, and you wait at the door without knowing who is flying, who is fishing and who has not left the inn. OMW? shows you **what each one is doing and how long they need**, and before you invite, **how far each one is**.
 
-🎮 **Only for World of Warcraft: Forever** · 🌍 **English and Spanish** · _En español, más abajo_ ⬇️
+🎮 **Only for World of Warcraft: Forever** · 🌍 **English, Spanish, French, German, Portuguese and Italian** · _En español, más abajo_ ⬇️
 
 ***
 

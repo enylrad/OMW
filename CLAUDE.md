@@ -41,6 +41,7 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
   and is kept beside it. GPL and "All Rights Reserved" do not. Another addon may be looked at to know what exists.
 - **There are no previews.** Where the general rules ask for a preview of a screen, here the owner looks at it in the
   game. Screenshots are welcome when the interface changes, with made-up names, and no pull request waits for them.
-- The product speaks English and Spanish, the one of Spain.
+- The product speaks English, Spanish (the one of Spain), French, German, Portuguese (the one of Brazil) and Italian.
+  The release notes and the page of CurseForge are only in English and Spanish.
 - `gh` acts as the account of the owner, in the same call: `GH_TOKEN=$(gh auth token -u enylrad) gh …` in Git Bash, or
   `$env:GH_TOKEN = gh auth token -u enylrad; gh …` in PowerShell.

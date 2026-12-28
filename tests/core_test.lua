@@ -81,7 +81,11 @@ test("the texts follow the language of the game, and English where there is none
         enUS = "|cff4fc3f7OMW?|r /omwparty opens and closes the panel with your group.",
         esES = "|cff4fc3f7OMW?|r /omwparty abre y cierra el panel con tu grupo.",
         esMX = "|cff4fc3f7OMW?|r /omwparty abre y cierra el panel con tu grupo.",
-        deDE = "|cff4fc3f7OMW?|r /omwparty opens and closes the panel with your group.",
+        frFR = "|cff4fc3f7OMW?|r /omwparty ouvre et ferme le panneau de votre groupe.",
+        deDE = "|cff4fc3f7OMW?|r /omwparty öffnet und schließt das Fenster mit Eurer Gruppe.",
+        ptBR = "|cff4fc3f7OMW?|r /omwparty abre e fecha o painel com o seu grupo.",
+        itIT = "|cff4fc3f7OMW?|r /omwparty apre e chiude il pannello con il tuo gruppo.",
+        koKR = "|cff4fc3f7OMW?|r /omwparty opens and closes the panel with your group.",
     }
     for locale, answer in pairs(answers) do
         game.locale, game.chat = locale, {}

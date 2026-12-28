@@ -22,12 +22,18 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 | Claude runs a command | It does not skip the hooks, rewrite pushed history, push to the main branches, approve or merge |
 | `git commit` | The branch, the message, and that the staged Lua is formatted and passes the linter |
 | `git push` | The branch, that nothing is left uncommitted, and `npm run check` |
+| Pull request (`.github/workflows/ci.yml`) | The title and the messages, `npm run check` on a clean machine, and that the addon packages |
 
 `npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, the
 tests of the tools and the tests of the addon. Each one says the file and what is wrong. `npm run format` formats the
 code.
 
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
+
+**While the repository is private, the checks of a pull request only run by hand**, because GitHub counts the minutes:
+`gh workflow run ci.yml --ref <branch>`. Once it is public they run by themselves, and the owner applies the rules of
+`.github/rulesets/`, so that nothing is merged without them. The `OMW` artifact of a run is the addon as it would be
+published.
 
 ## Trying it in the game
 

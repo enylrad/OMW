@@ -730,20 +730,6 @@ local function OnWho()
     ns:Print(("whisper: /who found %s."):format(tostring(answer.count)))
 end
 
--- How the game writes each player of a /who in the chat. The one with a guild goes first: the other would read a part
--- of the guild as the zone.
-local WHO_FORMATS = { "WHO_LIST_GUILD_FORMAT", "WHO_LIST_FORMAT" }
-
---- What a line of a /who says, in order. The first is the name and the last is the zone. Empty if it is not one.
-local function ReadWhoLine(name, text)
-    local format = Resolve(name)
-    if type(format) ~= "string" then
-        return {}
-    end
-    local pattern = format:gsub("[%^%$%(%)%.%[%]%*%+%-%?]", "%%%0"):gsub("%%s", "(.-)"):gsub("%%d", "(%%d+)")
-    return { text:match("^" .. pattern .. "$") }
-end
-
 --- A line of the game in the chat. Only the ones that answer a /who are kept, and of them only the zone.
 local function OnSystemLine(_, text)
     if not whispers or #whispers.lines >= MAX_HEARD then
@@ -752,19 +738,12 @@ local function OnSystemLine(_, text)
         whispers.lines[#whispers.lines + 1] = { text = Describe(text) }
         return
     end
-    for _, name in ipairs(WHO_FORMATS) do
-        local found = ReadWhoLine(name, text)
-        local key = ns.Names:GetKey(found[1])
-        if key then
-            whispers.lines[#whispers.lines + 1] = {
-                format = name,
-                name = GetShape(found[1]),
-                wrote = whisperers[key] == true,
-                area = Describe(found[#found], true),
-            }
-            ns:Print("whisper: /who answered in the chat.")
-            return
-        end
+    local name, area = ns.Client:ReadWhoLine(text)
+    local key = ns.Names:GetKey(name)
+    if key then
+        whispers.lines[#whispers.lines + 1] =
+            { name = GetShape(name), wrote = whisperers[key] == true, area = Describe(area, true) }
+        ns:Print("whisper: /who answered in the chat.")
     end
 end
 

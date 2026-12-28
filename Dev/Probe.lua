@@ -457,6 +457,122 @@ ns:RegisterMessage(ns.MESSAGES.STATUS_CHANGED, function(_, member, state)
 end)
 
 --------------------------------------------------------------------------------
+-- Messages between addons
+--------------------------------------------------------------------------------
+
+-- They are not chat: only another addon that waits for them hears them. Both players run the command, and then each one
+-- sends and listens. Nobody answers, so nothing is sent without somebody typing it.
+
+local PREFIX = "OMWProbe" -- what tells these messages from the ones of other addons
+local COMMS_SECONDS = 60
+local CHANNEL_GROUP, CHANNEL_RAID, CHANNEL_WHISPER = "PARTY", "RAID", "WHISPER"
+local ALL_WAYS = "^[%l ]+$" -- the text of a message is the way it was sent, such as "timer whisper space"
+
+local exchange -- { sent, heard }, what the one that is going on has counted, or nil
+local isListening = false
+
+local function Add(counts, key)
+    counts[key] = (counts[key] or 0) + 1
+end
+
+--- Sends one message, and counts what the game answered: 0 is accepted, and 11 that addons may not talk now. The rest
+--- are in Enum.SendAddonMessageResult.
+local function Send(way, channel, target)
+    local answer = Answer(false, "C_ChatInfo.SendAddonMessage", PREFIX, way, channel, target)
+    exchange.sent[way] = exchange.sent[way] or {}
+    Add(exchange.sent[way], answer)
+end
+
+--- The ways to talk to the group, as a list of { way, channel, target }. The names are only in the memory.
+local function GetWays()
+    local ways = { { "group", CHANNEL_GROUP }, { "raid", CHANNEL_RAID } }
+    for i = 1, MAX_PARTY do
+        local key = ns.Names:GetUnitKey("party" .. i)
+        if key then
+            ways[#ways + 1] = { "whisper space", CHANNEL_WHISPER, key }
+            ways[#ways + 1] = { "whisper hyphen", CHANNEL_WHISPER, (key:gsub(" ", "-")) }
+        end
+    end
+    return ways
+end
+
+--- How the game writes the name of who sent a message, without the name: "x x" or "x-x".
+local function GetShape(name)
+    if ns.IsSecret(name) then
+        return SECRET
+    end
+    return type(name) == "string" and name:gsub("[^%s%-]+", "x") or Describe(name)
+end
+
+local function OnMessage(_, prefix, text, channel, sender)
+    if not exchange or not ns.IsSecret(prefix) and prefix ~= PREFIX then
+        return
+    end
+    local isHidden = ns.IsSecret(prefix) or ns.IsSecret(text)
+    local way = isHidden and SECRET or text:match(ALL_WAYS) or Describe(text)
+    local who = ns.Names:GetKey(sender)
+    who = not who and "unknown" or who == ns.Names:GetUnitKey("player") and "me" or "others"
+    Add(exchange.heard, ("%s by %s from %s as %s"):format(way, Describe(channel, true), who, GetShape(sender)))
+end
+
+local function PrintCounts(title, counts)
+    local lines = {}
+    for key, count in pairs(counts) do
+        lines[#lines + 1] = ("%s %s: %d"):format(title, tostring(key), count)
+    end
+    table.sort(lines)
+    for _, line in ipairs(lines) do
+        ns:Print(line)
+    end
+    return #lines
+end
+
+local function EndExchange()
+    for way, answers in pairs(exchange.sent) do
+        PrintCounts(("comms: sent %s, answer"):format(way), answers)
+    end
+    if PrintCounts("comms: heard", exchange.heard) == 0 then
+        ns:Print("comms: heard nothing, not even yourself.")
+    end
+    exchange = nil
+end
+
+--- Sends a message each second for a minute, each time in another way, and listens to the ones of the others. The first
+--- ones go from the command itself, because the game may not let a timer do the same.
+local function Exchange(label)
+    if exchange then
+        ns:Print("comms: it is still going on.")
+        return
+    end
+    local answers = { sent = {}, heard = {} }
+    Read(answers, false, "C_ChatInfo.RegisterAddonMessagePrefix", PREFIX)
+    Read(answers, false, "C_ChatInfo.InChatMessagingLockdown")
+    Read(answers, false, "C_ChatInfo.AreOutgoingAddonChatMessagesRestricted")
+    Read(answers, false, "C_RestrictedActions.GetAddOnRestrictionState", LAST_RESTRICTION)
+    Read(answers, true, "IsInInstance")
+    Save("comms", label, answers) -- from the start, so a /reload in the middle keeps it
+    exchange = answers
+    if not isListening then
+        isListening = ns:RegisterEvent("CHAT_MSG_ADDON", OnMessage)
+    end
+
+    local ways, passed = GetWays(), 0
+    for _, way in ipairs(ways) do
+        Send("typed " .. way[1], way[2], way[3])
+    end
+    C_Timer.NewTicker(1, function()
+        passed = passed + 1
+        if passed < COMMS_SECONDS then
+            local way = ways[passed % #ways + 1]
+            Send("timer " .. way[1], way[2], way[3])
+        else
+            EndExchange()
+        end
+    end, COMMS_SECONDS)
+    ns:Print(("comms: talking to the group for %d seconds. The others have to type it too."):format(COMMS_SECONDS))
+end
+
+--------------------------------------------------------------------------------
 -- Commands
 --------------------------------------------------------------------------------
 
@@ -471,6 +587,8 @@ function ns.commands.probe(input)
     elseif command == "watch" then
         local seconds = tonumber(first)
         Watch(math.min(math.max(seconds or WATCH_SECONDS, 1), MAX_WATCH_SECONDS), seconds and second or first)
+    elseif command == "comms" then
+        Exchange(first)
     elseif command == "all" then
         for _, question in ipairs(ALONE) do
             Ask(question, first)
@@ -478,7 +596,7 @@ function ns.commands.probe(input)
     elseif questions[command] then
         Ask(command, first)
     else
-        ns:Print("probe env | self | taxi | entrances | all | party [label]")
+        ns:Print("probe env | self | taxi | entrances | all | party | comms [label]")
         ns:Print("probe watch [seconds] [label] | mark <activity> [door] | status [activity or off]")
     end
 end

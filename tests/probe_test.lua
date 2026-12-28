@@ -166,6 +166,75 @@ test("a mark saves where the player stands, once for each door", function()
     })
 end)
 
+--- A group with somebody else, whose messages come back to who sends them, as the game does.
+local function StartTalk()
+    local sent = {}
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Tester", "Stone" }
+    game.party = 1
+    _G.C_ChatInfo = {
+        RegisterAddonMessagePrefix = function()
+            return 0
+        end,
+        SendAddonMessage = function(prefix, text, channel, target)
+            sent[#sent + 1] = { text, channel, target }
+            if channel == "PARTY" then
+                game.fire("CHAT_MSG_ADDON", prefix, text, channel, "Tarn-Hollow")
+            end
+            return channel == "RAID" and 5 or 0
+        end,
+    }
+    return Start(), sent
+end
+
+test("the addons talk in every way for a minute, and it is counted what is heard and from whom", function()
+    local ask, sent = StartTalk()
+    ask("comms")
+    equal({ sent[1], sent[2], sent[3], sent[4] }, {
+        { "typed group", "PARTY" },
+        { "typed raid", "RAID" },
+        { "typed whisper space", "WHISPER", "Tester Stone" },
+        { "typed whisper hyphen", "WHISPER", "Tester-Stone" },
+    })
+    game.fire("CHAT_MSG_ADDON", "OMWProbe", "timer group", "PARTY", "Tester-Stone")
+    game.fire("CHAT_MSG_ADDON", "OMWProbe", "timer group", game.SECRET, game.SECRET)
+    game.fire("CHAT_MSG_ADDON", "OMWProbe", game.SECRET, "WHISPER", "Tester Stone")
+    game.fire("CHAT_MSG_ADDON", "OMWProbe", "Hi, I am " .. NAME, "WHISPER", "Somebody")
+    game.fire("CHAT_MSG_ADDON", "ANOTHER", "timer group", "PARTY", "Tester-Stone")
+    game.pass(70)
+    equal(#sent, 4 + 59)
+    local answers = Answers()
+    equal(answers.sent["typed raid"], { [5] = 1 })
+    equal(answers.sent["timer whisper hyphen"], { [0] = 15 })
+    equal(answers.heard, {
+        ["typed group by PARTY from me as x-x"] = 1,
+        ["timer group by PARTY from me as x-x"] = 14,
+        ["timer group by PARTY from others as x-x"] = 1,
+        ["timer group by <secret> from unknown as <secret>"] = 1,
+        ["<secret> by WHISPER from others as x x"] = 1,
+        ["<text:21> by WHISPER from others as x"] = 1,
+    })
+    equal(IsSaved(NAME, _G.OMWDB), false)
+    game.fire("CHAT_MSG_ADDON", "OMWProbe", "timer group", "PARTY", "Tester-Stone")
+    equal(answers.heard["timer group by PARTY from others as x-x"], 1, "it is over")
+end)
+
+test("nothing is sent until somebody types it, and once at a time", function()
+    local ask, sent = StartTalk()
+    game.fire("CHAT_MSG_ADDON", "OMWProbe", "timer group", "PARTY", "Tester-Stone")
+    game.pass(20)
+    equal(#sent, 0)
+    ask("comms")
+    ask("comms")
+    equal(#sent, 4)
+end)
+
+test("a client where addons cannot talk says so, and nothing fails", function()
+    Start()("comms")
+    game.pass(70)
+    equal(Answers().sent["typed group"], { ["<missing>"] = 1 })
+    equal(game.chat[#game.chat], "|cff4fc3f7OMW?|r comms: heard nothing, not even yourself.")
+end)
+
 test("the group is asked one by one, and no name of anybody is saved", function()
     local function GiveName()
         return NAME, "Warrior", 1

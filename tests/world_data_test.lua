@@ -39,6 +39,20 @@ test("the flights last what they do in the game", function()
     end
 end)
 
+test("a boat takes the crossing, and as much as a whole turn of waiting", function()
+    local world = suite.login().World
+    local theramore = { north = -4016, west = -4741, land = 1445 }
+    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", known = {} }
+    local function FromMenethil()
+        return world:GetSeconds(world:FindRoutes({ theramore }, traveler), 1437, -3905, -586)
+    end
+    equal(FromMenethil(), 105)
+    traveler.waitFactor = 1
+    equal(FromMenethil(), 105 + 334)
+    traveler.faction = "Horde"
+    equal(FromMenethil(), nil)
+end)
+
 test("the world of the game is there from the start", function()
     local world = suite.login().World
     local lakeshire = { north = -9429, west = -2231, land = 1433 }

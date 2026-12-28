@@ -1,0 +1,114 @@
+{
+    "about": "What the tables of the client do not say. Every entry tells where it comes from. Positions are in yards.",
+    "boats": [
+        {
+            "path": 241,
+            "stops": [
+                { "name": "Ratchet", "zone": "The Barrens" },
+                { "name": "Booty Bay", "zone": "Stranglethorn Vale" }
+            ]
+        },
+        {
+            "path": 285,
+            "stops": [
+                { "name": "Grom'gol", "zone": "Stranglethorn Vale", "faction": "Horde" },
+                { "name": "Orgrimmar", "zone": "Durotar", "faction": "Horde" }
+            ]
+        },
+        {
+            "path": 292,
+            "stops": [
+                { "name": "Menethil Harbor", "zone": "Wetlands", "faction": "Alliance" },
+                { "name": "Theramore", "zone": "Dustwallow Marsh", "faction": "Alliance" }
+            ]
+        },
+        {
+            "path": 293,
+            "stops": [
+                { "name": "Rut'theran Village", "zone": "Teldrassil", "faction": "Alliance" },
+                { "name": "Auberdine", "zone": "Darkshore", "faction": "Alliance" }
+            ]
+        },
+        {
+            "path": 301,
+            "stops": [
+                { "name": "Grom'gol", "zone": "Stranglethorn Vale", "faction": "Horde" },
+                { "name": "Undercity", "zone": "Tirisfal Glades", "faction": "Horde" }
+            ]
+        },
+        {
+            "path": 302,
+            "stops": [
+                { "name": "Orgrimmar", "zone": "Durotar", "faction": "Horde" },
+                { "name": "Undercity", "zone": "Tirisfal Glades", "faction": "Horde" }
+            ]
+        },
+        {
+            "path": 303,
+            "stops": [
+                { "name": "Feathermoon Stronghold", "zone": "Feralas", "faction": "Alliance" },
+                { "name": "The Forgotten Coast", "zone": "Feralas", "faction": "Alliance" },
+                { "name": "Feathermoon Stronghold", "zone": "Feralas", "faction": "Alliance" }
+            ]
+        },
+        {
+            "path": 11167,
+            "note": "Forever has it in the docks of path 295, which went straight from Menethil Harbor to Auberdine. Both cannot be there at once, so the old one is left out. Nobody has checked it in the game.",
+            "stops": [
+                { "name": "Menethil Harbor", "zone": "Wetlands", "faction": "Alliance" },
+                { "name": "Southshore", "zone": "Hillsbrad Foothills", "faction": "Alliance" },
+                { "name": "Auberdine", "zone": "Darkshore", "faction": "Alliance" }
+            ]
+        },
+        {
+            "path": 11391,
+            "stops": [
+                { "name": "Steamwheedle Port", "zone": "Tanaris" },
+                { "name": "Powderfuse Port", "zone": "Riverglades" }
+            ]
+        },
+        {
+            "path": 11398,
+            "stops": [
+                { "name": "Dalaran", "zone": "Alterac Mountains" },
+                { "name": "Zephras Isle, to Dalaran", "zone": "Zephras Isle" }
+            ]
+        },
+        {
+            "path": 11457,
+            "stops": [
+                { "name": "Mulgore", "zone": "Mulgore", "faction": "Horde" },
+                { "name": "Zephras Isle, to Mulgore", "zone": "Zephras Isle" }
+            ]
+        },
+        {
+            "path": 11616,
+            "stops": [
+                { "name": "Auberdine, to Stormwind", "zone": "Darkshore", "faction": "Alliance" },
+                { "name": "Stormwind Harbor", "zone": "Stormwind City", "faction": "Alliance" }
+            ]
+        }
+    ],
+    "rides": [
+        {
+            "name": "Deeprun Tram",
+            "source": "The cars go around in 143 s (TransportAnimation), so one leaves each end every 72 s at most, and the way takes 59 s. 30 s more to walk from the entrance to the platform and out again. The entrance of Stormwind is the one of map 369 (Map.Corpse), and the one of Ironforge was read on its map, in Tinker Town.",
+            "seconds": 89,
+            "wait": 72,
+            "ends": [
+                { "name": "Tram, Stormwind", "zone": "Stormwind City", "north": -8349, "west": 517, "faction": "Alliance" },
+                { "name": "Tram, Ironforge", "zone": "Ironforge", "north": -4838, "west": -1322, "faction": "Alliance" }
+            ]
+        },
+        {
+            "name": "Portal of Teldrassil",
+            "source": "It is always open. Both ends were read on the maps of Darnassus and Teldrassil.",
+            "seconds": 5,
+            "wait": 0,
+            "ends": [
+                { "name": "Portal, Darnassus", "zone": "Darnassus", "north": 9949, "west": 2620, "faction": "Alliance" },
+                { "name": "Portal, Rut'theran", "zone": "Teldrassil", "north": 8786, "west": 967, "faction": "Alliance" }
+            ]
+        }
+    ]
+}

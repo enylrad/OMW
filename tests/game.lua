@@ -24,6 +24,8 @@ local game = {
     offline = {}, -- true for each unit that is
     dead = {},
     taxi = {},
+    activities = {}, -- of the group finder: { fullName, categoryID, mapID }
+    listing = nil, -- the numbers of the activities that the group is listed for, or nil
     party = 0, -- how many others are in the group
     isRaid = false,
 }
@@ -215,6 +217,15 @@ _G.C_Map = {
     end,
     GetMapInfo = function(map)
         return game.zoneNames[map] and { mapID = map, name = game.zoneNames[map] }
+    end,
+}
+
+_G.C_LFGList = {
+    GetActivityInfoTable = function(activity)
+        return game.activities[activity]
+    end,
+    GetActiveEntryInfo = function()
+        return game.listing and { activityIDs = game.listing }
     end,
 }
 

@@ -196,7 +196,7 @@ end
 local function Fill(frame)
     local members, isBlind = ns.Roster.members, ns.Sampler.isBlind
     Arrange(frame, #members, isBlind)
-    frame.destination:SetText(ns.Status.destination or L["PANEL_GROUP"])
+    frame.destination:SetText(ns.Destination.name or L["PANEL_GROUP"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end

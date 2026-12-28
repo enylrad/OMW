@@ -137,11 +137,7 @@ test("only the last reports are kept, each with its label", function()
 end)
 
 test("a mark saves where the player stands, once for each door", function()
-    _G.C_LFGList = {
-        GetActivityInfoTable = function(activity)
-            return activity == WAILING_CAVERNS and { fullName = "Wailing Caverns" } or nil
-        end,
-    }
+    game.activities[WAILING_CAVERNS] = { fullName = "Wailing Caverns" }
     local mark = Start()
     mark("mark 796")
     equal(_G.OMWDB.dev, nil, "without a position")
@@ -266,30 +262,24 @@ test("the status shows everybody, and tells the changes until it is told not to"
     equal(_G.OMWDB.dev, nil)
 end)
 
-local WESTFALL = 1436
-
-test("the marks are the doors, also after a /reload, and a number leaves the ones of a dungeon", function()
-    local function MarkAt(activity, north)
-        return { activity = activity, door = "main", north = north, west = 0, continent = 0, zone = WESTFALL }
-    end
-    game.names.party1, game.zones.party1 = { "Aldric", "Vey" }, WESTFALL
+test("the status can choose the dungeon, and says how long each one needs", function()
+    local WESTFALL, DUNGEONS = 1436, 2
+    game.activities[799] = { fullName = "Deadmines", categoryID = DUNGEONS }
+    game.activities[1978] = { fullName = "Dalaran", categoryID = DUNGEONS }
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
     game.party = 1
-    game.positions.player, game.positions.party1 = { 500, 0, 0, 0 }, { 10, 0, 0, 0 }
-    local ns =
-        suite.login({ schema = 1, dev = { probe = {}, marks = { MarkAt(WAILING_CAVERNS, 0), MarkAt(802, 900) } } })
-    local member = ns.Roster.members[2]
+    game.zones.player, game.zones.party1 = WESTFALL, WESTFALL
+    game.positions.player, game.positions.party1 = { -11208, 791, 0, 0 }, { -11208, 1681, 0, 0 }
+    local ask = Start()
+    ask("status 799")
     game.pass(20)
-    equal(ns.Status:Get(member), "AT_DOOR")
-    equal(ns.Status.destination, nil, "two dungeons")
-    _G.C_LFGList = {
-        GetActivityInfoTable = function(activity)
-            return { fullName = "Dungeon " .. activity }
-        end,
-    }
-    _G.SlashCmdList.OMW("probe status 802")
-    equal(ns.Status.destination, "Dungeon 802")
-    equal(ns.Status:Get(member), "AT_DOOR", "until it looks again")
-    game.pass(20)
-    equal(ns.Status:Get(member), nil)
-    equal({ ns.Estimate:Get(member) }, { 1, 5 }, "890 yards")
+    game.chat = {}
+    ask("status")
+    equal(game.chat, {
+        "|cff4fc3f7OMW?|r status: Deadmines. Telling every change until probe status off.",
+        "|cff4fc3f7OMW?|r you: none, 0.0 yd/s, 1-5 min",
+        "|cff4fc3f7OMW?|r Aldric Vey: AT_DOOR, 0.0 yd/s, 0-1 min",
+    })
+    ask("status 1978")
+    equal(game.chat[4]:find("Dalaran, which has no known door", 1, true) ~= nil, true)
 end)

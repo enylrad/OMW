@@ -54,13 +54,11 @@ for _, name in ipairs({
     "RegisterForDrag",
     "SetAllPoints",
     "SetAlpha",
-    "SetBlendMode",
     "SetClampedToScreen",
     "SetColorTexture",
     "SetDesaturated",
     "SetDrawLayer",
     "SetFontObject",
-    "SetFrameLevel",
     "SetHeight",
     "SetJustifyH",
     "SetMovable",
@@ -119,7 +117,6 @@ function methods.GetWidth()
     return 0
 end
 methods.GetHeight = methods.GetWidth
-methods.GetFrameLevel = methods.GetWidth
 
 -- Where anything is on the screen, from its bottom left corner.
 function methods.GetLeft()

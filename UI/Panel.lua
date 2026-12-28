@@ -73,20 +73,15 @@ local function ShowPinHelp(pin)
     GameTooltip:Show()
 end
 
---- Creates the pin, beside the close button.
+--- Creates the pin, beside the close button and with its same frame, so that both look alike.
 local function CreatePin(frame, closeButton)
-    local pin = CreateFrame("Button", nil, frame)
+    local pin = CreateFrame("Button", nil, frame, Theme.CLOSE_BUTTON)
     pin:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
-    pin:SetPoint("RIGHT", closeButton, "LEFT", Theme.PIN_OVERLAP, 0)
-    pin:SetFrameLevel(closeButton:GetFrameLevel()) -- over the frame of the window
-    pin.art = pin:CreateTexture(nil, "ARTWORK")
-    pin.glow = pin:CreateTexture(nil, "HIGHLIGHT")
-    pin.glow:SetBlendMode("ADD")
-    pin.glow:SetAlpha(Theme.PIN_GLOW)
-    for _, texture in ipairs({ pin.art, pin.glow }) do
-        texture:SetTexture(Theme.PIN)
-        texture:SetAllPoints()
-    end
+    pin:SetPoint("RIGHT", closeButton, "LEFT")
+    pin.art = pin:CreateTexture(nil, "OVERLAY")
+    pin.art:SetTexture(Theme.PIN)
+    pin.art:SetSize(Theme.PIN_WIDTH, Theme.PIN_HEIGHT)
+    pin.art:SetPoint("CENTER")
     pin:SetScript("OnClick", function()
         Panel:SetPinned(not Panel.saved.isPinned)
         ShowPinHelp(pin)
@@ -105,7 +100,6 @@ end
 local function FillPin(pin, isPinned)
     local left = isPinned and 0.5 or 0
     pin.art:SetTexCoord(left, left + 0.5, 0, 1)
-    pin.glow:SetTexCoord(left, left + 0.5, 0, 1)
 end
 
 local tab -- the one in the finder, while the finder is open

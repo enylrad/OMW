@@ -18,23 +18,30 @@ local Flight = ns:NewModule("Flight")
 
 local CURRENT = 0 -- Enum.FlightPathState.Current: the flight master that the player talks to
 local NO_MAP = 0 -- the parent of the map of the whole world
-local LOOK_SECONDS = 2
+local LOOK_SECONDS = 0.2 -- who takes off sees it at once
 local TAKE_OFF_SECONDS = 10 -- what the game can take to put the player on the flight, also after a /reload
 
 local saved -- { to, from, name, startedAt }, as in Flight:Get, or false in all of them
 local nodes = {} -- the flight masters of the map that is open, as the game gives them
-local waitingSince = false -- since when the player should be flying and is not, as of GetTime
+local waitingSince = false -- since when the player should be flying and was not seen to, as of GetTime
 local names = {} -- { [number of a flight master] = its name }, or false for the ones that the game does not know
 local ticker -- it looks for the landing while there is a flight, also when the player is alone
 
+--- Tells that the player took off, or that nobody knows of their flight any more.
+local function Announce()
+    ns:SendMessage(ns.MESSAGES.FLIGHT_CHANGED, ns.Roster.members[1])
+end
+
 local function Forget()
-    if saved.to then
-        ns:SendMessage(ns.MESSAGES.FLIGHT_CHANGED)
-    end
+    local wasFlying = saved.to and not waitingSince
     saved.to, saved.from, saved.name, saved.startedAt = false, false, false, false
+    waitingSince = false
     if ticker then
         ticker:Cancel()
         ticker = nil
+    end
+    if wasFlying then
+        Announce()
     end
 end
 
@@ -55,10 +62,10 @@ local function GetName(taxiNode)
     return names[taxiNode] or nil
 end
 
---- The flight that the player took in the flight map, also before it leaves. Nil without one.
+--- The flight that the player took in the flight map, once it has left. Nil without one.
 --- @return number|nil to, number|nil from, number|nil startedAt as in Flight:Get
 function Flight:GetTaken()
-    if saved.to then
+    if saved.to and not waitingSince then
         return saved.to, saved.from or nil, saved.startedAt
     end
 end
@@ -98,18 +105,22 @@ local function ReadNodes()
     nodes = map and C_TaxiMap.GetAllTaxiNodes(map) or {}
 end
 
---- Forgets the flight when it is over, and also the one that did not leave, as for who cannot pay it.
-local function CheckLanding()
+--- Tells when the flight leaves. Forgets it when it is over, and also the one that did not leave, as for who cannot pay
+--- it.
+local function CheckFlight()
     if ns.Client:IsOnTaxi("player") then
-        waitingSince = false
+        if waitingSince then
+            waitingSince = false
+            Announce()
+        end
     elseif not waitingSince or GetTime() - waitingSince > TAKE_OFF_SECONDS then
         Forget()
     end
 end
 
-local function WaitForLanding()
+local function FollowFlight()
     waitingSince = GetTime()
-    ticker = ticker or C_Timer.NewTicker(LOOK_SECONDS, CheckLanding)
+    ticker = ticker or C_Timer.NewTicker(LOOK_SECONDS, CheckFlight)
 end
 
 --- Notes the flight that the player takes.
@@ -125,8 +136,7 @@ local function OnTake(slot)
     end
     saved.startedAt = GetTime()
     if saved.to then
-        WaitForLanding()
-        ns:SendMessage(ns.MESSAGES.FLIGHT_CHANGED)
+        FollowFlight()
     end
 end
 
@@ -140,7 +150,7 @@ function Flight:OnLogin()
     if saved.startedAt and saved.startedAt > GetTime() then -- the clock of the game starts again with the computer
         Forget()
     elseif saved.to then
-        WaitForLanding()
+        FollowFlight()
     end
 end
 

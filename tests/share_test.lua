@@ -72,10 +72,51 @@ test("it says the flight that the player takes, and that it is over", function()
     Read()
     Take()
     game.pass(30)
-    equal(Read(), { { "OMWParty", "1 FLIGHT 27 26 2", "PARTY" } })
+    equal(Read(), { { "OMWParty", "1 FLIGHT 27 26 1", "PARTY" } })
     game.taxi.player = nil
     game.pass(30)
     equal(Read(), { { "OMWParty", "1 FLIGHT 0 0 0", "PARTY" } })
+end)
+
+test("who takes off is flying at once, also for the group, and not before it leaves", function()
+    game.positions.player = { 0, 0, 0, 1 }
+    Start()
+    local ns = suite.login()
+    game.pass(10)
+    Read()
+    Take()
+    game.taxi.player = nil
+    game.pass(2)
+    equal(Read(), {})
+    game.taxi.player = true
+    game.pass(1) -- everybody is looked at every two seconds, and not now
+    equal(ns.Status:Get(ns.Roster.members[1]), "FLYING")
+    equal(Read(), { { "OMWParty", "1 FLIGHT 27 26 3", "PARTY" } })
+    game.taxi.player = nil
+    game.pass(5)
+    Read()
+    Take()
+    game.taxi.player = nil
+    game.pass(30)
+    equal(Read(), {})
+end)
+
+test("who says that they took off is flying at once, until their speed says that they are not", function()
+    game.positions.player, game.positions.party1 = { 0, 0, 0, 1 }, { 0, 0, 0, 1 }
+    Start()
+    local ns = suite.login()
+    local member = ns.Roster.members[2]
+    game.pass(30)
+    equal(ns.Status:Get(member), "STOPPED")
+    Hear("1 FLIGHT 27 26 0")
+    equal(ns.Status:Get(member), "FLYING")
+    for step = 1, 10 do -- the game places who is far only every few seconds
+        game.pass(6)
+        game.positions.party1 = { step * 180, 0, 0, 1 }
+        equal(ns.Status:Get(member), "FLYING")
+    end
+    game.pass(30)
+    equal(ns.Status:Get(member) ~= "FLYING", true, "they landed, although nobody said it")
 end)
 
 test("it says that nobody knows where it goes when the player asks to land before", function()

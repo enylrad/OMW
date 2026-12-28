@@ -575,9 +575,12 @@ ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function()
     Panel:Refresh()
 end)
 
-ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function()
+local function RefreshNow()
     Panel:Refresh()
-end)
+end
+
+ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, RefreshNow)
+ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, RefreshNow)
 
 local whisperCount = 0 -- how many wrote, the last time
 

@@ -38,7 +38,7 @@ local INSIDE = { ITS_DUNGEON = "FINDER_ITS_DUNGEON", OTHER_DUNGEON = "FINDER_OTH
 local INSIDE_HELP = { ITS_DUNGEON = "HELP_ITS_DUNGEON", OTHER_DUNGEON = "HELP_OTHER_DUNGEON" }
 
 --- The words of a range, and their color. In the same zone the time says little, unless there is a latest.
---- @param range table see Listings:GetPlace
+--- @param range table see Listings:Locate
 --- @param sameZone string what to say of who is in the same zone
 --- @param isShort boolean true for a row, where the same zone needs no time
 local function DescribeRange(range, sameZone, isShort)

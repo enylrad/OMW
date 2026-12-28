@@ -446,6 +446,29 @@ test("a whisper and its /who are told as one, without any name", function()
     equal(#answers.answers, 1, "it has stopped listening")
 end)
 
+test("a /who that answers in the chat tells the zone, and no name or guild", function()
+    _G.WHO_LIST_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s - %s"
+    _G.WHO_LIST_GUILD_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s <%s> - %s"
+    local ask = Start()
+    ask("whisper")
+    game.fire("CHAT_MSG_WHISPER", "inv", NAME, "", "", NAME, "", 0, 0, "", 0, 7, "Player-1-ABCDEF")
+    game.fire("CHAT_MSG_SYSTEM", _G.WHO_LIST_FORMAT:format(NAME, NAME, 30, "Night Elf", "Mage", "Westfall"))
+    game.fire(
+        "CHAT_MSG_SYSTEM",
+        _G.WHO_LIST_GUILD_FORMAT:format("Mira Sol", "Mira Sol", 9, "Human", "Mage", "Late - Again", "Duskwood")
+    )
+    game.fire("CHAT_MSG_SYSTEM", "Tester Stone has come online.")
+    game.fire("CHAT_MSG_SYSTEM", game.SECRET)
+    equal(Answers().lines, {
+        { format = "WHO_LIST_FORMAT", name = "x x", wrote = true, area = "Westfall" },
+        { format = "WHO_LIST_GUILD_FORMAT", name = "x x", wrote = false, area = "Duskwood" },
+        { text = "<secret>" },
+    })
+    for _, text in ipairs({ NAME, "Mira Sol", "Late" }) do
+        equal(IsSaved(text, _G.OMWDB), false, text)
+    end
+end)
+
 test("a whisper that the game keeps secret is told so", function()
     local ask = Start()
     ask("whisper")

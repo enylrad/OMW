@@ -30,7 +30,9 @@ local game = {
     -- Of the group finder: { fullName, categoryID, groupFinderActivityGroupID, mapID, and the suggested levels }.
     activities = {},
     activityGroups = {}, -- the groups that the finder puts them in
+    dungeonNames = {}, -- of the map of each one
     dungeon = nil, -- the map of the one where the player is, or nil
+    results = {}, -- the listings that the finder shows, by their number: { info, leader }, as the game gives each
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     party = 0, -- how many others are in the group
     isRaid = false,
@@ -232,6 +234,11 @@ _G.C_Map = {
     end,
 }
 
+--- The name of a dungeon from its map. Without one, the game says the zone of the player.
+function _G.GetRealZoneText(map)
+    return game.dungeonNames[map] or ""
+end
+
 function _G.GetTaxiMapID()
     return game.flights and 1463 or nil
 end
@@ -277,6 +284,12 @@ _G.C_LFGList = {
     end,
     GetActiveEntryInfo = function()
         return game.listing and { activityIDs = game.listing }
+    end,
+    GetSearchResultInfo = function(result)
+        return game.results[result] and game.results[result].info
+    end,
+    GetSearchResultLeaderInfo = function(result)
+        return game.results[result] and game.results[result].leader
     end,
 }
 

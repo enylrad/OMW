@@ -131,6 +131,14 @@ function World:GetContinent(land)
     return zone and zone.continent
 end
 
+--- Runs a function with the map of each zone of the data.
+--- @param run fun(zone: number)
+function World:ForEachZone(run)
+    for zone in pairs(zones) do
+        run(zone)
+    end
+end
+
 --- The doors of a dungeon, or nil if none is known.
 --- @param activity number the one of the group finder
 --- @return table[]|nil { north, west, continent, land, radius, isMeasured }: see ns.Status:SetDoors. The radius is 0

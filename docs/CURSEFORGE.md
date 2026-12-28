@@ -2,7 +2,7 @@
 
 ### Everybody says "omw". OMW? tells you who really is.
 
-In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says they are on the way, and you wait at the door without knowing who is flying, who is fishing and who has not left the inn. OMW? shows you **what each one is doing and how long they need**.
+In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says they are on the way, and you wait at the door without knowing who is flying, who is fishing and who has not left the inn. OMW? shows you **what each one is doing and how long they need**, and before you invite, **how far each one is**.
 
 🎮 **Only for World of Warcraft: Forever** · 🌍 **English and Spanish** · _En español, más abajo_ ⬇️
 
@@ -19,6 +19,12 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 ***
 
 ## ✨ What you get
+
+### 📨 Before you invite
+
+*   🔎 **In the finder**, each row says how long the leader needs to reach that dungeon, and their zone.
+*   💬 **Who whispers to you** goes in a list, with their level. Click on **Where?** and the game tells their zone.
+*   Point at any of them to see also how long they need to reach you.
 
 ### 👀 What each one is doing
 
@@ -44,7 +50,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 ## 🤓 Honest by design
 
 *   ❓ **It never makes up a time.** The hearthstone, the mount and the flights of others cannot be known, so they are part of the range.
-*   🚫 **It never invites, whispers or searches on its own.**
+*   🚫 **It never invites, whispers or searches on its own.** It asks where somebody is only when you click.
 *   🔐 **It saves nobody's name.**
 
 ## ⌨️ Commands
@@ -59,6 +65,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 *   The game does not tell who is inside a dungeon. The addon works it out from where they were last seen, and says _not confirmed_.
 *   The game does not tell where the door of the new dungeons is, and for most of them the addon only knows it roughly. There are times, but it does not tell who is at the door until it **learns it when you walk in**.
+*   The zones of the finder are the ones of your last search. **Search again** to know where they are now.
 *   It is for groups of up to five. In a raid, the panel is not there.
 
 ## 🐞 Found a bug? Have an idea?
@@ -73,7 +80,7 @@ Tell us in the comments or on [GitHub](https://github.com/enylrad/OMW/issues/new
 
 ### Todos dicen "voy". OMW? te dice quién va de verdad.
 
-En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dicen que van de camino y tú esperas en la puerta sin saber quién vuela, quién pesca y quién no ha salido de la posada. OMW? te enseña **qué hace cada uno y cuánto le falta**.
+En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dicen que van de camino y tú esperas en la puerta sin saber quién vuela, quién pesca y quién no ha salido de la posada. OMW? te enseña **qué hace cada uno y cuánto le falta**, y antes de invitar, **lo lejos que está cada uno**.
 
 🎮 **Solo para World of Warcraft: Forever**
 
@@ -90,6 +97,12 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 ***
 
 ## ✨ Qué trae
+
+### 📨 Antes de invitar
+
+*   🔎 **En el buscador**, cada fila dice cuánto tarda el líder en llegar a esa mazmorra y en qué zona está.
+*   💬 **Quien te susurra** sale en una lista, con su nivel. Haz clic en **¿Dónde?** y el juego te dice su zona.
+*   Pasa el ratón por cualquiera de ellos para ver además cuánto tarda en llegar hasta ti.
 
 ### 👀 Qué hace cada uno
 
@@ -115,7 +128,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 ## 🤓 Sincero ante todo
 
 *   ❓ **Nunca se inventa un tiempo.** La piedra de hogar, la montura y los vuelos de los demás no se pueden saber, así que van dentro del rango.
-*   🚫 **Nunca invita, susurra ni busca por su cuenta.**
+*   🚫 **Nunca invita, susurra ni busca por su cuenta.** Solo pregunta dónde está alguien cuando haces clic.
 *   🔐 **No guarda el nombre de nadie.**
 
 ## ⌨️ Comandos
@@ -130,6 +143,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 
 *   El juego no dice quién está dentro de una mazmorra. El addon lo deduce de dónde se le vio por última vez, y pone _sin confirmar_.
 *   El juego no dice dónde está la puerta de las mazmorras nuevas, y de la mayoría el addon solo la conoce más o menos. Hay tiempos, pero no dice quién está en la puerta hasta que **la aprende cuando entras andando**.
+*   Las zonas del buscador son las de tu última búsqueda. **Vuelve a buscar** para saber dónde están ahora.
 *   Es para grupos de hasta cinco. En una banda, el panel no sale.
 
 ## 🐞 ¿Has visto un fallo? ¿Tienes una idea?

@@ -42,6 +42,7 @@ local NOTICE_HEIGHT = 22
 local EMPTY_HEIGHT = 36 -- two lines
 local TAB_MARGIN = 4 -- between the tab in the finder and the panel
 local FOOTER_HEIGHT = 36
+local PIXEL_TOLERANCE = 0.01 -- so that 27.999 pixels, by the error of a division, are 28
 
 local ARRIVED_SECONDS = 30 -- with everybody at the door, before it closes: enough to read it
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who is in the group. A guess
@@ -64,17 +65,25 @@ local function CreateFooter(frame)
     return footer
 end
 
---- Makes a button of the title take whole pixels of the screen. The window can be anywhere, and without this the game
---- draws one of them a pixel bigger than the one beside it.
-local function AlignToPixels(button)
-    PixelUtil.SetRoundLayoutToNearestPixelRecursively(button, true)
+--- The biggest measure in whole pixels of the screen that is not over the one given.
+local function FloorToPixels(frame, measure)
+    local pixel = PixelUtil.GetPixelToUIUnitFactor() / frame:GetEffectiveScale()
+    return math.floor(measure / pixel + PIXEL_TOLERANCE) * pixel
+end
+
+--- Gives the buttons of the title the size and the height that the game draws in its own windows. Seen in two
+--- screenshots where 28 units are 33.6 pixels: it draws 33. Rounded to the nearest, ours were taller and higher.
+local function FitTitleButtons(frame)
+    local size = FloorToPixels(frame, Theme.CLOSE_BUTTON_SIZE)
+    for _, button in ipairs(frame.titleButtons) do
+        button:SetSize(size, size)
+        PixelUtil.SetRoundLayoutToNearestPixelRecursively(button, true)
+    end
+    frame.titleButtons[1]:SetPoint("TOPRIGHT", 0, FloorToPixels(frame, Theme.CLOSE_BUTTON_RISE))
 end
 
 local function CreateCloseButton(frame)
     local button = CreateFrame("Button", nil, frame, Theme.CLOSE_BUTTON)
-    button:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
-    button:SetPoint("TOPRIGHT", 0, Theme.CLOSE_BUTTON_RISE)
-    AlignToPixels(button)
     button:SetScript("OnClick", function()
         Panel:SetOpen(false)
     end)
@@ -91,13 +100,11 @@ end
 --- Creates the pin, beside the close button and with its same frame, so that both look alike.
 local function CreatePin(frame, closeButton)
     local pin = CreateFrame("Button", nil, frame, Theme.CLOSE_BUTTON)
-    pin:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
     pin:SetPoint("RIGHT", closeButton, "LEFT")
     pin.art = pin:CreateTexture(nil, "OVERLAY")
     pin.art:SetTexture(Theme.PIN)
     pin.art:SetSize(Theme.PIN_WIDTH, Theme.PIN_HEIGHT)
     pin.art:SetPoint("CENTER")
-    AlignToPixels(pin)
     pin:SetScript("OnClick", function()
         Panel:SetPinned(not Panel.saved.isPinned)
         ShowPinHelp(pin)
@@ -168,6 +175,7 @@ end
 local function Resize(frame, saved)
     local scale, before = ns.Options:Get("scale") / PERCENT, saved.scale
     frame:SetScale(scale)
+    FitTitleButtons(frame)
     if scale ~= before then
         saved.x, saved.y, saved.scale = saved.x * before / scale, saved.y * before / scale, scale
         if not isUnderTab then
@@ -209,9 +217,7 @@ end
 --- Creates the button that makes the window wide or narrow, beside the pin. The game changes how it looks.
 local function CreateSizeButton(frame, pin, saved)
     local button = CreateFrame("Frame", nil, frame, Theme.SIZE_BUTTON)
-    button:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
     button:SetPoint("RIGHT", pin, "LEFT")
-    AlignToPixels(button)
     if saved.isWide then
         button:Maximize()
     else
@@ -223,6 +229,7 @@ local function CreateSizeButton(frame, pin, saved)
     button:SetOnMinimizedCallback(function()
         SetWide(frame, saved, false)
     end)
+    return button
 end
 
 --- With a click anywhere on the panel, if the player wants it so, asks where the next one who whispered is.
@@ -260,8 +267,9 @@ local function CreateWindow(saved)
     frame.rows = {}
     frame.whispers = ns.WhisperList.Create(frame)
     frame.footer = CreateFooter(frame)
-    frame.pin = CreatePin(frame, CreateCloseButton(frame))
-    CreateSizeButton(frame, frame.pin, saved)
+    local closeButton = CreateCloseButton(frame)
+    frame.pin = CreatePin(frame, closeButton)
+    frame.titleButtons = { closeButton, frame.pin, CreateSizeButton(frame, frame.pin, saved) }
     MakeMovable(frame, saved)
     frame:SetScript("OnMouseUp", AskNext)
     Resize(frame, saved)
@@ -696,6 +704,15 @@ ns:RegisterMessage(ns.MESSAGES.WHISPERS_CHANGED, function()
     end
     Panel:Refresh()
 end)
+
+--- The pixels of the screen are others.
+local function FitAgain()
+    if Panel.frame then
+        FitTitleButtons(Panel.frame)
+    end
+end
+ns:RegisterEvent("UI_SCALE_CHANGED", FitAgain)
+ns:RegisterEvent("DISPLAY_SIZE_CHANGED", FitAgain)
 
 ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
     if not isLogin and not isReload and #ns.Roster.members > 0 and ns.Destination:IsReached() then

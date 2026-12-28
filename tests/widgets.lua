@@ -10,6 +10,7 @@
 local game = ...
 
 local FRAMES_PER_SECOND = 60
+local TITLE_BUTTONS = { UIPanelCloseButtonNoScripts = true, MaximizeMinimizeButtonFrameTemplate = true }
 
 local interface = {}
 local widgets = {} -- in the order they were created
@@ -88,7 +89,6 @@ for _, name in ipairs({
     "SetJustifyH",
     "SetMovable",
     "SetRoundLayoutToNearestPixel",
-    "SetSize",
     "SetWordWrap",
 }) do
     methods[name] = function() end
@@ -142,8 +142,16 @@ end
 
 methods.SetTextToFit = methods.SetText
 
+function methods.GetEffectiveScale(self)
+    return self.scale or 1
+end
+
 function methods.SetScale(self, scale)
     self.scale = scale
+end
+
+function methods.SetSize(self, width, height)
+    self.size = { width, height }
 end
 
 function methods.SetWidth(self, width)
@@ -292,6 +300,7 @@ function _G.CreateFrame(kind, _, parent, template)
         return createEventFrame()
     end
     local frame = NewWidget(kind, parent)
+    frame.template = template
     local holder = frame
     for _, name in ipairs(TEMPLATE_TEXTS[template] or {}) do
         holder[name] = NewWidget("FontString", holder)
@@ -309,7 +318,14 @@ end
 
 _G.UIParent = NewWidget("Frame")
 _G.GameFontHighlight = {}
-_G.PixelUtil = { SetRoundLayoutToNearestPixelRecursively = function() end }
+
+interface.unitsPerPixel = 1 -- as the screen of the player has it
+_G.PixelUtil = {
+    SetRoundLayoutToNearestPixelRecursively = function() end,
+    GetPixelToUIUnitFactor = function()
+        return interface.unitsPerPixel
+    end,
+}
 
 local function NewColor(red, green, blue)
     return {
@@ -712,6 +728,18 @@ end
 function interface.clickPanel(text)
     local target = text and FindLine(text) or FindVisible("OnDragStart")
     assert(target.scripts.OnMouseUp, "nothing answers to a click there")(target, "LeftButton")
+end
+
+--- How many pixels each button of the title takes, and how many the last one sticks out over the window.
+function interface.measureTitleButtons()
+    local sizes, rise = {}, nil
+    for _, widget in ipairs(widgets) do
+        if TITLE_BUTTONS[widget.template] then
+            sizes[#sizes + 1] = widget.size[1] / interface.unitsPerPixel
+            rise = rise or widget.place[3] / interface.unitsPerPixel
+        end
+    end
+    return sizes, rise
 end
 
 --- Clicks the button that makes the panel wide or narrow, whichever is there.

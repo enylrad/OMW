@@ -804,3 +804,20 @@ test("under the tab of the finder it gets wide and stays there", function()
     local point, tab = unpack(interface.getPlace(), 1, 2)
     equal({ point, tab == interface.finderTab, interface.getWidth() }, { "TOPLEFT", true, WIDE })
 end)
+
+test("the buttons of the title are as big as the game draws its own", function()
+    local interface = Start(1)
+    interface.type("")
+    local function Measure(unitsPerPixel)
+        interface.unitsPerPixel = unitsPerPixel
+        game.fire("UI_SCALE_CHANGED")
+        local sizes, rise = interface.measureTitleButtons()
+        for i, size in ipairs(sizes) do
+            sizes[i] = math.floor(size + 0.5)
+        end
+        return { sizes, math.floor(rise + 0.5) }
+    end
+    equal(Measure(1), { { 28, 28, 28 }, 3 })
+    equal(Measure(1 / 1.2), { { 33, 33, 33 }, 3 }, "33.6 pixels, and 3.6 over the window")
+    equal(Measure(1 / 1.8), { { 50, 50, 50 }, 5 }, "50.4 and 5.4")
+end)

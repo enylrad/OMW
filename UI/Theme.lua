@@ -21,10 +21,10 @@ ns.Theme = {
 
     ICON = [[Interface\AddOns\OMW\Media\Icon]], -- of the addon
 
-    -- The pin of a window, out and in, one beside the other.
+    -- What the button of the pin has inside, out and in, one beside the other. It covers the X of a close button.
     PIN = [[Interface\AddOns\OMW\Media\Pin]],
-    PIN_GLOW = 0.3, -- how much brighter it is under the mouse
-    PIN_OVERLAP = 2, -- with the close button, whose art does not fill it
+    PIN_WIDTH = 22,
+    PIN_HEIGHT = 19,
 
     -- What each one is doing, in one image of so many icons by so many: the row and the column of each state.
     STATE_ICONS = [[Interface\AddOns\OMW\Media\States]],

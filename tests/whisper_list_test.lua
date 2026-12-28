@@ -68,7 +68,7 @@ test("the button asks where they are, and the answer takes its place", function(
     Answer("Mira Sol", "Stormwind City")
     equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Stormwind City", "3-10 min" })
     equal({ interface.getColor("Stormwind City"), interface.getColor("3-10 min") }, { MUTED, GREEN })
-    equal(interface.getIcon(MIRA), nil, "nobody knows what they are doing")
+    equal(interface.getIcon(MIRA), { 0.5, 0.75, 0.75, 1 }, "nobody knows what they are doing")
 end)
 
 test("of who is in the zone of the dungeon it says so, and gives no time", function()

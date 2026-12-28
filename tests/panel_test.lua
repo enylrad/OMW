@@ -234,7 +234,7 @@ test("every state has its words and its color in every language", function()
     end
 end)
 
-test("every state has an icon of its own, and before knowing it there is none", function()
+test("every state has an icon of its own, and before knowing it, the one of no data", function()
     local interface, ns = StartJourney()
     local state
     ns.Status.Get = function()
@@ -244,7 +244,7 @@ test("every state has an icon of its own, and before knowing it there is none", 
         return 6
     end
     ns.Panel:Refresh()
-    equal(interface.getIcon("Aldric Vey"), nil)
+    equal(interface.getIcon("Aldric Vey"), { 0.5, 0.75, 0.75, 1 }, "the third one of the last row")
     local owners = {}
     for each in pairs(ns.Theme.STATES) do
         state = each

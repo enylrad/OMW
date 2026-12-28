@@ -24,19 +24,27 @@ changes how something looks or moves needs a prototype that the owner approves b
   Stronghold. Walking in through one with the addon makes it exact.
 - **Zones that nobody knows how to walk to:** Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle.
 
-### Raids
-
-The last thing before publishing.
-
-- Today the panel is not there in a raid, and the addon sends nothing.
-- To be decided: how many lines fit, whether to show everybody or only who is missing, and the doors of the raids.
-- To be asked to the game, with `/omwparty probe raid`: whether it tells the position of the others as it does in a
-  group, and whether the addons can talk.
-- An idea for the prototype: when the group becomes a raid, the panel goes from one look to the other with an animation.
-
 ### Publishing
 
 - The steps that only the owner can do: [Before 1.0.0](RELEASING.md#before-100).
+
+## After 1.0.0
+
+### Raids
+
+Whether it helps who leads a raid is still to be seen. The game tells already who is offline and in which zone each one
+is. What it does not tell is when the raid can start, who is not coming, and who to summon first: the ones who need
+longest. To be asked to somebody who leads raids before anything is written.
+
+- Today the panel is not there in a raid, and the addon sends nothing.
+- The game tells the position and the zone of somebody in another party of the raid and on another continent.
+  It changes every 5 or 6 seconds, as in a group. The messages of the addon reach the other parties by the channel
+  `RAID`, and not by `PARTY`. Only two players were there: a big raid is still to be tried.
+- The panel would be bigger and simpler, with little text. It would change by itself, with an animation, when the group
+  becomes a raid or stops being one.
+- **Forty players must not be too much**, on the screen or in the messages: they do not all answer at once, and nothing
+  is repeated that a raid does not need.
+- The doors of the raids are not in the data.
 
 ## To be asked to the game
 

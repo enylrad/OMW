@@ -130,7 +130,7 @@ nobody can be known by it.
 ```
 feat(status): tell who waits for the boat from who is stopped
 fix(roster): keep the state of a member who reconnects
-chore(release): 0.1.0
+chore(release): 1.0.0
 ```
 
 ## Documents

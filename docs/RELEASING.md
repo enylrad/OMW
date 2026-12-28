@@ -4,7 +4,11 @@
 ask the owner before publishing**: pushing a `v*` tag uploads the addon to CurseForge within seconds, and a published
 file cannot be taken back.
 
-## Before the first version
+**The first version to be published is 1.0.0.** The 0.x versions only tell how far the addon is: they end at step 5
+below, with their number in the TOC and their notes in the changelog, and have no tag, no release and no file on
+CurseForge.
+
+## Before 1.0.0
 
 Once, and only the owner can do these:
 
@@ -17,7 +21,7 @@ Once, and only the owner can do these:
 ## Each version
 
 1. **Version**, on a `release/<version>` branch from `develop`. In `OMW.toc`, raise `## Version:`: the middle
-   number (`0.1.1` → `0.2.0`) for something new, the last one (`0.1.0` → `0.1.1`) for fixes only. It is what players see
+   number (`1.0.1` → `1.1.0`) for something new, the last one (`1.0.0` → `1.0.1`) for fixes only. It is what players see
    in the options.
 2. **Notes.** Add the version at the top of `CHANGELOG.md`, twice: `## [version] - date` in English and
    `## [version] - date (Español)` in Spanish. CurseForge shows them to players as the notes of the file, so they are

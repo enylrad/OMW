@@ -18,6 +18,7 @@ Read what the task needs, not everything.
 | Write a test, or know what is checked where | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | Know what loads, and in which order | [OMW.toc](OMW.toc) |
 | Follow the process, run the checks, try a change in the game, open a pull request | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Publish a version, or handle a secret | [docs/RELEASING.md](docs/RELEASING.md) |
 
 Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a text or the changelog.
 
@@ -26,8 +27,9 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>`, `test/<topic>` or
   `release/<version>`. `master` holds released versions only.
 - Pull requests into `develop` are always squashed; releases reach `master` with a merge commit.
-- **The repository is private until version 0.1**, so the hooks are the check: the CI only runs by hand, and the
-  rulesets of `.github/rulesets/` are not applied yet.
+- **Nothing is published before version 1.0.0.** The 0.x versions are only a number in the TOC and notes in the
+  changelog, without a tag. Until then the repository is private, so the hooks are the check: the CI only runs by hand,
+  and the rulesets of `.github/rulesets/` are not applied yet.
 - **The game runs nowhere but in the game.** The tests run `Core/` against a made-up API. `npm run check` is every
   check there is. After that the owner tries the change, and the game loads the checked-out branch through the link of
   `tools/link-wow.ps1`: `/reload`, with `/console scriptErrors 1`. Say what to try. Never say a change was verified in

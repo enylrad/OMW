@@ -111,7 +111,8 @@ nobody can be known by it.
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. **`master` only
-  takes the merge commit of a release.** GitHub does not enforce it while the repository is private.
+  takes the merge commit of a release**: see [RELEASING.md](RELEASING.md). GitHub does not enforce it while
+  the repository is private.
 - **One at a time**: `gh pr list --state open` says if there is another, and a non-empty list means stop.
 - **About 400 lines written by hand.** Translations of texts already counted, generated files (the travel data) and a
   formatting pass do not count.
@@ -129,7 +130,7 @@ nobody can be known by it.
 ```
 feat(status): tell who waits for the boat from who is stopped
 fix(roster): keep the state of a member who reconnects
-chore(release): 0.1.0
+chore(release): 1.0.0
 ```
 
 ## Documents
@@ -138,9 +139,10 @@ chore(release): 0.1.0
 | --- | --- |
 | `CLAUDE.md` and `.claude/rules` | A rule was missing, or is not needed any more |
 | `README.md` | What the addon does, or how to work on it, changes |
-| `CHANGELOG.md` | In the pull request of each release |
+| `CHANGELOG.md` | In the pull request of each release: see [RELEASING.md](RELEASING.md) |
 | `CONTRIBUTING.md` | How to take part changes |
 | `docs/WORKFLOW.md` | Something in the process failed |
+| `docs/RELEASING.md` | How to publish changes |
 | `docs/CURSEFORGE.md` | What a player can do changes. It is the description of the addon on CurseForge, in both languages |
 
 `.claude/rules/general/` names nothing of this repository, so it can be copied as it is to any other of the owner. A new

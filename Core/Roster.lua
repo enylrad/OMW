@@ -17,6 +17,7 @@ local Roster = ns:NewModule("Roster")
 local OTHERS = { "party1", "party2", "party3", "party4" }
 local IS_OTHER = { party1 = true, party2 = true, party3 = true, party4 = true }
 
+Roster.GROUP_SIZE = #OTHERS + 1 -- a full one: the others and the player
 Roster.members = {} -- the player first, and the others in the order of the game. Empty outside of a group
 
 local function Find(members, field, value)

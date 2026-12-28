@@ -6,10 +6,10 @@
 
     It opens by itself when a group has a dungeon to go to, and when somebody
     writes and nobody else is in that list. It closes when the player goes into
-    it, everybody has arrived or the group ends. The command, its button and the
-    tab in the finder do the same by hand, and that lasts until somebody joins or
-    the group goes to another dungeon. A /reload changes nothing. It also remembers
-    where the player left it.
+    it, the group is full and has arrived, or the group ends. The command, its
+    button and the tab in the finder do the same by hand, and that lasts until
+    somebody joins or the group goes to another dungeon. A /reload changes nothing.
+    It also remembers where the player left it.
 
     While the finder is open the panel is there too, if there is anybody to show.
     Without anybody it is only there if the player asks for it with the tab.
@@ -333,9 +333,10 @@ end
 local closesAt -- while everybody is there, as of GetTime. False once it has closed for them
 local ARRIVED_STATES = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true }
 
---- Returns whether nobody has to be waited for. While the player sees nobody, or no door is known, it cannot be told.
+--- Returns whether nobody has to be waited for: the group is full, and all of them are there. While the
+--- player sees nobody, or no door is known, it cannot be told.
 local function HasEverybodyArrived()
-    if #ns.Roster.members == 0 or not ns.Destination.name or DescribeNotice() then
+    if #ns.Roster.members < ns.Roster.GROUP_SIZE or not ns.Destination.name or DescribeNotice() then
         return false
     end
     for _, member in ipairs(ns.Roster.members) do

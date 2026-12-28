@@ -547,12 +547,14 @@ test("learning the door on the way in does not open it again", function()
     equal(IsOpen(interface), false)
 end)
 
---- Takes everybody to the door, and out of whatever kept them. Returns a function that lets the time pass, and tells if
---- the panel is still open.
+--- Fills the group, and takes everybody to the door, out of whatever kept them. Returns a function that lets
+--- the time pass, and tells if the panel is still open.
 local function Gather()
     local interface = StartJourney()
     game.dead.party2 = nil
-    for _, unit in ipairs({ "party1", "party2", "party3" }) do
+    game.party, game.names.party4 = 4, { "Ysel", "Dorn" }
+    game.fire("GROUP_ROSTER_UPDATE")
+    for _, unit in ipairs({ "party1", "party2", "party3", "party4" }) do
         game.positions[unit] = HERE
     end
     return interface, function(seconds)
@@ -575,6 +577,13 @@ test("with the finder open it does not close when everybody arrives, and goes aw
     equal(WaitAndLook(60), true)
     _G.LFGParentFrame:Hide()
     equal(WaitAndLook(1), false)
+end)
+
+test("it does not close while there is a place left in the group", function()
+    local _, WaitAndLook = Gather()
+    game.party, game.names.party4 = 3, nil
+    game.fire("GROUP_ROSTER_UPDATE")
+    equal(WaitAndLook(90), true)
 end)
 
 test("it closes too when some of them are inside already", function()

@@ -25,6 +25,9 @@ Core\Roster.lua
 Core\Sampler.lua
 Core\Status.lua
 
+UI\Theme.lua
+UI\Panel.lua
+
 #@do-not-package@
 Dev\Probe.lua
 #@end-do-not-package@

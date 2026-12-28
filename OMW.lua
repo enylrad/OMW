@@ -22,6 +22,6 @@ SlashCmdList.OMW = function(input)
     if command then
         command(rest)
     else
-        ns:Print(ns.L["COMMAND_NOTHING_YET"])
+        ns:Print(ns.L["COMMAND_HELP"])
     end
 end

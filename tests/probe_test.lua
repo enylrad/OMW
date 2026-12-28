@@ -341,7 +341,7 @@ test("the status can choose the dungeon, and says how long each one needs", func
     game.positions.player, game.positions.party1 = { -11208, 791, 0, 0 }, { -11208, 1681, 0, 0 }
     local ask = Start()
     ask("status 799")
-    game.pass(20)
+    game.pass(18)
     game.chat = {}
     ask("status")
     equal(game.chat, {
@@ -350,7 +350,8 @@ test("the status can choose the dungeon, and says how long each one needs", func
         "|cff4fc3f7OMW?|r Aldric Vey: AT_DOOR, 0.0 yd/s, 0-1 min",
     })
     ask("status 9978")
-    equal(game.chat[4]:find("Dalaran, which has no known door", 1, true) ~= nil, true)
+    equal(game.chat[4], "|cff4fc3f7OMW?|r Aldric Vey: none, 0.0 yd/s, no estimate", "at no door any more")
+    equal(game.chat[5]:find("Dalaran, which has no known door", 1, true) ~= nil, true)
 end)
 
 --- The finder of the game, with one listing of two players.

@@ -131,6 +131,10 @@ function Sampler:Sample()
     end
 end
 
+ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function() -- so that nobody waits to see what changes
+    Sampler:Sample()
+end)
+
 local function OnTick()
     Sampler:Sample()
     ns:SendMessage(ns.MESSAGES.SAMPLED)

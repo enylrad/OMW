@@ -11,6 +11,8 @@ local _, ns = ...
 
 local Client = ns:NewModule("Client")
 
+local FACTIONS = { Alliance = true, Horde = true }
+
 --- Returns true when the value is a secret one, which nothing may look into.
 function ns.IsSecret(value)
     return issecretvalue(value) == true
@@ -69,6 +71,22 @@ end
 function Client:GetClass(unit)
     local _, class = UnitClass(unit)
     return not ns.IsSecret(class) and class or nil
+end
+
+--- The level of a unit, or nil if the game does not tell: for who is far it can say zero, or less.
+--- @param unit string
+--- @return number|nil
+function Client:GetLevel(unit)
+    local level = SafeNumber(UnitLevel(unit))
+    return level and level > 0 and level or nil
+end
+
+--- The side of a unit, "Alliance" or "Horde", or nil.
+--- @param unit string
+--- @return string|nil
+function Client:GetFaction(unit)
+    local faction = UnitFactionGroup(unit)
+    return not ns.IsSecret(faction) and FACTIONS[faction] and faction or nil
 end
 
 --- The name of a unit as the game gives it, in two parts. Nil if there is nobody, or while the game does not know who

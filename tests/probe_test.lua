@@ -253,12 +253,12 @@ test("the status shows everybody, and tells the changes until it is told not to"
     game.pass(30)
     ask("status")
     equal({ game.chat[2], game.chat[3], game.chat[4] }, {
-        "|cff4fc3f7OMW?|r you: none, 0.0 yd/s",
-        "|cff4fc3f7OMW?|r Aldric Vey: none, 0.0 yd/s",
+        "|cff4fc3f7OMW?|r you: none, 0.0 yd/s, no estimate",
+        "|cff4fc3f7OMW?|r Aldric Vey: none, 0.0 yd/s, no estimate",
     })
     game.chat, game.dead.party1 = {}, true
     game.pass(10)
-    equal(game.chat, { "|cff4fc3f7OMW?|r Aldric Vey: DEAD, 0.0 yd/s" })
+    equal(game.chat, { "|cff4fc3f7OMW?|r Aldric Vey: DEAD, 0.0 yd/s, no estimate" })
     ask("status off")
     game.chat, game.dead.party1 = {}, nil
     game.pass(10)
@@ -266,11 +266,13 @@ test("the status shows everybody, and tells the changes until it is told not to"
     equal(_G.OMWDB.dev, nil)
 end)
 
+local WESTFALL = 1436
+
 test("the marks are the doors, also after a /reload, and a number leaves the ones of a dungeon", function()
     local function MarkAt(activity, north)
-        return { activity = activity, door = "main", north = north, west = 0, continent = 0 }
+        return { activity = activity, door = "main", north = north, west = 0, continent = 0, zone = WESTFALL }
     end
-    game.names.party1 = { "Aldric", "Vey" }
+    game.names.party1, game.zones.party1 = { "Aldric", "Vey" }, WESTFALL
     game.party = 1
     game.positions.player, game.positions.party1 = { 500, 0, 0, 0 }, { 10, 0, 0, 0 }
     local ns =
@@ -289,4 +291,5 @@ test("the marks are the doors, also after a /reload, and a number leaves the one
     equal(ns.Status:Get(member), "AT_DOOR", "until it looks again")
     game.pass(20)
     equal(ns.Status:Get(member), nil)
+    equal({ ns.Estimate:Get(member) }, { 1, 5 }, "890 yards")
 end)

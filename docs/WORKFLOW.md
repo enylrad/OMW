@@ -56,7 +56,7 @@ packager leaves it out, and it speaks only English.
 | `/omw probe party` | Everything the game says of each one in the group |
 | `/omw probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
 | `/omw probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
-| `/omw probe status [activity]` | What the addon believes that each one is doing, and every change until `status off` |
+| `/omw probe status [activity]` | What the addon believes that each one is doing and how long they need, and every change until `status off` |
 
 A word after the command is its label, such as `/omw probe env inside`. The line in the chat says how many answers came
 and how many were secret or missing. The whole report is in `OMWDB.dev`, in

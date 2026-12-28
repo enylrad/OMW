@@ -16,7 +16,7 @@
     its best place, and the latest from the worst.
 
     The way to the doors is looked for once for each way of traveling, and kept
-    until the doors change.
+    until the doors change. After that, looking at the group creates no table.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -61,6 +61,13 @@ local WIDE_MINUTES = 10 -- and longer than this: from one to five minutes is wid
 
 local NEAR_MINUTES = 10
 
+-- A range has to be seen this many times in a row before it takes the place of the one that is told.
+local SAMPLES_TO_CHANGE = 3
+
+--- While somebody is carried, they are not where their place says, and nobody knows yet where they will get off.
+local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
+
+local memories = {} -- { [member] = memory }, see NewMemory
 local doors = {}
 local soonestRoutes = {} -- { [faction] = { [speed] = routes } }
 local latestRoutes = {} -- { [faction] = { [speed] = { [land] = routes } } }
@@ -162,6 +169,15 @@ end
 -- Telling it
 --------------------------------------------------------------------------------
 
+--- What is told of a member, and what was seen since that is not told yet.
+local function NewMemory()
+    return { traveler = {}, soonest = false, latest = false, timesSeen = 0 }
+end
+
+local function Forget(memory)
+    memory.soonest, memory.latest, memory.timesSeen = false, false, 0
+end
+
 --- The highest step that is not above some minutes.
 local function StepDown(minutes)
     local found = STEPS[1]
@@ -199,6 +215,9 @@ end
 --- @param newDoors table[] { north, west, continent, land }, in yards
 function Estimate:SetDoors(newDoors)
     doors, soonestRoutes, latestRoutes = newDoors, {}, {}
+    for _, memory in pairs(memories) do
+        Forget(memory)
+    end
 end
 
 --- Seconds to the nearest door from a point. Both are nil if there is no way that the addon knows of, and only the
@@ -249,3 +268,71 @@ function Estimate:GetNearness(zone, latest)
     end
     return latest and latest <= NEAR_MINUTES * SECONDS_PER_MINUTE and "NEAR" or "FAR"
 end
+
+--- How long a member of the group needs, in minutes: from the first to the second one, or that long and maybe much more
+--- if there is only the first. Nil if nobody can tell.
+--- @return number|nil soonest, number|nil latest
+function Estimate:Get(member)
+    local memory = memories[member]
+    if memory then
+        return memory.soonest or nil, memory.latest or nil
+    end
+end
+
+--------------------------------------------------------------------------------
+-- The group
+--------------------------------------------------------------------------------
+
+--- Notes how a member travels. What the game does not tell now stays as it was.
+local function UpdateTraveler(traveler, unit)
+    traveler.level = ns.Client:GetLevel(unit) or traveler.level
+    traveler.class = ns.Client:GetClass(unit) or traveler.class
+    traveler.faction = ns.Client:GetFaction(unit) or traveler.faction or ns.Client:GetFaction("player")
+end
+
+--- The range of a member in seconds, from where the game says that they are.
+local function Calculate(member, traveler)
+    local zone = ns.Client:GetZone(member.unit)
+    if not zone or not traveler.faction or IS_CARRIED[ns.Status:Get(member)] then
+        return nil
+    end
+    local north, west = ns.Sampler:GetPosition(member)
+    if north and not ns.Sampler:GetLostTime(member) then
+        return Estimate:FromPoint(traveler, ns.World:GetLand(zone, north, west), north, west)
+    end
+    return Estimate:FromZone(traveler, zone)
+end
+
+local function Update(member, memory)
+    UpdateTraveler(memory.traveler, member.unit)
+    local soonest, latest = Calculate(member, memory.traveler)
+    if soonest then
+        soonest, latest = Estimate:Round(soonest, latest)
+    end
+    soonest, latest = soonest or false, latest or false
+    if soonest == memory.soonest and latest == memory.latest then
+        memory.timesSeen = 0
+        return
+    end
+    memory.timesSeen = memory.timesSeen + 1
+    if not memory.soonest or memory.timesSeen >= SAMPLES_TO_CHANGE then
+        memory.soonest, memory.latest, memory.timesSeen = soonest, latest, 0
+    end
+end
+
+ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
+    memories[member] = NewMemory()
+end)
+
+ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
+    memories[member] = nil
+end)
+
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- the states have changed by then: Status loads before
+    if ns.Sampler.isBlind then
+        return
+    end
+    for member, memory in pairs(memories) do
+        Update(member, memory)
+    end
+end)

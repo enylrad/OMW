@@ -1,7 +1,7 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local DEADMINES, DALARAN, SCARLET = 799, 1978, 827
+local DEADMINES, DALARAN, SCARLET = 799, 9978, 827
 local DEADMINES_MAP, DALARAN_MAP, SCARLET_MAP = 36, 2959, 189
 local WESTFALL, ALTERAC, TIRISFAL = 1436, 1416, 1420
 local KINGDOMS = 0
@@ -65,6 +65,19 @@ test("a door far from the one of the client is another one", function()
     WalkTo(-10800, 1670, WESTFALL)
     Load(DEADMINES_MAP)
     equal(GetPlaces(ns.Entrances:GetDoors(DEADMINES, DEADMINES_MAP)), { { -10800, 1670 }, { -11208, 1681 } })
+end)
+
+test("the learned door takes the place of a rough one, however far it is", function()
+    local BLACKMAW, BLACKMAW_MAP, AZSHARA, KALIMDOR = 1979, 2974, 1447, 1
+    local ns = Start()
+    equal(#ns.Entrances:GetDoors(BLACKMAW, BLACKMAW_MAP), 1)
+    game.zones.player = AZSHARA
+    for yards = 21, 0, -7 do
+        game.positions.player = { 4550 - yards, -5050, 0, KALIMDOR }
+        game.pass(1)
+    end
+    Load(BLACKMAW_MAP)
+    equal(GetPlaces(ns.Entrances:GetDoors(BLACKMAW, BLACKMAW_MAP)), { { 4550, -5050 } })
 end)
 
 test("where several wings share a courtyard, it is still all of it", function()

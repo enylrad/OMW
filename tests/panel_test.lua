@@ -359,7 +359,7 @@ end)
 
 test("without a known door the times are to the player, who needs none", function()
     local interface, ns = StartJourney()
-    local DALARAN = 1978
+    local DALARAN = 9978
     AddDungeon(DALARAN, "Dalaran", 25, 35)
     game.zones.player = WESTFALL
     ns.Destination:Choose(DALARAN)

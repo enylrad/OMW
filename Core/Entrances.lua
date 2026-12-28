@@ -3,9 +3,10 @@
     The doors of the dungeons, learned as the player walks through them.
 
     The data of the addon has the doors that the client of the game tells, which
-    can be a bit off, and none of the dungeons that are new in Forever. The last
-    place of the player before the loading screen of a dungeon is better: it is
-    where the door is. So the player only has to play.
+    can be a bit off. Of the dungeons that are new in Forever, it has some rough
+    ones, which only say how far they are. The last place of the player before the
+    loading screen of a dungeon is better: it is where the door is. So the player
+    only has to play.
 
     Layout of the saved section, which has only places of the player:
       entrances = { [map of the dungeon] = { { north, west, continent, zone }, ... } }

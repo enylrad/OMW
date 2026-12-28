@@ -1426,6 +1426,13 @@ ns.WorldData = {
         [828] = { { north = 2892, west = -811, continent = 0, land = 1420, radius = 80, isMeasured = false } }, -- Scarlet Monastery - Cathedral
         [829] = { { north = 2892, west = -811, continent = 0, land = 1420, radius = 80, isMeasured = false } }, -- Scarlet Monastery - Library
         [837] = { { north = -7523, west = -1233, continent = 0, land = 1428, radius = 40, isMeasured = false } }, -- Upper Blackrock Spire
+        [1981] = { { north = -3700, west = -2370, continent = 0, land = 1437, radius = 0, isMeasured = false } }, -- Excavation Site: Wetlands
+        [1982] = { { north = 1800, west = 170, continent = 0, land = 1420, radius = 0, isMeasured = false } }, -- Ruins of Lordaeron
         [1983] = { { north = 376, west = 523, continent = 0, land = 1416, radius = 40, isMeasured = true } }, -- City of Dalaran
+        [1978] = { { north = -6120, west = -1250, continent = 1, land = 1449, radius = 0, isMeasured = false } }, -- The Shaper's Terrace
+        [1979] = { { north = 4230, west = -5250, continent = 1, land = 1447, radius = 0, isMeasured = false } }, -- Blackmaw Hold
+        [1980] = { { north = -2530, west = -4920, continent = 1, land = 1445, radius = 0, isMeasured = false } }, -- Alcaz Prison
+        [1985] = { { north = -12360, west = 860, continent = 0, land = 1434, radius = 0, isMeasured = false } }, -- The Drowned City
+        [1986] = { { north = -7680, west = -3710, continent = 0, land = 2548, radius = 0, isMeasured = false } }, -- Krol'dok Stronghold
     },
 }

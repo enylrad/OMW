@@ -1,7 +1,7 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local DEADMINES, STOCKADES, DALARAN, ONYXIA = 799, 802, 1978, 1
+local DEADMINES, STOCKADES, DALARAN, ONYXIA = 799, 802, 9978, 1
 local WESTFALL, ELWYNN = 1436, 1429
 local KINGDOMS = 0
 local DUNGEONS, RAIDS = 2, 114

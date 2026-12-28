@@ -124,9 +124,13 @@ end)
 -- What the others ask
 --------------------------------------------------------------------------------
 
---- The range from a zone, or nil if there is no way that the addon knows of.
-local function GetRange(leader, zone, goal)
-    local traveler = { faction = ns.Client:GetFaction("player"), level = leader.level, class = leader.class }
+--- How long somebody needs from the zone where they are, or nil if there is no way that the addon knows of.
+--- @param player table { level, class, area }: see Client:GetListing
+--- @param goal table|nil see Estimate:NewGoal
+--- @return table|nil range see Listings:Locate
+function Listings:GetRange(player, goal)
+    local traveler = { faction = ns.Client:GetFaction("player"), level = player.level, class = player.class }
+    local zone = player.area and GetZone(player.area)
     if not zone or not goal or not traveler.faction then
         return nil
     end
@@ -149,11 +153,10 @@ function Listings:Locate(player, activities, goal)
     if not player.area then
         return nil
     end
-    local zone = GetZone(player.area)
     return {
         area = player.area,
-        inside = not zone and GetInside(player.area, activities) or nil,
-        range = GetRange(player, zone, goal or GetGoal(activities)),
+        inside = not GetZone(player.area) and GetInside(player.area, activities) or nil,
+        range = self:GetRange(player, goal or GetGoal(activities)),
     }
 end
 
@@ -170,7 +173,5 @@ end
 --- @return table|nil range see Listings:Locate
 function Listings:GetRangeToPlayer(result)
     local activities, leader = ns.Client:GetListing(result)
-    if activities and leader.area then
-        return GetRange(leader, GetZone(leader.area), ns.Estimate:GetPlayerGoal())
-    end
+    return activities and self:GetRange(leader, ns.Estimate:GetPlayerGoal())
 end

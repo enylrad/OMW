@@ -19,7 +19,8 @@ globals = {
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "C_EventUtils", "C_FriendList", "C_LFGList", "C_Map", "C_NameUtil", "C_TaxiMap", "C_Timer", "CreateFrame",
+    "C_EventUtils", "C_FriendList", "C_LFGList", "C_Map", "C_NameUtil", "C_TaxiMap", "C_Timer", "CreateColor",
+    "CreateFrame",
     "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight", "GameTooltip", "GetInstanceInfo", "GetLocale",
     "GetNumGroupMembers", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
     "IsInRaid", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "RAID_CLASS_COLORS", "UIParent", "UNKNOWNOBJECT",

@@ -132,6 +132,11 @@ end
 
 methods.IsVisible = IsVisible
 
+function methods.SetEnabled(self, isEnabled)
+    assert(type(isEnabled) == "boolean", "SetEnabled takes true or false")
+    self.isEnabled = isEnabled
+end
+
 function methods.IsShown(self)
     return self.isShown
 end
@@ -223,8 +228,15 @@ local function NewColor(red, green, blue)
         GetRGB = function()
             return red, green, blue
         end,
+        WrapTextInColorCode = function(_, text)
+            local function ToByte(value)
+                return math.floor(value * 255 + 0.5)
+            end
+            return ("|cff%02x%02x%02x%s|r"):format(ToByte(red), ToByte(green), ToByte(blue), text)
+        end,
     }
 end
+_G.CreateColor = NewColor
 _G.HIGHLIGHT_FONT_COLOR = NewColor(1, 1, 1)
 _G.RAID_CLASS_COLORS = { MAGE = NewColor(0.25, 0.78, 0.92) }
 
@@ -315,6 +327,22 @@ end
 --- What the help beside the mouse says, a text for each line.
 function interface.readHelp()
     return help.isShown and { unpack(help) } or {}
+end
+
+--- Clicks the button or the line with this text, if the game lets the player.
+function interface.clickOn(text)
+    for _, widget in ipairs(widgets) do
+        local target = widget.text == text
+            and IsVisible(widget)
+            and (widget.scripts.OnClick and widget or widget.parent)
+        if target and target.scripts.OnClick then
+            if target.isEnabled ~= false then
+                target.scripts.OnClick(target, "LeftButton")
+            end
+            return
+        end
+    end
+    error("nothing answers to a click at " .. text)
 end
 
 function interface.click()

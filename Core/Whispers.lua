@@ -192,6 +192,13 @@ function Whispers:GetPlace(whisper)
     return whisper.place
 end
 
+--- How long somebody who wrote needs to reach the player. Nil if it is not known.
+--- @param whisper table one of Whispers:GetAll
+--- @return table|nil range see Listings:Locate
+function Whispers:GetRangeToPlayer(whisper)
+    return ns.Listings:GetRange(whisper, ns.Estimate:GetPlayerGoal())
+end
+
 ns:RegisterEvent("CHAT_MSG_WHISPER", function(_, _, sender, ...)
     local guid = select(10, ...)
     local key = ns.Names:GetKey(sender)
@@ -204,6 +211,12 @@ ns:RegisterEvent("LFG_LIST_SEARCH_RESULTS_RECEIVED", function()
     searchTime = GetTime()
     if whispers[1] then
         ReadFinder()
+        ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
+    end
+end)
+
+ns:RegisterEvent("LFG_LIST_ACTIVE_ENTRY_UPDATE", function() -- the list goes away with the listing, and comes back
+    if whispers[1] then
         ns:SendMessage(ns.MESSAGES.WHISPERS_CHANGED)
     end
 end)

@@ -8,6 +8,8 @@
               "Alliance" or "Horde", is only there when the other one cannot use
               the place, and the stop, see STOP_DISTANCES, when one waits there
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
+      zones   { [map] = { north, south, west, east, continent } }, the rectangle
+              that the map of each one draws
       pieces  { land, zone, north, south, west, east }, parts of a zone that
               cannot be walked to from the rest of it, such as an island
       doors   { [activity] = { door, ... } }, the ones of each dungeon of the
@@ -36,6 +38,10 @@ World.KINDS = {
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
 
 local places = {}
+--- Somebody who is only known to be in a zone is looked for in this many rows of as many points.
+local GRID_POINTS = 5
+
+local zones = {}
 local pieces = {}
 local doorsOfActivity = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
@@ -56,9 +62,9 @@ local function GetDistance(point, north, west)
 end
 
 --- Changes the world. The one of the game, in Data/World.lua, is there from the start.
---- @param data table { places, links, pieces, doors }, see above
+--- @param data table { places, links, zones, pieces, doors }, see above
 function World:SetData(data)
-    pieces, doorsOfActivity = data.pieces or {}, data.doors or {}
+    zones, pieces, doorsOfActivity = data.zones or {}, data.pieces or {}, data.doors or {}
     places, placesOfLand, waits, linksTo = data.places, {}, {}, {}
     for place, details in ipairs(places) do
         for _, land in ipairs(details.lands) do
@@ -87,6 +93,26 @@ function World:GetLand(zone, north, west)
         end
     end
     return zone
+end
+
+--- Returns whether a land is a zone, or a piece of it.
+--- @param land number|nil
+--- @param zone number
+--- @return boolean
+function World:IsInZone(land, zone)
+    for i = 1, #pieces do
+        if pieces[i].land == land then
+            return pieces[i].zone == zone
+        end
+    end
+    return land == zone
+end
+
+--- The continent of a zone, or nil if it is not one of the data.
+--- @param zone number|nil
+--- @return number|nil
+function World:GetContinent(zone)
+    return zones[zone] and zones[zone].continent
 end
 
 --- The doors of a dungeon, or nil if none is known.
@@ -226,4 +252,56 @@ function World:GetSeconds(routes, land, north, west)
         end
     end
     return best < math.huge and best or nil
+end
+
+--- Seconds to the nearest door from the best place of a land: beside a door, or where one leaves it.
+local function GetBestSeconds(routes, land)
+    local best = math.huge
+    for _, door in ipairs(routes.doors) do
+        best = door.land == land and 0 or best
+    end
+    for _, place in ipairs(placesOfLand[land] or {}) do
+        best = math.min(best, routes.seconds[place] or math.huge)
+    end
+    return best
+end
+
+--- Seconds to the nearest door from the worst place of a zone, looking at points all over its map. Infinite if there is
+--- no way from any of them.
+local function GetWorstSeconds(routes, zone)
+    local map, worst = zones[zone], 0
+    for row = 1, GRID_POINTS do
+        for column = 1, GRID_POINTS do
+            local north = map.south + (map.north - map.south) * (row - 0.5) / GRID_POINTS
+            local west = map.east + (map.west - map.east) * (column - 0.5) / GRID_POINTS
+            local land = World:GetLand(zone, north, west)
+            worst = math.max(worst, World:GetSeconds(routes, land, north, west) or math.huge)
+        end
+    end
+    return worst
+end
+
+local function ToFinite(seconds)
+    return seconds < math.huge and seconds or nil
+end
+
+--- Seconds to the nearest door for somebody who can be anywhere in a zone. Nil for what there is no way for.
+--- @param routes table see World:FindRoutes
+--- @param zone number the map of the zone
+--- @return number|nil best, number|nil worst
+function World:GetZoneSeconds(routes, zone)
+    if not zones[zone] then
+        return nil
+    end
+    routes.zones = routes.zones or {}
+    local found = routes.zones[zone] -- it is always the same, and takes a while
+    if not found then
+        local best = GetBestSeconds(routes, zone)
+        for _, piece in ipairs(pieces) do
+            best = piece.zone == zone and math.min(best, GetBestSeconds(routes, piece.land)) or best
+        end
+        found = { best = ToFinite(best), worst = ToFinite(GetWorstSeconds(routes, zone)) }
+        routes.zones[zone] = found
+    end
+    return found.best, found.worst
 end

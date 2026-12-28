@@ -12,6 +12,8 @@ ns.Theme = {
     CLOSE_BUTTON = "UIPanelCloseButtonNoScripts",
     LEATHER = "UI-Character-Info-General-BG", -- what is behind a window
     PLAQUE = "UI-Character-Info-Title", -- the heading of a part of a window
+    STRIPE = "UI-Character-Info-Line-Bounce", -- behind one of every two lines
+    DIVIDER = "UI-Character-Info-ScrollLine",
 
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
@@ -24,4 +26,18 @@ ns.Theme = {
     -- Where the windows of the game have their close button, and how big.
     CLOSE_BUTTON_SIZE = 28,
     CLOSE_BUTTON_RISE = 3,
+
+    -- Colors of the texts: red, green and blue.
+    WHITE = { 1, 1, 1 },
+    GOLD = { 1, 0.82, 0 },
+    MUTED = { 0.63, 0.62, 0.58 }, -- what is not of now, or not known
+    STATES = {
+        OFFLINE = { 0.71, 0.69, 0.65 },
+        DEAD = { 1, 0.5, 0.5 },
+        INSIDE = { 0.3, 1, 0.42 },
+        MAYBE_INSIDE = { 0.3, 1, 0.42 },
+        FLYING = { 0.49, 0.79, 1 },
+        AT_DOOR = { 0.3, 1, 0.42 },
+        NO_DATA = { 0.71, 0.69, 0.65 },
+    },
 }

@@ -32,6 +32,12 @@ The addon is worth what its words are worth. A text never claims more than what 
   time it changes.
 - It says what a player does, and never judges it: "stopped for 4 min", not "late".
 
+## Distances and speeds
+
+The game counts in yards. Its client in Spanish calls them meters with the same number: `SPELL_RANGE` is "%s yd range"
+and "Alcance de %s m", and a character runs at 7 yd/s or at "7,0 m/s". So a text for the player says "yd" in English and
+"m" in Spanish, and nothing is converted.
+
 ## Release notes
 
 `CHANGELOG.md` is what CurseForge shows to players as the notes of each version.

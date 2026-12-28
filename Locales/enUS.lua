@@ -6,7 +6,21 @@ ns.Locales.enUS = {
     COMMAND_HELP = "/omw opens and closes the panel with your group.",
 
     PANEL_GROUP = "Group",
+    PANEL_YOU = "You",
+    PANEL_COUNT = "%d of %d at the door",
+    PANEL_COUNT_INSIDE = "%s, %d inside (not confirmed)",
+    PANEL_BLIND = "From here I see no positions",
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
+
+    STATE_OFFLINE = "offline",
+    STATE_DEAD = "dead",
+    STATE_INSIDE = "inside (not confirmed)",
+    STATE_MAYBE_INSIDE = "maybe inside",
+    STATE_FLYING = "flying",
+    STATE_AT_DOOR = "at the door",
+    STATE_NO_DATA = "no data",
+    STATE_IN_ZONE = "in %s",
+    STATE_WAITING = "...",
 
     DEBUG_ON = "The debug log is on. It keeps no names. /omw debug turns it off, and /omw log shows it.",
     DEBUG_OFF = "The debug log is off. /omw log clear forgets what it holds.",

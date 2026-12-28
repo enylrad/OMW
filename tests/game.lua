@@ -17,6 +17,8 @@ local game = {
     positions = {}, -- of each unit: { north, west, height, continent }
     zones = {}, -- map of each unit
     names = {}, -- of each unit: { name, surname }
+    classes = {}, -- such as "MAGE"
+    zoneNames = {}, -- of each map
     offline = {}, -- true for each unit that is
     dead = {},
     taxi = {},
@@ -163,6 +165,11 @@ end
 
 _G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded yet
 
+--- The class in the language of the game, and the same in all of them.
+function _G.UnitClass(unit)
+    return game.classes[unit], game.classes[unit]
+end
+
 function _G.UnitName(unit)
     return unpack(game.names[unit] or {}, 1, 2)
 end
@@ -192,6 +199,9 @@ end
 _G.C_Map = {
     GetBestMapForUnit = function(unit)
         return game.zones[unit]
+    end,
+    GetMapInfo = function(map)
+        return game.zoneNames[map] and { mapID = map, name = game.zoneNames[map] }
     end,
 }
 

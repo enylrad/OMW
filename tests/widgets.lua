@@ -35,9 +35,11 @@ end
 for _, name in ipairs({
     "EnableMouse",
     "RegisterForDrag",
+    "SetAllPoints",
     "SetClampedToScreen",
     "SetFontObject",
     "SetHeight",
+    "SetJustifyH",
     "SetMovable",
     "SetSize",
     "SetWidth",
@@ -62,6 +64,10 @@ end
 
 function methods.SetText(self, text)
     self.text = text
+end
+
+function methods.SetTextColor(self, red, green, blue)
+    self.color = { red, green, blue }
 end
 
 function methods.SetPoint(self, ...)
@@ -111,6 +117,16 @@ end
 _G.UIParent = NewWidget("Frame")
 _G.GameFontHighlight = {}
 
+local function NewColor(red, green, blue)
+    return {
+        GetRGB = function()
+            return red, green, blue
+        end,
+    }
+end
+_G.HIGHLIGHT_FONT_COLOR = NewColor(1, 1, 1)
+_G.RAID_CLASS_COLORS = { MAGE = NewColor(0.25, 0.78, 0.92) }
+
 --------------------------------------------------------------------------------
 -- The player
 --------------------------------------------------------------------------------
@@ -134,6 +150,15 @@ function interface.read()
         end
     end
     return texts
+end
+
+--- The color of the first visible text that says this.
+function interface.getColor(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return widget.color
+        end
+    end
 end
 
 --- Returns the first visible widget with a script, such as the button that answers to "OnClick".

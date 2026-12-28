@@ -6,7 +6,21 @@ ns.Locales.esES = {
     COMMAND_HELP = "/omw abre y cierra el panel con tu grupo.",
 
     PANEL_GROUP = "Grupo",
+    PANEL_YOU = "Tú",
+    PANEL_COUNT = "%d de %d en la puerta",
+    PANEL_COUNT_INSIDE = "%s, %d dentro (sin confirmar)",
+    PANEL_BLIND = "Desde aquí no veo posiciones",
     PANEL_WAITS = "El panel aparecerá cuando estés en un grupo de hasta cinco.",
+
+    STATE_OFFLINE = "desconectado",
+    STATE_DEAD = "muerto",
+    STATE_INSIDE = "dentro (sin confirmar)",
+    STATE_MAYBE_INSIDE = "quizá dentro",
+    STATE_FLYING = "volando",
+    STATE_AT_DOOR = "en la puerta",
+    STATE_NO_DATA = "sin datos",
+    STATE_IN_ZONE = "en %s",
+    STATE_WAITING = "...",
 
     DEBUG_ON = "Registro de depuración encendido. No guarda nombres. /omw debug lo apaga y /omw log lo enseña.",
     DEBUG_OFF = "Registro de depuración apagado. /omw log clear borra lo que contiene.",

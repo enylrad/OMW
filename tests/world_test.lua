@@ -139,3 +139,18 @@ test("asking from everywhere, a thousand times, leaves no garbage", function()
     collectgarbage("restart")
     equal(after - before < 1, true, "kilobytes: " .. after - before)
 end)
+
+test("an island of a zone is not the zone", function()
+    local world = suite.load().World
+    world:SetData({
+        places = {},
+        links = {},
+        pieces = { { land = 101, zone = PLAIN, north = 300, south = 100, west = 50, east = -50 } },
+    })
+    equal(world:GetLand(PLAIN, 200, 0), 101)
+    equal(world:GetLand(PLAIN, 400, 0), PLAIN)
+    equal(world:GetLand(PLAIN, 200, 60), PLAIN)
+    equal(world:GetLand(HILLS, 200, 0), HILLS)
+    equal(world:GetLand(nil, 200, 0), nil)
+    equal(world:GetLand(PLAIN), PLAIN, "somebody without a place")
+end)

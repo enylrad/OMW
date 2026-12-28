@@ -1,9 +1,8 @@
 // Which zone a point of the world is in.
 
-/** Continents where there are dungeons to travel to, by their number in the Map table. */
-export const CONTINENTS = { EASTERN_KINGDOMS: 0, KALIMDOR: 1, ZEPHRAS_ISLE: 2991 };
-
 const ZONE_MAP_TYPE = 3;
+/** No map of the game has a number as high as the ones of the pieces. */
+const PIECE_NUMBERS = 100;
 /** Their maps are drawn inside of the one of a zone, and they are lands of their own. */
 const CITIES = ['Stormwind City', 'Ironforge', 'Darnassus', 'Orgrimmar', 'Thunder Bluff', 'Undercity'];
 
@@ -30,6 +29,37 @@ export function isInside(zone, { north, west, continent }) {
         isBetween(north, zone.south, zone.north) &&
         isBetween(west, zone.east, zone.west)
     );
+}
+
+/** The zone with a name that has a point in it. A name can be of two maps. */
+export function findZone(zones, name, point) {
+    const zone = zones.find((candidate) => candidate.name === name && isInside(candidate, point));
+    if (!zone) {
+        throw new Error(`There is no ${name} at ${point.north}, ${point.west}`);
+    }
+    return zone;
+}
+
+/** The zone with a name, wherever it is: for what is noted without its continent. */
+export function findZoneByNameOnly(zones, name) {
+    const zone = zones.find((candidate) => candidate.name === name);
+    if (!zone) {
+        throw new Error(`There is no zone called ${name}`);
+    }
+    return zone;
+}
+
+/** The parts of a zone that cannot be walked to from the rest, each one with a number of its own as its land. */
+export function readPieces(manual, zones) {
+    return manual.pieces.list.map(({ name, zone, north, south, west, east }, i) => {
+        const { id, continent } = findZoneByNameOnly(zones, zone);
+        return { name, land: id * PIECE_NUMBERS + i + 1, zone: id, continent, north, south, west, east };
+    });
+}
+
+/** The land of a point: its zone, or the piece of it where it is. */
+export function findLand(zone, pieces, point) {
+    return pieces.find((piece) => piece.zone === zone.id && isInside(piece, point))?.land ?? zone.id;
 }
 
 /**

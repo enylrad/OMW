@@ -1,5 +1,5 @@
 // The flight masters, and how long each flight takes.
-import { findZoneByName } from './zones.mjs';
+import { findLand, findZoneByName } from './zones.mjs';
 
 /** Yards per second. Thirteen direct flights timed in the game went between 29.9 and 30.2. */
 const FLIGHT_SPEED = 30;
@@ -83,7 +83,7 @@ function readLegs({ taxiPaths, taxiPathNodes }, factionsOf) {
 }
 
 /** The flight masters as places, and the flights between them as links. The ends of a link are positions in places. */
-export function buildFlights(tables, zones) {
+export function buildFlights(tables, zones, pieces = []) {
     const continents = new Set(zones.map((zone) => zone.continent));
     const nodes = tables.taxiNodes
         .map((row) => ({ ...row, id: Number(row.ID), factions: FACTION_FLAGS[row.Flags & ALL_FACTION_FLAGS] }))
@@ -99,7 +99,7 @@ export function buildFlights(tables, zones) {
         return {
             name: node.Name_lang,
             ...point,
-            lands: [findZoneByName(zones, node.Name_lang, point).id],
+            lands: [findLand(findZoneByName(zones, node.Name_lang, point), pieces, point)],
             faction: node.factions.length === 1 ? node.factions[0] : undefined,
             stop: 'FLIGHT',
             taxiNode: node.id,

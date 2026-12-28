@@ -1,5 +1,5 @@
 // Boats, zeppelins, and whatever else takes everybody from one place to another.
-import { isInside } from './zones.mjs';
+import { findLand, findZone, findZoneByNameOnly } from './zones.mjs';
 
 /** Yards per second. */
 const BOAT_SPEED = 30;
@@ -9,15 +9,6 @@ const STOP_FLAG = 2;
 const TELEPORT_FLAG = 1;
 /** A route ends close to where it starts, or far, with a teleport back. Yards. */
 const LONGEST_GAP = 1000;
-
-/** The zone with a name that has a point in it. A name can be of two maps. */
-export function findZone(zones, name, point) {
-    const zone = zones.find((candidate) => candidate.name === name && isInside(candidate, point));
-    if (!zone) {
-        throw new Error(`There is no ${name} at ${point.north}, ${point.west}`);
-    }
-    return zone;
-}
 
 function getSailedYards(from, to) {
     const isTeleport = (from.flags & TELEPORT_FLAG) !== 0 || from.continent !== to.continent;
@@ -57,22 +48,23 @@ function readRoute(rows) {
 }
 
 /** A list of places where the same one, by name, is only once. Positions start at 1, as in Lua. */
-function createPlaces(zones) {
+function createPlaces(zones, pieces) {
     const places = [];
     const add = ({ name, zone, faction, stop }, { north, west, continent }) => {
         const found = places.findIndex((place) => place.name === name);
         if (found >= 0) {
             return found + 1;
         }
-        const lands = [findZone(zones, zone, { north, west, continent }).id];
+        const point = { north, west, continent };
+        const lands = [findLand(findZone(zones, zone, point), pieces, point)];
         return places.push({ name, north, west, continent, lands, faction, stop });
     };
     return { places, add };
 }
 
 /** The docks as places, and the rides between them as links. The ends of a link are positions in places. */
-export function buildRides({ taxiPathNodes }, manual, zones) {
-    const { places, add } = createPlaces(zones);
+export function buildRides({ taxiPathNodes }, manual, zones, pieces = []) {
+    const { places, add } = createPlaces(zones, pieces);
     const links = new Map();
     const addLink = (from, to, seconds, wait) => {
         const key = `${from}>${to}`;
@@ -101,8 +93,7 @@ export function buildRides({ taxiPathNodes }, manual, zones) {
 
     for (const { seconds, wait, ends } of manual.rides) {
         const [one, other] = ends.map((end) => {
-            const zone = zones.find((candidate) => candidate.name === end.zone);
-            return add(end, { ...end, continent: zone?.continent });
+            return add(end, { ...end, continent: findZoneByNameOnly(zones, end.zone).continent });
         });
         addLink(one, other, seconds, wait);
         addLink(other, one, seconds, wait);

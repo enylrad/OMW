@@ -8,6 +8,10 @@
               "Alliance" or "Horde", is only there when the other one cannot use
               the place, and the stop, see STOP_DISTANCES, when one waits there
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
+      pieces  { land, zone, north, south, west, east }, parts of a zone that
+              cannot be walked to from the rest of it, such as an island
+      doors   { [activity] = { door, ... } }, the ones of each dungeon of the
+              group finder: see World:GetDoors
     A land is a part of the world that can be walked from end to end without
     leaving it. Almost always it is a zone, with the number of its map. A pass is
     a place of two lands, and it is the only way to walk from one to the other.
@@ -32,6 +36,8 @@ World.KINDS = {
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
 
 local places = {}
+local pieces = {}
+local doorsOfActivity = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
 local waits = {} -- { [place] = seconds }, the longest one of what leaves from there
 local linksTo = {} -- { [place] = { link, ... } }, the ones that end there
@@ -50,8 +56,9 @@ local function GetDistance(point, north, west)
 end
 
 --- Changes the world. The one of the game, in Data/World.lua, is there from the start.
---- @param data table { places, links }, see above
+--- @param data table { places, links, pieces, doors }, see above
 function World:SetData(data)
+    pieces, doorsOfActivity = data.pieces or {}, data.doors or {}
     places, placesOfLand, waits, linksTo = data.places, {}, {}, {}
     for place, details in ipairs(places) do
         for _, land in ipairs(details.lands) do
@@ -66,6 +73,28 @@ end
 
 function World:OnInitialize()
     self:SetData(ns.WorldData)
+end
+
+--- The land of a point: its zone, or the piece of it where it is. Nil if the zone is not known.
+--- @param zone number|nil the map of the zone
+--- @return number|nil
+function World:GetLand(zone, north, west)
+    for i = 1, north and #pieces or 0 do
+        local piece = pieces[i]
+        local isInside = north <= piece.north and north >= piece.south and west <= piece.west and west >= piece.east
+        if piece.zone == zone and isInside then
+            return piece.land
+        end
+    end
+    return zone
+end
+
+--- The doors of a dungeon, or nil if none is known.
+--- @param activity number the one of the group finder
+--- @return table[]|nil { north, west, continent, land, radius, isMeasured }: see ns.Status:SetDoors. The radius is 0
+---   when the place is only good to know how far it is, and not to tell who is there
+function World:GetDoors(activity)
+    return doorsOfActivity[activity]
 end
 
 --- What stops beside a point: "BOAT", "ZEPPELIN" or "FLIGHT", and how many seconds it can take to leave. Nil if nothing

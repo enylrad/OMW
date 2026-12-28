@@ -174,7 +174,9 @@ end
 
 --- Notes the stop where somebody is, and whether they can still be waiting there.
 local function UpdateStop(memory, member, now)
-    local stop, wait = ns.World:FindStop(ns.Client:GetZone(member.unit), ns.Sampler:GetPosition(member))
+    local north, west = ns.Sampler:GetPosition(member)
+    local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
+    local stop, wait = ns.World:FindStop(land, north, west)
     if stop then
         memory.stop, memory.stopSeenAt = stop, now
     end

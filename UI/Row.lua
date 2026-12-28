@@ -59,7 +59,7 @@ local function FollowMouse(row, window)
     row:SetScript("OnHide", Leave)
 end
 
---- Creates a row with the texts row.name, row.time and row.state, and without an icon. It has no place yet.
+--- Creates a row with the texts row.name, row.time and row.state, and the icon of no data. It has no place yet.
 --- @param window table the panel, which the row drags
 --- @param hasStripe boolean true for one of every two
 --- @param timeWidth number what the name leaves at its right
@@ -76,7 +76,6 @@ function Row.Create(window, hasStripe, timeWidth, showHelp)
     row.icon:SetTexture(Theme.STATE_ICONS)
     row.icon:SetSize(ICON_SIZE, ICON_SIZE)
     row.icon:SetPoint("LEFT", Row.MARGIN, 0)
-    row.icon:Hide()
     row.name = Row.CreateText(row)
     row.name:SetPoint("TOPLEFT", TEXT_LEFT, -TEXT_MARGIN)
     row.name:SetPoint("TOPRIGHT", -(timeWidth + 2 * Row.MARGIN), -TEXT_MARGIN)
@@ -88,22 +87,20 @@ function Row.Create(window, hasStripe, timeWidth, showHelp)
     row.time:SetWidth(timeWidth)
     row.time:SetJustifyH("RIGHT")
     row.showHelp = showHelp
+    Row.SetIcon(row, nil, false)
     FollowMouse(row, window)
     return row
 end
 
---- Shows the icon of a state, or none.
---- @param state string|nil see Status:Get
+--- Shows the icon of a state.
+--- @param state string|nil see Status:Get. Without one it is the icon of no data: nobody knows yet what they do
 --- @param isOld boolean true if it is not of now
 function Row.SetIcon(row, state, isOld)
-    local cell = Theme.STATE_ICON_CELLS[state]
-    row.icon:SetShown(cell ~= nil)
-    if cell then
-        local size = 1 / Theme.STATE_ICONS_SIDE
-        local left, top = (cell[2] - 1) * size, (cell[1] - 1) * size
-        row.icon:SetTexCoord(left, left + size, top, top + size)
-        row.icon:SetDesaturated(isOld)
-    end
+    local cell = Theme.STATE_ICON_CELLS[state or "NO_DATA"]
+    local size = 1 / Theme.STATE_ICONS_SIDE
+    local left, top = (cell[2] - 1) * size, (cell[1] - 1) * size
+    row.icon:SetTexCoord(left, left + size, top, top + size)
+    row.icon:SetDesaturated(isOld)
 end
 
 --- Tells again what the help of a row says, if the mouse is still there. For after it changes.

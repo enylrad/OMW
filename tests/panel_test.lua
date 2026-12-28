@@ -18,7 +18,7 @@ local function ChangeGroup(others)
     game.fire("GROUP_ROSTER_UPDATE")
 end
 
-test("the panel is closed until the player opens it", function()
+test("without a dungeon the panel is closed until the player opens it", function()
     local interface = Start(1)
     equal(interface.read(), {})
     interface.type("")
@@ -37,7 +37,7 @@ test("the button closes it, and it opens again", function()
     equal(#interface.read(), OPEN)
 end)
 
-test("opened out of a group, it says that it waits, and comes and goes with the group", function()
+test("opened out of a group, it says that it waits, and goes away with the group", function()
     local interface = Start(0)
     interface.type("")
     equal(interface.read(), {})
@@ -47,7 +47,7 @@ test("opened out of a group, it says that it waits, and comes and goes with the 
     ChangeGroup(0)
     equal(interface.read(), {})
     ChangeGroup(1)
-    equal(#interface.read(), OPEN)
+    equal(interface.read(), {}, "it is another group")
 end)
 
 test("it is not there in a raid", function()
@@ -111,7 +111,6 @@ local function StartJourney()
     AddDungeon(DEADMINES, "The Deadmines", 17, 26)
     ns.World:SetData({ places = {}, links = {}, doors = { [DEADMINES] = { DOOR } } })
     ns.Destination:Choose(DEADMINES)
-    interface.type("")
     game.pass(20)
     return interface, ns
 end
@@ -288,7 +287,6 @@ local function StartListed()
     AddDungeon(CRYPTS, "Karazhan Crypts", 0, 0)
     game.listing = { DEADMINES }
     game.fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", nil)
-    interface.type("")
     return interface
 end
 
@@ -313,4 +311,134 @@ test("the one that the player chooses is there at once, and Automatic goes back 
     equal({ lines[1], lines[5] }, { "Automatic | as in the finder", "* The Stockades | 22-32" })
     interface.choose("Automatic")
     equal(interface.read()[2], "The Deadmines")
+end)
+
+local DEADMINES_MAP, STOCKADES_MAP = 36, 34
+
+--- Logs in with so many others, and with the Deadmines in the listing of the group unless told otherwise.
+local function StartGroup(others, saved, isUnlisted)
+    AddDungeon(DEADMINES, "The Deadmines", 17, 26)
+    AddDungeon(STOCKADES, "The Stockades", 22, 32)
+    game.activities[DEADMINES].mapID, game.activities[STOCKADES].mapID = DEADMINES_MAP, STOCKADES_MAP
+    game.names.party2 = { "Mira", "Sol" }
+    game.listing = not isUnlisted and { DEADMINES } or nil
+    return Start(others, saved)
+end
+
+--- Goes through a loading screen to a dungeon, or out of it.
+local function Load(map)
+    game.fire("PLAYER_LEAVING_WORLD")
+    game.dungeon = map
+    game.fire("PLAYER_ENTERING_WORLD", false, false)
+end
+
+local function IsOpen(interface)
+    return #interface.read() > 0
+end
+
+test("the panel opens by itself when somebody joins a group with a dungeon, and closes when it ends", function()
+    local interface = StartGroup(0)
+    equal(IsOpen(interface), false, "nobody has come yet")
+    ChangeGroup(1)
+    equal(interface.read()[2], "The Deadmines")
+    ChangeGroup(0)
+    equal(IsOpen(interface), false)
+end)
+
+test("a group that gets a dungeon later opens it then", function()
+    local interface = StartGroup(1, nil, true)
+    equal(IsOpen(interface), false)
+    game.listing = { DEADMINES }
+    game.fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", nil)
+    equal(IsOpen(interface), true)
+end)
+
+test("closed by hand it stays so, until somebody joins or the group goes somewhere else", function()
+    local interface = StartGroup(2)
+    interface.click()
+    game.pass(20)
+    ChangeGroup(1)
+    equal(IsOpen(interface), false, "somebody left")
+    ChangeGroup(2)
+    equal(IsOpen(interface), true, "somebody joined")
+    interface.click()
+    game.listing = { STOCKADES }
+    game.fire("LFG_LIST_ACTIVE_ENTRY_UPDATE", nil)
+    equal(IsOpen(interface), true, "another dungeon")
+end)
+
+test("somebody who takes the place of another one is new", function()
+    local interface = StartGroup(2)
+    interface.click()
+    game.names.party2 = { "Borin", "Tak" }
+    ChangeGroup(2)
+    equal(IsOpen(interface), true)
+end)
+
+test("a /reload leaves it as it was, also when the names come late", function()
+    local interface = StartGroup(1)
+    interface.click()
+    interface = StartGroup(1, _G.OMWDB)
+    game.pass(20)
+    equal(IsOpen(interface), false)
+    game.names.party1 = nil
+    interface = suite.useInterface()
+    suite.login(_G.OMWDB)
+    game.pass(4)
+    game.names.party1 = { "Aldric", "Vey" }
+    game.fire("UNIT_NAME_UPDATE", "party1")
+    equal(IsOpen(interface), false)
+end)
+
+test("the group that ended while the player was out does not count for the next one", function()
+    StartGroup(2)
+    local interface = StartGroup(0, _G.OMWDB)
+    game.pass(20)
+    equal(IsOpen(interface), false)
+    ChangeGroup(1)
+    equal(IsOpen(interface), true)
+end)
+
+test("opened by hand for a group that ended while the player was out, it does not wait for the next one", function()
+    local interface = StartGroup(1, nil, true)
+    interface.type("")
+    interface = StartGroup(0, _G.OMWDB, true)
+    game.pass(20)
+    ChangeGroup(1)
+    equal(IsOpen(interface), false)
+end)
+
+test("it closes when the player goes into the dungeon, and coming out does not open it", function()
+    local interface = StartGroup(1)
+    Load(DEADMINES_MAP)
+    equal(IsOpen(interface), false)
+    interface.type("")
+    equal(IsOpen(interface), true, "by hand it opens there too")
+    game.fire("PLAYER_ENTERING_WORLD", false, true)
+    equal(IsOpen(interface), true, "after a /reload")
+    interface.type("")
+    ChangeGroup(2)
+    equal(IsOpen(interface), false, "who joins now does not open it inside")
+    Load(nil)
+    equal(IsOpen(interface), false)
+end)
+
+test("another dungeon than the one of the group does not close it", function()
+    local interface = StartGroup(1)
+    Load(STOCKADES_MAP)
+    equal(IsOpen(interface), true)
+end)
+
+test("learning the door on the way in does not open it again", function()
+    local interface = StartGroup(1)
+    game.zones.player = WESTFALL
+    for step = 1, 5 do
+        game.positions.player = { step, 0, 0, 0 }
+        game.pass(1)
+    end
+    Load(DEADMINES_MAP)
+    equal(#_G.OMWDB.entrances[DEADMINES_MAP], 1)
+    equal(IsOpen(interface), false)
+    Load(nil)
+    equal(IsOpen(interface), false)
 end)

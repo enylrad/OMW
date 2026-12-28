@@ -111,6 +111,14 @@ function Destination:GetChosen()
     return saved.chosen or nil
 end
 
+--- Returns whether the player is in the dungeon where the group goes. Of one whose map the finder does not say, being
+--- in any is enough.
+--- @return boolean
+function Destination:IsReached()
+    local map, info = ns.Client:GetDungeon(), current and C_LFGList.GetActivityInfoTable(current)
+    return map ~= nil and info ~= nil and (info.mapID or map) == map
+end
+
 --- Looks again at the doors of the dungeon, when there is another one.
 function Destination:Refresh()
     Apply(current, self.name)

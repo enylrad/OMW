@@ -1,9 +1,12 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
     The window with the group: a line for each one, with what they are doing and
-    how long they need, and how many are at the door. /omw opens and closes it, and
-    while it is open it is on the screen only when there is a group. It remembers
-    both that and where the player left it.
+    how long they need, and how many are at the door.
+
+    It opens by itself when a group has a dungeon to go to, and closes when the
+    player goes into it or the group ends. /omw and its button do the same by hand,
+    and that lasts until somebody joins or the group goes to another dungeon. A
+    /reload changes nothing. It also remembers where the player left it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -22,6 +25,8 @@ local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local FOOTER_HEIGHT = 36
 local DIVIDER_HEIGHT = 7
+
+local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who is in the group. A guess
 
 --------------------------------------------------------------------------------
 -- The window
@@ -242,15 +247,42 @@ function Panel:Refresh()
     end
 end
 
---- Opens or closes the panel, until the player says otherwise.
+--- Opens or closes the panel. Out of a group, an open one waits for it.
 function Panel:SetOpen(isOpen)
     self.saved.isOpen = isOpen
     self:Refresh()
 end
 
+--- Opens it if the group has somewhere to go, and the player is not there already.
+local function OpenForJourney()
+    if ns.Destination.name and #ns.Roster.members > 0 and not ns.Destination:IsReached() then
+        Panel.saved.isOpen = true
+    end
+end
+
+--- The group that ended while the player was not in the game is not the one that comes next.
+local function ForgetOldGroup()
+    local saved, count = Panel.saved, #ns.Roster.members
+    if count == 0 and saved.groupSize > 0 then
+        saved.isOpen = false
+    end
+    saved.groupSize = count
+end
+
 function Panel:OnInitialize()
-    local defaults = { isOpen = false, point = "CENTER", relativePoint = "CENTER", x = 0, y = 0 }
-    self.saved = ns.Database:Section("panel", defaults)
+    self.saved = ns.Database:Section("panel", {
+        isOpen = false,
+        groupSize = 0, -- after a /reload, who was already in the group joins again. More than these are new
+        dungeon = false, -- the name of the last one, to know when it is another
+        point = "CENTER",
+        relativePoint = "CENTER",
+        x = 0,
+        y = 0,
+    })
+end
+
+function Panel:OnLogin()
+    C_Timer.NewTicker(GROUP_SECONDS, ForgetOldGroup, 1)
 end
 
 ns.commands[""] = function()
@@ -260,10 +292,40 @@ ns.commands[""] = function()
     end
 end
 
-local function OnChange()
+ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function()
+    local saved, count = Panel.saved, #ns.Roster.members
+    if count > saved.groupSize then
+        saved.groupSize = count
+        OpenForJourney()
+    end
     Panel:Refresh()
-end
-ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, OnChange)
-ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, OnChange)
-ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, OnChange)
-ns:RegisterMessage(ns.MESSAGES.SAMPLED, OnChange) -- the states and the times have changed by then: Core/ loads before
+end)
+
+ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
+    local saved = Panel.saved
+    if member.isPlayer then
+        saved.isOpen, saved.groupSize = false, 0
+    else
+        saved.groupSize = math.max(saved.groupSize - 1, 0) -- somebody else may join at the same time
+    end
+    Panel:Refresh()
+end)
+
+ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function()
+    local dungeon = ns.Destination.name or false
+    if dungeon ~= Panel.saved.dungeon then -- and not only another door of the same one
+        Panel.saved.dungeon = dungeon
+        OpenForJourney()
+    end
+    Panel:Refresh()
+end)
+
+ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
+    if not isLogin and not isReload and #ns.Roster.members > 0 and ns.Destination:IsReached() then
+        Panel:SetOpen(false)
+    end
+end)
+
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- the states and the times have changed by then: Core/ loads before
+    Panel:Refresh()
+end)

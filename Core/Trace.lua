@@ -42,6 +42,8 @@ local WORDS = {
     FLYING = true,
     AT_DOOR = true,
     NO_DATA = true,
+    STOPPED = true,
+    MOVING = true,
     NO_STATE = true, -- none of them any more
 }
 

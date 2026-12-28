@@ -183,3 +183,18 @@ test("every state has its words and its color in every language", function()
         end
     end
 end)
+
+test("who has stopped says for how long and where, and who moves says where", function()
+    local interface = StartJourney()
+    game.pass(30)
+    equal(interface.read()[5], "stopped, in Westfall")
+    game.pass(160)
+    equal(interface.read()[5], "stopped for 3 min, in Westfall")
+    equal(interface.getColor("stopped for 3 min, in Westfall"), { 1, 0.7, 0.28 })
+    game.positions.party1 = { 3100, 0, 0, 0 }
+    game.pass(2)
+    equal(interface.read()[5], "moving, in Westfall")
+    game.zones.party1 = nil
+    game.pass(2)
+    equal(interface.read()[5], "moving")
+end)

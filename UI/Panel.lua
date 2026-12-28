@@ -11,7 +11,7 @@ local L, Theme = ns.L, ns.Theme
 
 local Panel = ns:NewModule("Panel")
 
-local WIDTH = 338
+local WIDTH = 424 -- the longest state with the longest name of a capital fits
 local PLAQUE_WIDTH = 250
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
@@ -136,14 +136,23 @@ end
 -- What it says
 --------------------------------------------------------------------------------
 
---- What somebody is doing, and its color. Who is in no state is somewhere outside, so their zone says more.
+--- What somebody is doing, and its color. The zone goes along where it says more than the state.
 local function DescribeState(member)
     local state = ns.Status:Get(member)
-    if state then
-        return L["STATE_" .. state], Theme.STATES[state]
+    local color = state and Theme.STATES[state] or Theme.WHITE
+    local text = state and L["STATE_" .. state] or L["STATE_WAITING"]
+    if state and state ~= "STOPPED" and state ~= "MOVING" then
+        return text, color
+    end
+    local minutes = ns.Status:GetStoppedMinutes(member) or 0
+    if minutes > 0 then
+        text = L["STATE_STOPPED_FOR"]:format(minutes)
     end
     local zone = ns.Client:GetZoneName(member.unit)
-    return zone and L["STATE_IN_ZONE"]:format(zone) or L["STATE_WAITING"], Theme.WHITE
+    if not zone then
+        return text, color
+    end
+    return state and L["STATE_WITH_ZONE"]:format(text, zone) or L["STATE_IN_ZONE"]:format(zone), color
 end
 
 local function FillRow(row, member, isBlind)

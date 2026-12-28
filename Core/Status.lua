@@ -8,7 +8,9 @@
       FLYING        on a flight path
       AT_DOOR       waiting at the door of the dungeon
       NO_DATA       the game says neither the place nor the zone
-    None of them is no state: they are somewhere outside, on foot or mounted.
+      STOPPED       in the same place for a while
+      MOVING        on foot or mounted, wherever they go
+    None of them is no state: it is too soon to tell.
 
     The game does not say who is inside a dungeon, so both of those are guesses.
     Once made, a guess holds until the game places that member outside again.
@@ -32,6 +34,9 @@ local LANDED_SECONDS = 6
 local AT_DOOR_SECONDS = 6
 local GONE_SECONDS = 10 -- more than most loading screens
 local NEVER_PLACED_SECONDS = 20
+local STOPPED_SECONDS = 45 -- longer than a fight, or a talk with a merchant
+
+local SECONDS_PER_MINUTE = 60
 
 -- Yards per second. The fastest mount goes at 14, and a flight at 30.
 local FLYING_SPEED = 20
@@ -41,6 +46,8 @@ local SPEED_SECONDS = 4 -- the time a speed is measured over: here it matters mo
 -- Yards.
 local LEAVE_DOOR_MARGIN = 40 -- beyond the radius of the door, for who walks around while waiting
 local ENTER_DOOR_DISTANCE = 150 -- from the door to the last place of who went in, seen every few seconds
+local STEP_DISTANCE = 15 -- less than this is the same place
+local SET_OFF_DISTANCE = 25 -- and for who has stopped, who may wander around
 
 local doors = {} -- see Status:SetDoors
 local memories = {} -- { [member] = memory }, see NewMemory
@@ -60,6 +67,14 @@ local function NewMemory()
         isAtDoor = false,
         isGone = false, -- the game does not say where they are
         isNeverPlaced = false,
+        isStopped = false,
+        isMoving = false,
+        north = false, -- the place where they were when they last moved
+        west = false,
+        stillSince = false, -- when they got there, or false if it is to be looked at again
+        stoppedMinutes = false,
+        jumpedAt = false,
+        wasUnseen = false, -- the player could not see anybody for a while
         since = {
             isOffline = false,
             isDead = false,
@@ -126,6 +141,33 @@ local function UpdateMovement(memory, member, toEdge)
     Settle(memory, "isAtDoor", isWaiting, AT_DOOR_SECONDS, not toEdge or toEdge > LEAVE_DOOR_MARGIN, 0)
 end
 
+--- Forgets where somebody was, so that whether they move is told only from what is seen from now on.
+local function ForgetSteps(memory)
+    memory.stillSince, memory.isStopped, memory.isMoving, memory.stoppedMinutes = false, false, false, false
+end
+
+--- Tells who has stopped from who moves. A short pause does not end a movement, and appearing somewhere else, as with a
+--- hearthstone, is not one.
+local function UpdateSteps(memory, member)
+    local now, north, west = GetTime(), ns.Sampler:GetPosition(member)
+    local jumpedAt = ns.Sampler:GetJumpTime(member) or false
+    local steps = memory.stillSince and math.sqrt((north - memory.north) ^ 2 + (west - memory.west) ^ 2) or 0
+    if jumpedAt ~= memory.jumpedAt or memory.wasUnseen and steps > STEP_DISTANCE then
+        ForgetSteps(memory)
+    end
+    memory.jumpedAt, memory.wasUnseen = jumpedAt, false
+
+    if not memory.stillSince then
+        memory.north, memory.west, memory.stillSince = north, west, now
+    elseif steps > (memory.isStopped and SET_OFF_DISTANCE or STEP_DISTANCE) then
+        memory.north, memory.west, memory.stillSince = north, west, now
+        memory.isStopped, memory.isMoving = false, true
+    elseif now - memory.stillSince >= STOPPED_SECONDS then
+        memory.isStopped, memory.isMoving = true, false
+    end
+    memory.stoppedMinutes = memory.isStopped and math.floor((now - memory.stillSince) / SECONDS_PER_MINUTE)
+end
+
 --- Guesses who is inside, from how the game stopped placing them.
 local function UpdateInside(memory, member, isLost, hasZone, toMeasured)
     local isNeverPlaced = isLost and not hasZone and #doors > 0 and not ns.Sampler:GetPosition(member)
@@ -148,6 +190,8 @@ local function ChooseState(memory, hasZone)
         or memory.isFlying and "FLYING"
         or memory.isAtDoor and "AT_DOOR"
         or memory.isGone and not hasZone and "NO_DATA"
+        or memory.isStopped and "STOPPED"
+        or memory.isMoving and "MOVING"
 end
 
 local function Update(member, memory)
@@ -167,10 +211,14 @@ local function Update(member, memory)
         Settle(memory, "isGone", isLost, GONE_SECONDS, not isLost, 0)
         if memory.isGone then
             memory.isFlying, memory.isAtDoor = false, false
+            ForgetSteps(memory)
         elseif not isLost then
             UpdateMovement(memory, member, toEdge)
+            UpdateSteps(memory, member)
         end
         UpdateInside(memory, member, isLost, hasZone, toMeasured)
+    elseif memory.isOffline then
+        ForgetSteps(memory)
     end
 
     local state, previous = ChooseState(memory, hasZone), memory.state
@@ -189,6 +237,12 @@ end
 --- @return string|nil
 function Status:Get(member)
     return memories[member] and memories[member].state or nil
+end
+
+--- For how many whole minutes a member has not moved. Nil unless they have stopped.
+--- @return number|nil
+function Status:GetStoppedMinutes(member)
+    return memories[member] and memories[member].stoppedMinutes or nil
 end
 
 --- How many of the group are in a state.
@@ -228,6 +282,7 @@ ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
     for member, memory in pairs(memories) do
         if ns.Sampler.isBlind then
             ForgetDoubts(memory)
+            memory.wasUnseen = true
         else
             Update(member, memory)
         end

@@ -3,10 +3,11 @@
 An addon for **World of Warcraft: Forever** that tells who is really on the way to the dungeon.
 
 In Forever nobody teleports to a dungeon: everybody travels on their own. You form a group, they all say "omw", and you
-cannot tell who is coming. OMW? will show, for each player of the group, what they are doing (on the way, flying,
+cannot tell who is coming. OMW? shows, for each player of the group, what they are doing (on the way, flying,
 stopped, at the door...) and how long they need, as an honest range and never as an invented exact time.
 
-**It is being built, and there is nothing to install yet.**
+**It is being built.** The first version to be published will be 1.0.0. Until then it is only used from a clone of the
+repository: see [Development](#development).
 
 ## What it will and will not do
 

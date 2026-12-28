@@ -3,12 +3,20 @@
 ## Notes: Tells you who is really on the way to the dungeon, and how long they need.
 ## Notes-esES: Te dice quién viene de verdad a la mazmorra y cuánto le falta.
 ## Notes-esMX: Te dice quién viene de verdad a la mazmorra y cuánto le falta.
+## Notes-frFR: Vous dit qui est vraiment en route vers le donjon, et combien de temps il lui faut.
+## Notes-deDE: Sagt Euch, wer wirklich zum Dungeon unterwegs ist und wie lange es noch dauert.
+## Notes-ptBR: Diz quem está mesmo a caminho da masmorra e quanto tempo falta.
+## Notes-itIT: Ti dice chi sta davvero arrivando alla spedizione e quanto tempo gli serve.
 ## Author: enylrad
 ## Version: 0.3.0
 ## Category: Dungeons & Raids
 ## Category-enUS: Dungeons & Raids
 ## Category-esES: Mazmorras y bandas
 ## Category-esMX: Mazmorras y bandas
+## Category-frFR: Donjons et raids
+## Category-deDE: Dungeons & Schlachtzüge
+## Category-ptBR: Masmorras e Raides
+## Category-itIT: Spedizioni e incursioni
 ## IconTexture: Interface\Icons\Ability_Rogue_Sprint
 ## SavedVariables: OMWDB
 
@@ -16,6 +24,10 @@ Core\Core.lua
 
 Locales\enUS.lua
 Locales\esES.lua
+Locales\frFR.lua
+Locales\deDE.lua
+Locales\ptBR.lua
+Locales\itIT.lua
 Core\Locale.lua
 Core\Database.lua
 Core\Options.lua

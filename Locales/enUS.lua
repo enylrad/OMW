@@ -14,6 +14,10 @@ ns.Locales.enUS = {
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
     PANEL_EMPTY = "Nobody yet. Your group and who whispers to you will be here.",
 
+    PIN_IN = "Pin the panel",
+    PIN_OUT = "Unpin the panel",
+    PIN_HELP = "Pinned, it stays here when the finder closes.",
+
     TAB_HELP = "Who is on the way, and how long they need.",
     TAB_CLICK = "Click to open or close the panel.",
 

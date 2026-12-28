@@ -66,7 +66,7 @@ Data/     the world of the game: flights, boats, passes between zones and doors.
           npm run build:data
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base) and esES (also used for esMX)
-Media/    the icon of the addon, and the ones of what each player is doing
+Media/    the icon of the addon, the ones of what each player is doing, and the pin of the panel
 tests/    the tests of the addon, and the made-up game and interface they run against
 UI/       the panel of the group with who whispers under it, the list of dungeons, and the rows and the tab of the
           finder, with the art of the game

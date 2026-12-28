@@ -54,11 +54,13 @@ for _, name in ipairs({
     "RegisterForDrag",
     "SetAllPoints",
     "SetAlpha",
+    "SetBlendMode",
     "SetClampedToScreen",
     "SetColorTexture",
     "SetDesaturated",
     "SetDrawLayer",
     "SetFontObject",
+    "SetFrameLevel",
     "SetHeight",
     "SetJustifyH",
     "SetMovable",
@@ -117,6 +119,16 @@ function methods.GetWidth()
     return 0
 end
 methods.GetHeight = methods.GetWidth
+methods.GetFrameLevel = methods.GetWidth
+
+-- Where anything is on the screen, from its bottom left corner.
+function methods.GetLeft()
+    return 555
+end
+
+function methods.GetTop()
+    return 310
+end
 
 function methods.SetTextColor(self, red, green, blue)
     self.color = { red, green, blue }
@@ -340,6 +352,36 @@ function interface.getIcon(text)
         end
     end
     error("nothing on the screen says " .. text)
+end
+
+--- The button of the pin, on the screen.
+local function FindPin()
+    for _, widget in ipairs(widgets) do
+        if widget.path and widget.path:find("Pin$") and IsVisible(widget) then
+            return widget.parent, widget
+        end
+    end
+    error("there is no pin on the screen")
+end
+
+function interface.clickPin()
+    local button = FindPin()
+    button.scripts.OnClick(button, "LeftButton")
+end
+
+--- Returns whether the pin looks as if it were in.
+function interface.isPinned()
+    local _, texture = FindPin()
+    return texture.piece[1] > 0
+end
+
+--- Takes the mouse over the pin, and gives a function that takes it away.
+function interface.pointAtPin()
+    local button = FindPin()
+    button.scripts.OnEnter(button)
+    return function()
+        button.scripts.OnLeave(button)
+    end
 end
 
 --- Returns the first visible widget with a script, such as the button that answers to "OnClick".

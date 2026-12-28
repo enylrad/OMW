@@ -30,7 +30,7 @@ The addon is worth what its words are worth. A text never claims more than what 
 - What was worked out and not seen says so ("inside, not confirmed").
 - What cannot be known about a player, such as their hearthstone, their mount or their flight paths, is said beside the
   time it changes.
-- It says what a player does, and never judges it: "stopped for 4 min", not "late".
+- It says what a player does, and never judges it: "stopped 4 min", not "late".
 
 ## Distances and speeds
 

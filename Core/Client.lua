@@ -51,6 +51,13 @@ function Client:GetZone(unit)
     return SafeNumber(C_Map.GetBestMapForUnit(unit))
 end
 
+--- The map of the dungeon where the player is, or nil if they are not in one.
+--- @return number|nil
+function Client:GetDungeon()
+    local _, kind, _, _, _, _, _, map = GetInstanceInfo()
+    return not ns.IsSecret(kind) and kind == "party" and SafeNumber(map) or nil
+end
+
 local zoneNames = {} -- of each map: the game makes a new table each time it is asked
 
 --- The name of the zone where a unit is, in the language of the game, or nil.

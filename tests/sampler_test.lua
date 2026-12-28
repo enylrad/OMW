@@ -147,11 +147,10 @@ test("it stops with the group, and starts with the next one", function()
     game.fire("GROUP_ROSTER_UPDATE")
     equal(sampler:GetPosition(member), nil)
     equal(sampler:GetSpeed(member, 4), nil)
-    local looks, GetPosition = 0, ns.Client.GetPosition
-    ns.Client.GetPosition = function(...)
+    local looks = 0
+    ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
         looks = looks + 1
-        return GetPosition(...)
-    end
+    end)
     game.pass(60)
     equal(looks, 0)
     game.party = 1

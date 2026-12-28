@@ -26,6 +26,7 @@ Core\Sampler.lua
 Core\Status.lua
 Data\World.lua
 Core\World.lua
+Core\Entrances.lua
 Core\Destination.lua
 Core\Estimate.lua
 

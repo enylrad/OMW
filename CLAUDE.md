@@ -18,6 +18,7 @@ Read what the task needs, not everything.
 | Write a test, or know what is checked where | [.claude/rules/tests.md](.claude/rules/tests.md) |
 | Know what loads, and in which order | [OMW.toc](OMW.toc) |
 | Follow the process, run the checks, try a change in the game, open a pull request | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
+| Publish a version, or handle a secret | [docs/RELEASING.md](docs/RELEASING.md) |
 
 Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a text or the changelog.
 

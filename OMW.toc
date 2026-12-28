@@ -32,6 +32,7 @@ Core\Destination.lua
 Core\Estimate.lua
 Core\Listings.lua
 Core\Whispers.lua
+Core\Share.lua
 
 UI\Theme.lua
 UI\Help.lua

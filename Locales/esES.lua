@@ -14,6 +14,10 @@ ns.Locales.esES = {
     PANEL_WAITS = "El panel aparecerá cuando estés en un grupo de hasta cinco.",
     PANEL_EMPTY = "Aún no hay nadie. Aquí saldrán tu grupo y quien te susurre.",
 
+    PIN_IN = "Clavar el panel",
+    PIN_OUT = "Soltar el panel",
+    PIN_HELP = "Clavado, se queda aquí al cerrar el buscador.",
+
     TAB_HELP = "Quién viene de camino y cuánto le falta.",
     TAB_CLICK = "Haz clic para abrir o cerrar el panel.",
 

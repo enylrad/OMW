@@ -14,6 +14,9 @@
     While the finder is open the panel is there too, if there is anybody to show.
     Without anybody it is only there if the player asks for it with the tab. What
     appears with the finder open does it under that tab.
+
+    With its pin in, it does not go away with the finder nor when the group has
+    arrived, and it stays where it is. Closing it by hand takes the pin out.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -60,6 +63,49 @@ local function CreateCloseButton(frame)
     button:SetScript("OnClick", function()
         Panel:SetOpen(false)
     end)
+    return button
+end
+
+local function ShowPinHelp(pin)
+    GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L[Panel.saved.isPinned and "PIN_OUT" or "PIN_IN"], unpack(Theme.WHITE))
+    Help.AddNote(L["PIN_HELP"])
+    GameTooltip:Show()
+end
+
+--- Creates the pin, beside the close button.
+local function CreatePin(frame, closeButton)
+    local pin = CreateFrame("Button", nil, frame)
+    pin:SetSize(Theme.CLOSE_BUTTON_SIZE, Theme.CLOSE_BUTTON_SIZE)
+    pin:SetPoint("RIGHT", closeButton, "LEFT", Theme.PIN_OVERLAP, 0)
+    pin:SetFrameLevel(closeButton:GetFrameLevel()) -- over the frame of the window
+    pin.art = pin:CreateTexture(nil, "ARTWORK")
+    pin.glow = pin:CreateTexture(nil, "HIGHLIGHT")
+    pin.glow:SetBlendMode("ADD")
+    pin.glow:SetAlpha(Theme.PIN_GLOW)
+    for _, texture in ipairs({ pin.art, pin.glow }) do
+        texture:SetTexture(Theme.PIN)
+        texture:SetAllPoints()
+    end
+    pin:SetScript("OnClick", function()
+        Panel:SetPinned(not Panel.saved.isPinned)
+        ShowPinHelp(pin)
+    end)
+    pin:SetScript("OnEnter", ShowPinHelp)
+    local function HideHelp()
+        if GameTooltip:IsOwned(pin) then
+            GameTooltip:Hide()
+        end
+    end
+    pin:SetScript("OnLeave", HideHelp)
+    pin:SetScript("OnHide", HideHelp)
+    return pin
+end
+
+local function FillPin(pin, isPinned)
+    local left = isPinned and 0.5 or 0
+    pin.art:SetTexCoord(left, left + 0.5, 0, 1)
+    pin.glow:SetTexCoord(left, left + 0.5, 0, 1)
 end
 
 local tab -- the one in the finder, while the finder is open
@@ -67,13 +113,20 @@ local isUnderTab = false
 
 --- Puts the window under the tab in the finder, or where the player left it.
 local function Place(frame, saved)
-    isUnderTab = tab ~= nil
+    isUnderTab = tab ~= nil and not saved.isPinned
     frame:ClearAllPoints()
-    if tab then
+    if isUnderTab then
         frame:SetPoint("TOPLEFT", tab, "BOTTOMLEFT", 0, -TAB_MARGIN)
     else
         frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
     end
+end
+
+--- Makes the place where the window is the one where the player left it.
+local function KeepPlace(frame, saved)
+    saved.point, saved.relativePoint = "TOPLEFT", "BOTTOMLEFT"
+    saved.x, saved.y = frame:GetLeft(), frame:GetTop()
+    Place(frame, saved)
 end
 
 --- Lets the player drag the window from anywhere, and remembers where it ends.
@@ -120,7 +173,7 @@ local function CreateWindow(saved)
     frame.rows = {}
     frame.whispers = ns.WhisperList.Create(frame)
     frame.footer = CreateFooter(frame)
-    CreateCloseButton(frame)
+    frame.pin = CreatePin(frame, CreateCloseButton(frame))
     MakeMovable(frame, saved)
     return frame
 end
@@ -278,6 +331,7 @@ local function Fill(frame)
     -- How many are at the door, when it is known which one.
     local hasCount = #members > 0 and ns.Destination.name ~= nil and not notice
     Arrange(frame, #members, notice ~= nil, hasCount)
+    FillPin(frame.pin, Panel.saved.isPinned)
     frame.notice:SetText(notice)
     frame.picker.label:SetText(ns.Destination.name or L["PANEL_GROUP"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
@@ -295,6 +349,7 @@ end
 
 local isWithFinder = false -- the finder is open, and the player has not closed the panel since
 local isEmptyWanted = false -- the player asked for it in the finder, also with nobody to show
+local isOpenByPin = false -- it came with the finder, still open, and only the pin will keep it
 
 local function IsWanted()
     if HasSomebody() then
@@ -324,11 +379,34 @@ function Panel:Refresh()
     end
 end
 
---- Opens or closes the panel. With nobody to show, an open one waits for them.
+local function Close()
+    Panel.saved.isOpen, isWithFinder, isEmptyWanted, isOpenByPin = false, false, false, false
+    Panel:Refresh()
+end
+
+--- Opens or closes the panel, as the player asks. With nobody to show, an open one waits for them.
 function Panel:SetOpen(isOpen)
-    self.saved.isOpen = isOpen
-    if not isOpen then
-        isWithFinder, isEmptyWanted = false, false
+    if isOpen then
+        self.saved.isOpen = true
+        self:Refresh()
+    else
+        self.saved.isPinned = false
+        Close()
+    end
+end
+
+--- Puts the pin in or takes it out. The panel is on the screen.
+function Panel:SetPinned(isPinned)
+    local saved = self.saved
+    saved.isPinned = isPinned
+    if isPinned then
+        isOpenByPin = not saved.isOpen
+        saved.isOpen = true
+        if isUnderTab then
+            KeepPlace(self.frame, saved)
+        end
+    elseif isOpenByPin then
+        isOpenByPin, saved.isOpen = false, false
     end
     self:Refresh()
 end
@@ -343,7 +421,8 @@ end
 --- Shows the panel while the finder is open, if there is anybody to show. After it, all is as it was before.
 --- @param finderTab table|nil the tab of the panel in the finder, or nil when it closes
 function Panel:SetFinderOpen(finderTab)
-    tab, isWithFinder, isEmptyWanted = finderTab, finderTab ~= nil, false
+    tab, isWithFinder, isOpenByPin = finderTab, finderTab ~= nil, false
+    isEmptyWanted = isEmptyWanted and self.saved.isPinned
     self:Refresh()
     if not tab and isUnderTab and self:IsShown() then
         Place(self.frame, self.saved)
@@ -375,9 +454,9 @@ local function HasEverybodyArrived()
 end
 
 --- Closes it once each time that everybody arrives, so that the player can open it again and look.
---- While the finder is open it stays: it goes away with it.
+--- While the finder is open it stays: it goes away with it. With the pin in it stays too.
 local function CloseWhenArrived()
-    if not HasEverybodyArrived() then
+    if Panel.saved.isPinned or not HasEverybodyArrived() then
         closesAt = nil
     elseif closesAt == nil then
         closesAt = GetTime() + ARRIVED_SECONDS
@@ -398,6 +477,7 @@ end
 function Panel:OnInitialize()
     self.saved = ns.Database:Section("panel", {
         isOpen = false,
+        isPinned = false,
         groupSize = 0, -- after a /reload, who was already in the group joins again. More than these are new
         dungeon = false, -- the name of the last one, to know when it is another
         point = "CENTER",
@@ -431,6 +511,7 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
     local saved = Panel.saved
     if member.isPlayer then
         saved.isOpen, saved.groupSize = false, 0
+        isEmptyWanted = isEmptyWanted and isWithFinder
     else
         saved.groupSize = math.max(saved.groupSize - 1, 0) -- somebody else may join at the same time
     end
@@ -459,7 +540,7 @@ end)
 
 ns:RegisterEvent("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
     if not isLogin and not isReload and #ns.Roster.members > 0 and ns.Destination:IsReached() then
-        Panel:SetOpen(false)
+        Close()
     end
 end)
 

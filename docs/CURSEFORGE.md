@@ -31,7 +31,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 *   🟢 **On the way**, or **not coming this way**, and for how long.
 *   🦅 **Flying**, and to where when it can be known. On a boat or a zeppelin too.
 *   ⚓ **Waiting** at the dock, the zeppelin tower or the flight master.
-*   🟠 **Stopped**, with the minutes and the zone.
+*   🟠 **Stopped**, with the minutes and the zone. A time in gray is what they need if they come now.
 *   🚪 **At the door**, dead, offline or inside.
 
 ### ⏱️ How long they need
@@ -121,7 +121,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 *   🟢 **De camino**, o **no viene hacia aquí**, y desde hace cuánto.
 *   🦅 **Volando**, y hacia dónde cuando se puede saber. También en barco o en zepelín.
 *   ⚓ **Esperando** en el muelle, en la torre del zepelín o en el maestro de vuelo.
-*   🟠 **Parado**, con los minutos y la zona.
+*   🟠 **Parado**, con los minutos y la zona. Un tiempo en gris es lo que tarda si viene ya.
 *   🚪 **En la puerta**, muerto, desconectado o dentro.
 
 ### ⏱️ Cuánto le falta

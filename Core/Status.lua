@@ -321,7 +321,7 @@ local function Update(member, memory)
         if memory.isGone then
             memory.isFlying, memory.isAtDoor = false, false
             ForgetSteps(memory)
-        elseif not isLost then
+        elseif not isLost and ns.Sampler:GetPosition(member) then -- not before the first look at them
             UpdateMovement(memory, member, toEdge)
             UpdateSteps(memory, member)
             UpdateHeading(memory, member)

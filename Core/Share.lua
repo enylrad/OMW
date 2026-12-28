@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Share
     What the addons of a group tell each other: where each one flies or teleports
-    to. And so, who has the addon.
+    to, and how worn their gear is. And so, who has the addon.
 
     The game does not say it of the others, so whoever has the addon tells it to
     their group, in messages that nobody sees in the chat:
@@ -13,6 +13,8 @@
       "1 TELEPORT 1 87"       uses the hearthstone, which takes them to the area
                               87 of the game. A 2 is a teleport, and a 0 is that
                               it is over. The area 0 is nobody knows
+      "1 GEAR 60 2"           60 % is left of their gear, and two pieces are
+                              broken
     The 1 is the version. Another one is not understood, so it is ignored.
 
     Not everybody can send them: the trial accounts cannot, and the game does not
@@ -33,6 +35,8 @@ local TELEPORT, TELEPORT_PATTERN = "1 TELEPORT %d %d", "^1 TELEPORT (%d) (%d+)$"
 local TELEPORT_KINDS = { "HEARTHSTONE", "TELEPORT" }
 local TELEPORT_NUMBERS = { HEARTHSTONE = 1, TELEPORT = 2 }
 local TELEPORT_OVER = 0
+local GEAR, GEAR_PATTERN = "1 GEAR %d %d", "^1 GEAR (%d+) (%d+)$"
+local WHOLE_GEAR = 100 -- percent
 local KNOWN_VERSION = "^1 "
 local UNKNOWN = 0
 local MAX_LENGTH = 40 -- of a message, and more than any of them needs
@@ -41,9 +45,10 @@ local SEND_SECONDS = 2 -- between what there is to say and saying it, so that ma
 
 local flights = {} -- { [member] = { to, from, startedAt } }, what the others said
 local teleports = {} -- { [member] = { kind, area, toldAt } }, the same
+local gears = {} -- { [member] = { percent, broken } }, the same
 local talkers = {} -- { [key] = true }, who said anything, which can be before the game tells that they joined
 local isHeard = false -- whether what the player says reaches the group
-local isGreeting, hasNews, hasTeleportNews = false, false, false -- what the next messages will say
+local isGreeting, hasNews, hasTeleportNews, hasGearNews = false, false, false, false -- what the next messages will say
 local ticker
 local sentAt = -math.huge -- the last time that something was said, as of GetTime
 
@@ -68,6 +73,16 @@ function Share:GetTeleport(member)
     local teleport = teleports[member]
     if teleport then
         return teleport.kind, teleport.area, teleport.toldAt
+    end
+end
+
+--- How much is left of the gear of a member, as they said, or nil.
+--- @param member table one of the others, see Roster
+--- @return number|nil percent, number|nil broken see Gear:Get
+function Share:GetGear(member)
+    local gear = gears[member]
+    if gear then
+        return gear.percent, gear.broken
     end
 end
 
@@ -109,6 +124,7 @@ end
 local function Send()
     local to, from, startedAt = ns.Flight:GetTaken()
     local kind, area = ns.Teleport:GetStarted()
+    local percent, broken = ns.Gear:GetOwn()
     if #ns.Roster.members > 0 then
         if isGreeting then
             Say(HELLO)
@@ -123,8 +139,11 @@ local function Send()
         elseif hasTeleportNews then
             Say(TELEPORT:format(TELEPORT_OVER, UNKNOWN))
         end
+        if percent and (hasGearNews or isGreeting) then
+            Say(GEAR:format(percent, broken))
+        end
     end
-    isGreeting, hasNews, hasTeleportNews = false, false, false
+    isGreeting, hasNews, hasTeleportNews, hasGearNews = false, false, false, false
     sentAt = GetTime()
     if ticker then
         ticker:Cancel()
@@ -185,6 +204,16 @@ local function ReadTeleport(member, text)
     ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, member)
 end
 
+--- Notes how worn a member says that their gear is, unless it cannot be true.
+local function ReadGear(member, text)
+    local percent, broken = text:match(GEAR_PATTERN)
+    percent, broken = tonumber(percent), tonumber(broken)
+    if percent and percent <= WHOLE_GEAR and broken <= INVSLOT_LAST_EQUIPPED then
+        gears[member] = { percent = percent, broken = broken }
+        ns.Trace:WriteMember("TOLD_GEAR", member, percent)
+    end
+end
+
 ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
     if ns.IsSecret(prefix) or prefix ~= PREFIX or ns.IsSecret(channel) or channel ~= CHANNEL then
         return
@@ -201,11 +230,12 @@ ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
         talkers[key] = true
     end
     if text == HELLO then
-        hasNews = true
+        hasNews, hasGearNews = true, true
         SendSoon()
     elseif member then
         ReadFlight(member, text)
         ReadTeleport(member, text)
+        ReadGear(member, text)
     end
 end)
 
@@ -217,7 +247,7 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
 end)
 
 local function ForgetMember(member)
-    flights[member], teleports[member], talkers[member.key] = nil, nil, nil
+    flights[member], teleports[member], gears[member], talkers[member.key] = nil, nil, nil, nil
 end
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
@@ -245,6 +275,11 @@ ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)
         hasTeleportNews = true
         SendNow()
     end
+end)
+
+ns:RegisterMessage(ns.MESSAGES.GEAR_CHANGED, function()
+    hasGearNews = true
+    SendSoon()
 end)
 
 function Share:OnInitialize()

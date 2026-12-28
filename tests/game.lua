@@ -20,6 +20,7 @@ local game = {
     classes = {}, -- such as "MAGE"
     levels = {}, -- of each unit
     factions = {}, -- "Alliance", if it is not here
+    gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
     zoneNames = {}, -- of each map
     areas = {}, -- the name of each area, which is a zone or a part of one
     home = "", -- the name of the area of the inn of the player
@@ -299,6 +300,12 @@ _G.C_Map = {
             and { mapID = map, name = game.zoneNames[map], parentMapID = game.parentMaps[map] or 0 }
     end,
 }
+
+_G.INVSLOT_FIRST_EQUIPPED, _G.INVSLOT_LAST_EQUIPPED = 1, 19
+
+function _G.GetInventoryItemDurability(slot)
+    return unpack(game.gear[slot] or {}, 1, 2)
+end
 
 function _G.GetBindLocation()
     return game.home

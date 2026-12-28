@@ -19,6 +19,8 @@ local TEXT_MARGIN = 3 -- over the first line and under the second one
 
 local LINK_SIZE = 11 -- both arrows together
 local LINK_MARGIN = 5 -- from the name
+local GEAR_SIZE = 13
+local GEAR_MARGIN = 4 -- from the arrows
 
 local DIVIDER_HEIGHT = 7
 
@@ -74,6 +76,15 @@ local function AddLink(row)
     row.sent:SetPoint("LEFT", row.received, "RIGHT")
 end
 
+--- Adds the sign of the gear after the arrows, hidden: row.gear.
+local function AddGear(row)
+    row.gear = row:CreateTexture(nil, "ARTWORK")
+    row.gear:SetTexture(Theme.GEAR)
+    row.gear:SetSize(GEAR_SIZE, GEAR_SIZE)
+    row.gear:SetPoint("LEFT", row.sent, "RIGHT", GEAR_MARGIN, 0)
+    row.gear:Hide()
+end
+
 --- Creates a row with the texts row.name, row.time and row.state, and the icon of no data. It has no place yet.
 --- @param window table the panel, which the row drags
 --- @param hasStripe boolean true for one of every two
@@ -103,6 +114,7 @@ function Row.Create(window, hasStripe, timeWidth, showHelp)
     row.time:SetJustifyH("RIGHT")
     row.timeWidth = timeWidth
     AddLink(row)
+    AddGear(row)
     row.showHelp = showHelp
     Row.SetIcon(row, nil, false)
     FollowMouse(row, window)
@@ -120,13 +132,22 @@ function Row.SetIcon(row, state, isOld)
     row.icon:SetDesaturated(isOld)
 end
 
---- Shows after the name, which is written already, if the addon of the player receives and sends.
+--- Shows after the name, which is written already, if the addon of the player receives and sends, and if the gear of
+--- who is in the row is worn. That is known only of who has arrows.
 --- @param hasLink boolean false for no arrows
 --- @param isReceived boolean true if something reaches the player
 --- @param isSent boolean true if what the player sends reaches the others
-function Row.SetLink(row, hasLink, isReceived, isSent)
+--- @param warning string|nil see Gear:GetWarning
+function Row.SetSigns(row, hasLink, isReceived, isSent, warning)
+    local sign = hasLink and Theme.GEAR_WARNINGS[warning]
     local taken = row.timeWidth + 2 * Row.MARGIN + (hasLink and LINK_MARGIN + LINK_SIZE or 0)
+    taken = taken + (sign and GEAR_MARGIN + GEAR_SIZE or 0)
     row.name:SetPoint("TOPRIGHT", -taken, -TEXT_MARGIN)
+    row.gear:SetShown(sign and true or false)
+    if sign then
+        row.gear:SetTexCoord((sign.cell - 1) / 2, sign.cell / 2, 0, 1)
+        row.gear:SetVertexColor(unpack(sign.color))
+    end
     row.received:SetShown(hasLink)
     row.sent:SetShown(hasLink)
     if hasLink then

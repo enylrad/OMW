@@ -22,6 +22,7 @@ read_globals = {
     "C_ChatInfo", "C_EventUtils", "C_FriendList", "C_LFGList", "C_Map", "C_NameUtil", "C_TaxiMap", "C_Timer", "CreateColor",
     "CreateFrame",
     "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight", "GameTooltip", "GetBindLocation", "GetInstanceInfo",
+    "GetInventoryItemDurability", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED",
     "GetLocale",
     "GetNumGroupMembers", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
     "IsInRaid", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame", "RAID_CLASS_COLORS", "UIParent",

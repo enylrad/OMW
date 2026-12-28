@@ -284,10 +284,11 @@ local function DescribeDoubt(member)
 end
 
 --- Shows the arrows of a line: of somebody else, what goes between them and the player, if they have the addon. Of the
---- player, what goes between them and the whole group.
-local function FillLink(row, member)
+--- player, what goes between them and the whole group. After them, the sign of a worn gear.
+local function FillSigns(row, member)
     local isReceived = member.isPlayer and ns.Share:HearsAnybody() or ns.Share:HasAddon(member)
-    Row.SetLink(row, member.isPlayer or isReceived, isReceived, ns.Share:IsHeard())
+    local warning = ns.Gear:GetWarning(member)
+    Row.SetSigns(row, member.isPlayer or isReceived, isReceived, ns.Share:IsHeard(), warning)
 end
 
 --- Says what the arrows of a line mean.
@@ -301,6 +302,19 @@ local function AddLinkHelp(member)
     end
 end
 
+--- How much is left of the gear of somebody, and its color. Nil if nobody knows.
+local function DescribeGear(member)
+    local percent, broken = ns.Gear:Get(member)
+    if not percent then
+        return nil
+    end
+    local text, sign = L["GEAR_LEFT"]:format(percent), Theme.GEAR_WARNINGS[ns.Gear:GetWarning(member)]
+    if broken > 0 then
+        text = L[broken == 1 and "GEAR_BROKEN_ONE" or "GEAR_BROKEN_MANY"]:format(text, broken)
+    end
+    return text, sign and sign.color
+end
+
 --- Tells beside a line of the panel all that is known of who is in it, and what is not.
 local function ShowHelp(row)
     local member = row.member
@@ -309,6 +323,7 @@ local function ShowHelp(row)
     Help.AddLine(L["HELP_STATE"], DescribeState(member))
     Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
     Help.AddLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
+    Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
     Help.AddNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
     Help.AddNote(DescribeDoubt(member))
     AddLinkHelp(member)
@@ -320,7 +335,7 @@ local function FillRow(row, member, isBlind)
     row.member = member
     Row.SetIcon(row, ns.Status:Get(member), isBlind)
     row.name:SetText(member.isPlayer and L["PANEL_YOU"] or member.key)
-    FillLink(row, member)
+    FillSigns(row, member)
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
     row.time:SetTextColor(unpack(isBlind and Theme.MUTED or Theme.WHITE))

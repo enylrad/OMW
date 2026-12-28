@@ -31,6 +31,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 *   🟢 **On the way**, or **not coming this way**, and for how long.
 *   🦅 **Flying**, and to where when it can be known. On a boat or a zeppelin too.
 *   🪨 **Using the hearthstone** or a teleport, and to where. Only of who has the addon too.
+*   👕 **Worn gear**: a sign when half of it or less is left, or when something is broken. Only of who has the addon too.
 *   ⚓ **Waiting** at the dock, the zeppelin tower or the flight master.
 *   🟠 **Stopped**, with the minutes and the zone.
 *   🚪 **At the door**, dead, offline or inside.
@@ -110,6 +111,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 *   🟢 **De camino**, o **no viene hacia aquí**, y desde hace cuánto.
 *   🦅 **Volando**, y hacia dónde cuando se puede saber. También en barco o en zepelín.
 *   🪨 **Usando la piedra de hogar** o un teletransporte, y hacia dónde. Solo de quien también tiene el addon.
+*   👕 **Equipo gastado**: un aviso cuando le queda la mitad o menos, o si lleva algo roto. Solo de quien también tiene el addon.
 *   ⚓ **Esperando** en el muelle, en la torre del zepelín o en el maestro de vuelo.
 *   🟠 **Parado**, con los minutos y la zona.
 *   🚪 **En la puerta**, muerto, desconectado o dentro.

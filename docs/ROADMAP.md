@@ -6,13 +6,6 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 The order is the one of the versions. Nothing is published before 1.0.0: see [RELEASING.md](RELEASING.md). Whatever
 changes how something looks or moves needs a prototype that the owner approves before it is coded.
 
-## 0.3: sharing between addons
-
-Whoever has the addon tells their group what the game does not say of the others.
-
-- **Worn gear.** How worn it is, and if something is broken, in the help of their line. Still to be decided: from how
-  much it is worth telling.
-
 ## Before 1.0.0
 
 ### The panel

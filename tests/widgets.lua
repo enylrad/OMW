@@ -376,6 +376,17 @@ function interface.getLink(text)
     end
 end
 
+--- The sign of the worn gear beside this name: where its piece of the image begins, from 0 to 1, and its color. Nil
+--- without it.
+function interface.getGear(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            local gear = widget.parent.gear
+            return gear.isShown and { gear.piece[1], gear.color } or nil
+        end
+    end
+end
+
 function interface.clickPin()
     local button = FindPin()
     button.scripts.OnClick(button, "LeftButton")

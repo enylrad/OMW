@@ -100,6 +100,7 @@ ns.MESSAGES = setmetatable({
     DESTINATION_CHANGED = "OMW_DESTINATION_CHANGED", -- another dungeon, or another door of it: see Destination
     FLIGHT_CHANGED = "OMW_FLIGHT_CHANGED", -- the player took a flight, or it is over: see Flight
     TELEPORT_CHANGED = "OMW_TELEPORT_CHANGED", -- member who uses one, or for whom it is over: see Teleport
+    GEAR_CHANGED = "OMW_GEAR_CHANGED", -- the one of the player is more worn, or repaired: see Gear
     WHISPERS_CHANGED = "OMW_WHISPERS_CHANGED", -- somebody else wrote, or it is known where they are: see Whispers
     PANEL_CHANGED = "OMW_PANEL_CHANGED", -- whether the panel is on the screen now
     STATUS_CHANGED = "OMW_STATUS_CHANGED", -- member, state, previous state: see Status. Nil for none

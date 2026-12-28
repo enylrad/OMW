@@ -129,6 +129,18 @@ local function SafeTable(value)
     return not ns.IsSecret(value) and type(value) == "table" and value or {}
 end
 
+--- How much is left of what the player wears in a slot, and how much it had. Nil if there is nothing, or it cannot
+--- break.
+--- @param slot number from INVSLOT_FIRST_EQUIPPED to INVSLOT_LAST_EQUIPPED
+--- @return number|nil current, number|nil maximum
+function Client:GetDurability(slot)
+    local current, maximum = GetInventoryItemDurability(slot)
+    current, maximum = SafeNumber(current), SafeNumber(maximum)
+    if current and maximum and maximum > 0 then
+        return current, maximum
+    end
+end
+
 --- The name of the place where the inn of the player is, in the language of the game, or nil.
 --- @return string|nil
 function Client:GetHome()

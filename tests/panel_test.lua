@@ -429,7 +429,7 @@ test("the arrows of the player tell if they send and if somebody sends them, and
         game.isMute = isMute
         local interface = StartJourney()
         local sent = isMute and "What your OMW? says does not reach the group, as with a trial account."
-            or "Your OMW? tells the group where you fly or teleport to."
+            or "Your OMW? tells the group where you fly or teleport to, and how worn your gear is."
         game.pass(4)
         equal(interface.getLink("You"), { GREY, isMute and GREY or GREEN })
         equal(ReadNotes(interface), { sent, "Nobody tells you theirs: they do not have OMW?, or cannot send." })
@@ -438,6 +438,34 @@ test("the arrows of the player tell if they send and if somebody sends them, and
         equal(interface.getLink("You"), { GREEN, isMute and GREY or GREEN })
         equal(ReadNotes(interface), { sent, "Somebody in the group has OMW? too, and tells you theirs." })
     end
+end)
+
+test("the sign of the gear is there only when it is worn or broken, and the help always tells how much", function()
+    local AMBER, RED = { 1, 0.7, 0.28 }, { 1, 0.42, 0.37 }
+    local interface = StartJourney()
+    local function Tell(text)
+        game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey")
+        game.pass(2)
+        interface.pointAt("Aldric Vey")
+        return interface.getGear("Aldric Vey"), table.concat(interface.readHelp(), " / ")
+    end
+    local sign, help = Tell("1 HELLO")
+    equal({ sign, help:find("Gear", 1, true) }, {})
+    for _, case in ipairs({
+        { "1 GEAR 80 0", nil, "Gear | 80%" },
+        { "1 GEAR 50 0", { 0, AMBER }, "Gear | 50%" },
+        { "1 GEAR 60 1", { 0.5, RED }, "Gear | 60%, 1 broken piece" },
+        { "1 GEAR 60 3", { 0.5, RED }, "Gear | 60%, 3 broken pieces" },
+    }) do
+        sign, help = Tell(case[1])
+        equal(sign, case[2], case[1])
+        equal(help:find(case[3], 1, true) ~= nil, true, case[1])
+    end
+    game.gear = { { 20, 100 } }
+    game.fire("UPDATE_INVENTORY_DURABILITY")
+    game.pass(2)
+    equal(interface.getGear("You"), { 0, AMBER })
+    equal(interface.getGear("Mira Sol"), nil)
 end)
 
 test("without a dungeon it is only the group, with the times to the player and no count", function()

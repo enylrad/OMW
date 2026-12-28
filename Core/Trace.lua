@@ -35,6 +35,7 @@ local WORDS = {
     JUMPED = true, -- a member appeared somewhere else, with the continent
     TOLD = true, -- the addon of a member said where they fly to, with the number of the flight master
     TOLD_TELEPORT = true, -- it said that they use the hearthstone or a teleport, with the number of the place
+    TOLD_GEAR = true, -- it said how much is left of their gear, in percent
     LEARNED = true, -- the player went in through a door that was not known, with the map of the dungeon
 
     -- What a member is doing, see Status.

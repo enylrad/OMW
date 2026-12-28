@@ -54,6 +54,13 @@ ns.Theme = {
     LINK_ON = { 0.44, 0.88, 0.54 },
     LINK_OFF = { 0.42, 0.39, 0.34 },
 
+    -- The sign of the gear in white, whole and broken, one beside the other.
+    GEAR = [[Interface\AddOns\OMW\Media\Gear]],
+    GEAR_WARNINGS = {
+        WORN = { cell = 1, color = { 1, 0.7, 0.28 } },
+        BROKEN = { cell = 2, color = { 1, 0.42, 0.37 } },
+    },
+
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
     WINDOW_RIGHT = 2,

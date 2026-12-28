@@ -48,6 +48,51 @@ test("the hearthstone of the player goes to their inn, and the group is told", f
     equal(Read(), { "1 TELEPORT 0 0" })
 end)
 
+test("nobody waits to know that it begins or ends", function()
+    local ns, player, member = Start()
+    Cast("START", HEARTHSTONE)
+    equal(ns.Status:Get(player), "TELEPORTING")
+    equal(Read(), { "1 TELEPORT 1 87" })
+    game.pass(10)
+    Cast("SUCCEEDED", HEARTHSTONE)
+    equal(ns.Status:Get(player) ~= "TELEPORTING", true)
+    equal(Read(), { "1 TELEPORT 0 0" })
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Status:Get(member), "TELEPORTING")
+    Hear("1 TELEPORT 0 0")
+    equal(ns.Status:Get(member) ~= "TELEPORTING", true)
+end)
+
+test("beginning and canceling it many times is not a message each time, and the last one is told", function()
+    Start()
+    for _ = 1, 20 do
+        Cast("START", HEARTHSTONE)
+        Cast("INTERRUPTED", HEARTHSTONE)
+    end
+    equal(Read(), { "1 TELEPORT 1 87" })
+    game.pass(3)
+    equal(Read(), { "1 TELEPORT 0 0" })
+end)
+
+test("in the middle of a loading screen of the player, everybody keeps the state they had", function()
+    local ns, _, member = Start()
+    local before = ns.Status:Get(member)
+    game.positions.player = nil
+    game.pass(2)
+    Hear("1 TELEPORT 1 87")
+    equal(ns.Status:Get(member), before)
+end)
+
+test("a teleport out of a group is told to nobody", function()
+    game.party = 0
+    game.names.player = { "Tarn", "Hollow" }
+    suite.login()
+    Cast("START", HEARTHSTONE)
+    Cast("STOP", HEARTHSTONE)
+    game.pass(5)
+    equal(game.sent, {})
+end)
+
 test("a teleport goes to its city, and the one of a shaman to their inn", function()
     local ns, player = Start()
     Cast("START", TELEPORT_IRONFORGE)

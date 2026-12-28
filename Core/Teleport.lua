@@ -34,6 +34,7 @@ local SPELLS = {
 local LAST_AREA = 20000 -- above the highest number of the areas of the game, which is 17707
 local LONGEST_SECONDS = 15 -- they take 10, and longer if somebody hits who is using it
 
+local player -- the member of the group, or nil out of one
 local started -- the one of SPELLS that the player is using, or nil
 local startedAt -- as of GetTime
 local homeName, homeArea -- the last inn that was looked for, and its number, or nil
@@ -96,12 +97,22 @@ end
 -- What the player casts
 --------------------------------------------------------------------------------
 
+ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
+    player = member.isPlayer and member or player
+end)
+
+ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
+    if member.isPlayer then
+        player = nil
+    end
+end)
+
 ns:RegisterEvent("UNIT_SPELLCAST_START", function(_, unit, _, spell)
     if ns.IsSecret(unit) or unit ~= "player" or ns.IsSecret(spell) or not SPELLS[spell] then
         return
     end
     started, startedAt = SPELLS[spell], GetTime()
-    ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED)
+    ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, player)
 end)
 
 --- Forgets it when it is over, whether it took them there or not. One that is secret may be it.
@@ -110,7 +121,7 @@ local function OnEnd(_, unit, _, spell)
         return
     elseif ns.IsSecret(spell) or SPELLS[spell] == started then
         started = nil
-        ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED)
+        ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, player)
     end
 end
 

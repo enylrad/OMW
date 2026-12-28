@@ -334,7 +334,7 @@ end)
 test("the status can choose the dungeon, and says how long each one needs", function()
     local WESTFALL, DUNGEONS = 1436, 2
     game.activities[799] = { fullName = "Deadmines", categoryID = DUNGEONS }
-    game.activities[1978] = { fullName = "Dalaran", categoryID = DUNGEONS }
+    game.activities[9978] = { fullName = "Dalaran", categoryID = DUNGEONS }
     game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
     game.party = 1
     game.zones.player, game.zones.party1 = WESTFALL, WESTFALL
@@ -349,6 +349,6 @@ test("the status can choose the dungeon, and says how long each one needs", func
         "|cff4fc3f7OMW?|r you: none, 0.0 yd/s, 1-5 min",
         "|cff4fc3f7OMW?|r Aldric Vey: AT_DOOR, 0.0 yd/s, 0-1 min",
     })
-    ask("status 1978")
+    ask("status 9978")
     equal(game.chat[4]:find("Dalaran, which has no known door", 1, true) ~= nil, true)
 end)

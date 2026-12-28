@@ -114,6 +114,17 @@ test("a dungeon that is new in Forever has the door that was found in the game",
     equal({ ns.Estimate:Round(soonest, latest) }, { 5, 10 }, "2150 yards from Southshore, by the pass")
 end)
 
+test("a new dungeon that nobody has walked into yet says how far it is, and never who is there", function()
+    local ns = suite.login()
+    local DROWNED_CITY, STRANGLETHORN = 1985, 1434
+    local doors = ns.World:GetDoors(DROWNED_CITY)
+    equal({ #doors, doors[1].radius, doors[1].isMeasured }, { 1, 0, false })
+    ns.Estimate:SetDoors(doors)
+    local traveler = { faction = "Horde", level = 38, class = "WARRIOR" }
+    local soonest, latest = ns.Estimate:FromPoint(traveler, STRANGLETHORN, -12410, 145)
+    equal({ ns.Estimate:Round(soonest, latest) }, { 1, 3 }, "720 yards, from Grom'gol")
+end)
+
 test("only a druid counts on the flight of Nighthaven", function()
     local ns = suite.login()
     local MOONGLADE, DARNASSUS = 1450, 1457

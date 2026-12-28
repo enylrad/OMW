@@ -5,14 +5,19 @@ ns.Locales = ns.Locales or {}
 ns.Locales.enUS = {
     COMMAND_HELP = "/omw opens and closes the panel with your group.",
 
-    PANEL_GROUP = "Group",
     PANEL_YOU = "You",
     PANEL_COUNT = "%d of %d at the door",
     PANEL_COUNT_INSIDE = "%s, %d inside (not confirmed)",
     PANEL_BLIND = "From here I see no positions",
-    PANEL_NO_DESTINATION = "No times: the listing has to name only one dungeon",
+    PANEL_NO_DESTINATION = "No times until you choose the dungeon",
     PANEL_TO_PLAYER = "I do not know its door: the times are to you",
     PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
+
+    PICKER_CHOOSE = "Choose the dungeon",
+    PICKER_AUTOMATIC = "Automatic",
+    PICKER_LISTED = "the one listed",
+    PICKER_BY_HAND = "Choose by hand",
+    PICKER_LEVELS = "%d-%d",
 
     STATE_OFFLINE = "offline",
     STATE_DEAD = "dead",

@@ -1,9 +1,9 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
     The window with the group: a line for each one, with what they are doing and
-    how long they need, and how many are at the door. /omw opens and closes it, and while it is open it
-    is on the screen only when there is a group. It remembers both that and where
-    the player left it.
+    how long they need, and how many are at the door. /omw opens and closes it, and
+    while it is open it is on the screen only when there is a group. It remembers
+    both that and where the player left it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,7 +12,6 @@ local L, Theme = ns.L, ns.Theme
 local Panel = ns:NewModule("Panel")
 
 local WIDTH = 494 -- the longest state with the longest name of a capital fits
-local PLAQUE_WIDTH = 250
 local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
@@ -27,19 +26,6 @@ local DIVIDER_HEIGHT = 7
 --------------------------------------------------------------------------------
 -- The window
 --------------------------------------------------------------------------------
-
-local function CreatePlaque(frame)
-    local plaque = frame:CreateTexture(nil, "ARTWORK")
-    plaque:SetAtlas(Theme.PLAQUE)
-    plaque:SetSize(PLAQUE_WIDTH, Theme.PLAQUE_HEIGHT)
-    plaque:SetPoint("TOP", 0, -(Theme.WINDOW_TOP + PLAQUE_MARGIN))
-
-    local label = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    label:SetPoint("CENTER", plaque, "CENTER", 0, 1)
-    label:SetWidth(PLAQUE_WIDTH - 2 * Theme.PLAQUE_HEIGHT) -- clear of the ornaments of both ends
-    label:SetWordWrap(false)
-    return label
-end
 
 --- A text in one line, cut where it does not fit.
 local function CreateText(frame)
@@ -125,7 +111,8 @@ local function CreateWindow(saved)
     leather:SetPoint("TOPLEFT", Theme.WINDOW_LEFT, -Theme.WINDOW_TOP)
     leather:SetPoint("BOTTOMRIGHT", -Theme.WINDOW_RIGHT, Theme.WINDOW_BOTTOM)
 
-    frame.destination = CreatePlaque(frame)
+    frame.picker = ns.Picker:Create(frame)
+    frame.picker:SetPoint("TOP", 0, -(Theme.WINDOW_TOP + PLAQUE_MARGIN))
     frame.notice = CreateText(frame)
     frame.notice:SetPoint("TOPLEFT", SIDE_MARGIN + ROW_MARGIN, -CONTENT_TOP)
     frame.notice:SetTextColor(unpack(Theme.GOLD))
@@ -224,7 +211,7 @@ local function Fill(frame)
     local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
     Arrange(frame, #members, notice ~= nil)
     frame.notice:SetText(notice)
-    frame.destination:SetText(ns.Destination.name or L["PANEL_GROUP"])
+    frame.picker.label:SetText(ns.Destination.name or L["PICKER_CHOOSE"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end
@@ -272,4 +259,5 @@ local function OnChange()
 end
 ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, OnChange)
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, OnChange)
+ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, OnChange)
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, OnChange) -- the states and the times have changed by then: Core/ loads before

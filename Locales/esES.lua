@@ -5,14 +5,19 @@ ns.Locales = ns.Locales or {}
 ns.Locales.esES = {
     COMMAND_HELP = "/omw abre y cierra el panel con tu grupo.",
 
-    PANEL_GROUP = "Grupo",
     PANEL_YOU = "Tú",
     PANEL_COUNT = "%d de %d en la puerta",
     PANEL_COUNT_INSIDE = "%s, %d dentro (sin confirmar)",
     PANEL_BLIND = "Desde aquí no veo posiciones",
-    PANEL_NO_DESTINATION = "Sin tiempos: el anuncio debe tener una sola mazmorra",
+    PANEL_NO_DESTINATION = "Sin tiempos hasta que elijas la mazmorra",
     PANEL_TO_PLAYER = "No conozco su puerta: los tiempos son hasta ti",
     PANEL_WAITS = "El panel aparecerá cuando estés en un grupo de hasta cinco.",
+
+    PICKER_CHOOSE = "Elige la mazmorra",
+    PICKER_AUTOMATIC = "Automático",
+    PICKER_LISTED = "la del anuncio",
+    PICKER_BY_HAND = "Elegir a mano",
+    PICKER_LEVELS = "%d-%d",
 
     STATE_OFFLINE = "desconectado",
     STATE_DEAD = "muerto",

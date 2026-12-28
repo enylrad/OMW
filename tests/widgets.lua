@@ -34,9 +34,13 @@ end
 -- What only changes how something looks.
 for _, name in ipairs({
     "EnableMouse",
+    "CloseMenu",
     "RegisterForDrag",
     "SetAllPoints",
+    "SetAlpha",
     "SetClampedToScreen",
+    "SetColorTexture",
+    "SetDrawLayer",
     "SetFontObject",
     "SetHeight",
     "SetJustifyH",
@@ -58,6 +62,10 @@ function methods.CreateFontString(self)
     return NewWidget("FontString", self)
 end
 
+-- The pieces of a menu are attached, and not created.
+methods.AttachTexture = methods.CreateTexture
+methods.AttachFontString = methods.CreateFontString
+
 function methods.SetAtlas(self, atlas)
     self.atlas = atlas
 end
@@ -65,6 +73,13 @@ end
 function methods.SetText(self, text)
     self.text = text
 end
+
+methods.SetTextToFit = methods.SetText
+
+function methods.GetWidth()
+    return 0
+end
+methods.GetHeight = methods.GetWidth
 
 function methods.SetTextColor(self, red, green, blue)
     self.color = { red, green, blue }
@@ -93,6 +108,41 @@ end
 
 function methods.Hide(self)
     self.isShown = false
+end
+
+--------------------------------------------------------------------------------
+-- Menus: a button of the game that opens a list
+--------------------------------------------------------------------------------
+
+--- Makes the list again, as the game does each time that it opens.
+local function BuildMenu(button)
+    local lines = {}
+    local list = { SetMinimumWidth = function() end, SetScrollMode = function() end }
+    function list.CreateTitle(_, text)
+        lines[#lines + 1] = { text = text }
+    end
+    function list.CreateButton(_, text, respond, data)
+        local line = { text = text, respond = respond, data = data }
+        lines[#lines + 1] = line
+        return {
+            AddInitializer = function(_, initializer)
+                local frame = NewWidget("Button")
+                frame.highlight, frame.fontString = frame:AttachTexture(), frame:AttachFontString()
+                frame.fontString:SetTextToFit(text)
+                line.first = #widgets + 1
+                initializer(frame)
+                line.last = #widgets
+                frame:Hide()
+            end,
+        }
+    end
+    button.generator(button, list)
+    return lines
+end
+
+function methods.SetupMenu(self, generator)
+    self.generator = generator
+    BuildMenu(self)
 end
 
 --------------------------------------------------------------------------------
@@ -187,6 +237,46 @@ end
 --- Where the thing that can be dragged is.
 function interface.getPlace()
     return FindVisible("OnDragStart").place
+end
+
+local function OpenList()
+    for _, widget in ipairs(widgets) do
+        if widget.generator and IsVisible(widget) then
+            local list = NewWidget("Frame")
+            widget.menuMixin.Generate(list)
+            assert(widget.menuMixin:GetInset().left and widget.menuMixin:GetChildExtentPadding().width)
+            return BuildMenu(widget)
+        end
+    end
+    error("nothing on the screen opens a list")
+end
+
+--- What the list that the player opens says, a text for each line. "*" is the one with the check.
+function interface.readList()
+    local texts = {}
+    for i, line in ipairs(OpenList()) do
+        texts[i] = line.text
+        for j = line.first or 1, line.last or 0 do
+            local piece = widgets[j]
+            if piece.text and piece.text ~= "" then
+                texts[i] = texts[i] .. " | " .. piece.text
+            elseif piece.atlas then
+                texts[i] = "* " .. texts[i]
+            end
+        end
+    end
+    return texts
+end
+
+--- Opens the list and clicks the line that says this.
+function interface.choose(text)
+    for _, line in ipairs(OpenList()) do
+        if line.text == text and line.respond then
+            line.respond(line.data)
+            return
+        end
+    end
+    error("the list has no " .. text)
 end
 
 --- Types a command in the chat.

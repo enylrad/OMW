@@ -111,7 +111,7 @@ local function StartJourney()
     AddDungeon(DEADMINES, "The Deadmines", 17, 26)
     ns.World:SetData({ places = {}, links = {}, doors = { [DEADMINES] = { DOOR } } })
     ns.Destination:Choose(DEADMINES)
-    game.pass(20)
+    game.pass(14)
     return interface, ns
 end
 

@@ -102,6 +102,10 @@ local function NewMemory()
         waitingFor = false, -- the stop where they are waiting
         isOverdue = false, -- they have been there for longer than it can take to leave
         vehicle = false, -- the stop where they left from
+        place = false, -- the one of World where they were seen last, before they were carried anywhere
+        placeSeenAt = false,
+        from = false, -- the one where they left from, or false if nobody saw it
+        leftAt = false,
         wasUnseen = false, -- the player could not see anybody for a while
         since = {
             isOffline = false,
@@ -159,10 +163,16 @@ end
 
 --- Notes from which stop somebody leaves. It is kept through a loading screen, as in a boat between two continents.
 local function UpdateVehicle(memory, wasFlying)
-    if memory.isFlying and not wasFlying and memory.stop and GetTime() - memory.stopSeenAt <= BOARD_SECONDS then
-        memory.vehicle = memory.stop
+    local now = GetTime()
+    if memory.isFlying and not wasFlying then
+        if memory.stop and now - memory.stopSeenAt <= BOARD_SECONDS then
+            memory.vehicle = memory.stop
+        end
+        if memory.place and now - memory.placeSeenAt <= BOARD_SECONDS then
+            memory.from, memory.leftAt = memory.place, memory.placeSeenAt
+        end
     elseif wasFlying and not memory.isFlying then
-        memory.vehicle = false
+        memory.vehicle, memory.from, memory.leftAt = false, false, false
     end
 end
 
@@ -191,9 +201,12 @@ end
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
     local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
-    local stop, wait = ns.World:FindStop(land, north, west)
+    local stop, wait, place = ns.World:FindStop(land, north, west)
     if stop then
         memory.stop, memory.stopSeenAt = stop, now
+    end
+    if stop and not memory.isFlying then -- a flight goes over other flight masters
+        memory.place, memory.placeSeenAt = place, now
     end
     local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
     memory.waitingFor = memory.isStopped and stop or false
@@ -325,6 +338,16 @@ end
 --- @return string|nil
 function Status:Get(member)
     return memories[member] and memories[member].state or nil
+end
+
+--- Where a member who is carried left from, and how long ago. Nil if nobody saw it.
+--- @return number|nil place of World
+--- @return number|nil seconds
+function Status:GetRide(member)
+    local memory = memories[member]
+    if memory and memory.from then
+        return memory.from, GetTime() - memory.leftAt
+    end
 end
 
 --- For how many whole minutes a member has not moved. Nil unless they have stopped.

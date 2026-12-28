@@ -43,6 +43,9 @@ local places = {}
 local GOOD_WAY_TIMES = 1.5
 local GOOD_WAY_SECONDS = 60 -- added to that. With more, in some zones almost any direction is a good one
 
+local FLIGHT_SPEED = 30 -- yards per second, the same as in tools/data/flights.mjs
+local LATE_SECONDS = 30 -- whoever has not arrived by then goes to another place
+
 --- Somebody who is only known to be in a zone is looked for in this many rows of as many points.
 local GRID_POINTS = 5
 
@@ -51,6 +54,7 @@ local pieces = {}
 local doorsOfActivity = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
 local waits = {} -- { [place] = seconds }, the longest one of what leaves from there
+local linksFrom = {} -- { [place] = { link, ... } }, the ones that begin there
 local linksTo = {} -- { [place] = { link, ... } }, the ones that end there
 local flightMasters = {} -- { [taxiNode] = place }
 
@@ -71,7 +75,8 @@ end
 --- @param data table { places, links, zones, pieces, doors }, see above
 function World:SetData(data)
     zones, pieces, doorsOfActivity = data.zones or {}, data.pieces or {}, data.doors or {}
-    places, placesOfLand, waits, linksTo, flightMasters = data.places, {}, {}, {}, {}
+    places, placesOfLand, waits, flightMasters = data.places, {}, {}, {}
+    linksFrom, linksTo = {}, {}
     for place, details in ipairs(places) do
         if details.taxiNode then
             flightMasters[details.taxiNode] = place
@@ -81,6 +86,7 @@ function World:SetData(data)
         end
     end
     for _, link in ipairs(data.links) do
+        Append(linksFrom, link.from, link)
         Append(linksTo, link.to, link)
         waits[link.from] = math.max(waits[link.from] or 0, link.wait or 0)
     end
@@ -104,24 +110,24 @@ function World:GetLand(zone, north, west)
     return zone
 end
 
---- Returns whether a land is a zone, or a piece of it.
+--- The zone of a land: itself, or the one that it is a piece of. It is a map of the game, and a piece is not.
 --- @param land number|nil
---- @param zone number
---- @return boolean
-function World:IsInZone(land, zone)
+--- @return number|nil
+function World:GetZone(land)
     for i = 1, #pieces do
         if pieces[i].land == land then
-            return pieces[i].zone == zone
+            return pieces[i].zone
         end
     end
-    return land == zone
+    return land
 end
 
---- The continent of a zone, or nil if it is not one of the data.
---- @param zone number|nil
+--- The continent of a land, or nil if it is not one of the data.
+--- @param land number|nil
 --- @return number|nil
-function World:GetContinent(zone)
-    return zones[zone] and zones[zone].continent
+function World:GetContinent(land)
+    local zone = zones[self:GetZone(land)]
+    return zone and zone.continent
 end
 
 --- The doors of a dungeon, or nil if none is known.
@@ -135,7 +141,7 @@ end
 --- What stops beside a point: "BOAT", "ZEPPELIN" or "FLIGHT", and how many seconds it can take to leave. Nil if nothing
 --- does.
 --- @param land number|nil
---- @return string|nil stop, number|nil wait
+--- @return string|nil stop, number|nil wait, number|nil place its number
 function World:FindStop(land, north, west)
     local near = placesOfLand[land]
     local nearest, best = nil, math.huge
@@ -147,7 +153,7 @@ function World:FindStop(land, north, west)
         end
     end
     if nearest then
-        return places[nearest].stop, waits[nearest]
+        return places[nearest].stop, waits[nearest], nearest
     end
 end
 
@@ -162,13 +168,20 @@ function World:ForEachFlight(land, run)
     end
 end
 
+--- Where a place is.
+--- @param place number
+--- @return number land, number north, number west
+function World:GetPlace(place)
+    local details = places[place]
+    return details.lands[1], details.north, details.west
+end
+
 --- Where a flight master is. Nil if it is not one of the data.
 --- @param taxiNode number its number in the game
 --- @return number|nil land, number|nil north, number|nil west
 function World:GetFlightMaster(taxiNode)
-    local place = places[flightMasters[taxiNode]]
-    if place then
-        return place.lands[1], place.north, place.west
+    if flightMasters[taxiNode] then
+        return self:GetPlace(flightMasters[taxiNode])
     end
 end
 
@@ -284,6 +297,55 @@ function World:GetSeconds(routes, land, north, west)
         end
     end
     return best < math.huge and best or nil
+end
+
+--- Seconds that a flight cannot be shorter than, from a point in the air to a place.
+local function GetShortestFlight(routes, place, north, west)
+    return GetDistance(places[place], north, west) / FLIGHT_SPEED * routes.traveler.flightFactor
+end
+
+--- Seconds to the nearest door for somebody who is carried, from the best of the places where they can be going. Nil if
+--- there is no way from any. Of who left from a known place, the ones that are too far for the time that is left, or
+--- where they would be already, are not among them.
+--- @param routes table see World:FindRoutes
+--- @param isFlight boolean false in a boat or a zeppelin
+--- @param from number|nil the place where they left from
+--- @param elapsed number|nil seconds since then
+--- @return number|nil soonest
+--- @return number|nil place the only one where they can be going, if there is only one
+--- @return number|nil left seconds until they get there, at most
+function World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
+    local links, soonest, only, longest, count = from and linksFrom[from], math.huge, nil, nil, 0
+    for i = 1, links and #links or 0 do
+        local link = links[i]
+        local left = link.seconds - elapsed
+        local reach = isFlight and GetDistance(places[link.to], north, west) / FLIGHT_SPEED or 0
+        local isSame = (link.kind ~= self.KINDS.RIDE) == isFlight
+        if isSame and IsOpen(link.to, routes.traveler) and reach <= left + LATE_SECONDS and left > -LATE_SECONDS then
+            local ride = link.seconds * (isFlight and routes.traveler.flightFactor or 1) - elapsed
+            local shortest = isFlight and GetShortestFlight(routes, link.to, north, west) or 0
+            soonest = math.min(soonest, math.max(ride, shortest) + (routes.seconds[link.to] or math.huge))
+            only, longest, count = link.to, math.max(left, 0), count + 1
+        end
+    end
+    if count == 1 and soonest < math.huge then
+        return soonest, only, longest
+    end
+    return soonest < math.huge and soonest or nil
+end
+
+--- The same for who is on a flight and nobody saw where it left from: any flight master of the continent will do.
+--- @param continent number
+--- @return number|nil soonest
+function World:GetFlyingSeconds(routes, continent, north, west)
+    local soonest = math.huge
+    for place, seconds in pairs(routes.seconds) do
+        local details = places[place]
+        if details.stop == "FLIGHT" and self:GetContinent(details.lands[1]) == continent then
+            soonest = math.min(soonest, GetShortestFlight(routes, place, north, west) + seconds)
+        end
+    end
+    return soonest < math.huge and soonest or nil
 end
 
 --- How many yards somebody got closer to a point, or minus infinity if the way through it takes too long.

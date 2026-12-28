@@ -103,6 +103,46 @@ test("on a flight it is what is left of it, and then the way from where it lands
     equal(Get(99, 20, 0), {}, "a place that is not in the data")
 end)
 
+--- Returns a function that gives the range of somebody who is carried, at so many yards north.
+local function StartRide(faction)
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    local traveler = { faction = faction or "Alliance", level = 20, class = "WARRIOR" }
+    return function(isFlight, from, elapsed, north, continent)
+        local soonest, latest = ns.Estimate:FromRide(traveler, isFlight, from, elapsed, north, 0, continent or 0)
+        return { Round(soonest), Round(latest) }
+    end
+end
+
+test("of a flight that goes nobody knows where there is the soonest, and the latest when it can only be one", function()
+    local get, FROM_FAR = StartRide(), 2
+    equal(get(true, FROM_FAR, 0, 18500), { 600 + 115 }, "to the capital or to the plain")
+    equal(get(true, FROM_FAR, 300, 12500), { 300 + 115, 420 + 30 + 160 }, "too far to be in the capital on time")
+    equal(get(true, FROM_FAR, 700, 7100), { 3 + 115, 20 + 30 + 160 }, "about to land")
+end)
+
+test("of who took off nobody knows where, or did not land on time, any flight master will do", function()
+    local get = StartRide()
+    equal(get(true, nil, nil, 12500), { 153 + 115 }, "5500 yards to the one of the plain")
+    equal(get(true, 2, 800, 12500), { 153 + 115 })
+    equal(get(true, 5, 10, 12500), { 153 + 115 }, "nobody flies from a dock")
+    equal(get(true, nil, nil, 12500, 1), {}, "there is none in the other continent")
+end)
+
+test("a boat goes where it goes, and there is nothing more to wait", function()
+    local get, FROM_ISLE = StartRide(), 6
+    equal(get(false, FROM_ISLE, 40, 29000), { 60 + 214, 60 + 297 })
+    equal(get(false, FROM_ISLE, 110, 29000), { 214, 297 }, "arriving")
+    equal(get(false, FROM_ISLE, 140, 29000), {}, "it should be there")
+    equal(get(false, nil, nil, 29000), {}, "nobody saw which one it is")
+end)
+
+test("nobody flies to a place of the other side", function()
+    equal(StartRide("Horde")(true, 1, 0, 0), { 200 + 115, 240 + 30 + 160 })
+    equal(StartRide("Horde")(true, 2, 0, 20000), { 600 + 115, 720 + 30 + 160 }, "the capital is of the Alliance")
+end)
+
 test("a mage may teleport to a capital, if that is better", function()
     local get = Start()
     equal(get(FAR, 20000, 20, "MAGE"), { 10 + 315, 1000 })
@@ -275,11 +315,11 @@ test("without a place or a zone there is no range", function()
     equal(get(), {})
 end)
 
-test("of who is on a flight there is no range yet", function()
+test("of who is on a flight there is the soonest, from where they are in the air", function()
     local get = StartGroup()
     game.taxi.party1 = true
     game.pass(6)
-    equal(get(), {})
+    equal(get(), { 3 }, "6300 yards to the flight master, and 700 on foot from it")
 end)
 
 test("of a flight of the player there is one, from where they will land", function()

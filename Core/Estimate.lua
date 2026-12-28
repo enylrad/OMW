@@ -65,8 +65,7 @@ local NEAR_MINUTES = 10
 -- A range has to be seen this many times in a row before it takes the place of the one that is told.
 local SAMPLES_TO_CHANGE = 3
 
---- While somebody is carried, they are not where their place says, and only of a flight of the player it is known where
---- they will get off.
+--- While somebody is carried, their place says nothing of how long they need: it matters where they will get off.
 local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 local memories = {} -- { [member] = memory }, see NewMemory
@@ -271,6 +270,26 @@ function Estimate:FromFlight(traveler, to, from, elapsed)
     return soonest, latest and left >= 0 and latest + left or nil
 end
 
+--- The same for who is carried and nobody knows where to. The soonest is from the best of the places where they can be
+--- going, and there is a latest only when it is one.
+--- @param traveler table see Estimate:FromPoint
+--- @param isFlight boolean false in a boat or a zeppelin
+--- @param from number|nil the place of World where they left from
+--- @param elapsed number|nil seconds since then
+--- @param north number where they are, and west and the continent too
+--- @return number|nil soonest, number|nil latest
+function Estimate:FromRide(traveler, isFlight, from, elapsed, north, west, continent)
+    local routes = GetSoonestRoutes(traveler)
+    local soonest, only, left = ns.World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
+    if only then
+        local _, latest = self:FromPoint(traveler, ns.World:GetPlace(only))
+        return soonest, latest and latest + left + (isFlight and LATE_LANDING_SECONDS or 0) or nil
+    elseif soonest or not isFlight then
+        return soonest, nil
+    end
+    return ns.World:GetFlyingSeconds(routes, continent, north, west), nil
+end
+
 --- How far a zone is from the doors, in a word: "SAME_ZONE", "NEAR", "FAR" or "OTHER_CONTINENT". Nil if nobody knows.
 --- @param zone number
 --- @param latest number|nil seconds from there, see Estimate:FromZone
@@ -281,7 +300,7 @@ function Estimate:GetNearness(zone, latest)
         return nil
     end
     for i = 1, #doors do
-        if ns.World:IsInZone(doors[i].land, zone) then
+        if ns.World:GetZone(doors[i].land) == zone then
             return "SAME_ZONE"
         end
         isOther = isOther and doors[i].continent ~= continent
@@ -334,11 +353,14 @@ local function Calculate(member, traveler)
     if to and traveler.faction then
         return Estimate:FromFlight(traveler, to, from, GetTime() - startedAt)
     end
-    local zone = ns.Client:GetZone(member.unit)
-    if not zone or not traveler.faction or IS_CARRIED[ns.Status:Get(member)] then
+    local state, zone = ns.Status:Get(member), ns.Client:GetZone(member.unit)
+    local north, west, continent = ns.Sampler:GetPosition(member)
+    if IS_CARRIED[state] and north and traveler.faction then
+        local place, elapsed = ns.Status:GetRide(member)
+        return Estimate:FromRide(traveler, state == "FLYING", place, elapsed, north, west, continent)
+    elseif not zone or not traveler.faction then
         return nil
     end
-    local north, west = ns.Sampler:GetPosition(member)
     if north and not ns.Sampler:GetLostTime(member) then
         return Estimate:FromPoint(traveler, ns.World:GetLand(zone, north, west), north, west)
     end

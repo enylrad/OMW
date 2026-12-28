@@ -10,7 +10,7 @@
       AT_DOOR       waiting at the door of the dungeon
       NO_DATA       the game says neither the place nor the zone
       AT_DOCK, AT_ZEPPELIN, AT_FLIGHT_MASTER  stopped where a boat, a zeppelin or a
-                    flight leaves, for no longer than it can take to leave
+                    flight leaves. See Status:IsOverdue
       STOPPED       in the same place for a while, anywhere else
       ON_THE_WAY    moving, and closer to the door or to what takes them there
       ELSEWHERE     moving for some minutes, and no closer
@@ -100,6 +100,7 @@ local function NewMemory()
         stop = false, -- where they were last: see World:FindStop
         stopSeenAt = false,
         waitingFor = false, -- the stop where they are waiting
+        isOverdue = false, -- they have been there for longer than it can take to leave
         vehicle = false, -- the stop where they left from
         wasUnseen = false, -- the player could not see anybody for a while
         since = {
@@ -182,11 +183,11 @@ end
 --- Forgets where somebody was, so that whether they move is told only from what is seen from now on.
 local function ForgetSteps(memory)
     memory.stillSince, memory.isStopped, memory.isMoving, memory.stoppedMinutes = false, false, false, false
-    memory.waitingFor = false
+    memory.waitingFor, memory.isOverdue = false, false
     memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
 end
 
---- Notes the stop where somebody is, and whether they can still be waiting there.
+--- Notes the stop where somebody is, and whether they have been there for too long.
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
     local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
@@ -195,7 +196,8 @@ local function UpdateStop(memory, member, now)
         memory.stop, memory.stopSeenAt = stop, now
     end
     local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
-    memory.waitingFor = memory.isStopped and now - memory.stillSince <= patience and stop or false
+    memory.waitingFor = memory.isStopped and stop or false
+    memory.isOverdue = memory.waitingFor and now - memory.stillSince > patience
 end
 
 --- Tells who has stopped from who moves. A short pause does not end a movement, and appearing somewhere else, as with a
@@ -329,6 +331,12 @@ end
 --- @return number|nil
 function Status:GetStoppedMinutes(member)
     return memories[member] and memories[member].stoppedMinutes or nil
+end
+
+--- Returns whether a member is still where a boat, a zeppelin or a flight leaves when they had to be gone.
+--- @return boolean
+function Status:IsOverdue(member)
+    return memories[member] ~= nil and memories[member].isOverdue
 end
 
 --- For how many whole minutes a member has been going somewhere else. Nil unless they are.

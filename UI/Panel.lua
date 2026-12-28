@@ -160,6 +160,9 @@ local function DescribeState(member)
     elseif state and not STATES_WITH_ZONE[state] then
         return text, color
     end
+    if ns.Status:IsOverdue(member) then
+        color = Theme.STATES.STOPPED
+    end
     local minutes = ns.Status:GetStoppedMinutes(member) or 0
     if minutes > 0 then
         text = L["STATE_FOR_MINUTES"]:format(text, minutes)

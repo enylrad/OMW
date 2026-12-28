@@ -247,6 +247,10 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     ns.World:SetData({ places = { dock }, links = { crossing } })
     game.pass(50)
     equal(interface.read()[5], "at the dock for 1 min, in Westfall")
+    equal(interface.getColor("at the dock for 1 min, in Westfall"), { 0.49, 0.79, 1 })
+    game.pass(360)
+    equal(interface.read()[5], "at the dock for 7 min, in Westfall")
+    equal(interface.getColor("at the dock for 7 min, in Westfall"), { 1, 0.7, 0.28 }, "the boat has gone")
 end)
 
 test("when the latest is not known the time is a least, and on a flight there is none", function()

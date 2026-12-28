@@ -93,7 +93,6 @@ local function CreateRow(window, hasStripe)
     row.button = CreateFrame("Button", nil, row, Theme.BUTTON)
     row.button:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
     row.button:SetPoint("RIGHT", -Row.MARGIN, 0)
-    row.button:SetText(L["WHISPER_WHERE"])
     row.button:SetScript("OnClick", Ask)
     return row
 end
@@ -107,7 +106,6 @@ function WhisperList.Create(window)
     header.title = Row.CreateText(header)
     header.title:SetPoint("BOTTOMLEFT", Row.MARGIN, TITLE_BOTTOM)
     header.title:SetTextColor(unpack(Theme.GOLD))
-    header.title:SetText(L["WHISPER_TITLE"])
     header:Hide()
     return { window = window, header = header, rows = {} }
 end
@@ -121,6 +119,7 @@ function WhisperList.Fill(list, top, margin)
     list.header:SetPoint("TOPLEFT", margin, -top)
     list.header:SetPoint("TOPRIGHT", -margin, -top)
     list.header:SetShown(#whispers > 0)
+    list.header.title:SetText(L["WHISPER_TITLE"])
     for i = 1, math.max(#whispers, #list.rows) do
         list.rows[i] = list.rows[i] or CreateRow(list.window, i % 2 == 1)
         local row, y = list.rows[i], -(top + HEADER_HEIGHT + (i - 1) * Row.HEIGHT)
@@ -128,6 +127,7 @@ function WhisperList.Fill(list, top, margin)
         row:SetPoint("TOPRIGHT", -margin, y)
         row:SetShown(i <= #whispers)
         if whispers[i] then
+            row.button:SetText(L["WHISPER_WHERE"])
             FillRow(row, whispers[i])
         end
     end

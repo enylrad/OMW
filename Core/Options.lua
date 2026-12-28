@@ -11,6 +11,8 @@ local _, ns = ...
 local Options = ns:NewModule("Options")
 
 Options.MIN_SCALE, Options.MAX_SCALE, Options.SCALE_STEP = 70, 130, 5 -- percent
+Options.ONLY_BROKEN = 0
+Options.GEAR_WARNINGS = { 70, 50, 30, Options.ONLY_BROKEN } -- what is left of the gear, in percent
 
 Options.DEFAULTS = {
     opensForDungeon = true,
@@ -19,12 +21,18 @@ Options.DEFAULTS = {
     scale = 100, -- of the panel, in percent
     showsInFinder = true,
     showsWhispers = true,
+    asksWithAnyClick = false, -- where who whispers is: with any click on the panel, and not only on its button
+    sharesWithGroup = true,
+    gearWarning = 50, -- in a dungeon people die, and nobody wants to leave it to repair
 }
 
 --- The values that are not only yes or no.
 local IS_VALID = {
     scale = function(value)
         return value >= Options.MIN_SCALE and value <= Options.MAX_SCALE
+    end,
+    gearWarning = function(value)
+        return tContains(Options.GEAR_WARNINGS, value)
     end,
 }
 

@@ -88,6 +88,15 @@ ns.Locales.enUS = {
     OPTIONS_INVITE = "Before inviting",
     OPTION_SHOWS_IN_FINDER = "Time and zone in each row of the finder",
     OPTION_SHOWS_WHISPERS = "List of who whispers to you",
+    OPTION_ASK = "Ask where who whispers is",
+    OPTION_ASK_BUTTON = 'Only with "Where?"',
+    OPTION_ASK_CLICK = "With any click on the panel",
+
+    OPTIONS_GROUP = "Your group",
+    OPTION_SHARES = "Tell the group where I go and my gear",
+    OPTION_GEAR = "Warn of worn gear",
+    OPTION_GEAR_FROM = "From %d%%",
+    OPTION_GEAR_BROKEN = "Only if broken",
 
     OPTIONS_HELP = "Help",
     OPTION_DEBUG = "Log to find faults",

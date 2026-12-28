@@ -17,6 +17,22 @@ local function DescribePercent(value)
     return L["OPTION_PERCENT"]:format(value)
 end
 
+local function ListAsking()
+    local list = Settings.CreateControlTextContainer()
+    list:Add(false, L["OPTION_ASK_BUTTON"])
+    list:Add(true, L["OPTION_ASK_CLICK"])
+    return list:GetData()
+end
+
+local function ListGearWarnings()
+    local list = Settings.CreateControlTextContainer()
+    for _, percent in ipairs(ns.Options.GEAR_WARNINGS) do
+        local isOnlyBroken = percent == ns.Options.ONLY_BROKEN
+        list:Add(percent, isOnlyBroken and L["OPTION_GEAR_BROKEN"] or L["OPTION_GEAR_FROM"]:format(percent))
+    end
+    return list:GetData()
+end
+
 --- Makes the setting of the game that reads and changes one of the addon.
 local function Register(category, name, text, default, get, set)
     return Settings.RegisterProxySetting(category, PREFIX .. name, type(default), text, default, get, set)
@@ -50,6 +66,11 @@ function Page:OnLogin()
     AddHeader(L["OPTIONS_INVITE"])
     AddCheckbox("showsInFinder", L["OPTION_SHOWS_IN_FINDER"])
     AddCheckbox("showsWhispers", L["OPTION_SHOWS_WHISPERS"])
+    Settings.CreateDropdown(category, RegisterOption(category, "asksWithAnyClick", L["OPTION_ASK"]), ListAsking)
+
+    AddHeader(L["OPTIONS_GROUP"])
+    AddCheckbox("sharesWithGroup", L["OPTION_SHARES"])
+    Settings.CreateDropdown(category, RegisterOption(category, "gearWarning", L["OPTION_GEAR"]), ListGearWarnings)
 
     AddHeader(L["OPTIONS_HELP"])
     local log = Register(category, "debug", L["OPTION_DEBUG"], false, function()

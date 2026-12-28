@@ -30,7 +30,7 @@ read_globals = {
     "UNKNOWNOBJECT",
     "UnitClass", "UnitExists", "UnitFactionGroup", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitIsGroupLeader",
     "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPosition", "WHO_LIST_FORMAT", "WHO_LIST_GUILD_FORMAT", "WHO_TAG_EXACT",
-    "geterrorhandler", "hooksecurefunc", "issecretvalue", "time",
+    "geterrorhandler", "hooksecurefunc", "issecretvalue", "tContains", "time",
 }
 
 -- Translated texts are one string per line, however long.

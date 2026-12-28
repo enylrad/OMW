@@ -154,6 +154,13 @@ local function Resize(frame, saved)
     end
 end
 
+--- With a click anywhere on the panel, if the player wants it so, asks where the next one who whispered is.
+local function AskNext()
+    if ns.Options:Get("asksWithAnyClick") then
+        ns.Whispers:AskNext()
+    end
+end
+
 local function CreateWindow(saved)
     local frame = CreateFrame("Frame", nil, UIParent, Theme.WINDOW)
     frame:Hide()
@@ -183,6 +190,7 @@ local function CreateWindow(saved)
     frame.footer = CreateFooter(frame)
     frame.pin = CreatePin(frame, CreateCloseButton(frame))
     MakeMovable(frame, saved)
+    frame:SetScript("OnMouseUp", AskNext)
     Resize(frame, saved)
     return frame
 end
@@ -345,7 +353,10 @@ local function Arrange(frame, count, hasNotice, hasCount)
     local isEmpty = not HasSomebody()
     local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or isEmpty and EMPTY_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
-        frame.rows[i] = frame.rows[i] or Row.Create(frame, i % 2 == 1, TIME_WIDTH, ShowHelp)
+        if not frame.rows[i] then
+            frame.rows[i] = Row.Create(frame, i % 2 == 1, TIME_WIDTH, ShowHelp)
+            frame.rows[i]:SetScript("OnMouseUp", AskNext) -- the line keeps the click from the window
+        end
         local row, y = frame.rows[i], -(top + (i - 1) * Row.HEIGHT)
         row:SetPoint("TOPLEFT", SIDE_MARGIN, y)
         row:SetPoint("TOPRIGHT", -SIDE_MARGIN, y)

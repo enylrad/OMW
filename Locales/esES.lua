@@ -88,6 +88,15 @@ ns.Locales.esES = {
     OPTIONS_INVITE = "Antes de invitar",
     OPTION_SHOWS_IN_FINDER = "Tiempo y zona en cada fila del buscador",
     OPTION_SHOWS_WHISPERS = "Lista de quien te susurra",
+    OPTION_ASK = "Preguntar dónde está quien susurra",
+    OPTION_ASK_BUTTON = "Solo con «¿Dónde?»",
+    OPTION_ASK_CLICK = "Con cualquier clic en el panel",
+
+    OPTIONS_GROUP = "Tu grupo",
+    OPTION_SHARES = "Decirle al grupo a dónde voy y mi equipo",
+    OPTION_GEAR = "Avisar del equipo gastado",
+    OPTION_GEAR_FROM = "Desde el %d %%",
+    OPTION_GEAR_BROKEN = "Solo si hay algo roto",
 
     OPTIONS_HELP = "Ayuda",
     OPTION_DEBUG = "Registro para encontrar fallos",

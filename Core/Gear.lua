@@ -12,7 +12,6 @@ local _, ns = ...
 local Gear = ns:NewModule("Gear")
 
 local STEP_PERCENT = 5
-local WARNING_PERCENT = 50 -- what is left of it. In a dungeon people die, and nobody wants to leave it to repair
 
 local percent, broken -- of the player: see Gear:Get. Nil if nothing they wear can break
 
@@ -61,7 +60,7 @@ function Gear:GetWarning(member)
     elseif brokenPieces > 0 then
         return "BROKEN"
     end
-    return left <= WARNING_PERCENT and "WORN" or nil
+    return left <= ns.Options:Get("gearWarning") and "WORN" or nil
 end
 
 function Gear:OnLogin()

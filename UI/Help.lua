@@ -47,7 +47,6 @@ end
 
 --- The words for who is in a dungeon.
 local INSIDE = { ITS_DUNGEON = "FINDER_ITS_DUNGEON", OTHER_DUNGEON = "FINDER_OTHER_DUNGEON" }
-local INSIDE_HELP = { ITS_DUNGEON = "HELP_ITS_DUNGEON", OTHER_DUNGEON = "HELP_OTHER_DUNGEON" }
 
 --- How far somebody is, in a word or two, and its color. Nil if it cannot be told.
 --- @param place table|nil see Listings:Locate
@@ -77,13 +76,12 @@ local function AddRange(label, range, sameZone)
     ns.Help.AddLine(label, text, Theme.NEARNESS[range.nearness])
 end
 
---- Adds where somebody is, and how long they need to the dungeon and to the player.
+--- Adds where somebody is, and how long they need to the dungeon and to the player. In a dungeon there is no time.
 --- @param place table see Listings:Locate
 --- @param toPlayer table|nil the range to the player
 function ns.Help.AddPlace(place, toPlayer)
     ns.Help.AddLine(L["HELP_ZONE"], place.area, Theme.PLACE)
     if place.inside then
-        ns.Help.AddNote(L[INSIDE_HELP[place.inside]])
         return
     end
     AddRange(L["HELP_TO_DOOR"], place.range, L["FINDER_ITS_ZONE"])

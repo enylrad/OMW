@@ -267,39 +267,12 @@ local function GetNameColor(member)
     return (RAID_CLASS_COLORS[ns.Client:GetClass(member.unit)] or HIGHLIGHT_FONT_COLOR):GetRGB()
 end
 
-local GUESSED_STATES = { INSIDE = true, MAYBE_INSIDE = true }
-local CARRIED_STATES = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
-
---- What is not known of somebody and changes what the panel says, or nil.
-local function DescribeDoubt(member)
-    local state = ns.Status:Get(member)
-    if GUESSED_STATES[state] then
-        return L["HELP_GUESS"]
-    elseif member.isPlayer or not DescribeTime(member) then
-        return nil
-    elseif select(2, ns.Estimate:Get(member)) then
-        return L["HELP_RANGE"]
-    end
-    return CARRIED_STATES[state] and L["HELP_LANDING"] or L["HELP_AT_LEAST"]
-end
-
 --- Shows the arrows of a line: of somebody else, what goes between them and the player, if they have the addon. Of the
 --- player, what goes between them and the whole group. After them, the sign of a worn gear.
 local function FillSigns(row, member)
     local isReceived = member.isPlayer and ns.Share:HearsAnybody() or ns.Share:HasAddon(member)
     local warning = ns.Gear:GetWarning(member)
     Row.SetSigns(row, member.isPlayer or isReceived, isReceived, ns.Share:IsHeard(), warning)
-end
-
---- Says what the arrows of a line mean.
-local function AddLinkHelp(member)
-    local isHeard = ns.Share:IsHeard()
-    if member.isPlayer then
-        Help.AddNote(L[isHeard and "HELP_SENT" or "HELP_NOT_SENT"])
-        Help.AddNote(L[ns.Share:HearsAnybody() and "HELP_RECEIVED" or "HELP_NOT_RECEIVED"])
-    elseif ns.Share:HasAddon(member) then
-        Help.AddNote(L[isHeard and "HELP_LINK" or "HELP_LINK_UNHEARD"])
-    end
 end
 
 --- How much is left of the gear of somebody, and its color. Nil if nobody knows.
@@ -315,7 +288,7 @@ local function DescribeGear(member)
     return text, sign and sign.color
 end
 
---- Tells beside a line of the panel all that is known of who is in it, and what is not.
+--- Tells beside a line of the panel all that is known of who is in it.
 local function ShowHelp(row)
     local member = row.member
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
@@ -324,9 +297,6 @@ local function ShowHelp(row)
     Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
     Help.AddLine(ns.Destination.isToPlayer and L["HELP_TO_PLAYER"] or L["HELP_TO_DOOR"], DescribeTime(member))
     Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
-    Help.AddNote(ns.Status:IsOverdue(member) and L["HELP_OVERDUE"])
-    Help.AddNote(DescribeDoubt(member))
-    AddLinkHelp(member)
     GameTooltip:Show()
 end
 

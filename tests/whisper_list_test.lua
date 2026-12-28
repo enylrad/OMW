@@ -93,19 +93,18 @@ test("while one is asked for, the button of the others does nothing", function()
     equal(questions, { "x-Borin-Tak", "x-Mira-Sol" }, "a line can be clicked too")
 end)
 
-test("the help says how to know where they are, and then how old that is", function()
+test("the help says where they are, and how old that is", function()
     local interface = Start()
     Write("Mira Sol", "Player-1")
     local leave = interface.pointAt(MIRA)
     equal(interface.readHelp(), {
         "Mira Sol",
         "Zone | No data",
-        "A whisper does not say where they are. The button asks the game, as a /who does.",
     })
     Answer("Mira Sol", "Westfall")
     local help = interface.readHelp()
     equal({ help[2], help[3], help[5] }, { "Zone | Westfall", "To the entrance | 0-10 min", "Seen | Just now" })
-    equal(help[6], "Click to ask the game again where they are.")
+    equal(#help, 5)
     leave()
     game.pass(180)
     interface.pointAt(MIRA)

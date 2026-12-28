@@ -38,7 +38,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 *   Always **a range**, such as _5-10 min_. It counts the flights, the boats, the zeppelins and the tram of the game.
 *   When nobody can tell the most, it says so: _20+ min_.
-*   Point at a line to see the zone, the time and **what is not known**.
+*   Point at a line to see its state, the zone, the time and the gear.
 
 ### 📡 Better if they have it too
 
@@ -127,7 +127,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 
 *   Siempre **un rango**, como _5-10 min_. Cuenta con los vuelos, los barcos, los zepelines y el tranvía del juego.
 *   Cuando no se puede saber el máximo, lo dice: _20+ min_.
-*   Pasa el ratón por una línea para ver la zona, el tiempo y **lo que no se sabe**.
+*   Pasa el ratón por una línea para ver su estado, la zona, el tiempo y el equipo.
 
 ### 📡 Mejor si también lo tienen
 

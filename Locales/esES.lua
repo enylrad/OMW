@@ -61,21 +61,6 @@ ns.Locales.esES = {
     GEAR_LEFT = "%d %%",
     GEAR_BROKEN_ONE = "%s, %d pieza rota",
     GEAR_BROKEN_MANY = "%s, %d piezas rotas",
-    HELP_GUESS = "El juego no dice quién está dentro. Es una suposición, por dónde se le vio por última vez.",
-    HELP_OVERDUE = "Lleva ahí más de lo que se tarda en salir.",
-    HELP_LANDING = "El juego no dice a dónde va, así que puede tardar mucho más.",
-    HELP_AT_LEAST = "Puede tardar mucho más, por ejemplo si no tiene los vuelos.",
-    HELP_SENT = "Tu OMW? le dice al grupo a dónde vuelas o te teletransportas, y lo gastado que está tu equipo.",
-    HELP_NOT_SENT = "Lo que dice tu OMW? no llega al grupo, como pasa con una cuenta de prueba.",
-    HELP_RECEIVED = "Alguien del grupo también tiene OMW? y te dice lo suyo.",
-    HELP_NOT_RECEIVED = "Nadie te dice lo suyo: no tienen OMW? o no pueden enviar.",
-    HELP_LINK = "También tiene OMW?. Os decís a dónde voláis u os teletransportáis, y lo gastado que está el equipo.",
-    HELP_LINK_UNHEARD = "También tiene OMW? y te dice a dónde vuela o se teletransporta, y lo gastado que está su equipo. Lo que dice el tuyo no le llega, como pasa con una cuenta de prueba.",
-    HELP_RANGE = "No sabemos si tiene montura, qué vuelos conoce ni dónde tiene la piedra de hogar. Por eso el tiempo es un rango.",
-
-    HELP_ITS_DUNGEON = "Ya está en la mazmorra.",
-    HELP_OTHER_DUNGEON = "Está en otra mazmorra, y no se sabe por cuánto tiempo.",
-    HELP_LISTING = "La zona es la de tu última búsqueda: puede haberse movido. No sabemos su montura, sus vuelos ni su piedra de hogar.",
 
     FINDER_ITS_ZONE = "Zona de la mazmorra",
     FINDER_YOUR_ZONE = "Tu zona",
@@ -89,8 +74,6 @@ ns.Locales.esES = {
     WHISPER_MINUTES_AGO = "Hace %d min",
 
     HELP_SEEN = "Visto",
-    HELP_ASK = "Un susurro no dice dónde está. El botón se lo pregunta al juego, como hace un /who.",
-    HELP_ASK_AGAIN = "Haz clic para volver a preguntar al juego dónde está.",
 
     TIME_RANGE = "%d-%d min",
     TIME_AT_LEAST = "%d+ min",

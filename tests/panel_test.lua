@@ -86,7 +86,8 @@ end)
 
 local WESTFALL = 1436
 local HERE, AWAY = { 0, 0, 0, 0 }, { 3000, 0, 0, 0 }
-local DOOR = { north = 0, west = 0, continent = 0, radius = 30, isMeasured = true }
+local DEADMINES = 799
+local DOOR = { north = 0, west = 0, continent = 0, land = WESTFALL, radius = 30, isMeasured = true }
 
 --- Opens the panel with three more in the group, each one doing something else.
 local function StartJourney()
@@ -100,7 +101,9 @@ local function StartJourney()
     game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
     game.party = 3
     local ns = suite.login()
-    ns.Status:SetDoors({ DOOR }, "The Deadmines")
+    game.activities[DEADMINES] = { fullName = "The Deadmines", categoryID = 2 }
+    ns.World:SetData({ places = {}, links = {}, doors = { [DEADMINES] = { DOOR } } })
+    ns.Destination:Choose(DEADMINES)
     interface.type("")
     game.pass(20)
     return interface, ns

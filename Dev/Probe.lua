@@ -24,7 +24,6 @@ local HEARTHSTONE = 6948 -- item
 local FREQUENT_FLIER = 1225490 -- the spell that makes its owner fly faster
 local WORLD, KALIMDOR, EASTERN_KINGDOMS = 947, 1414, 1415 -- maps
 local MAX_PARTY = 4 -- the others in a group of five
-local DOOR_RADIUS = 40 -- yards around a mark, for who waits beside the door
 local SPEED_SECONDS = 20 -- the time a shown speed is measured over
 local LAST_RESTRICTION = 5 -- of Enum.AddOnRestrictionType, which starts at 0
 
@@ -347,36 +346,6 @@ end
 -- Doors
 --------------------------------------------------------------------------------
 
---- Makes the marks the doors that the group goes to: all of them, or the ones of a dungeon. Returns how many.
-local function UseMarks(activity)
-    local doors, dungeons, last = {}, 0, nil
-    for _, mark in ipairs(ns.Database.db.dev and Saved().marks or {}) do
-        if not activity or mark.activity == activity then
-            if mark.activity ~= last then
-                dungeons, last = dungeons + 1, mark.activity
-            end
-            doors[#doors + 1] = {
-                north = mark.north,
-                west = mark.west,
-                continent = mark.continent,
-                land = ns.World:GetLand(mark.zone, mark.north, mark.west),
-                radius = DOOR_RADIUS,
-                isMeasured = true,
-            }
-        end
-    end
-    local info = dungeons == 1 and Resolve("C_LFGList.GetActivityInfoTable")
-    info = info and info(last)
-    ns.Status:SetDoors(doors, info and info.fullName or nil)
-    ns.Estimate:SetDoors(doors)
-    return #doors
-end
-
--- Until the addon reads the destination of the group, it is any dungeon with a mark.
-ns:NewModule("Probe").OnLogin = function()
-    UseMarks()
-end
-
 --- Saves where the player stands as a door of a dungeon. The same door is saved once, the last time.
 local function Mark(activity, door)
     local info = activity and C_LFGList.GetActivityInfoTable(activity)
@@ -408,7 +377,6 @@ local function Mark(activity, door)
         zone = ns.Client:GetZone("player"),
         at = time(),
     }
-    UseMarks()
     ns:Print(("mark: %s, door %s, at %.1f, %.1f."):format(info.fullName, door, north, west))
 end
 
@@ -441,7 +409,14 @@ local function ShowStates(choice)
         ns:Print("status: the changes are not told any more.")
         return
     end
-    ns:Print(("status: %d doors. Telling every change until probe status off."):format(UseMarks(tonumber(choice))))
+    if tonumber(choice) then
+        ns.Destination:Choose(tonumber(choice))
+    end
+    local place = ns.Destination.name or "no destination"
+    if ns.Destination.isToPlayer then
+        place = place .. ", which has no known door: the times are to you"
+    end
+    ns:Print(("status: %s. Telling every change until probe status off."):format(place))
     if ns.Sampler.isBlind then
         ns:Print("status: the game does not say where you are, so nothing changes.")
     end

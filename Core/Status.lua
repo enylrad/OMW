@@ -301,9 +301,8 @@ end
 --- Says which doors the group goes to. Who was at another one, or inside, is looked at again.
 --- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
 ---   stood there: the place that comes with the game can be off, and is not enough to guess who went in
---- @param destination string|nil the name of the dungeon, in the language of the game
-function Status:SetDoors(newDoors, destination)
-    doors, self.destination = newDoors, destination
+function Status:SetDoors(newDoors)
+    doors = newDoors
     for _, memory in pairs(memories) do
         memory.isAtDoor, memory.isNeverPlaced, memory.inside = false, false, false
         memory.since.isAtDoor, memory.since.isNeverPlaced = false, false

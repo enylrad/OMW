@@ -37,6 +37,7 @@ local DEAD_SECONDS = 3
 local ALIVE_SECONDS = 3
 local FLYING_SECONDS = 10 -- more than one change of place can last, as when a warlock summons somebody
 local LANDED_SECONDS = 6
+local TAKE_OFF_SECONDS = 15 -- who says that they fly is believed until their speed can tell it, seen every few seconds
 local AT_DOOR_SECONDS = 6
 local GONE_SECONDS = 10 -- more than most loading screens
 local NEVER_PLACED_SECONDS = 20
@@ -87,6 +88,8 @@ local function NewMemory()
         isFlying = false,
         isAtDoor = false,
         isOnTaxi = false, -- the game says that they fly, and it is not a guess
+        isToldToFly = false, -- they said it, see Share
+        toldToFlyAt = false,
         isGone = false, -- the game does not say where they are
         isNeverPlaced = false,
         isStopped = false,
@@ -179,11 +182,21 @@ local function UpdateVehicle(memory, wasFlying)
     end
 end
 
+--- Returns whether a member has just said that they took off.
+local function HasJustLeft(memory, member)
+    local isTold = ns.Share:GetFlight(member) ~= nil
+    if isTold and not memory.isToldToFly then
+        memory.toldToFlyAt = GetTime()
+    end
+    memory.isToldToFly = isTold
+    return isTold and GetTime() - memory.toldToFlyAt <= TAKE_OFF_SECONDS
+end
+
 local function UpdateMovement(memory, member, toEdge)
     local speed, wasFlying = ns.Sampler:GetSpeed(member, SPEED_SECONDS), memory.isFlying
     local wasOnTaxi = memory.isOnTaxi
     memory.isOnTaxi = ns.Client:IsOnTaxi(member.unit) == true
-    if memory.isOnTaxi then -- the game says it only of who is near
+    if HasJustLeft(memory, member) or memory.isOnTaxi then -- the game says it only of who is near
         memory.isFlying, memory.since.isFlying, memory.stop = true, false, "FLIGHT"
         memory.stopSeenAt = GetTime()
     elseif wasOnTaxi and member.isPlayer then -- anybody else may have only gone away
@@ -433,9 +446,12 @@ end
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, UpdateAll)
 ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, UpdateAll)
 
--- It lasts a few seconds, so waiting to look again would be to tell it late.
-ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)
+-- Whoever begins something sees it at once in the game, so waiting to look again would be to tell it late.
+local function LookNow(_, member)
     if memories[member] then
         UpdateIfSeen(member, memories[member])
     end
-end)
+end
+
+ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, LookNow)
+ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, LookNow)

@@ -155,7 +155,7 @@ local function SendSoon()
     ticker = ticker or C_Timer.NewTicker(SEND_SECONDS, Send, 1)
 end
 
---- For what lasts only a few seconds. It waits only if something was said just before.
+--- For what the player begins or ends, which the others see at once. It waits only if something was said just before.
 local function SendNow()
     if GetTime() - sentAt >= SEND_SECONDS then
         Send()
@@ -185,7 +185,10 @@ local function ReadFlight(member, text)
     elseif to and elapsed <= LONGEST_FLIGHT and ns.World:GetFlightMaster(to) then
         flights[member] = { to = to, from = from ~= UNKNOWN and from or nil, startedAt = GetTime() - elapsed }
         ns.Trace:WriteMember("TOLD", member, to)
+    else
+        return
     end
+    ns:SendMessage(ns.MESSAGES.FLIGHT_CHANGED, member)
 end
 
 --- Notes what a member says that they are using to go somewhere, or that it is over.
@@ -265,9 +268,11 @@ ns:RegisterMessage(ns.MESSAGES.STATUS_CHANGED, function(_, member, state)
     end
 end)
 
-ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, function()
-    hasNews = true
-    SendSoon()
+ns:RegisterMessage(ns.MESSAGES.FLIGHT_CHANGED, function(_, member)
+    if member and member.isPlayer then
+        hasNews = true
+        SendNow()
+    end
 end)
 
 ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)

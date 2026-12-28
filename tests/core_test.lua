@@ -78,15 +78,15 @@ end)
 
 test("the texts follow the language of the game, and English where there is none", function()
     local answers = {
-        enUS = "|cff4fc3f7OMW?|r is loaded. There is nothing to show yet.",
-        esES = "|cff4fc3f7OMW?|r está cargado. Todavía no hay nada que enseñar.",
-        esMX = "|cff4fc3f7OMW?|r está cargado. Todavía no hay nada que enseñar.",
-        deDE = "|cff4fc3f7OMW?|r is loaded. There is nothing to show yet.",
+        enUS = "|cff4fc3f7OMW?|r /omw opens and closes the panel with your group.",
+        esES = "|cff4fc3f7OMW?|r /omw abre y cierra el panel con tu grupo.",
+        esMX = "|cff4fc3f7OMW?|r /omw abre y cierra el panel con tu grupo.",
+        deDE = "|cff4fc3f7OMW?|r /omw opens and closes the panel with your group.",
     }
     for locale, answer in pairs(answers) do
         game.locale, game.chat = locale, {}
         suite.login()
-        _G.SlashCmdList.OMW("")
+        _G.SlashCmdList.OMW("help")
         equal(game.chat, { answer }, locale)
     end
 end)

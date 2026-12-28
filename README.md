@@ -35,8 +35,8 @@ It runs the linter (luacheck), the formatter (StyLua), the checks of the texts, 
 the tools, and the tests of the addon, in Lua 5.1 and against a made-up game (`npm run test:core`). The hooks in
 `.githooks` run the formatter and the linter on each commit, and every check on each push.
 
-To load the working copy in the game, link it into its AddOns folder, and `/reload` after each change. `/omw` says that
-it is loaded, and `/console scriptErrors 1` shows the errors:
+To load the working copy in the game, link it into its AddOns folder, and `/reload` after each change. `/omw` shows the
+panel of the group, and `/console scriptErrors 1` shows the errors:
 
 ```powershell
 ./tools/link-wow.ps1                                   # the default WoW folder
@@ -57,7 +57,8 @@ Core/     namespace, modules, events of the game, localization, saved variables,
           for each of them, who is in the group, how they move, what they are doing and the debug log
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base) and esES (also used for esMX)
-tests/    the tests of the addon, and the made-up game they run against
+tests/    the tests of the addon, and the made-up game and interface they run against
+UI/       the panel of the group, with the windows of the game
 tools/    linking into the game, setup, and the checks of npm run check
 tooling/  the guards behind the git hooks
 docs/     how a change is made (WORKFLOW.md)

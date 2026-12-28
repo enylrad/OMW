@@ -12,6 +12,10 @@ of the game, its answer is added there as the client gives it, read in the `fore
 seen with a probe. An error inside a module or a handler does not stop the addon, but it fails the test, unless the test
 expects it and takes it with `game.takeErrors()`.
 
+`UI/` is loaded only when a test asks for it with `suite.useInterface()`, which gives the made-up interface of
+`tests/widgets.lua`: what a player can read, click and drag. It draws nothing, so it never says how anything looks. A
+method of a widget that is not there is an error: it is added after reading in the source of the client that it exists.
+
 `tests/messages.test.mjs` runs with them and only reads the code: every message it names is in `ns.MESSAGES`, and every
 message there is used.
 
@@ -25,6 +29,7 @@ that with a click, and then only for the file that has it.
 | What is saved | A test that loads data as an earlier version saved it |
 | Messages from other players | A test with malformed, oversized and hostile input |
 | What is written to disk about the others | A test that looks for their names in it |
+| What `UI/` says, and what the player does with it | A test, through what is on the screen |
 | How the game answers, and how `UI/` looks | In the game, by the owner |
 | Texts, the TOC and the version | `npm run check` |
 

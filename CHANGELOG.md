@@ -4,6 +4,40 @@ All notable changes to OMW? are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-28
+
+The first version for everybody.
+
+- **Who is really on the way.** A panel opens by itself when your group has a dungeon to go to, and tells what each one
+  is doing and how long they need, always as a range. It works even if you are the only one who has OMW?.
+- **Before you invite**, each row of the finder says how far its leader is, and who whispers to you goes in a list.
+- **Better if they have it too:** the panel then tells where they are flying to, their hearthstone or teleport, and how
+  worn their gear is.
+- **A button makes the panel wider**, with the longest zones whole and the gear of each one.
+- **A page in Options > AddOns** chooses when the panel opens and closes, its size, what it tells your group and when it
+  warns of worn gear. Nobody has to touch it.
+- **English, Spanish, French, German, Portuguese and Italian.** It follows the game, and another one can be chosen in the
+  options.
+- The time of who has stopped, is not coming or is dead is in gray: it is what they need if they come now.
+- A flight is told to the group as soon as it begins.
+
+## [1.0.0] - 2026-12-28 (Español)
+
+La primera versión para todos.
+
+- **Quién viene de verdad.** Un panel se abre solo cuando tu grupo tiene una mazmorra a la que ir, y dice qué hace cada
+  uno y cuánto le falta, siempre como un rango. Funciona aunque seas la única persona que tiene OMW?.
+- **Antes de invitar**, cada fila del buscador dice lo lejos que está su líder, y quien te susurra sale en una lista.
+- **Mejor si también lo tienen:** el panel dice entonces hacia dónde vuelan, su piedra de hogar o teletransporte, y lo
+  gastado que está su equipo.
+- **Un botón ensancha el panel**, con las zonas más largas enteras y el equipo de cada uno.
+- **Una página en Opciones > AddOns** elige cuándo se abre y se cierra el panel, su tamaño, qué le dice a tu grupo y
+  cuándo avisa del equipo gastado. Nadie tiene que tocarla.
+- **Inglés, español, francés, alemán, portugués e italiano.** Sigue el idioma del juego, y en las opciones se puede
+  elegir otro.
+- El tiempo de quien está parado, no viene o ha muerto sale en gris: es lo que tarda si viene ya.
+- Un vuelo se le dice al grupo en cuanto empieza.
+
 ## [0.3.0] - 2026-12-28
 
 - The addons of a group now talk to each other. Of who has OMW? too, the panel tells where they are flying to, when they

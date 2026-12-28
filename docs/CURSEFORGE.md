@@ -56,7 +56,7 @@ The addons of a group tell each other what the game does not say:
 *   No dungeon? The times are **to you**.
 *   📌 **Pin the panel** to keep it on the screen when the finder closes.
 *   ↔️ **Make it wider** with its arrow, to read the longest places and how worn the gear of each one is.
-*   ⚙️ Everything works from the start. To change something, look in **Options > AddOns**.
+*   ⚙️ Everything works from the start. To change something, such as **its language**, look in **Options > AddOns**.
 
 ***
 
@@ -95,7 +95,7 @@ Tell us in the comments or on [GitHub](https://github.com/enylrad/OMW/issues/new
 
 En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dicen que van de camino y tú esperas en la puerta sin saber quién vuela, quién pesca y quién no ha salido de la posada. OMW? te enseña **qué hace cada uno y cuánto le falta**, y antes de invitar, **lo lejos que está cada uno**.
 
-🎮 **Solo para World of Warcraft: Forever**
+🎮 **Solo para World of Warcraft: Forever** · 🌍 **Inglés, español, francés, alemán, portugués e italiano**
 
 ***
 
@@ -147,7 +147,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 *   ¿Sin mazmorra? Los tiempos son **hasta ti**.
 *   📌 **Clava el panel** para que siga en la pantalla al cerrar el buscador.
 *   ↔️ **Ensánchalo** con su flecha, para leer los sitios más largos y cómo está el equipo de cada uno.
-*   ⚙️ Todo funciona desde el principio. Si quieres cambiar algo, está en **Opciones > AddOns**.
+*   ⚙️ Todo funciona desde el principio. Si quieres cambiar algo, como **el idioma**, está en **Opciones > AddOns**.
 
 ***
 

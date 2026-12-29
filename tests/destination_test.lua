@@ -300,3 +300,47 @@ test("while the player cannot be placed nothing changes, and afterwards it follo
     game.pass(2)
     equal({ ns.Estimate:Get(member) }, { 0, 1 })
 end)
+
+--- What the debug log holds, without the moment of each entry, of the ones that start with one of these words.
+local function ReadLog(...)
+    local entries = {}
+    for _, entry in ipairs(_G.OMWDB.debug.entries) do
+        local text = entry:match("^%d+ (.*)")
+        for _, word in ipairs({ ... }) do
+            if text:match("^%u+") == word then
+                entries[#entries + 1] = text
+            end
+        end
+    end
+    return entries
+end
+
+local LOG_ON = { schema = 1, debug = { isOn = true, entries = {} } }
+
+test("the debug log keeps what is told of each one, once for each change", function()
+    Start({ listing = { DEADMINES }, saved = LOG_ON })
+    game.pass(20)
+    local log = ReadLog("DESTINATION", "RANGE")
+    equal(log[1], "DESTINATION ME 799")
+    equal(#log, 3, "one range of the player, and one of the other")
+    table.sort(log)
+    equal(log[3], "RANGE P1 0 1 0 0 799 20 1 1436 1", "minutes, seconds, dungeon, level, class, zone and model")
+    game.pass(60)
+    equal(#ReadLog("RANGE"), 2, "nothing changed")
+end)
+
+test("what cannot be told any more is noted too", function()
+    Start({ listing = { DEADMINES }, saved = LOG_ON })
+    game.pass(20)
+    game.positions.party1, game.zones.party1 = nil, nil
+    game.pass(20)
+    local log = ReadLog("RANGE")
+    equal(log[#log], "RANGE P1 - - - - 799 20 1 - 1")
+end)
+
+test("the debug log keeps no range to the player, that nobody arrives to", function()
+    local ns = Start({ saved = LOG_ON })
+    game.pass(20)
+    equal(ns.Estimate:Get(ns.Roster.members[2]) ~= nil, true, "it is told on the panel")
+    equal(ReadLog("RANGE"), {})
+end)

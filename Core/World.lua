@@ -39,6 +39,14 @@ World.KINDS = {
 --- middle, and a flight master by its feet.
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
 
+local GATE_DISTANCE = 100 -- yards. Somebody far and mounted goes some 85 between two updates of their place
+
+--- The maps of the capitals. Almost everybody has their flight masters.
+World.CAPITALS = {
+    Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
+    Horde = { 1454, 1456, 1458 }, -- Orgrimmar, Thunder Bluff and Undercity
+}
+
 local places = {}
 
 -- Nobody takes the best way every time. Another one is as good if it takes no longer than this.
@@ -130,6 +138,64 @@ end
 function World:GetContinent(land)
     local zone = zones[self:GetZone(land)]
     return zone and zone.continent
+end
+
+--- How big the map of a zone is, in square yards. Endless if the zone is not one of the data, such as a continent.
+--- @param zone number|nil
+--- @return number
+function World:GetZoneSize(zone)
+    local map = zones[zone]
+    return map and (map.north - map.south) * (map.west - map.east) or math.huge
+end
+
+--- Returns whether a point is in the map of a zone. The maps are rectangles, so it can be in the ones of two zones.
+--- @param zone number|nil
+--- @return boolean
+function World:IsInZone(zone, north, west)
+    local map = zones[zone]
+    return map ~= nil and north <= map.north and north >= map.south and west <= map.west and west >= map.east
+end
+
+--- The zone where somebody is: the one that the game says, or the one that was known if it only says the continent and
+--- they are still in its map. It does so with who swims by a coast.
+--- @param known number|nil the last zone that was known
+--- @param told number|nil the one that the game says now
+--- @return number|nil
+function World:KeepZone(known, told, north, west, continent)
+    local isLost = self:GetZoneSize(told) == math.huge
+    if isLost and self:GetContinent(known) == continent and self:IsInZone(known, north, west) then
+        return known
+    end
+    return told
+end
+
+--- Returns whether a zone is a capital, which has walls: nobody leaves it but through a gate, or flying.
+--- @param zone number|nil
+--- @return boolean
+function World:IsCapital(zone)
+    for _, capitals in pairs(self.CAPITALS) do
+        for i = 1, #capitals do
+            if capitals[i] == zone then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+--- Returns whether a point is near a pass from a zone to another one.
+--- @param zone number
+--- @return boolean
+function World:IsNearPass(zone, north, west)
+    local near = placesOfLand[zone]
+    for i = 1, near and #near or 0 do
+        local place = places[near[i]]
+        local isPass = #place.lands > 1
+        if isPass and math.sqrt((north - place.north) ^ 2 + (west - place.west) ^ 2) <= GATE_DISTANCE then
+            return true
+        end
+    end
+    return false
 end
 
 --- Runs a function with the map of each zone of the data.

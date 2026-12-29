@@ -37,6 +37,10 @@ The whole terrain of the game, with the real yards from everywhere, is **put off
 read, and in a simulation it only took the range from 9.3 to 8.3 minutes wide. It is worth it if the record says that the
 ground is the largest error left.
 
+How often a range is right is measured with `npm run journeys`, as
+[WORKFLOW.md](WORKFLOW.md#how-often-a-range-is-right) tells. Only a druid of level 40 has played with that record on. What
+it needs most is somebody of a low level, somebody with a mount and somebody of level 60.
+
 ### The world
 
 - **Dungeons without a door:** Karazhan Crypts, Demon Fall Canyon and the service entrance of Stratholme.

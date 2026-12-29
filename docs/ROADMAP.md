@@ -21,16 +21,15 @@ About half of the trips are told as "5+ min", with the latest hidden. The owner 
 range**, such as "10-20 min", which can be wrong now and then: the aim is one time out of ten. Each step is a pull
 request, or a few:
 
-1. **Faults:** some teleports are counted at the wrong level or not at all.
-2. **A record of the journeys** in the debug log, with what was told and what it took. Without it, nobody can say how
+1. **A record of the journeys** in the debug log, with what was told and what it took. Without it, nobody can say how
    often a range is right.
-3. **Flight masters by level**, which is what widens the range most, and then the likely range.
-4. **A latest for who is flying.**
-5. **Real distances on foot**, from the terrain of the game, and not a straight line.
-6. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
+2. **Flight masters by level**, which is what widens the range most, and then the likely range.
+3. **A latest for who is flying.**
+4. **Real distances on foot**, from the terrain of the game, and not a straight line.
+5. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
    reagents, Legacy and hearthstone. The hearthstone is told apart from the range. Needs a prototype.
-7. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
-8. **The speed that is seen** of who does not have the addon.
+6. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
+7. **The speed that is seen** of who does not have the addon.
 
 ### The world
 
@@ -72,6 +71,7 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
 - Whether it tells the hearthstone of who is near and does not have the addon.
 - Whether the addons can talk to each other inside a dungeon: `/omwparty probe comms`.
 - With a mage or a druid, whether it tells the teleports that they learned and their runes.
+- Where the teleport to Dalaran arrives, and the exact point in each capital.
 - With Reagent Economy, whether it says so, and whether a mage teleports without runes.
 - Whether it tells the speed of somebody beside the player: standing, running and on a mount.
 - Whether a warlock inside a dungeon can summon who is out of it.

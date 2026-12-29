@@ -158,6 +158,42 @@ test("only a druid counts on the flight of Nighthaven", function()
     equal(GetSoonest("PRIEST"), GetSoonest(nil))
 end)
 
+test("from where each teleport arrives there is a way on", function()
+    local ns = suite.login()
+    local DEADMINES = 799
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        for _, teleport in ipairs(ns.Teleport.LEARNED) do
+            local routes = ns.World:FindRoutes(ns.World:GetDoors(DEADMINES), {
+                secondsPerYard = 1,
+                flightFactor = 1,
+                waitFactor = 0,
+                faction = faction,
+                class = teleport.class,
+                knowsFlights = true,
+            })
+            local isTheirs = not teleport.faction or teleport.faction == faction
+            local seconds = ns.World:GetSeconds(routes, teleport.land, teleport.north, teleport.west)
+            equal(seconds ~= nil or not isTheirs, true, faction .. ", " .. teleport.spell)
+        end
+    end
+end)
+
+test("each teleport arrives inside of its zone, and a druid as far from their flight master as it was timed", function()
+    local ns = suite.login()
+    local MOONGLADE, TIMED_SECONDS, NIGHT_ELF_SPEED = 1450, 49, 7.14
+    for _, teleport in ipairs(ns.Teleport.LEARNED) do
+        local zone = ns.WorldData.zones[teleport.land]
+        local isNorth = teleport.north <= zone.north and teleport.north >= zone.south
+        local isWest = teleport.west <= zone.west and teleport.west >= zone.east
+        equal(isNorth and isWest, true, teleport.spell)
+        if teleport.land == MOONGLADE then
+            local NIGHTHAVEN_NORTH, NIGHTHAVEN_WEST = 7794, -2403
+            local yards = math.sqrt((teleport.north - NIGHTHAVEN_NORTH) ^ 2 + (teleport.west - NIGHTHAVEN_WEST) ^ 2)
+            equal(math.abs(yards / NIGHT_ELF_SPEED - TIMED_SECONDS) < 3, true, yards)
+        end
+    end
+end)
+
 test("every zone with a flight master or a door is joined to the world", function()
     local ns = suite.login()
     local data, routes = ns.WorldData, {}

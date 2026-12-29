@@ -104,9 +104,13 @@ All of these have a cast of 10 seconds.
 | `GetBindLocation` gives the name of the area of the inn, in the language of the client | `Once` | A: "Stormwind City" | An inn out of a city |
 | `C_SpellBook.IsSpellKnown` answers false for what is not known | `Once` | A, with 1225490 | True for what is known |
 | `C_Item.GetItemCount` counts what is in the bags, and is not secret | `Read` | Source | |
-| A mage learns Stormwind (3561), Ironforge (3562), Undercity (3563) and Orgrimmar (3567) at level 20, Darnassus (3565) and Thunder Bluff (3566) at 30, and Dalaran (1297659) at 50 | `Read` | Table `SpellLevels` | |
+| A mage learns Stormwind (3561), Ironforge (3562), Undercity (3563) and Orgrimmar (3567) at level 20, Darnassus (3565) and Thunder Bluff (3566) at 30, and Dalaran (1297659) at 50. **Dalaran is only for the Alliance** | `Read` | Tables `SpellLevels` and `SkillLineAbility`, whose races for Dalaran are the ones of Stormwind | |
+| The teleport to Stormwind arrives in the tower of the mages, and not beside the flight master | `Told` | The owner, and a [wiki](https://warcraft.wiki.gg/wiki/Portal_(spell)). It was not measured | The exact point |
+| In the other capitals it arrives where its portals are taught: Mystic Ward, Temple of the Moon, Magic Quarter, Valley of Spirits and Spirit Rise | `Told` | A [wiki](https://warcraft.wiki.gg/wiki/Portal_(spell)) says that one arrives near who teaches them, and a [guide of Forever](https://www.warcrafttavern.com/forever/guides/mage-portals/) says where they are | The exact points, and where in Dalaran |
+| The one of a druid arrives in Moonglade at 7993, -2680 | `Once` | A was there in `probe party`, and it is 341 yards from the flight master of the druids: 48 seconds, and 49 were timed | |
 | Each one takes a Rune of Teleportation (17031), and a portal takes a Rune of Portals (17032) | `Read` | Table `SpellReagents` | |
 | A druid learns Moonglade (18960) at level 10. It takes no reagent and has no cooldown | `Read` | Tables | |
+| The client does not say where a teleport arrives: the server decides it | `Read` | Table `SpellEffect`: the target of all of them is a place of the server | The point where each one arrives |
 | Astral Recall (556) of a shaman is of level 30, with 15 minutes of cooldown | `Read` | Tables | |
 | Ritual of Summoning (698) is of level 20, and takes the warlock and two more of the group, out of combat | `Read` | Its text in the client | Whether it takes a soul shard, and whether it works from inside a dungeon |
 | `C_IncomingSummon.IncomingSummonStatus` answers 0 for who has no summon, also far away | `Solid` | `probe party` five times | 1 pending, 2 accepted and 3 declined: only read |

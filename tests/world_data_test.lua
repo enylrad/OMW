@@ -211,3 +211,20 @@ test("every zone with a flight master or a door is joined to the world", functio
         equal(isJoined, true, "place " .. i)
     end
 end)
+
+test("the flight masters of a level are the ones that somebody of it had in the game", function()
+    local ns = suite.login()
+    local known = {}
+    ns.World:ForEachFlightUpTo(40 - 5, function(place)
+        local details = ns.WorldData.places[place]
+        known[details.taxiNode or 0] = true
+    end)
+    local BOOTY_BAY, SOUTHSHORE, REFUGE_POINTE, THELSAMAR = 19, 14, 16, 8
+    for _, node in ipairs({ BOOTY_BAY, SOUTHSHORE, REFUGE_POINTE, THELSAMAR }) do
+        equal(known[node], true, node)
+    end
+    local AERIE_PEAK, THORIUM_POINT, NETHERGARDE, CHILLWIND, MOONGLADE = 43, 74, 45, 66, 49
+    for _, node in ipairs({ AERIE_PEAK, THORIUM_POINT, NETHERGARDE, CHILLWIND, MOONGLADE }) do
+        equal(known[node], nil, node)
+    end
+end)

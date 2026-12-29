@@ -20,6 +20,7 @@ const TABLES = {
     uiMapAssignments: 'UiMapAssignment',
     maps: 'Map',
     activities: 'GroupFinderActivity',
+    areas: 'AreaTable',
 };
 
 /** A record in one line of Lua, without what it does not have. */
@@ -47,7 +48,7 @@ const tables = Object.fromEntries(
     await Promise.all(Object.entries(TABLES).map(async ([key, name]) => [key, await loadTable(name)])),
 );
 const manual = JSON.parse(readFileSync(join(import.meta.dirname, 'manual.json'), 'utf8'));
-const zones = readZones(tables);
+const zones = readZones(tables, manual);
 const pieces = readPieces(manual, zones);
 const { places, links } = [
     buildFlights(tables, zones, pieces),

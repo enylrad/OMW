@@ -29,7 +29,7 @@ local LINKS = {
     { from = 8, to = 3, seconds = 200, wait = 0, kind = "RIDE" },
 }
 local ZONES = {
-    [PLAIN] = { north = 8000, south = 7000, west = 500, east = -500, continent = 0 },
+    [PLAIN] = { north = 8000, south = 7000, west = 500, east = -500, continent = 0, level = 14 },
     [HILLS] = { north = 9000, south = 8000, west = 500, east = -500, continent = 0 },
     [FAR] = { north = 20500, south = 19500, west = 500, east = -500, continent = 0 },
     [ISLE] = { north = 30500, south = 29500, west = 500, east = -500, continent = 1 },
@@ -70,6 +70,17 @@ test("a flight may be faster, and without stops only for who knows them all", fu
     local get = Start()
     equal(get(STORMWIND, 0, 20), { 200 + 115, 240 + 160 })
     equal(get(FAR, 20000, 20), { 600 + 115, 600 + 240 + 160 })
+end)
+
+test("nobody is sure to have the flight master of a zone until they are 5 levels above it", function()
+    local get = Start()
+    equal(get(STORMWIND, 0, 19), { 200 + 115, 240 + 160 })
+    equal(
+        get(STORMWIND, 0, 18),
+        { 200 + 115, 2064 + 200 + 160 },
+        "also when it is the one of the dungeon: by the tower"
+    )
+    equal(get(PLAIN, 6300, 10)[2], 320, "on foot nobody needs it")
 end)
 
 test("a boat may be leaving, or have just left", function()
@@ -405,6 +416,25 @@ test("of a flight of the player there is one, from where they will land", functi
     end
     game.pass(20)
     equal({ ns.Estimate:Get(ns.Roster.members[1]) }, { 10, 15 }, "from 695 to 890 seconds")
+end)
+
+test("the flight master of a zone where somebody was seen stays known after they leave it", function()
+    game.names.player, game.names.party1, game.party = { "Tarn", "Hollow" }, { "Aldric", "Vey" }, 1
+    game.positions.player, game.zones.player = { 0, 0, 0, 0 }, STORMWIND
+    game.positions.party1, game.zones.party1 = { 0, 0, 0, 0 }, STORMWIND
+    game.levels.party1, game.classes.party1 = 10, "WARRIOR"
+    local ns = suite.login()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    local function Stand(zone, north)
+        game.zones.party1 = zone
+        Place(north)
+        game.pass(20)
+        return { ns.Estimate:Get(ns.Roster.members[2]) }
+    end
+    equal(Stand(STORMWIND, 0), { 5 }, "a newcomer")
+    equal(Stand(PLAIN, 7000), { 1, 3 })
+    equal(Stand(STORMWIND, 0), { 5, 10 }, "315 to 400 seconds")
 end)
 
 test("while the player sees nobody, the range stays", function()

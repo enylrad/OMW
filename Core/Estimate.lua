@@ -44,6 +44,12 @@ local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and n
 
 local TELEPORT_SECONDS = 10
 
+-- Somebody has the flight masters of the zones whose level they passed by this much. The one of level 40 that was seen
+-- had all of them up to 36, and none from 41.
+local FLIGHT_LEVELS = 5
+local NOWHERE = 0 -- the land of who is where every flight master is one that they had already
+local NO_LANDS = "" -- the key of who was seen in no land with a flight master
+
 local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
 
 --- The maps of the capitals. Almost everybody has their flight masters.
@@ -81,7 +87,8 @@ function Estimate:NewGoal(doors)
     return {
         doors = doors,
         soonest = {}, -- { [faction] = { [class] = { [speed] = routes } } }
-        latest = {}, -- { [faction] = { [speed] = { [land] = routes } } }
+        latest = {}, -- { [faction] = { [flights] = { [seen] = { [land] = { known, bySpeed } } } } }, see GetWays
+        flights = {}, -- { [level] = { places, count } }, see GetFlightsUpTo
     }
 end
 
@@ -116,20 +123,49 @@ local function GetLatestSpeed(traveler)
     return (traveler.level or 0) >= FAST_MOUNT_LEVEL and MOUNT_SPEED or ON_FOOT_SPEED
 end
 
---- The flight masters that almost anybody has when they are in a land and go to the doors.
-local function GetCommonFlights(doors, faction, land)
-    local known = {}
+--- The flight masters that almost anybody of a level has, and how many they are: the ones of a level are always among
+--- the ones of a higher one, so two levels with as many have the same.
+local function GetFlightsUpTo(goal, level)
+    local flights = goal.flights[level]
+    if not flights then
+        flights = { places = {}, count = 0 }
+        goal.flights[level] = flights
+        ns.World:ForEachFlightUpTo(level - FLIGHT_LEVELS, function(place)
+            flights.places[place], flights.count = true, flights.count + 1
+        end)
+    end
+    return flights
+end
+
+--- The flight masters that somebody has at least, and the routes that were already found with them: the ones of their
+--- level, of the capitals, of the lands where they were seen and of the one where they are.
+local function GetWays(goal, traveler, land)
+    local flights = GetFlightsUpTo(goal, traveler.level or 0)
+    local seen = traveler.seen
+    local ofLands = Reach(Reach(Reach(goal.latest, traveler.faction), flights.count), seen and seen.key or NO_LANDS)
+    if ofLands[land] then
+        return ofLands[land]
+    end
+
+    local known, isNew = {}, false
     local function Know(place)
+        isNew = isNew or not known[place]
         known[place] = true
     end
-    ns.World:ForEachFlight(land, Know)
-    for _, capital in ipairs(CAPITALS[faction] or {}) do
+    for place in pairs(flights.places) do
+        Know(place)
+    end
+    for _, capital in ipairs(CAPITALS[traveler.faction] or {}) do
         ns.World:ForEachFlight(capital, Know)
     end
-    for _, door in ipairs(doors) do
-        ns.World:ForEachFlight(door.land, Know)
+    for _, seenLand in ipairs(seen and seen.lands or {}) do
+        ns.World:ForEachFlight(seenLand, Know)
     end
-    return known
+    isNew = false
+    ns.World:ForEachFlight(land, Know)
+    local ways = not isNew and ofLands[NOWHERE] or { known = known, bySpeed = {} }
+    ofLands[isNew and land or NOWHERE], ofLands[land] = ways, ways
+    return ways
 end
 
 local function GetSoonestRoutes(goal, traveler)
@@ -148,17 +184,16 @@ local function GetSoonestRoutes(goal, traveler)
 end
 
 local function GetLatestRoutes(goal, traveler, land)
-    local speed = GetLatestSpeed(traveler)
-    local routes = Reach(Reach(goal.latest, traveler.faction), speed)
-    routes[land] = routes[land]
+    local speed, ways = GetLatestSpeed(traveler), GetWays(goal, traveler, land)
+    ways.bySpeed[speed] = ways.bySpeed[speed]
         or ns.World:FindRoutes(goal.doors, {
             secondsPerYard = LATEST_DETOUR / speed,
             flightFactor = LATEST_FLIGHT,
             waitFactor = 1,
             faction = traveler.faction,
-            known = GetCommonFlights(goal.doors, traveler.faction, land),
+            known = ways.known,
         })
-    return routes[land]
+    return ways.bySpeed[speed]
 end
 
 --- The soonest of two ways, where nil is no way.
@@ -261,8 +296,9 @@ end
 
 --- Seconds to the nearest door from a point. Both are nil if there is no way that the addon knows of, and only the
 --- latest if there is one, but not for anybody.
---- @param traveler table { faction, level, class }. The faction is "Alliance" or "Horde", and the class as the game
----   calls it in every language. Without the level or the class, the range is wider
+--- @param traveler table { faction, level, class, seen }. The faction is "Alliance" or "Horde", and the class as the
+---   game calls it in every language. Without the level or the class, the range is wider. Seen is only of the group:
+---   see NoteLand
 --- @param land number see World:GetLand
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromPoint(traveler, land, north, west)
@@ -391,6 +427,23 @@ local function UpdateTraveler(traveler, unit)
     traveler.faction = ns.Client:GetFaction(unit) or traveler.faction or ns.Client:GetFaction("player")
 end
 
+--- Notes that a member was in a land on foot: they have its flight master from now on. Without it, the latest of
+--- somebody would grow as they cross to the next zone.
+local function NoteLand(traveler, land)
+    local seen = traveler.seen
+    for i = 1, seen and #seen.lands or 0 do
+        if seen.lands[i] == land then
+            return
+        end
+    end
+    local lands = { land }
+    for i = 1, seen and #seen.lands or 0 do
+        lands[i + 1] = seen.lands[i]
+    end
+    table.sort(lands)
+    traveler.seen = { lands = lands, key = table.concat(lands, " ") }
+end
+
 --- The range of a member in seconds, from where the game says that they are, or from where they will land.
 local function Calculate(member, traveler)
     local to, from, _, startedAt = ns.Flight:Get(member)
@@ -406,7 +459,9 @@ local function Calculate(member, traveler)
         return nil
     end
     if north and not ns.Sampler:GetLostTime(member) then
-        return Estimate:FromPoint(traveler, ns.World:GetLand(zone, north, west), north, west)
+        local land = ns.World:GetLand(zone, north, west)
+        NoteLand(traveler, land)
+        return Estimate:FromPoint(traveler, land, north, west)
     end
     return Estimate:FromZone(traveler, zone)
 end

@@ -21,15 +21,22 @@ About half of the trips are told as "5+ min", with the latest hidden. The owner 
 range**, such as "10-20 min", which can be wrong now and then: the aim is one time out of ten. Each step is a pull
 request, or a few:
 
-1. **A record of the journeys** in the debug log, with what was told and what it took. Without it, nobody can say how
-   often a range is right.
-2. **Flight masters by level**, which is what widens the range most, and then the likely range.
+1. **Flight masters by level**, which is what widens the range most. The ones of a zone where a member was seen stay
+   known, so that nobody's latest jumps when they cross into another zone. Then the **likely range**, with both ends.
+2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
 3. **A latest for who is flying.**
-4. **Real distances on foot**, from the terrain of the game, and not a straight line.
+4. **The ground where it is worst:** a short list with the real yards from a flight master to a door, such as the ones of
+   Maraudon and Wailing Caverns, and the pass between Hillsbrad and Alterac, which makes the way from Southshore to
+   Dalaran some 640 yards too long. A boat stays about 16 seconds in each dock, and not 24.
 5. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
    reagents, Legacy and hearthstone. The hearthstone is told apart from the range. Needs a prototype.
 6. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
-7. **The speed that is seen** of who does not have the addon.
+7. **The speed that is seen** of who does not have the addon. With a likely range it changes little, and it can take the
+   travel form of a druid for a mount, so it goes last and only if the record of the journeys asks for it.
+
+The whole terrain of the game, with the real yards from everywhere, is **put off** since 2026-12-29: it is some 430 MB to
+read, and in a simulation it only took the range from 9.3 to 8.3 minutes wide. It is worth it if the record says that the
+ground is the largest error left.
 
 ### The world
 

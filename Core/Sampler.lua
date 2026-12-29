@@ -27,6 +27,7 @@ local JUMP_SPEED = 60
 
 local STILL_DISTANCE = 5 -- yards. Whoever has moved less is where they were
 local DOUBT_SECONDS = 180 -- the game was wrong for two minutes the only time that it was timed. A guess
+local NOTE_SECONDS = 10 -- between two places of the player in the debug log: some 70 yards on foot
 
 Sampler.isBlind = false -- true while the game does not say where the player is
 
@@ -49,6 +50,7 @@ local function NewTrack()
         seenAt = nil, -- the last time that the game told where they are
         lostAt = nil, -- since when it does not, or nil
         jumpedAt = nil, -- the last time they appeared somewhere else
+        notedAt = nil, -- the last time that the debug log got where they are. Only of the player
         isStale = false, -- the next point begins a new measure
         zone = nil, -- the map where they are, see SettleZone
         zoneNorth = nil, -- where they were when the game told it, and zoneWest too
@@ -112,6 +114,15 @@ local function SettleZone(member, track, now, north, west, continent)
     track.zone, track.zoneNorth, track.zoneWest, track.zoneAt = told, north, west, now
 end
 
+--- Notes in the debug log the way of the player, to try another way of calculating on a journey that was already made.
+--- Never the one of somebody else.
+local function NoteWay(track, now, north, west, continent)
+    if not track.notedAt or now - track.notedAt >= NOTE_SECONDS then
+        track.notedAt = now
+        ns.Trace:Write("WAY", "player", math.floor(north), math.floor(west), continent, ns.Client:GetZone("player"))
+    end
+end
+
 local function Look(member, track, now)
     local north, west, continent = ns.Client:GetPosition(member.unit)
     if not north then
@@ -127,6 +138,7 @@ local function Look(member, track, now)
     local moved = last and not isElsewhere and GetDistance(track, last, north, west) or 0
     if last and (isElsewhere or moved > JUMP_SPEED * math.max(now - track.seenAt, UPDATE_SECONDS)) then
         track.jumpedAt, track.isStale = now, true
+        track.notedAt = nil -- where they appear is worth more than any other place
         ns.Trace:WriteMember("JUMPED", member, continent)
     end
     if track.lostAt then
@@ -140,6 +152,9 @@ local function Look(member, track, now)
     SettleZone(member, track, now, north, west, continent)
     if track.count == 0 or moved > 0 then
         AddPoint(track, north, west, now)
+        if member.isPlayer then
+            NoteWay(track, now, north, west, continent)
+        end
     end
 end
 

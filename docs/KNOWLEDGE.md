@@ -55,6 +55,7 @@ This part is good for any addon.
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
 | `UnitLevel`, `UnitClass`, `UnitRace`, `UnitIsConnected` and `UnitIsDeadOrGhost` answer for who is far | `Solid` | `probe party` five times | Whether the last one is right: nobody was dead |
+| `UnitClass` also gives the number of the class, as its third value | `Once` | The debug log on 2026-12-29, build 1.60.1, a group of two: 11 for the druid and 2 for the paladin, also far away | The other classes |
 | `GetPlayerInfoByGUID` gives class, race, sex and name of who whispers, and the level as the eighth value | `Once` | `probe whisper`, A writing to itself | Somebody else |
 | The casts of the others are secret, so a hearthstone cannot be seen without their addon | `Read` | Source: `SecretWhenUnitSpellCastRestricted` | `C_Secrets.GetSpellCastSecrecy(8690)` |
 | The auras of the others are secret in combat, and can be missing for who is not visible | `Read` | Source | What they say of a mount |

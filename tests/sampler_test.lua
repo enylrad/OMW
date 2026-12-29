@@ -168,8 +168,13 @@ test("the debug log tells when somebody jumps, is lost and is found", function()
     game.pass(6)
     game.positions.party1 = { 9000, 0, 0, KALIMDOR }
     game.pass(2)
-    local entries = _G.OMWDB.debug.entries
-    equal({ entries[4], entries[5], entries[6] }, {
+    local entries = {}
+    for _, entry in ipairs(_G.OMWDB.debug.entries) do
+        if entry:find("P1") and not entry:find("JOINED") then
+            entries[#entries + 1] = entry
+        end
+    end
+    equal(entries, {
         "1800000004 JUMPED P1 1",
         "1800000006 LOST P1",
         "1800000012 FOUND P1 6",
@@ -312,4 +317,27 @@ test("the player who swims by a coast is still in their zone, although the game 
     game.positions.player, game.zones.player = { 4165, 878, 0, KINGDOMS }, EASTERN_KINGDOMS
     game.pass(10)
     equal(ns.Sampler:GetZone(player), EASTERN_KINGDOMS, "the same numbers in the other continent are another place")
+end)
+
+test("the debug log keeps the way of the player while they move, and never the one of somebody else", function()
+    local PLAYER_NORTH, OTHER_NORTH, ELWYNN = 1000, 5000, 1429
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.zones.player, game.zones.party1, game.party = ELWYNN, ELWYNN, 1
+    game.positions.player, game.positions.party1 = { PLAYER_NORTH, 65.5, 0, 0 }, { OTHER_NORTH, 65, 0, 0 }
+    suite.login({ schema = 1, debug = { isOn = true, entries = {} } })
+    for second = 1, 21 do
+        game.positions.player = { PLAYER_NORTH + 7 * second, 65.5, 0, 0 }
+        game.positions.party1 = { OTHER_NORTH + 7 * second, 65, 0, 0 }
+        game.pass(1)
+    end
+    game.pass(60)
+    local ways, log = {}, table.concat(_G.OMWDB.debug.entries, "\n")
+    for way in log:gmatch("WAY[^\n]*") do
+        ways[#ways + 1] = way
+    end
+    equal(#ways, 3, "at the first look, and 10 and 20 seconds later")
+    for _, way in ipairs(ways) do
+        equal(way:match("^WAY ME 1%d%d%d 65 0 1429$") ~= nil, true, way)
+    end
+    equal(log:find(" 5%d%d%d ") == nil, true, "nothing says where the other one is")
 end)

@@ -258,9 +258,11 @@ end
 
 _G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded yet
 
---- The class in the language of the game, and the same in all of them.
+local CLASS_NUMBERS = { WARRIOR = 1, PRIEST = 5, MAGE = 8, DRUID = 11 }
+
+--- The class in the language of the game, the same in all of them, and its number.
 function _G.UnitClass(unit)
-    return game.classes[unit], game.classes[unit]
+    return game.classes[unit], game.classes[unit], CLASS_NUMBERS[game.classes[unit]]
 end
 
 --- Zero for who the client has not loaded.

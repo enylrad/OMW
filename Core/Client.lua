@@ -79,6 +79,14 @@ function Client:GetClass(unit)
     return not ns.IsSecret(class) and class or nil
 end
 
+--- The number that the game gives to the class of a unit, or nil.
+--- @param unit string
+--- @return number|nil
+function Client:GetClassNumber(unit)
+    local _, _, number = UnitClass(unit)
+    return SafeNumber(number)
+end
+
 --- The level of a unit, or nil if the game does not tell: for who is far it can say zero, or less.
 --- @param unit string
 --- @return number|nil

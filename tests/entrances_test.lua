@@ -180,3 +180,17 @@ test("a door where the game only says the continent is of the zone that the play
     Load(DALARAN_MAP)
     equal(ns.Entrances:GetDoors(DALARAN, DALARAN_MAP)[1].land, ALTERAC)
 end)
+
+test("the debug log keeps that the player went into a dungeon, and if it was the one of the group", function()
+    game.names.player, game.names.party1, game.party = { "Tarn", "Hollow" }, { "Aldric", "Vey" }, 1
+    local ns = Start({ schema = 1, debug = { isOn = true, entries = {} } })
+    ns.Destination:Choose(DEADMINES)
+    WalkTo(-11210, 1670, WESTFALL)
+    Load(DEADMINES_MAP)
+    local entries = _G.OMWDB.debug.entries
+    equal(entries[#entries]:match(" (.*)"), "ENTERED ME 36 true")
+    Load(nil, { -11210, 1670, 0, KINGDOMS })
+    WalkTo(300, 400, ALTERAC)
+    Load(DALARAN_MAP)
+    equal(entries[#entries]:match(" (.*)"), "ENTERED ME 2959 false")
+end)

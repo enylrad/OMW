@@ -9,7 +9,7 @@ ns.Locales.frFR = {
 
     PANEL_YOU = "Vous",
     PANEL_GROUP = "Groupe",
-    PANEL_COUNT = "%d sur %d à l'entrée",
+    PANEL_COUNT = "%d sur %d arrivés",
     PANEL_COUNT_INSIDE = "%s, %d peut-être dedans",
     PANEL_BLIND = "D'ici, je ne vois aucune position",
     PANEL_TO_PLAYER = "Entrée inconnue : temps jusqu'à vous",
@@ -40,6 +40,7 @@ ns.Locales.frFR = {
     STATE_TELEPORTING = "Téléportation",
     STATE_TELEPORTING_TO = "Téléportation vers %s",
     STATE_AT_DOOR = "À l'entrée",
+    STATE_AT_STONE = "À la pierre",
     STATE_NO_DATA = "Aucune donnée",
     STATE_STOPPED = "À l'arrêt",
     STATE_AT_DOCK = "Au quai",

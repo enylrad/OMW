@@ -171,6 +171,32 @@ test("at the door is inside of its radius, and a bit beyond once there", functio
     equal(changes, { "none > AT_DOOR", "AT_DOOR > MOVING" })
 end)
 
+test("who waits at the stone of the dungeon has arrived too, but did not go in from there", function()
+    local get, _, ns = Start()
+    ns.Status:SetDoors({ DOOR }, { north = 330, west = 0, continent = KINGDOMS })
+    Place(375)
+    game.pass(20)
+    equal(get() ~= "AT_STONE", true, "45 yards from it")
+    Place(360)
+    game.pass(20)
+    equal(get(), "AT_STONE")
+    Place(180)
+    game.pass(20)
+    equal(get(), "MOVING", "between the stone and the door")
+    Arrive()
+    equal(get(), "AT_DOOR")
+    Place(330)
+    game.pass(20)
+    Place(nil)
+    game.pass(30)
+    equal(get() ~= "INSIDE", true, "nobody goes in 330 yards from the door")
+
+    ns.Status:SetDoors({ DOOR })
+    Place(330)
+    game.pass(20)
+    equal(get() ~= "AT_STONE", true, "the stone of another dungeon")
+end)
+
 test("the door of another continent is not this one", function()
     local _, changes = Start()
     Place(0, 0, KALIMDOR)
@@ -360,7 +386,7 @@ test("the debug log tells the states without a name", function()
     game.dead.party1 = nil
     game.pass(6)
     local entries = _G.OMWDB.debug.entries
-    equal({ entries[4], entries[5] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
+    equal({ entries[#entries - 1], entries[#entries] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
 end)
 
 --- Tells the states a thousand times, and expects nothing to be left behind.

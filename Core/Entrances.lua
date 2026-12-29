@@ -66,7 +66,8 @@ local function Look(isLeaving)
     if north ~= seen.north or west ~= seen.west then
         seen.north, seen.west, seen.movedAt = north, west, not isJump and GetTime() or nil
     end
-    seen.continent, seen.zone = continent, ns.Client:GetZone("player") or seen.zone
+    local zone = ns.World:KeepZone(seen.zone, ns.Client:GetZone("player"), north, west, continent)
+    seen.continent, seen.zone = continent, zone or seen.zone
 end
 
 --- Keeps a door of a dungeon. One that was known is only put in its place, and the oldest one goes when there are many.
@@ -98,6 +99,9 @@ ns:RegisterEvent("PLAYER_ENTERING_WORLD", function()
     if map and left and Keep(map, left) then
         ns.Trace:Write("LEARNED", "player", map)
         ns.Destination:Refresh()
+    end
+    if map then
+        ns.Trace:Write("ENTERED", "player", map, ns.Destination:IsReached())
     end
     left, seen.movedAt = nil, nil
 end)

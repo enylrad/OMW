@@ -80,6 +80,11 @@ const lines = [
     'doors = {',
     ...[...doors].map(([id, { name, doors }]) => `[${id}] = { ${doors.map(toLua).join(' ')} }, -- ${name}`),
     '},',
+    'stones = {',
+    ...[...doors]
+        .filter(([, { stone }]) => stone)
+        .map(([id, { name, stone }]) => `[${id}] = ${toLua(stone)} -- ${name}`),
+    '},',
     '}',
 ];
 writeFileSync(join(repositoryRoot, OUTPUT), `${lines.join('\n')}\n`);

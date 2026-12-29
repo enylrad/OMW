@@ -124,7 +124,7 @@
         }
     ],
     "passes": {
-        "source": "Where the road goes from one zone to the next, estimated on the maps of both: it can be off by 200 yards. A zone that is not here can only be left by a flight or a boat: nobody knows yet how Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle join the others.",
+        "source": "Where the road goes from one zone to the next, estimated on the maps of both: it can be off by 200 yards. The one of Hillsbrad to the crater of Dalaran, the one of the coast of Ashenvale and the one of Dalaran to Silverpine are where somebody crossed in the game. A shortcut goes over the hills and past monsters of a higher level than the way it saves, so not everybody takes it. A zone that is not here can only be left by a flight or a boat: nobody knows yet how Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle join the others.",
         "list": [
             { "zones": ["Stormwind City", "Elwynn Forest"], "north": -9080, "west": 430 },
             { "zones": ["Elwynn Forest", "Westfall"], "north": -9791, "west": 806 },
@@ -147,6 +147,8 @@
             { "zones": ["Wetlands", "Arathi Highlands"], "north": -2400, "west": -2500 },
             { "zones": ["Arathi Highlands", "Hillsbrad Foothills"], "north": -853, "west": -1587 },
             { "zones": ["Hillsbrad Foothills", "Alterac Mountains"], "north": 100, "west": -750 },
+            { "zones": ["Hillsbrad Foothills", "Alterac Mountains"], "north": -195, "west": 95 },
+            { "zones": ["Alterac Mountains", "Silverpine Forest"], "north": 420, "west": 535, "isShortcut": true },
             { "zones": ["Hillsbrad Foothills", "Silverpine Forest"], "north": -581, "west": 650 },
             { "zones": ["Hillsbrad Foothills", "The Hinterlands"], "north": -304, "west": -1622 },
             { "zones": ["Alterac Mountains", "Western Plaguelands"], "north": 786, "west": -1518 },
@@ -157,6 +159,7 @@
             { "zones": ["Western Plaguelands", "Eastern Plaguelands"], "north": 1933, "west": -2583 },
             { "zones": ["Darnassus", "Teldrassil"], "north": 9984, "west": 2017 },
             { "zones": ["Darkshore", "Ashenvale"], "north": 4185, "west": 125 },
+            { "zones": ["Darkshore", "Ashenvale"], "north": 4245, "west": 1045 },
             { "zones": ["Ashenvale", "Felwood"], "north": 3558, "west": -1471 },
             { "zones": ["Ashenvale", "Azshara"], "north": 2828, "west": -3778 },
             { "zones": ["Ashenvale", "The Barrens"], "north": 1275, "west": -2242 },
@@ -186,16 +189,16 @@
         ]
     },
     "doors": {
-        "source": "The client has where a ghost goes back in for the dungeons of the original game (Map.Corpse). It was 3 yards off the only door marked in the game. The zone is noted here, and the place only when it was marked. The dungeons that are new in Forever have none. One is exact from when somebody walked through its door in the game. Until then it is rough: the point of the map that several guides of the players agree on, to 10 yards, good to know how far it is and not to tell who is there. Where they do not agree, or give no point, the dungeon is left out.",
+        "source": "The client has where a ghost goes back in for the dungeons of the original game (Map.Corpse). It was 3 yards off the only door marked in the game. The zone is noted here, and the place only when it was marked. The dungeons that are new in Forever have none. One is exact from when somebody walked through its door in the game. Until then it is rough: the point of the map that several guides of the players agree on, to 10 yards, good to know how far it is and not to tell who is there. Where they do not agree, or give no point, the dungeon is left out. The stone is where groups meet outside, and each one was marked in the game on 2026-12-29.",
         "list": [
-            { "map": 33, "zone": "Silverpine Forest" },
+            { "map": 33, "zone": "Silverpine Forest", "stone": { "north": -245, "west": 1509 } },
             { "map": 34, "zone": "Stormwind City", "north": -8764.5, "west": 846.5, "isMeasured": true, "source": "Marked in the game, 2026-12-27" },
-            { "map": 36, "zone": "Westfall" },
+            { "map": 36, "zone": "Westfall", "stone": { "north": -11087, "west": 1559 } },
             { "map": 43, "zone": "The Barrens" },
             { "map": 47, "zone": "The Barrens" },
-            { "map": 48, "zone": "Ashenvale" },
-            { "map": 70, "zone": "Badlands" },
-            { "map": 90, "zone": "Dun Morogh" },
+            { "map": 48, "zone": "Ashenvale", "stone": { "north": 4076, "west": 818 } },
+            { "map": 70, "zone": "Badlands", "stone": { "north": -6113, "west": -3300 } },
+            { "map": 90, "zone": "Dun Morogh", "stone": { "north": -5210, "west": 605 } },
             { "map": 109, "zone": "Swamp of Sorrows" },
             { "map": 129, "zone": "The Barrens" },
             { "map": 189, "zone": "Tirisfal Glades", "radius": 80, "note": "The four wings share a courtyard" },
@@ -207,7 +210,7 @@
             { "map": 349, "zone": "Desolace", "isRough": true, "note": "The way in is a cave, and the portals are deep in it" },
             { "map": 389, "zone": "Orgrimmar" },
             { "map": 429, "zone": "Feralas", "isRough": true, "note": "Each wing has a door of its own" },
-            { "map": 2959, "zone": "Alterac Mountains", "north": 375.7, "west": 522.7, "isMeasured": true, "source": "Walked through in the game, 2026-12-28" },
+            { "map": 2959, "zone": "Alterac Mountains", "north": 375.7, "west": 522.7, "stone": { "north": 425, "west": 533 }, "isMeasured": true, "source": "Walked through in the game, 2026-12-28" },
             { "map": 2970, "zone": "Stranglethorn Vale", "north": -12360, "west": 860, "isRough": true, "note": "The Drowned City, 21.4 27.9 on the map: a cave under the sea", "source": "Guides, 2026-12-28" },
             { "map": 2974, "zone": "Azshara", "north": 4230, "west": -5250, "isRough": true, "note": "Blackmaw Hold, 38.7 33.4 on the map: the gate, with a tunnel behind it", "source": "Guides, 2026-12-28" },
             { "map": 2994, "zone": "Dustwallow Marsh", "north": -2530, "west": -4920, "isRough": true, "note": "Alcaz Prison, 75 14 on the map: the cellar of the keep, on an island", "source": "Guides, 2026-12-28" },

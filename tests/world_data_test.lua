@@ -123,7 +123,7 @@ test("a dungeon that is new in Forever has the door that was found in the game",
     equal(math.floor(soonest), 0, "at the door")
     local latest
     soonest, latest = ns.Estimate:FromPoint(traveler, HILLSBRAD, -711, -515)
-    equal({ ns.Estimate:Round(soonest, latest) }, { 5, 10 }, "2150 yards from Southshore, by the pass")
+    equal({ ns.Estimate:Round(soonest, latest) }, { 3, 10 }, "1510 yards from Southshore, by the pass")
 end)
 
 test("the door under Ironforge has the place that was found in the game", function()
@@ -199,6 +199,7 @@ test("every zone with a flight master or a door is joined to the world", functio
     local data, routes = ns.WorldData, {}
     for _, faction in ipairs({ "Alliance", "Horde" }) do
         local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, knowsFlights = true }
+        traveler.takesShortcuts = true
         traveler.faction, traveler.class = faction, "DRUID" -- there are flight masters only for them
         routes[faction] = ns.World:FindRoutes(data.doors[799], traveler)
     end
@@ -210,4 +211,17 @@ test("every zone with a flight master or a door is joined to the world", functio
         end
         equal(isJoined, true, "place " .. i)
     end
+end)
+
+test("the stone of a dungeon is outside of its door, and not far", function()
+    local ns = suite.login()
+    local FARTHEST = 400
+    local count = 0
+    for activity, stone in pairs(ns.WorldData.stones) do
+        local door = ns.World:GetDoors(activity)[1]
+        local yards = math.sqrt((stone.north - door.north) ^ 2 + (stone.west - door.west) ^ 2)
+        equal(yards > door.radius and yards < FARTHEST and stone.continent == door.continent, true, activity)
+        count = count + 1
+    end
+    equal(count, 6)
 end)

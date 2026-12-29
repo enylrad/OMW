@@ -9,7 +9,7 @@ ns.Locales.esES = {
 
     PANEL_YOU = "Tú",
     PANEL_GROUP = "Grupo",
-    PANEL_COUNT = "%d de %d en la puerta",
+    PANEL_COUNT = "%d de %d han llegado",
     PANEL_COUNT_INSIDE = "%s, %d quizá dentro",
     PANEL_BLIND = "Desde aquí no veo posiciones",
     PANEL_TO_PLAYER = "Puerta desconocida: tiempos hasta ti",
@@ -40,6 +40,7 @@ ns.Locales.esES = {
     STATE_TELEPORTING = "Usando un teletransporte",
     STATE_TELEPORTING_TO = "Teletransporte a %s",
     STATE_AT_DOOR = "En la puerta",
+    STATE_AT_STONE = "En la piedra",
     STATE_NO_DATA = "Sin datos",
     STATE_STOPPED = "Parado",
     STATE_AT_DOCK = "En el muelle",

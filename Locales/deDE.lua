@@ -9,7 +9,7 @@ ns.Locales.deDE = {
 
     PANEL_YOU = "Ihr",
     PANEL_GROUP = "Gruppe",
-    PANEL_COUNT = "%d von %d am Eingang",
+    PANEL_COUNT = "%d von %d angekommen",
     PANEL_COUNT_INSIDE = "%s, %d vielleicht drinnen",
     PANEL_BLIND = "Von hier sehe ich keine Positionen",
     PANEL_TO_PLAYER = "Eingang unbekannt: Zeiten bis zu Euch",
@@ -40,6 +40,7 @@ ns.Locales.deDE = {
     STATE_TELEPORTING = "Teleportation",
     STATE_TELEPORTING_TO = "Teleportation nach %s",
     STATE_AT_DOOR = "Am Eingang",
+    STATE_AT_STONE = "Am Stein",
     STATE_NO_DATA = "Keine Daten",
     STATE_STOPPED = "Steht still",
     STATE_AT_DOCK = "Am Anleger",

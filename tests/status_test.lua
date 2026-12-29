@@ -360,7 +360,7 @@ test("the debug log tells the states without a name", function()
     game.dead.party1 = nil
     game.pass(6)
     local entries = _G.OMWDB.debug.entries
-    equal({ entries[4], entries[5] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
+    equal({ entries[#entries - 1], entries[#entries] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
 end)
 
 --- Tells the states a thousand times, and expects nothing to be left behind.

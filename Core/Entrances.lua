@@ -99,6 +99,9 @@ ns:RegisterEvent("PLAYER_ENTERING_WORLD", function()
         ns.Trace:Write("LEARNED", "player", map)
         ns.Destination:Refresh()
     end
+    if map then
+        ns.Trace:Write("ENTERED", "player", map, ns.Destination:IsReached())
+    end
     left, seen.movedAt = nil, nil
 end)
 

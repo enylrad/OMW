@@ -72,6 +72,10 @@ local SAMPLES_TO_CHANGE = 3
 --- While somebody is carried, their place says nothing of how long they need: it matters where they will get off.
 local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
+-- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
+-- how often it was right is not measured over two of them.
+local MODEL = 1
+
 local memories = {} -- { [member] = memory }, see NewMemory
 
 --- Somewhere to go to, with the ways that were already looked for.
@@ -411,11 +415,35 @@ local function Calculate(member, traveler)
     return Estimate:FromZone(traveler, zone)
 end
 
+--- Notes in the debug log what is told of a member from now on, to compare it with when they arrive. Nobody arrives to
+--- the player, so then there is nothing to compare.
+--- @param seconds number|nil the soonest before it was rounded
+--- @param latestSeconds number|nil the latest, also when it is not told
+local function Note(member, memory, seconds, latestSeconds)
+    if ns.Destination.isToPlayer or not ns.Trace:IsOn() then
+        return
+    end
+    ns.Trace:WriteMember(
+        "RANGE",
+        member,
+        memory.soonest or nil,
+        memory.latest or nil,
+        seconds and math.floor(seconds),
+        latestSeconds and math.floor(latestSeconds),
+        ns.Destination:GetActivity(),
+        memory.traveler.level,
+        ns.Client:GetClassNumber(member.unit),
+        ns.Client:GetZone(member.unit),
+        MODEL
+    )
+end
+
 local function Update(member, memory)
     UpdateTraveler(memory.traveler, member.unit)
-    local soonest, latest = Calculate(member, memory.traveler)
-    if soonest then
-        soonest, latest = Estimate:Round(soonest, latest)
+    local seconds, latestSeconds = Calculate(member, memory.traveler)
+    local soonest, latest
+    if seconds then
+        soonest, latest = Estimate:Round(seconds, latestSeconds)
     end
     soonest, latest = soonest or false, latest or false
     if soonest == memory.soonest and latest == memory.latest then
@@ -425,6 +453,7 @@ local function Update(member, memory)
     memory.timesSeen = memory.timesSeen + 1
     if not memory.soonest or memory.timesSeen >= SAMPLES_TO_CHANGE then
         memory.soonest, memory.latest, memory.timesSeen = soonest, latest, 0
+        Note(member, memory, seconds, latestSeconds)
     end
 end
 

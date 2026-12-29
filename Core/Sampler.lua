@@ -26,6 +26,7 @@ local UPDATE_SECONDS = 6
 local JUMP_SPEED = 60
 
 local STILL_DISTANCE = 5 -- yards. Whoever has moved less is where they were
+local DOUBT_SECONDS = 180 -- the game was wrong for two minutes the only time that it was timed. A guess
 
 Sampler.isBlind = false -- true while the game does not say where the player is
 
@@ -52,6 +53,7 @@ local function NewTrack()
         zone = nil, -- the map where they are, see SettleZone
         zoneNorth = nil, -- where they were when the game told it, and zoneWest too
         zoneWest = nil,
+        zoneAt = nil, -- the last time that nothing said that they are not there
     }
 end
 
@@ -82,21 +84,33 @@ end
 -- Looking
 --------------------------------------------------------------------------------
 
+--- Returns whether a member can have left their zone, as far as it is known, to be in a wider one.
+local function CanHaveLeft(track, zone, told, north, west, now)
+    if not ns.World:IsInZone(zone, north, west) then
+        return true
+    elseif ns.World:GetZoneSize(told) == math.huge then
+        return false
+    end
+    return not ns.World:IsCapital(zone)
+        or ns.World:IsNearPass(zone, north, west)
+        or ns.World:IsNearPass(zone, track.zoneNorth, track.zoneWest)
+        or now - track.zoneAt > DOUBT_SECONDS
+end
+
 --- Notes the zone of a member who has a place. When the player leaves a city, the game says for a while that whoever
 --- stays there is in the zone around it, and then only in the continent: it is always a wider map. So the smallest one
---- that was told of who stands still is the good one, and a continent is not believed while they are in the map of
---- their zone.
-local function SettleZone(member, track, north, west)
+--- that was told of who stands still is the good one, and who moves is still there if they cannot have left.
+local function SettleZone(member, track, north, west, now)
     local zone, told = track.zone, ns.Client:GetZone(member.unit)
-    if zone and not member.isPlayer then
-        local isStill = math.sqrt((north - track.zoneNorth) ^ 2 + (west - track.zoneWest) ^ 2) <= STILL_DISTANCE
-        local size = ns.World:GetZoneSize(told)
-        local isWider = size > ns.World:GetZoneSize(zone)
-        if isWider and (isStill or size == math.huge and ns.World:IsInZone(zone, north, west)) then
+    if zone and not member.isPlayer and ns.World:GetZoneSize(told) > ns.World:GetZoneSize(zone) then
+        if math.sqrt((north - track.zoneNorth) ^ 2 + (west - track.zoneWest) ^ 2) <= STILL_DISTANCE then
+            track.zoneAt = now
+            return
+        elseif not CanHaveLeft(track, zone, told, north, west, now) then
             return
         end
     end
-    track.zone, track.zoneNorth, track.zoneWest = told, north, west
+    track.zone, track.zoneNorth, track.zoneWest, track.zoneAt = told, north, west, now
 end
 
 local function Look(member, track, now)
@@ -124,7 +138,7 @@ local function Look(member, track, now)
         track.count, track.isStale = 0, false
     end
     track.seenAt, track.continent = now, continent
-    SettleZone(member, track, north, west)
+    SettleZone(member, track, north, west, now)
     if track.count == 0 or moved > 0 then
         AddPoint(track, north, west, now)
     end

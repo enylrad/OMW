@@ -263,3 +263,32 @@ test("the time of who stands still does not change when the player leaves the ci
         equal({ ns.Estimate:Get(member) }, before, map)
     end
 end)
+
+test("who moves inside of a city is still in it, unless they were at its gate", function()
+    local tell = StartInIronforge(IRONFORGE)
+    equal(tell(DUN_MOROGH, -4822, -1150), IRONFORGE, "to the flight master, 400 yards from the gate")
+    equal(tell(IRONFORGE, -4900, -1040), IRONFORGE)
+    equal(tell(DUN_MOROGH, -5000, -830), DUN_MOROGH, "beside the gate")
+    equal(tell(IRONFORGE, -5000, -830), IRONFORGE)
+    equal(tell(DUN_MOROGH, -5095, -716), DUN_MOROGH, "in the map of the city, but the last time they were at the gate")
+end)
+
+test("who moves for minutes where the game says that they are not in the city is not", function()
+    local tell = StartInIronforge(IRONFORGE)
+    local function Wander(seconds)
+        local zone
+        for second = 4, seconds, 4 do
+            zone = tell(DUN_MOROGH, -4840 - second % 40, -1000)
+        end
+        return zone
+    end
+    equal(Wander(120), IRONFORGE)
+    equal(Wander(80), DUN_MOROGH, "a city can have a way out that is not in the data")
+end)
+
+test("a zone that is not a city has no walls: who moves is where the game says", function()
+    local ELWYNN = 1429
+    local tell = StartInIronforge(IRONFORGE)
+    equal(tell(ELWYNN, -9465, 65), ELWYNN)
+    equal(tell(DUN_MOROGH, -9500, 65), DUN_MOROGH)
+end)

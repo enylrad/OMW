@@ -46,12 +46,6 @@ local TELEPORT_SECONDS = 10
 
 local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
 
---- The maps of the capitals. Almost everybody has their flight masters.
-local CAPITALS = {
-    Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
-    Horde = { 1454, 1456, 1458 }, -- Orgrimmar, Thunder Bluff and Undercity
-}
-
 local SECONDS_PER_MINUTE = 60
 
 -- What a range is told with, in minutes. A range always grows to the nearest of these.
@@ -123,7 +117,7 @@ local function GetCommonFlights(doors, faction, land)
         known[place] = true
     end
     ns.World:ForEachFlight(land, Know)
-    for _, capital in ipairs(CAPITALS[faction] or {}) do
+    for _, capital in ipairs(ns.World.CAPITALS[faction] or {}) do
         ns.World:ForEachFlight(capital, Know)
     end
     for _, door in ipairs(doors) do

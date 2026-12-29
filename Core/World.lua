@@ -131,6 +131,22 @@ function World:GetContinent(land)
     return zone and zone.continent
 end
 
+--- How big the map of a zone is, in square yards. Endless if the zone is not one of the data, such as a continent.
+--- @param zone number|nil
+--- @return number
+function World:GetZoneSize(zone)
+    local map = zones[zone]
+    return map and (map.north - map.south) * (map.west - map.east) or math.huge
+end
+
+--- Returns whether a point is in the map of a zone. The maps are rectangles, so it can be in the ones of two zones.
+--- @param zone number|nil
+--- @return boolean
+function World:IsInZone(zone, north, west)
+    local map = zones[zone]
+    return map ~= nil and north <= map.north and north >= map.south and west <= map.west and west >= map.east
+end
+
 --- Runs a function with the map of each zone of the data.
 --- @param run fun(zone: number)
 function World:ForEachZone(run)

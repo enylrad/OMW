@@ -359,7 +359,7 @@ end
 --- @param toNorth number where they are, and toWest too
 --- @return number|nil
 function Estimate:GetApproach(member, north, west, toNorth, toWest)
-    local memory, zone = memories[member], ns.Client:GetZone(member.unit)
+    local memory, zone = memories[member], ns.Sampler:GetZone(member)
     local isDoor = member.isPlayer and ns.Destination.isToPlayer
     if not zone or isDoor or not memory or not memory.traveler.faction then
         return nil
@@ -397,7 +397,7 @@ local function Calculate(member, traveler)
     if to and traveler.faction then
         return Estimate:FromFlight(traveler, to, from, GetTime() - startedAt)
     end
-    local state, zone = ns.Status:Get(member), ns.Client:GetZone(member.unit)
+    local state, zone = ns.Status:Get(member), ns.Sampler:GetZone(member)
     local north, west, continent = ns.Sampler:GetPosition(member)
     if IS_CARRIED[state] and north and traveler.faction then
         local place, elapsed = ns.Status:GetRide(member)

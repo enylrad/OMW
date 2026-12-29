@@ -324,7 +324,7 @@ end
 --- The same for a line of the panel: the zone goes along where it says more than the state.
 local function DescribeStateAndZone(member)
     local state, text, color = ns.Status:Get(member), DescribeState(member)
-    local zone = (not state or STATES_WITH_ZONE[state]) and ns.Client:GetZoneName(member.unit)
+    local zone = (not state or STATES_WITH_ZONE[state]) and ns.Client:GetZoneName(ns.Sampler:GetZone(member))
     if zone then
         text = text and L["STATE_WITH_ZONE"]:format(text, Help.Mute(zone)) or L["STATE_IN_ZONE"]:format(zone)
     end
@@ -415,7 +415,7 @@ local function ShowHelp(row)
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetText(member.key, GetNameColor(member))
     Help.AddLine(L["HELP_STATE"], DescribeState(member))
-    Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
+    Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(ns.Sampler:GetZone(member)))
     Help.AddLine(DescribeTimeLabel(member), DescribeTime(member))
     Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
     GameTooltip:Show()

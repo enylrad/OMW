@@ -237,7 +237,7 @@ end
 --- Notes the stop where somebody is, and whether they have been there for too long.
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
-    local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
+    local land = ns.World:GetLand(ns.Sampler:GetZone(member), north, west)
     local faction = ns.Client:GetFaction(member.unit) or ns.Client:GetFaction("player")
     local stop, wait, place = ns.World:FindStop(land, north, west, faction)
     if IsStaying(memory, member, place or false, now) and stop then

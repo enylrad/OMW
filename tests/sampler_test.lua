@@ -194,3 +194,72 @@ test("looking makes no garbage, however long the group lasts", function()
     collectgarbage("restart")
     equal(grown < 1, true, grown .. " KB")
 end)
+
+local IRONFORGE, DUN_MOROGH, EASTERN_KINGDOMS, STORMWIND = 1455, 1426, 1415, 1453
+
+--- Somebody stands in Ironforge, and the game tells that they are in a map. Returns what gives their zone after it
+--- tells another one, and after they move there.
+local function StartInIronforge(map)
+    game.names.player, game.names.party1 = { "Tarn", "Hollow" }, { "Aldric", "Vey" }
+    game.positions.player, game.zones.player = { -4830, -1000, 0, KINGDOMS }, IRONFORGE
+    game.positions.party1, game.zones.party1, game.party = { -4830, -1000, 0, KINGDOMS }, map, 1
+    local ns = suite.login()
+    game.pass(4)
+    return function(told, north, west)
+        game.zones.party1 = told
+        if north then
+            game.positions.party1 = { north, west, 0, KINGDOMS }
+        end
+        game.pass(4)
+        return ns.Sampler:GetZone(ns.Roster.members[2])
+    end,
+        ns
+end
+
+test("who stands still has not changed of zone, although the game says a wider one", function()
+    local tell = StartInIronforge(IRONFORGE)
+    equal(tell(DUN_MOROGH), IRONFORGE, "it happens when the player leaves the city where both were")
+    equal(tell(EASTERN_KINGDOMS), IRONFORGE, "and then in the next zone")
+    equal(tell(nil), IRONFORGE)
+    equal(tell(IRONFORGE), IRONFORGE)
+end)
+
+test("the smallest zone that is told of who stands still is the good one, whichever comes first", function()
+    local tell = StartInIronforge(DUN_MOROGH)
+    equal(tell(DUN_MOROGH), DUN_MOROGH)
+    equal(tell(IRONFORGE), IRONFORGE)
+    equal(tell(DUN_MOROGH), IRONFORGE)
+end)
+
+test("who moves is where the game says, unless it only says the continent", function()
+    local tell = StartInIronforge(IRONFORGE)
+    equal(tell(DUN_MOROGH, -5300, -700), DUN_MOROGH, "out of the gate")
+    equal(tell(IRONFORGE, -4900, -1040), IRONFORGE)
+    equal(tell(EASTERN_KINGDOMS, -4850, -1080), IRONFORGE, "they are still in the map of the city")
+    equal(tell(EASTERN_KINGDOMS, -5300, -700), EASTERN_KINGDOMS, "and now nobody knows")
+end)
+
+test("of the player, and of who has no place, the zone is the one that the game says", function()
+    local tell, ns = StartInIronforge(IRONFORGE)
+    game.zones.player = DUN_MOROGH
+    game.pass(4)
+    equal(ns.Sampler:GetZone(ns.Roster.members[1]), DUN_MOROGH)
+    game.positions.party1 = nil
+    equal(tell(STORMWIND), STORMWIND)
+    equal(tell(nil), nil, "as in a dungeon")
+end)
+
+test("the time of who stands still does not change when the player leaves the city", function()
+    local tell, ns = StartInIronforge(IRONFORGE)
+    local DEADMINES_DOOR = { north = -11208, west = 1681, continent = KINGDOMS, land = 1436 }
+    ns.Estimate:SetDoors({ DEADMINES_DOOR })
+    game.pass(10)
+    local member = ns.Roster.members[2]
+    local before = { ns.Estimate:Get(member) }
+    equal(before[1] ~= nil, true)
+    for _, map in ipairs({ DUN_MOROGH, EASTERN_KINGDOMS }) do
+        tell(map)
+        game.pass(20)
+        equal({ ns.Estimate:Get(member) }, before, map)
+    end
+end)

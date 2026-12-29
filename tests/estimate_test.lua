@@ -186,9 +186,9 @@ end)
 --------------------------------------------------------------------------------
 
 --- Returns a function that gives { soonest, latest } of a warrior who is somewhere in a zone, and the addon.
-local function StartInZone(pieces)
+local function StartInZone(pieces, places)
     local ns = suite.load()
-    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES, pieces = pieces })
+    ns.World:SetData({ places = places or PLACES, links = LINKS, zones = ZONES, pieces = pieces })
     ns.Estimate:SetDoors({ PLAIN_DOOR })
     return function(zone, class)
         local traveler = { faction = "Alliance", level = 20, class = class or "WARRIOR" }
@@ -213,6 +213,23 @@ end)
 test("an island of the zone counts, for good and for bad", function()
     local island = { land = 201, zone = HILLS, north = 9000, south = 8800, west = 500, east = -500 }
     equal(StartInZone({ island })(HILLS), { 49, nil }, "nobody knows how to leave it")
+end)
+
+test("an island of the other faction does not count", function()
+    local ISLAND, OTHER_ISLAND = 201, 202
+    local pieces = {
+        { land = ISLAND, zone = HILLS, north = 9000, south = 8800, west = 500, east = -500 },
+        { land = OTHER_ISLAND, zone = FAR, north = 20500, south = 19500, west = 500, east = -500 },
+    }
+    local places = { unpack(PLACES) }
+    places[#places + 1] = { north = 8900, west = 0, lands = { ISLAND }, stop = "BOAT", faction = "Horde" }
+    places[#places + 1] = { north = 20000, west = 0, lands = { OTHER_ISLAND }, stop = "BOAT", faction = "Horde" }
+    local get = StartInZone(pieces, places)
+    equal(get(HILLS), { 49, 253 }, "at the pass, or 806 yards from it: the farthest corner is out of the island")
+    equal(get(FAR), { 715, nil }, "all of the zone is of the other faction")
+    places[#places] = nil
+    places[#places + 1] = { north = 8950, west = 0, lands = { ISLAND }, stop = "FLIGHT", taxiNode = 40 }
+    equal(StartInZone(pieces, places)(HILLS), { 49, nil }, "a place of it is for both")
 end)
 
 test("a zone is told as near or far with a word", function()

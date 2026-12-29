@@ -171,3 +171,12 @@ test("looking at the player makes no garbage", function()
     collectgarbage("restart")
     equal(grown < 1, true, grown .. " KB")
 end)
+
+test("a door where the game only says the continent is of the zone that the player came by", function()
+    local EASTERN_KINGDOMS = 1415
+    local ns = Start()
+    WalkTo(300, 400, ALTERAC)
+    WalkTo(330, 400, EASTERN_KINGDOMS)
+    Load(DALARAN_MAP)
+    equal(ns.Entrances:GetDoors(DALARAN, DALARAN_MAP)[1].land, ALTERAC)
+end)

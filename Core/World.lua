@@ -155,6 +155,19 @@ function World:IsInZone(zone, north, west)
     return map ~= nil and north <= map.north and north >= map.south and west <= map.west and west >= map.east
 end
 
+--- The zone where somebody is: the one that the game says, or the one that was known if it only says the continent and
+--- they are still in its map. It does so with who swims by a coast.
+--- @param known number|nil the last zone that was known
+--- @param told number|nil the one that the game says now
+--- @return number|nil
+function World:KeepZone(known, told, north, west, continent)
+    local isLost = self:GetZoneSize(told) == math.huge
+    if isLost and self:GetContinent(known) == continent and self:IsInZone(known, north, west) then
+        return known
+    end
+    return told
+end
+
 --- Returns whether a zone is a capital, which has walls: nobody leaves it but through a gate, or flying.
 --- @param zone number|nil
 --- @return boolean

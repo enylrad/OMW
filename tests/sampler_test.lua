@@ -292,3 +292,24 @@ test("a zone that is not a city has no walls: who moves is where the game says",
     equal(tell(ELWYNN, -9465, 65), ELWYNN)
     equal(tell(DUN_MOROGH, -9500, 65), DUN_MOROGH)
 end)
+
+test("the player who swims by a coast is still in their zone, although the game only says the continent", function()
+    local ASHENVALE, KALIMDOR_MAP = 1440, 1414
+    local BLACKFATHOM_DOOR = { north = 4249, west = 748, continent = KALIMDOR, land = ASHENVALE }
+    game.names.player, game.names.party1, game.party = { "Tarn", "Hollow" }, { "Aldric", "Vey" }, 1
+    game.positions.player, game.zones.player = { 4135, 959, 0, KALIMDOR }, ASHENVALE
+    local ns = suite.login()
+    ns.Estimate:SetDoors({ BLACKFATHOM_DOOR })
+    game.pass(10)
+    local player = ns.Roster.members[1]
+    equal({ ns.Estimate:Get(player) }, { 0, 1 }, "236 yards: from 24 to 54 seconds")
+    game.positions.player, game.zones.player = { 4165, 878, 0, KALIMDOR }, KALIMDOR_MAP
+    game.pass(20)
+    equal(ns.Sampler:GetZone(player), ASHENVALE)
+    equal(select(2, ns.Estimate:Get(player)) ~= nil, true, "there is still a latest")
+    equal(ns.Estimate:GetPlayerGoal().doors[1].land, ASHENVALE, "and the others can still come to them")
+
+    game.positions.player, game.zones.player = { 4165, 878, 0, KINGDOMS }, EASTERN_KINGDOMS
+    game.pass(10)
+    equal(ns.Sampler:GetZone(player), EASTERN_KINGDOMS, "the same numbers in the other continent are another place")
+end)

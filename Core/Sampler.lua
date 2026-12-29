@@ -85,11 +85,9 @@ end
 --------------------------------------------------------------------------------
 
 --- Returns whether a member can have left their zone, as far as it is known, to be in a wider one.
-local function CanHaveLeft(track, zone, told, north, west, now)
+local function CanHaveLeft(track, zone, north, west, now)
     if not ns.World:IsInZone(zone, north, west) then
         return true
-    elseif ns.World:GetZoneSize(told) == math.huge then
-        return false
     end
     return not ns.World:IsCapital(zone)
         or ns.World:IsNearPass(zone, north, west)
@@ -100,13 +98,14 @@ end
 --- Notes the zone of a member who has a place. When the player leaves a city, the game says for a while that whoever
 --- stays there is in the zone around it, and then only in the continent: it is always a wider map. So the smallest one
 --- that was told of who stands still is the good one, and who moves is still there if they cannot have left.
-local function SettleZone(member, track, north, west, now)
-    local zone, told = track.zone, ns.Client:GetZone(member.unit)
+local function SettleZone(member, track, now, north, west, continent)
+    local zone = track.zone
+    local told = ns.World:KeepZone(zone, ns.Client:GetZone(member.unit), north, west, continent)
     if zone and not member.isPlayer and ns.World:GetZoneSize(told) > ns.World:GetZoneSize(zone) then
         if math.sqrt((north - track.zoneNorth) ^ 2 + (west - track.zoneWest) ^ 2) <= STILL_DISTANCE then
             track.zoneAt = now
             return
-        elseif not CanHaveLeft(track, zone, told, north, west, now) then
+        elseif not CanHaveLeft(track, zone, north, west, now) then
             return
         end
     end
@@ -138,7 +137,7 @@ local function Look(member, track, now)
         track.count, track.isStale = 0, false
     end
     track.seenAt, track.continent = now, continent
-    SettleZone(member, track, north, west, now)
+    SettleZone(member, track, now, north, west, continent)
     if track.count == 0 or moved > 0 then
         AddPoint(track, north, west, now)
     end

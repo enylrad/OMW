@@ -245,7 +245,10 @@ function Estimate:GetPlayerGoal()
     if not north then
         return nil
     end
-    local land, place = ns.World:GetLand(ns.Client:GetZone("player"), north, west), playerGoal and playerGoal.doors[1]
+    local place = playerGoal and playerGoal.doors[1]
+    local known = place and ns.World:GetZone(place.land)
+    local zone = ns.World:KeepZone(known, ns.Client:GetZone("player"), north, west, continent)
+    local land = ns.World:GetLand(zone, north, west)
     local isSame = place and place.land == land and place.continent == continent
     if not isSame or math.sqrt((north - place.north) ^ 2 + (west - place.west) ^ 2) >= FOLLOW_DISTANCE then
         playerGoal = self:NewGoal({ { north = north, west = west, continent = continent, land = land } })

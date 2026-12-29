@@ -17,12 +17,11 @@ before it is coded.
 
 ### How long each one needs
 
-Many trips are told as "5+ min", with the latest hidden. The owner decided on 2026-12-29 to tell a **likely
-range**, such as "10-20 min", which can be wrong now and then: the aim is one time out of ten. Each step is a pull
-request, or a few:
+The owner decided on 2026-12-29 to tell a **likely range**, such as "10-20 min", which can be wrong now and then: the aim
+is one time out of ten. It is told since then, and only one player was timed. Each step is a pull request, or a few:
 
-1. **The likely range**, with both ends. From each flight master to each dungeon, the latest is hidden in 70 of each 100
-   trips at level 12, 36 at level 25 and none at 60.
+1. **Tune the likely range** with the journeys of somebody of a low level, who goes around the monsters. And in the
+   finder, look from where the people of a zone are, and not from its farthest corners.
 2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
 3. **A latest for who is flying.**
 4. **The ground where it is worst:** a short list with the real yards from a flight master to a door, such as the ones of

@@ -69,7 +69,6 @@ ns.Locales.esES = {
     GEAR_BROKEN_MANY = "%s, %d piezas rotas",
 
     FINDER_ITS_ZONE = "Zona de la mazmorra",
-    FINDER_YOUR_ZONE = "Tu zona",
     FINDER_ITS_DUNGEON = "En la mazmorra",
     FINDER_OTHER_DUNGEON = "En otra mazmorra",
 

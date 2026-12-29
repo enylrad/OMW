@@ -69,7 +69,6 @@ ns.Locales.frFR = {
     GEAR_BROKEN_MANY = "%s, %d pièces brisées",
 
     FINDER_ITS_ZONE = "Zone du donjon",
-    FINDER_YOUR_ZONE = "Votre zone",
     FINDER_ITS_DUNGEON = "Dans le donjon",
     FINDER_OTHER_DUNGEON = "Dans un autre donjon",
 

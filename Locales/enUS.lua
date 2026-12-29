@@ -69,7 +69,6 @@ ns.Locales.enUS = {
     GEAR_BROKEN_MANY = "%s, %d broken pieces",
 
     FINDER_ITS_ZONE = "Dungeon zone",
-    FINDER_YOUR_ZONE = "Your zone",
     FINDER_ITS_DUNGEON = "In the dungeon",
     FINDER_OTHER_DUNGEON = "In another dungeon",
 

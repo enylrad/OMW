@@ -155,10 +155,10 @@ test("the time of who is not coming is gray, and the help says what it is", func
         state = told
         ns.Panel:Refresh()
         local help = interface.readHelp()
-        seen[i] = { interface.getColor("5-15 min"), help[#help] }
+        seen[i] = { interface.getColor("8-15 min"), help[#help] }
     end
-    local isNotComing = { { 0.63, 0.62, 0.58 }, "If they come now | 5-15 min" }
-    equal(seen, { isNotComing, isNotComing, isNotComing, { { 1, 1, 1 }, "To the entrance | 5-15 min" } })
+    local isNotComing = { { 0.63, 0.62, 0.58 }, "If they come now | 8-15 min" }
+    equal(seen, { isNotComing, isNotComing, isNotComing, { { 1, 1, 1 }, "To the entrance | 8-15 min" } })
 end)
 
 test("of a flight of the player it says where to, and of the others only that they fly", function()
@@ -181,7 +181,7 @@ test("the panel says what each one is doing, the player the last, and how many a
         "2 of 4 arrived",
         "Aldric Vey",
         "In Westfall",
-        "5-15 min",
+        "8-15 min",
         "Mira Sol",
         "Dead",
         "Borin Tak",
@@ -226,7 +226,7 @@ test("who joins has a line, and who leaves has none", function()
         "1 of 2 arrived",
         "Aldric Vey",
         "In Westfall",
-        "5-15 min",
+        "8-15 min",
         "You",
         "At the door",
     })
@@ -238,9 +238,9 @@ test("while the player cannot be placed the panel says so, and gives no count", 
     game.pass(2)
     local texts = interface.read()
     equal({ #texts, texts[3], texts[4], texts[5] }, { 12, "From here I see no positions", "Aldric Vey", "In Westfall" })
-    equal(texts[6], "5-15 min", "the last one that was known")
+    equal(texts[6], "8-15 min", "the last one that was known")
     equal(interface.getColor("Aldric Vey"), { 0.63, 0.62, 0.58 })
-    equal(interface.getColor("5-15 min"), { 0.63, 0.62, 0.58 })
+    equal(interface.getColor("8-15 min"), { 0.63, 0.62, 0.58 })
     game.positions.player = HERE
     game.pass(2)
     equal(interface.read()[3], "2 of 4 arrived")
@@ -300,7 +300,7 @@ end)
 
 test("who uses their hearthstone says where to, without a time, and once there how long they need", function()
     local interface = StartJourney()
-    equal(interface.read()[6], "5-15 min")
+    equal(interface.read()[6], "8-15 min")
     game.areas[87] = "Goldshire"
     local function Hear(text)
         game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
@@ -313,7 +313,7 @@ test("who uses their hearthstone says where to, without a time, and once there h
     game.pass(6)
     Hear("1 TELEPORT 0 0")
     game.pass(2)
-    equal(interface.read()[6], "5-15 min")
+    equal(interface.read()[6], "8-15 min")
 end)
 
 test("who waits for a boat is at the dock, with for how long and where", function()
@@ -340,18 +340,18 @@ test("when the latest is not known the time is a least, and on a flight there is
     ns.Estimate:SetDoors({ DOOR })
     game.zones.party1 = 1
     game.pass(6)
-    equal(interface.read()[6], "5+ min")
+    equal(interface.read()[6], "10+ min")
     game.taxi.party1 = true
     game.pass(6)
     local texts = interface.read()
-    equal({ texts[5], texts[6] }, { "Flying", "5-15 min" })
+    equal({ texts[5], texts[6] }, { "Flying", "8-12 min" })
 end)
 
 test("pointing at somebody tells what is known of them, while the mouse is there", function()
     local interface = StartJourney()
     equal(interface.readHelp(), {})
     local leave = interface.pointAt("Aldric Vey")
-    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 5-15 min" })
+    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 8-15 min" })
     game.pass(80)
     equal(interface.readHelp()[2], "Status | Stopped 1 min", "it changes with the panel")
     leave()
@@ -370,7 +370,7 @@ test("of who has arrived, or is dead, there is no time to tell", function()
     game.pass(12)
     interface.pointAt("You")
     local texts = interface.readHelp()
-    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 3-15 min" })
+    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 4-15 min" })
 end)
 
 test("what is only a guess says so", function()
@@ -456,14 +456,14 @@ test("without a dungeon it is only the group, with the times to the player and n
     game.pass(2)
     local texts = interface.read()
     equal({ texts[2], texts[3], texts[4] }, { "Group", "Times are to you", "Aldric Vey" })
-    equal({ texts[5], texts[6], texts[7] }, { "In Westfall", "5-15 min", "Mira Sol" })
+    equal({ texts[5], texts[6], texts[7] }, { "In Westfall", "8-15 min", "Mira Sol" })
     equal(
         { texts[#texts - 1], texts[#texts] },
         { "You", "In Westfall" },
         "the player needs none, and there is no count"
     )
     interface.pointAt("Aldric Vey")
-    equal(interface.readHelp()[3], "To you | 5-15 min")
+    equal(interface.readHelp()[3], "To you | 8-15 min")
 end)
 
 test("without a known door the times are to the player, who needs none", function()
@@ -475,9 +475,9 @@ test("without a known door the times are to the player, who needs none", functio
     game.pass(2)
     local texts = interface.read()
     equal({ texts[2], texts[3] }, { "Dalaran", "Door not known: times are to you" })
-    equal(texts[6], "5-15 min")
+    equal(texts[6], "8-15 min")
     interface.pointAt("Aldric Vey")
-    equal(interface.readHelp()[3], "To you | 5-15 min")
+    equal(interface.readHelp()[3], "To you | 8-15 min")
     equal({ texts[#texts - 1], texts[#texts] }, { "You", "In Westfall" })
 end)
 

@@ -4,14 +4,16 @@
 
     The game does not say what another player has, so everything is calculated
     twice over the same world (see World):
-      the soonest  with the best mount of their level, every flight master known
-                   and no wait for a boat. A mage and a druid use the teleports
-                   of their level
-      the latest   on foot until level 60, with the flight masters that almost
-                   anybody has, and a whole turn of waiting for each boat
-    The second one is never better than the first in anything, so the range is
-    always the right way round. What cannot be known at all, such as where their
-    hearthstone goes, is not in the range.
+      the soonest  on a good day: the best mount of their level, every flight
+                   master known and a short wait for the boat
+      the latest   on a bad day: the mount or the form that almost anybody of
+                   their level has, the flight masters too, a long wait for each
+                   boat and some time lost on the way
+    It is a likely range, and not one that can never be wrong: with the best and
+    the worst that can happen it was so wide that it said nothing. The second one
+    is never better than the first in anything, so the range is always the right
+    way round. A mage and a druid use the teleports of their level. What cannot be
+    known at all, such as where their hearthstone goes, is not in the range.
 
     Of who is far the game tells only the zone. The soonest is then the one from
     its best place, and the latest from the worst.
@@ -25,6 +27,7 @@ local _, ns = ...
 local Estimate = ns:NewModule("Estimate")
 
 local MOUNT_LEVEL = 40
+local COMMON_MOUNT_LEVEL = 45 -- a few levels later almost anybody has paid for it. A guess
 local FAST_MOUNT_LEVEL = 60
 local FAST_CLASS_LEVEL = 20 -- of the ghost wolf, the aspect of the cheetah and the cat of a druid with talents
 
@@ -34,15 +37,19 @@ local MOUNT_SPEED = 11.2
 local FAST_MOUNT_SPEED = 14
 local FAST_CLASS_SPEEDS = { SHAMAN = 9.8, DRUID = 9.8, HUNTER = 9.1 }
 
--- How much longer than a straight line the way on the ground is. Guesses, to be tuned with real groups.
-local SOONEST_DETOUR = 1.15
-local LATEST_DETOUR = 1.6
+-- What a good day and a bad one are made of. The detour is how much longer than a straight line the way on the ground
+-- is, and the wait how much of the longest one for a boat. Guesses that hold the eight journeys that were timed, all of
+-- a druid of level 40. A real way of 2,300 yards along a road had a detour of 1.24.
+local GOOD_DAY = { detour = 1.15, wait = 0.25 }
+local BAD_DAY = { detour = 1.5, wait = 0.8 }
 
-local SOONEST_FLIGHT = 1 / 1.2 -- with the perk of Forever that makes the flights 20 % faster
-local LATEST_FLIGHT = 1
+-- On a bad day somebody also sells, fights or looks at the map: this share of the way, up to so many seconds. Guesses.
+local LOST_SHARE, LONGEST_LOST_SECONDS = 0.2, 180
+
 local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and nobody knows how long it takes
 
 local TELEPORT_SECONDS = 10
+local COMMON_TELEPORT_LEVELS = 10 -- after learning a teleport, until it is supposed that they use it also on a bad day
 
 -- From this level nobody is afraid of the monsters of a shortcut. There is only one, from Dalaran. A guess.
 local SHORTCUT_LEVEL = 30
@@ -57,15 +64,15 @@ local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of someb
 
 local SECONDS_PER_MINUTE = 60
 
--- What a range is told with, in minutes. A range always grows to the nearest of these.
-local STEPS = { 0, 1, 2, 3, 5, 10, 15, 20, 30, 40, 60, 90 }
+-- What a range is told with, in minutes. A range always grows to the nearest of these. A latest over the last one is
+-- not told, and then there is only the soonest, as in "60+ min".
+local STEPS = { 0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 90 }
 
--- When the latest says nothing useful, only the soonest is told, as in "10+ min".
-local LONGEST_MINUTES = 40
-local WIDE_TIMES = 3 -- the latest is this many times the soonest
-local WIDE_MINUTES = 10 -- and longer than this: from one to five minutes is wide, but it helps
+-- A range that is told only gets narrower when it is this much beyond a step. Without it, who stands where a step is
+-- would have one range and another all the time.
+local STEP_MARGIN = 1.1
 
-local NEAR_MINUTES = 10
+local NEAR_MINUTES = 12
 
 local FOLLOW_DISTANCE = 200 -- yards that the player moves before the way to them is looked for again
 
@@ -77,7 +84,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 1
+local MODEL = 2
 
 local memories = {} -- { [member] = memory }, see NewMemory
 
@@ -88,7 +95,7 @@ function Estimate:NewGoal(doors)
     return {
         doors = doors,
         soonest = {}, -- { [faction] = { [class] = { [speed] = routes } } }
-        latest = {}, -- { [faction] = { [flights] = { [seen] = { [land] = { known, byShortcuts } } } } }, see GetWays
+        latest = {}, -- { [faction] = { [class] = { [flights] = { [seen] = { [land] = ways } } } } }, see GetWays
         flights = {}, -- { [level] = { places, count } }, see GetFlightsUpTo
     }
 end
@@ -121,7 +128,35 @@ local function GetSoonestSpeed(traveler)
 end
 
 local function GetLatestSpeed(traveler)
-    return (traveler.level or 0) >= FAST_MOUNT_LEVEL and MOUNT_SPEED or ON_FOOT_SPEED
+    local level = traveler.level or 0
+    if level >= COMMON_MOUNT_LEVEL then
+        return MOUNT_SPEED
+    end
+    return level >= FAST_CLASS_LEVEL and FAST_CLASS_SPEEDS[traveler.class] or ON_FOOT_SPEED
+end
+
+--- Returns whether somebody has a teleport. Of who has no known level, it is supposed that they have.
+--- @param levels number|nil how many levels ago they could learn it at least
+local function CanLearn(traveler, teleport, levels)
+    return teleport.class == traveler.class
+        and (not teleport.faction or teleport.faction == traveler.faction)
+        and (not traveler.level or traveler.level >= teleport.level + (levels or 0))
+end
+
+--- Returns whether almost anybody like them has a teleport, and uses it.
+local function HasCommonTeleport(traveler, teleport)
+    return traveler.level ~= nil and CanLearn(traveler, teleport, COMMON_TELEPORT_LEVELS)
+end
+
+--- The class of who has a common teleport, since the way goes on from where it arrives. Of anybody else it changes
+--- nothing, and one key is enough for all.
+local function GetTeleportClass(traveler)
+    for _, teleport in ipairs(ns.Teleport.LEARNED) do
+        if HasCommonTeleport(traveler, teleport) then
+            return traveler.class
+        end
+    end
+    return UNKNOWN_CLASS
 end
 
 --- The flight masters that almost anybody of a level has, and how many they are: the ones of a level are always among
@@ -138,12 +173,14 @@ local function GetFlightsUpTo(goal, level)
     return flights
 end
 
---- The flight masters that somebody has at least, and the routes that were already found with them: the ones of their
---- level, of the capitals, of the lands where they were seen and of the one where they are.
+--- The flight masters that somebody has at least, and the routes that were already found with them, as
+--- { known, byShortcuts = { [takesShortcuts] = { [speed] = routes } } }. They have the ones of their
+--- level, of the capitals, of where they teleport to, of the lands where they were seen and of the one where they are.
 local function GetWays(goal, traveler, land)
     local flights = GetFlightsUpTo(goal, traveler.level or 0)
     local seen = traveler.seen
-    local ofLands = Reach(Reach(Reach(goal.latest, traveler.faction), flights.count), seen and seen.key or NO_LANDS)
+    local ofClass = Reach(Reach(goal.latest, traveler.faction), GetTeleportClass(traveler))
+    local ofLands = Reach(Reach(ofClass, flights.count), seen and seen.key or NO_LANDS)
     if ofLands[land] then
         return ofLands[land]
     end
@@ -162,6 +199,11 @@ local function GetWays(goal, traveler, land)
     for _, seenLand in ipairs(seen and seen.lands or {}) do
         ns.World:ForEachFlight(seenLand, Know)
     end
+    for _, teleport in ipairs(ns.Teleport.LEARNED) do
+        if HasCommonTeleport(traveler, teleport) then
+            ns.World:ForEachFlight(teleport.land, Know)
+        end
+    end
     isNew = false
     ns.World:ForEachFlight(land, Know)
     local ways = not isNew and ofLands[NOWHERE] or { known = known, byShortcuts = {} }
@@ -174,9 +216,9 @@ local function GetSoonestRoutes(goal, traveler)
     local speed = GetSoonestSpeed(traveler)
     routes[speed] = routes[speed]
         or ns.World:FindRoutes(goal.doors, {
-            secondsPerYard = SOONEST_DETOUR / speed,
-            flightFactor = SOONEST_FLIGHT,
-            waitFactor = 0,
+            secondsPerYard = GOOD_DAY.detour / speed,
+            flightFactor = 1,
+            waitFactor = GOOD_DAY.wait,
             faction = traveler.faction,
             class = traveler.class,
             takesShortcuts = true,
@@ -191,10 +233,11 @@ local function GetLatestRoutes(goal, traveler, land)
     local bySpeed = Reach(ways.byShortcuts, takesShortcuts)
     bySpeed[speed] = bySpeed[speed]
         or ns.World:FindRoutes(goal.doors, {
-            secondsPerYard = LATEST_DETOUR / speed,
-            flightFactor = LATEST_FLIGHT,
-            waitFactor = 1,
+            secondsPerYard = BAD_DAY.detour / speed,
+            flightFactor = 1,
+            waitFactor = BAD_DAY.wait,
             faction = traveler.faction,
+            class = GetTeleportClass(traveler),
             takesShortcuts = takesShortcuts,
             known = ways.known,
         })
@@ -206,22 +249,22 @@ local function GetSooner(seconds, other)
     return seconds and other and math.min(seconds, other) or seconds or other
 end
 
---- Returns whether somebody can have learned a teleport. Of who has no known level, it is supposed that they have.
-local function CanLearn(traveler, teleport)
-    return teleport.class == traveler.class
-        and (not teleport.faction or teleport.faction == traveler.faction)
-        and (not traveler.level or traveler.level >= teleport.level)
-end
-
---- Seconds for who uses the best of the teleports of their class and level, or nil if they have none.
-local function GetTeleportSeconds(traveler, routes)
+--- Seconds for who uses the best of the teleports that they have, or nil if they have none.
+--- @param has fun(traveler: table, teleport: table): boolean
+local function GetTeleportSeconds(traveler, routes, has)
     local best
     for _, teleport in ipairs(ns.Teleport.LEARNED) do
-        if CanLearn(traveler, teleport) then
+        if has(traveler, teleport) then
             best = GetSooner(best, ns.World:GetSeconds(routes, teleport.land, teleport.north, teleport.west))
         end
     end
     return best and best + TELEPORT_SECONDS
+end
+
+--- The latest of a way that takes so many seconds if nothing goes wrong, or that long with a teleport.
+local function GetLate(seconds, withTeleport)
+    seconds = GetSooner(seconds, withTeleport)
+    return seconds and seconds + math.min(seconds * LOST_SHARE, LONGEST_LOST_SECONDS)
 end
 
 --------------------------------------------------------------------------------
@@ -258,12 +301,18 @@ end
 --- A range as it is told, in minutes: it never seems more exact than it is.
 --- @param soonest number seconds
 --- @param latest number|nil seconds
+--- @param toldSoonest number|nil the minutes that are told now, if there are any, and toldLatest too
 --- @return number soonest, number|nil latest nil when it can be much more
-function Estimate:Round(soonest, latest)
+function Estimate:Round(soonest, latest, toldSoonest, toldLatest)
     soonest, latest = soonest / SECONDS_PER_MINUTE, latest and latest / SECONDS_PER_MINUTE
-    local isWide = latest and latest > WIDE_MINUTES and latest >= soonest * WIDE_TIMES
-    local isTold = latest and latest < LONGEST_MINUTES and not isWide
-    return StepDown(soonest), isTold and StepUp(latest) or nil
+    local from, to = StepDown(soonest), latest and StepUp(latest)
+    if toldSoonest and from > toldSoonest then
+        from = math.max(toldSoonest, StepDown(soonest / STEP_MARGIN))
+    end
+    if toldLatest and to and to < toldLatest then
+        to = math.min(toldLatest, StepUp(latest * STEP_MARGIN) or toldLatest)
+    end
+    return from, to
 end
 
 --------------------------------------------------------------------------------
@@ -312,9 +361,11 @@ end
 function Estimate:FromPoint(traveler, land, north, west)
     local routes = GetSoonestRoutes(groupGoal, traveler)
     local soonest = ns.World:GetSeconds(routes, land, north, west)
-    soonest = GetSooner(soonest, GetTeleportSeconds(traveler, routes))
+    soonest = GetSooner(soonest, GetTeleportSeconds(traveler, routes, CanLearn))
     if soonest then
-        return soonest, ns.World:GetSeconds(GetLatestRoutes(groupGoal, traveler, land), land, north, west)
+        local lateRoutes = GetLatestRoutes(groupGoal, traveler, land)
+        local latest = ns.World:GetSeconds(lateRoutes, land, north, west)
+        return soonest, GetLate(latest, GetTeleportSeconds(traveler, lateRoutes, HasCommonTeleport))
     end
 end
 
@@ -326,10 +377,11 @@ end
 function Estimate:FromZone(traveler, zone, goal)
     goal = goal or groupGoal
     local routes = GetSoonestRoutes(goal, traveler)
-    local soonest = GetSooner(ns.World:GetZoneSeconds(routes, zone), GetTeleportSeconds(traveler, routes))
+    local soonest = GetSooner(ns.World:GetZoneSeconds(routes, zone), GetTeleportSeconds(traveler, routes, CanLearn))
     if soonest then
-        local _, latest = ns.World:GetZoneSeconds(GetLatestRoutes(goal, traveler, zone), zone)
-        return soonest, latest
+        local lateRoutes = GetLatestRoutes(goal, traveler, zone)
+        local _, latest = ns.World:GetZoneSeconds(lateRoutes, zone)
+        return soonest, GetLate(latest, GetTeleportSeconds(traveler, lateRoutes, HasCommonTeleport))
     end
 end
 
@@ -349,8 +401,8 @@ function Estimate:FromFlight(traveler, to, from, elapsed)
     if not soonest or not flight then
         return soonest, nil
     end
-    local left = flight * LATEST_FLIGHT + LATE_LANDING_SECONDS - elapsed
-    soonest = soonest + math.max(0, flight * SOONEST_FLIGHT - elapsed)
+    local left = flight + LATE_LANDING_SECONDS - elapsed
+    soonest = soonest + math.max(0, flight - elapsed)
     return soonest, latest and left >= 0 and latest + left or nil
 end
 
@@ -477,7 +529,7 @@ end
 --- Notes in the debug log what is told of a member from now on, to compare it with when they arrive. Nobody arrives to
 --- the player, so then there is nothing to compare.
 --- @param seconds number|nil the soonest before it was rounded
---- @param latestSeconds number|nil the latest, also when it is not told
+--- @param latestSeconds number|nil the latest
 local function Note(member, memory, seconds, latestSeconds)
     if ns.Destination.isToPlayer or not ns.Trace:IsOn() then
         return
@@ -502,7 +554,7 @@ local function Update(member, memory)
     local seconds, latestSeconds = Calculate(member, memory.traveler)
     local soonest, latest
     if seconds then
-        soonest, latest = Estimate:Round(seconds, latestSeconds)
+        soonest, latest = Estimate:Round(seconds, latestSeconds, memory.soonest or nil, memory.latest or nil)
     end
     soonest, latest = soonest or false, latest or false
     if soonest == memory.soonest and latest == memory.latest then

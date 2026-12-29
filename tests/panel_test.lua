@@ -178,7 +178,7 @@ test("the panel says what each one is doing, the player the last, and how many a
     equal(interface.read(), {
         "OMW?",
         "The Deadmines",
-        "2 of 4 at the door",
+        "2 of 4 arrived",
         "Aldric Vey",
         "In Westfall",
         "5-15 min",
@@ -207,7 +207,7 @@ test("the panel changes by itself, and counts apart who is inside", function()
     game.pass(20)
     local texts = interface.read()
     equal({ texts[3], texts[8], texts[10] }, {
-        "1 of 4 at the door, 1 maybe inside",
+        "1 of 4 arrived, 1 maybe inside",
         "Offline",
         "Inside (not confirmed)",
     })
@@ -223,7 +223,7 @@ test("who joins has a line, and who leaves has none", function()
     equal(interface.read(), {
         "OMW?",
         "The Deadmines",
-        "1 of 2 at the door",
+        "1 of 2 arrived",
         "Aldric Vey",
         "In Westfall",
         "5-15 min",
@@ -243,7 +243,7 @@ test("while the player cannot be placed the panel says so, and gives no count", 
     equal(interface.getColor("5-15 min"), { 0.63, 0.62, 0.58 })
     game.positions.player = HERE
     game.pass(2)
-    equal(interface.read()[3], "2 of 4 at the door")
+    equal(interface.read()[3], "2 of 4 arrived")
 end)
 
 test("every state has its words and its color in every language", function()
@@ -267,12 +267,13 @@ test("every state has an icon of its own, and before knowing it, the one of no d
     ns.Panel:Refresh()
     equal(interface.getIcon("Aldric Vey"), { 0.5, 0.75, 0.75, 1 }, "the third one of the last row")
     local owners = {}
+    local sharing = { MAYBE_INSIDE = "INSIDE", AT_STONE = "AT_DOOR" } -- the same place, or as good as it
     for each in pairs(ns.Theme.STATES) do
         state = each
         ns.Panel:Refresh()
         local piece = table.concat(interface.getIcon("Aldric Vey") or {}, " ")
         equal(piece ~= "", true, state)
-        local owner = state == "MAYBE_INSIDE" and "INSIDE" or state -- it is the same place, less sure
+        local owner = sharing[state] or state
         equal(owners[piece] or owner, owner)
         owners[piece] = owner
     end

@@ -171,6 +171,32 @@ test("at the door is inside of its radius, and a bit beyond once there", functio
     equal(changes, { "none > AT_DOOR", "AT_DOOR > MOVING" })
 end)
 
+test("who waits at the stone of the dungeon has arrived too, but did not go in from there", function()
+    local get, _, ns = Start()
+    ns.Status:SetDoors({ DOOR }, { north = 330, west = 0, continent = KINGDOMS })
+    Place(375)
+    game.pass(20)
+    equal(get() ~= "AT_STONE", true, "45 yards from it")
+    Place(360)
+    game.pass(20)
+    equal(get(), "AT_STONE")
+    Place(180)
+    game.pass(20)
+    equal(get(), "MOVING", "between the stone and the door")
+    Arrive()
+    equal(get(), "AT_DOOR")
+    Place(330)
+    game.pass(20)
+    Place(nil)
+    game.pass(30)
+    equal(get() ~= "INSIDE", true, "nobody goes in 330 yards from the door")
+
+    ns.Status:SetDoors({ DOOR })
+    Place(330)
+    game.pass(20)
+    equal(get() ~= "AT_STONE", true, "the stone of another dungeon")
+end)
+
 test("the door of another continent is not this one", function()
     local _, changes = Start()
     Place(0, 0, KALIMDOR)
@@ -360,7 +386,7 @@ test("the debug log tells the states without a name", function()
     game.dead.party1 = nil
     game.pass(6)
     local entries = _G.OMWDB.debug.entries
-    equal({ entries[4], entries[5] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
+    equal({ entries[#entries - 1], entries[#entries] }, { "1800000006 DEAD P1", "1800000012 NO_STATE P1" })
 end)
 
 --- Tells the states a thousand times, and expects nothing to be left behind.
@@ -544,6 +570,89 @@ test("who leaves a dock as fast as a flight is on the boat, also at the other si
     Travel(7, 30, FAR_UPDATE)
     equal(get(), "MOVING")
     equal(changes[#changes - 1], "ON_BOAT > none")
+end)
+
+test("who waits for a boat is at the dock until it sails, also while they go aboard", function()
+    local get, changes, ns = StartAtCoast(0)
+    local member = ns.Roster.members[2]
+    game.pass(130)
+    equal(changes, { "none > AT_DOCK" })
+    Travel(5, 6, 1) -- aboard
+    game.pass(60)
+    equal(get(), "AT_DOCK")
+    equal(ns.Status:GetStoppedMinutes(member), 3, "the minutes are the ones of the whole wait")
+    -- As the boat of Auberdine was seen to leave: slowly at first.
+    Travel(6, 10, 1)
+    Travel(14.5, 10, 1)
+    Travel(22, 20, 1)
+    equal(changes, { "none > AT_DOCK", "AT_DOCK > ON_BOAT" })
+end)
+
+--- The player waits at the dock, and the boat goes as the ones of Auberdine and Stormwind were seen to: slowly,
+--- with a loading screen so many seconds later, and slowly again when it arrives. Returns the changes of their state.
+local function CrossTheSea(secondsToLoad)
+    local _, _, ns = StartAtCoast(0)
+    local member, changes = ns.Roster.members[1], {}
+    local north = 5000
+    local function Ride(speed, continent)
+        north = north + speed
+        game.positions.player = { north, 0, 0, continent }
+        game.pass(1)
+    end
+    game.positions.player, game.zones.player = { north, 0, 0, KINGDOMS }, WESTFALL
+    game.pass(60)
+    ns:RegisterMessage(ns.MESSAGES.STATUS_CHANGED, function(_, changed, state, previous)
+        if changed == member then
+            changes[#changes + 1] = (previous or "none") .. " > " .. (state or "none")
+        end
+    end)
+    equal(ns.Status:Get(member), "AT_DOCK")
+    for second = 1, secondsToLoad do
+        Ride(second <= 10 and 6 or second <= 20 and 14.5 or 22, KINGDOMS)
+    end
+    game.positions.player = nil
+    game.pass(4)
+    game.zones.player, north = DARKSHORE, -900
+    for _ = 1, 9 do
+        Ride(19, KALIMDOR)
+    end
+    changes[#changes + 1] = "slower"
+    for _ = 1, 14 do
+        Ride(8, KALIMDOR)
+    end
+    return changes
+end
+
+test("the boat is told before its loading screen, and until it arrives at the other side", function()
+    equal(CrossTheSea(29), { "AT_DOCK > ON_BOAT", "slower", "ON_BOAT > MOVING" })
+end)
+
+test("a loading screen that comes before the boat is fast is also the one of the boat", function()
+    equal(CrossTheSea(15), { "AT_DOCK > ON_BOAT", "slower", "ON_BOAT > MOVING" })
+end)
+
+test("who uses a hearthstone at the dock is not on the boat", function()
+    local _, changes = StartAtCoast(0)
+    game.pass(60)
+    Place(-900, 0, KALIMDOR)
+    game.pass(30)
+    for _, change in ipairs(changes) do
+        equal(change:find("ON_BOAT"), nil, change)
+    end
+end)
+
+test("who rides away from the dock with a mount is not on the boat", function()
+    local get = StartAtCoast(0)
+    game.pass(60)
+    Travel(11.2, 40, 1)
+    equal(get(), "MOVING")
+end)
+
+test("who leaves the dock on foot is moving soon", function()
+    local get = StartAtCoast(0)
+    game.pass(60)
+    Travel(7, 60, FAR_UPDATE)
+    equal(get(), "MOVING")
 end)
 
 test("a loading screen in the middle of the sea does not turn the boat into a flight", function()

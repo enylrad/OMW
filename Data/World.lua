@@ -135,35 +135,38 @@ ns.WorldData = {
         { north = -2400, west = -2500, lands = { 1437, 1417 } }, -- 110: Wetlands - Arathi Highlands
         { north = -853, west = -1587, lands = { 1417, 1424 } }, -- 111: Arathi Highlands - Hillsbrad Foothills
         { north = 100, west = -750, lands = { 1424, 1416 } }, -- 112: Hillsbrad Foothills - Alterac Mountains
-        { north = -581, west = 650, lands = { 1424, 1421 } }, -- 113: Hillsbrad Foothills - Silverpine Forest
-        { north = -304, west = -1622, lands = { 1424, 1425 } }, -- 114: Hillsbrad Foothills - The Hinterlands
-        { north = 786, west = -1518, lands = { 1416, 1422 } }, -- 115: Alterac Mountains - Western Plaguelands
-        { north = 900, west = -2379, lands = { 1425, 1422 } }, -- 116: The Hinterlands - Western Plaguelands
-        { north = 1526, west = 636, lands = { 1421, 1420 } }, -- 117: Silverpine Forest - Tirisfal Glades
-        { north = 1590, west = 240, lands = { 1420, 1458 } }, -- 118: Tirisfal Glades - Undercity
-        { north = 1728, west = -717, lands = { 1420, 1422 } }, -- 119: Tirisfal Glades - Western Plaguelands
-        { north = 1933, west = -2583, lands = { 1422, 1423 } }, -- 120: Western Plaguelands - Eastern Plaguelands
-        { north = 9984, west = 2017, lands = { 1457, 1438 } }, -- 121: Darnassus - Teldrassil
-        { north = 4185, west = 125, lands = { 1439, 1440 } }, -- 122: Darkshore - Ashenvale
-        { north = 3558, west = -1471, lands = { 1440, 1448 } }, -- 123: Ashenvale - Felwood
-        { north = 2828, west = -3778, lands = { 1440, 1447 } }, -- 124: Ashenvale - Azshara
-        { north = 1275, west = -2242, lands = { 1440, 1413 } }, -- 125: Ashenvale - The Barrens
-        { north = 1730, west = -620, lands = { 1440, 1442 } }, -- 126: Ashenvale - Stonetalon Mountains
-        { north = -212, west = -924, lands = { 1442, 1413 } }, -- 127: Stonetalon Mountains - The Barrens
-        { north = 272, west = 1850, lands = { 1442, 1443 } }, -- 128: Stonetalon Mountains - Desolace
-        { north = 328, west = -3660, lands = { 1413, 1411 } }, -- 129: The Barrens - Durotar
-        { north = 1394, west = -4368, lands = { 1411, 1454 } }, -- 130: Durotar - Orgrimmar
-        { north = -2374, west = -1836, lands = { 1413, 1412 } }, -- 131: The Barrens - Mulgore
-        { north = -1280, west = 130, lands = { 1412, 1456 } }, -- 132: Mulgore - Thunder Bluff
-        { north = -3657, west = -2444, lands = { 1413, 1445 } }, -- 133: The Barrens - Dustwallow Marsh
-        { north = -4641, west = -1797, lands = { 1413, 1441 } }, -- 134: The Barrens - Thousand Needles
-        { north = -4318, west = -785, lands = { 1441, 1444 } }, -- 135: Thousand Needles - Feralas
-        { north = -2450, west = 2313, lands = { 1444, 1443 } }, -- 136: Feralas - Desolace
-        { north = -6841, west = -3737, lands = { 1441, 1446 } }, -- 137: Thousand Needles - Tanaris
-        { north = -8186, west = -2057, lands = { 1446, 1449 } }, -- 138: Tanaris - Un'Goro Crater
-        { north = -6420, west = -430, lands = { 1449, 1451 } }, -- 139: Un'Goro Crater - Silithus
-        { north = 7000, west = -2100, lands = { 1448, 1450 } }, -- 140: Felwood - Moonglade
-        { north = 6850, west = -2280, lands = { 1448, 1452 } }, -- 141: Felwood - Winterspring
+        { north = -195, west = 95, lands = { 1424, 1416 } }, -- 113: Hillsbrad Foothills - Alterac Mountains
+        { north = 420, west = 535, lands = { 1416, 1421 }, isShortcut = true }, -- 114: Alterac Mountains - Silverpine Forest
+        { north = -581, west = 650, lands = { 1424, 1421 } }, -- 115: Hillsbrad Foothills - Silverpine Forest
+        { north = -304, west = -1622, lands = { 1424, 1425 } }, -- 116: Hillsbrad Foothills - The Hinterlands
+        { north = 786, west = -1518, lands = { 1416, 1422 } }, -- 117: Alterac Mountains - Western Plaguelands
+        { north = 900, west = -2379, lands = { 1425, 1422 } }, -- 118: The Hinterlands - Western Plaguelands
+        { north = 1526, west = 636, lands = { 1421, 1420 } }, -- 119: Silverpine Forest - Tirisfal Glades
+        { north = 1590, west = 240, lands = { 1420, 1458 } }, -- 120: Tirisfal Glades - Undercity
+        { north = 1728, west = -717, lands = { 1420, 1422 } }, -- 121: Tirisfal Glades - Western Plaguelands
+        { north = 1933, west = -2583, lands = { 1422, 1423 } }, -- 122: Western Plaguelands - Eastern Plaguelands
+        { north = 9984, west = 2017, lands = { 1457, 1438 } }, -- 123: Darnassus - Teldrassil
+        { north = 4185, west = 125, lands = { 1439, 1440 } }, -- 124: Darkshore - Ashenvale
+        { north = 4245, west = 1045, lands = { 1439, 1440 } }, -- 125: Darkshore - Ashenvale
+        { north = 3558, west = -1471, lands = { 1440, 1448 } }, -- 126: Ashenvale - Felwood
+        { north = 2828, west = -3778, lands = { 1440, 1447 } }, -- 127: Ashenvale - Azshara
+        { north = 1275, west = -2242, lands = { 1440, 1413 } }, -- 128: Ashenvale - The Barrens
+        { north = 1730, west = -620, lands = { 1440, 1442 } }, -- 129: Ashenvale - Stonetalon Mountains
+        { north = -212, west = -924, lands = { 1442, 1413 } }, -- 130: Stonetalon Mountains - The Barrens
+        { north = 272, west = 1850, lands = { 1442, 1443 } }, -- 131: Stonetalon Mountains - Desolace
+        { north = 328, west = -3660, lands = { 1413, 1411 } }, -- 132: The Barrens - Durotar
+        { north = 1394, west = -4368, lands = { 1411, 1454 } }, -- 133: Durotar - Orgrimmar
+        { north = -2374, west = -1836, lands = { 1413, 1412 } }, -- 134: The Barrens - Mulgore
+        { north = -1280, west = 130, lands = { 1412, 1456 } }, -- 135: Mulgore - Thunder Bluff
+        { north = -3657, west = -2444, lands = { 1413, 1445 } }, -- 136: The Barrens - Dustwallow Marsh
+        { north = -4641, west = -1797, lands = { 1413, 1441 } }, -- 137: The Barrens - Thousand Needles
+        { north = -4318, west = -785, lands = { 1441, 1444 } }, -- 138: Thousand Needles - Feralas
+        { north = -2450, west = 2313, lands = { 1444, 1443 } }, -- 139: Feralas - Desolace
+        { north = -6841, west = -3737, lands = { 1441, 1446 } }, -- 140: Thousand Needles - Tanaris
+        { north = -8186, west = -2057, lands = { 1446, 1449 } }, -- 141: Tanaris - Un'Goro Crater
+        { north = -6420, west = -430, lands = { 1449, 1451 } }, -- 142: Un'Goro Crater - Silithus
+        { north = 7000, west = -2100, lands = { 1448, 1450 } }, -- 143: Felwood - Moonglade
+        { north = 6850, west = -2280, lands = { 1448, 1452 } }, -- 144: Felwood - Winterspring
     },
     links = {
         { from = 1, to = 2, seconds = 78, kind = "FLIGHT" },
@@ -1435,5 +1438,13 @@ ns.WorldData = {
         [1980] = { { north = -2530, west = -4920, continent = 1, land = 1445, radius = 0, isMeasured = false } }, -- Alcaz Prison
         [1985] = { { north = -12360, west = 860, continent = 0, land = 1434, radius = 0, isMeasured = false } }, -- The Drowned City
         [1986] = { { north = -7680, west = -3710, continent = 0, land = 2548, radius = 0, isMeasured = false } }, -- Krol'dok Stronghold
+    },
+    stones = {
+        [799] = { north = -11087, west = 1559, continent = 0 }, -- Deadmines
+        [800] = { north = -245, west = 1509, continent = 0 }, -- Shadowfang Keep
+        [801] = { north = 4076, west = 818, continent = 1 }, -- Blackfathom Deeps
+        [803] = { north = -5210, west = 605, continent = 0 }, -- Gnomeregan
+        [807] = { north = -6113, west = -3300, continent = 0 }, -- Uldaman
+        [1983] = { north = 425, west = 533, continent = 0 }, -- City of Dalaran
     },
 }

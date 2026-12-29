@@ -44,6 +44,9 @@ local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and n
 
 local TELEPORT_SECONDS = 10
 
+-- From this level nobody is afraid of the monsters of a shortcut. There is only one, from Dalaran. A guess.
+local SHORTCUT_LEVEL = 30
+
 -- Somebody has the flight masters of the zones whose level they passed by this much. The one of level 40 that was seen
 -- had all of them up to 36, and none from 41.
 local FLIGHT_LEVELS = 5
@@ -51,12 +54,6 @@ local NOWHERE = 0 -- the land of who is where every flight master is one that th
 local NO_LANDS = "" -- the key of who was seen in no land with a flight master
 
 local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
-
---- The maps of the capitals. Almost everybody has their flight masters.
-local CAPITALS = {
-    Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
-    Horde = { 1454, 1456, 1458 }, -- Orgrimmar, Thunder Bluff and Undercity
-}
 
 local SECONDS_PER_MINUTE = 60
 
@@ -78,6 +75,10 @@ local SAMPLES_TO_CHANGE = 3
 --- While somebody is carried, their place says nothing of how long they need: it matters where they will get off.
 local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
+-- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
+-- how often it was right is not measured over two of them.
+local MODEL = 1
+
 local memories = {} -- { [member] = memory }, see NewMemory
 
 --- Somewhere to go to, with the ways that were already looked for.
@@ -87,7 +88,7 @@ function Estimate:NewGoal(doors)
     return {
         doors = doors,
         soonest = {}, -- { [faction] = { [class] = { [speed] = routes } } }
-        latest = {}, -- { [faction] = { [flights] = { [seen] = { [land] = { known, bySpeed } } } } }, see GetWays
+        latest = {}, -- { [faction] = { [flights] = { [seen] = { [land] = { known, byShortcuts } } } } }, see GetWays
         flights = {}, -- { [level] = { places, count } }, see GetFlightsUpTo
     }
 end
@@ -155,7 +156,7 @@ local function GetWays(goal, traveler, land)
     for place in pairs(flights.places) do
         Know(place)
     end
-    for _, capital in ipairs(CAPITALS[traveler.faction] or {}) do
+    for _, capital in ipairs(ns.World.CAPITALS[traveler.faction] or {}) do
         ns.World:ForEachFlight(capital, Know)
     end
     for _, seenLand in ipairs(seen and seen.lands or {}) do
@@ -163,7 +164,7 @@ local function GetWays(goal, traveler, land)
     end
     isNew = false
     ns.World:ForEachFlight(land, Know)
-    local ways = not isNew and ofLands[NOWHERE] or { known = known, bySpeed = {} }
+    local ways = not isNew and ofLands[NOWHERE] or { known = known, byShortcuts = {} }
     ofLands[isNew and land or NOWHERE], ofLands[land] = ways, ways
     return ways
 end
@@ -178,22 +179,26 @@ local function GetSoonestRoutes(goal, traveler)
             waitFactor = 0,
             faction = traveler.faction,
             class = traveler.class,
+            takesShortcuts = true,
             knowsFlights = true,
         })
     return routes[speed]
 end
 
 local function GetLatestRoutes(goal, traveler, land)
-    local speed, ways = GetLatestSpeed(traveler), GetWays(goal, traveler, land)
-    ways.bySpeed[speed] = ways.bySpeed[speed]
+    local speed, takesShortcuts = GetLatestSpeed(traveler), (traveler.level or 0) >= SHORTCUT_LEVEL
+    local ways = GetWays(goal, traveler, land)
+    local bySpeed = Reach(ways.byShortcuts, takesShortcuts)
+    bySpeed[speed] = bySpeed[speed]
         or ns.World:FindRoutes(goal.doors, {
             secondsPerYard = LATEST_DETOUR / speed,
             flightFactor = LATEST_FLIGHT,
             waitFactor = 1,
             faction = traveler.faction,
+            takesShortcuts = takesShortcuts,
             known = ways.known,
         })
-    return ways.bySpeed[speed]
+    return bySpeed[speed]
 end
 
 --- The soonest of two ways, where nil is no way.
@@ -286,7 +291,10 @@ function Estimate:GetPlayerGoal()
     if not north then
         return nil
     end
-    local land, place = ns.World:GetLand(ns.Client:GetZone("player"), north, west), playerGoal and playerGoal.doors[1]
+    local place = playerGoal and playerGoal.doors[1]
+    local known = place and ns.World:GetZone(place.land)
+    local zone = ns.World:KeepZone(known, ns.Client:GetZone("player"), north, west, continent)
+    local land = ns.World:GetLand(zone, north, west)
     local isSame = place and place.land == land and place.continent == continent
     if not isSame or math.sqrt((north - place.north) ^ 2 + (west - place.west) ^ 2) >= FOLLOW_DISTANCE then
         playerGoal = self:NewGoal({ { north = north, west = west, continent = continent, land = land } })
@@ -395,7 +403,7 @@ end
 --- @param toNorth number where they are, and toWest too
 --- @return number|nil
 function Estimate:GetApproach(member, north, west, toNorth, toWest)
-    local memory, zone = memories[member], ns.Client:GetZone(member.unit)
+    local memory, zone = memories[member], ns.Sampler:GetZone(member)
     local isDoor = member.isPlayer and ns.Destination.isToPlayer
     if not zone or isDoor or not memory or not memory.traveler.faction then
         return nil
@@ -450,7 +458,7 @@ local function Calculate(member, traveler)
     if to and traveler.faction then
         return Estimate:FromFlight(traveler, to, from, GetTime() - startedAt)
     end
-    local state, zone = ns.Status:Get(member), ns.Client:GetZone(member.unit)
+    local state, zone = ns.Status:Get(member), ns.Sampler:GetZone(member)
     local north, west, continent = ns.Sampler:GetPosition(member)
     if IS_CARRIED[state] and north and traveler.faction then
         local place, elapsed = ns.Status:GetRide(member)
@@ -466,11 +474,35 @@ local function Calculate(member, traveler)
     return Estimate:FromZone(traveler, zone)
 end
 
+--- Notes in the debug log what is told of a member from now on, to compare it with when they arrive. Nobody arrives to
+--- the player, so then there is nothing to compare.
+--- @param seconds number|nil the soonest before it was rounded
+--- @param latestSeconds number|nil the latest, also when it is not told
+local function Note(member, memory, seconds, latestSeconds)
+    if ns.Destination.isToPlayer or not ns.Trace:IsOn() then
+        return
+    end
+    ns.Trace:WriteMember(
+        "RANGE",
+        member,
+        memory.soonest or nil,
+        memory.latest or nil,
+        seconds and math.floor(seconds),
+        latestSeconds and math.floor(latestSeconds),
+        ns.Destination:GetActivity(),
+        memory.traveler.level,
+        ns.Client:GetClassNumber(member.unit),
+        ns.Sampler:GetZone(member),
+        MODEL
+    )
+end
+
 local function Update(member, memory)
     UpdateTraveler(memory.traveler, member.unit)
-    local soonest, latest = Calculate(member, memory.traveler)
-    if soonest then
-        soonest, latest = Estimate:Round(soonest, latest)
+    local seconds, latestSeconds = Calculate(member, memory.traveler)
+    local soonest, latest
+    if seconds then
+        soonest, latest = Estimate:Round(seconds, latestSeconds)
     end
     soonest, latest = soonest or false, latest or false
     if soonest == memory.soonest and latest == memory.latest then
@@ -480,6 +512,7 @@ local function Update(member, memory)
     memory.timesSeen = memory.timesSeen + 1
     if not memory.soonest or memory.timesSeen >= SAMPLES_TO_CHANGE then
         memory.soonest, memory.latest, memory.timesSeen = soonest, latest, 0
+        Note(member, memory, seconds, latestSeconds)
     end
 end
 

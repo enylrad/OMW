@@ -9,7 +9,7 @@ ns.Locales.itIT = {
 
     PANEL_YOU = "Tu",
     PANEL_GROUP = "Gruppo",
-    PANEL_COUNT = "%d di %d all'ingresso",
+    PANEL_COUNT = "%d di %d arrivati",
     PANEL_COUNT_INSIDE = "%s, %d forse dentro",
     PANEL_BLIND = "Da qui non vedo posizioni",
     PANEL_TO_PLAYER = "Ingresso sconosciuto: tempi fino a te",
@@ -40,6 +40,7 @@ ns.Locales.itIT = {
     STATE_TELEPORTING = "Teletrasporto",
     STATE_TELEPORTING_TO = "Teletrasporto: %s",
     STATE_AT_DOOR = "All'ingresso",
+    STATE_AT_STONE = "Alla pietra",
     STATE_NO_DATA = "Nessun dato",
     STATE_STOPPED = "Fermo",
     STATE_AT_DOCK = "Al molo",

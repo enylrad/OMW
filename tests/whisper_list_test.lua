@@ -121,7 +121,7 @@ test("who joins the group goes from one list to the other", function()
     Write("Borin Tak", "Player-2")
     texts = table.concat(interface.read(), " / ")
     equal(texts:find("Whispered you / ", 1, true) ~= nil, true)
-    equal(texts:find("0 of 2 at the door", 1, true) ~= nil, true, "the count is still there")
+    equal(texts:find("0 of 2 arrived", 1, true) ~= nil, true, "the count is still there")
 end)
 
 test("closed by hand it stays closed while there is somebody in the list", function()

@@ -4,10 +4,11 @@
 
     The world is a list of places where a journey can change: flight masters,
     docks, the ends of the tram and the passes between two zones. It is made of
-      places  { north, west, lands, faction, class, stop, taxiNode }, in yards.
+      places  { north, west, lands, faction, class, stop, taxiNode, isShortcut },
+              in yards.
               The faction, "Alliance" or "Horde", and the class are only there when
               nobody else can use the place, and the stop, see STOP_DISTANCES, when
-              one waits there
+              one waits there. A shortcut is a pass that not everybody takes
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
       zones   { [map] = { north, south, west, east, continent, level } }, the
               rectangle that the map of each one draws, and the level from which
@@ -16,6 +17,7 @@
               cannot be walked to from the rest of it, such as an island
       doors   { [activity] = { door, ... } }, the ones of each dungeon of the
               group finder: see World:GetDoors
+      stones  { [activity] = { north, west, continent } }, where its groups meet
     A land is a part of the world that can be walked from end to end without
     leaving it. Almost always it is a zone, with the number of its map. A pass is
     a place of two lands, and it is the only way to walk from one to the other.
@@ -39,6 +41,14 @@ World.KINDS = {
 --- middle, and a flight master by its feet.
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
 
+local GATE_DISTANCE = 100 -- yards. Somebody far and mounted goes some 85 between two updates of their place
+
+--- The maps of the capitals. Almost everybody has their flight masters.
+World.CAPITALS = {
+    Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
+    Horde = { 1454, 1456, 1458 }, -- Orgrimmar, Thunder Bluff and Undercity
+}
+
 local places = {}
 
 -- Nobody takes the best way every time. Another one is as good if it takes no longer than this.
@@ -54,6 +64,7 @@ local GRID_POINTS = 5
 local zones = {}
 local pieces = {}
 local doorsOfActivity = {}
+local stonesOfActivity = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
 local waits = {} -- { [place] = seconds }, the longest one of what leaves from there
 local linksFrom = {} -- { [place] = { link, ... } }, the ones that begin there
@@ -74,9 +85,10 @@ local function GetDistance(point, north, west)
 end
 
 --- Changes the world. The one of the game, in Data/World.lua, is there from the start.
---- @param data table { places, links, zones, pieces, doors }, see above
+--- @param data table { places, links, zones, pieces, doors, stones }, see above
 function World:SetData(data)
-    zones, pieces, doorsOfActivity = data.zones or {}, data.pieces or {}, data.doors or {}
+    zones, pieces = data.zones or {}, data.pieces or {}
+    doorsOfActivity, stonesOfActivity = data.doors or {}, data.stones or {}
     places, placesOfLand, waits, flightMasters = data.places, {}, {}, {}
     linksFrom, linksTo = {}, {}
     for place, details in ipairs(places) do
@@ -132,6 +144,64 @@ function World:GetContinent(land)
     return zone and zone.continent
 end
 
+--- How big the map of a zone is, in square yards. Endless if the zone is not one of the data, such as a continent.
+--- @param zone number|nil
+--- @return number
+function World:GetZoneSize(zone)
+    local map = zones[zone]
+    return map and (map.north - map.south) * (map.west - map.east) or math.huge
+end
+
+--- Returns whether a point is in the map of a zone. The maps are rectangles, so it can be in the ones of two zones.
+--- @param zone number|nil
+--- @return boolean
+function World:IsInZone(zone, north, west)
+    local map = zones[zone]
+    return map ~= nil and north <= map.north and north >= map.south and west <= map.west and west >= map.east
+end
+
+--- The zone where somebody is: the one that the game says, or the one that was known if it only says the continent and
+--- they are still in its map. It does so with who swims by a coast.
+--- @param known number|nil the last zone that was known
+--- @param told number|nil the one that the game says now
+--- @return number|nil
+function World:KeepZone(known, told, north, west, continent)
+    local isLost = self:GetZoneSize(told) == math.huge
+    if isLost and self:GetContinent(known) == continent and self:IsInZone(known, north, west) then
+        return known
+    end
+    return told
+end
+
+--- Returns whether a zone is a capital, which has walls: nobody leaves it but through a gate, or flying.
+--- @param zone number|nil
+--- @return boolean
+function World:IsCapital(zone)
+    for _, capitals in pairs(self.CAPITALS) do
+        for i = 1, #capitals do
+            if capitals[i] == zone then
+                return true
+            end
+        end
+    end
+    return false
+end
+
+--- Returns whether a point is near a pass from a zone to another one.
+--- @param zone number
+--- @return boolean
+function World:IsNearPass(zone, north, west)
+    local near = placesOfLand[zone]
+    for i = 1, near and #near or 0 do
+        local place = places[near[i]]
+        local isPass = #place.lands > 1
+        if isPass and math.sqrt((north - place.north) ^ 2 + (west - place.west) ^ 2) <= GATE_DISTANCE then
+            return true
+        end
+    end
+    return false
+end
+
 --- Runs a function with the map of each zone of the data.
 --- @param run fun(zone: number)
 function World:ForEachZone(run)
@@ -146,6 +216,13 @@ end
 ---   when the place is only good to know how far it is, and not to tell who is there
 function World:GetDoors(activity)
     return doorsOfActivity[activity]
+end
+
+--- The stone outside of a dungeon, where its groups meet, or nil if nobody marked it.
+--- @param activity number the one of the group finder
+--- @return table|nil { north, west, continent }
+function World:GetStone(activity)
+    return stonesOfActivity[activity]
 end
 
 --- What stops beside a point: "BOAT", "ZEPPELIN" or "FLIGHT", and how many seconds it can take to leave. Nil if nothing
@@ -248,8 +325,10 @@ local function GetLinkSeconds(link, traveler)
 end
 
 local function IsOpen(place, traveler)
-    local faction, class = places[place].faction, places[place].class
-    return (not faction or faction == traveler.faction) and (not class or class == traveler.class)
+    local details = places[place]
+    return (not details.faction or details.faction == traveler.faction)
+        and (not details.class or details.class == traveler.class)
+        and (not details.isShortcut or traveler.takesShortcuts)
 end
 
 --- Notes a shorter way from a place, if it is one.
@@ -286,6 +365,7 @@ end
 ---   waitFactor      how much of the longest wait they have for a boat: 0 for none, 1 for all
 ---   faction         "Alliance" or "Horde"
 ---   class           as the game calls it, or nil when it should not count
+---   takesShortcuts  true if they go by the passes that not everybody takes
 ---   knowsFlights    true if they know every flight master
 ---   known           otherwise, { [place] = true } with the ones they know
 --- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds

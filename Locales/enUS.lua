@@ -9,7 +9,7 @@ ns.Locales.enUS = {
 
     PANEL_YOU = "You",
     PANEL_GROUP = "Group",
-    PANEL_COUNT = "%d of %d at the door",
+    PANEL_COUNT = "%d of %d arrived",
     PANEL_COUNT_INSIDE = "%s, %d maybe inside",
     PANEL_BLIND = "From here I see no positions",
     PANEL_TO_PLAYER = "Door not known: times are to you",
@@ -40,6 +40,7 @@ ns.Locales.enUS = {
     STATE_TELEPORTING = "Teleporting",
     STATE_TELEPORTING_TO = "Teleporting to %s",
     STATE_AT_DOOR = "At the door",
+    STATE_AT_STONE = "At the stone",
     STATE_NO_DATA = "No data",
     STATE_STOPPED = "Stopped",
     STATE_AT_DOCK = "At the dock",

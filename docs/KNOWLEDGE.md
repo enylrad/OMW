@@ -98,6 +98,7 @@ In yards per second.
 | The boat of Auberdine to Stormwind stays at the dock for at least 63 seconds, and leaves slowly: 62 yards in 10 seconds, 207 in 20, and then some 22 yards per second | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard | The other boats |
 | The meeting stones are there, outside of the dungeons, and it is where groups wait. They are 50 yards from the door in Dalaran, 65 in Shadowfang Keep, 172 in the Deadmines, 187 in Blackfathom Deeps, 330 in Gnomeregan and some 350 in Uldaman | `Once` | Marked by the owner on 2026-12-29, build 1.60.1, standing at each one. In a straight line, to the door of the client | The other dungeons. The owner found none at the Stockades |
 | The stones summon nobody: only a warlock can | `Told` | Guides | |
+| The boat of Stormwind to Auberdine: the loading screen comes some 29 seconds after it leaves, and takes 4. At the other side it goes at 19 yards per second for 9 seconds, and then slowly, some 20 seconds to the dock | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard twice. A place every 10 seconds | The other boats |
 
 ## Teleports
 
@@ -167,5 +168,6 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 | From level 30 anybody takes the shortcut from Dalaran down to Silverpine | `Guess` | A crossed it at level 40. The owner doubts that a level 20 would | `Core/Estimate.lua` |
 | Somebody has stopped after 20 seconds | `Guess` | With 45 it seemed not to notice. Not tried in a real group | `Core/Status.lua` |
 | Who goes at 20 yards per second or more is flying or in a boat | `Read` | The fastest mount goes at 14, and a flight at 30 | `Core/Status.lua` |
+| Who leaves a dock where they waited at 12 yards per second or more is on the boat | `Guess` | It was right in the crossing where it was tried. Who goes away with the fast mount, at 14, would be taken for it for some seconds | `Core/Status.lua` |
 | The doors with `isMeasured` | `Once` | Marked or walked through in the game | `tools/data/manual.json` |
 | The doors with `isRough` | `Told` | The point of the map of several guides | `tools/data/manual.json` |

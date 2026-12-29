@@ -7,7 +7,8 @@
       MAYBE_INSIDE  the game never said where they are, although they are online
       TELEPORTING   using the hearthstone or a teleport, see Teleport
       FLYING        on a flight path
-      ON_BOAT, ON_ZEPPELIN  as fast as a flight, since they were where one stops
+      ON_BOAT, ON_ZEPPELIN  carried away from where one stops. Who was waiting there
+                    is believed sooner than who only passed by
       AT_DOOR       waiting at the door of the dungeon
       AT_STONE      waiting at its stone, which can be hundreds of yards from it
       NO_DATA       the game says neither the place nor the zone
@@ -48,12 +49,15 @@ local STAY_SECONDS = 8 -- longer than one change of place of somebody far lasts,
 local TAKE_FLIGHT_SECONDS = 180 -- to choose a flight. Whoever is there for longer is doing something else
 local LATE_SECONDS = 60 -- beyond the longest wait for a boat
 local SAIL_SECONDS = 25 -- from the place where it waits until a boat is told by its speed: 19 the time it was seen
+local SAILING_SECONDS = 3 -- there is no time to be sure: the loading screen can come 29 seconds after it leaves
 
 local SECONDS_PER_MINUTE = 60
 
 -- Yards per second. The fastest mount goes at 14, and a flight at 30.
 local FLYING_SPEED = 20
 local LANDED_SPEED = 17
+local SAILING_SPEED = 12 -- of who leaves a dock where they waited: more than a common mount. Only the fast one, at 14
+local DOCKING_SPEED = 10 -- a boat that has just left is slow, but not as much as who has got off
 local SPEED_SECONDS = 4 -- the time a speed is measured over: here it matters more to be soon than to be exact
 
 -- Yards.
@@ -116,6 +120,8 @@ local function NewMemory()
         waitingFor = false, -- the stop where they are waiting
         waitingSince = false,
         waitedAt = false, -- the last time that they were there
+        isSettingSail = false, -- they were waiting for a boat or a zeppelin, and are not at its stop any more
+        isSailingSlowly = false, -- it was told that they are aboard before it was as fast as a flight
         isOverdue = false, -- they have been there for longer than it can take to leave
         vehicle = false, -- the stop where they left from
         place = false, -- the one of World where they were seen last, before they were carried anywhere
@@ -184,6 +190,28 @@ local function GetDoorDistances(member)
     return toEdge, toMeasured, toStone ~= nil and toStone <= toEdge
 end
 
+--- Tells who is carried from how fast they go. Who was waiting for a boat or a zeppelin needs less to be believed: it
+--- leaves slowly, and what comes next is a loading screen.
+local function UpdateCarried(memory, member, speed)
+    if memory.isSettingSail and (ns.Sampler:GetJumpTime(member) or false) ~= memory.jumpedAt then
+        memory.isFlying, memory.isSailingSlowly, memory.since.isFlying = true, true, false
+        return
+    end
+    local isFastest = speed and speed >= FLYING_SPEED
+    local isFast = isFastest or memory.isSettingSail and speed and speed >= SAILING_SPEED
+    local isSlow = speed and speed < (memory.isSailingSlowly and DOCKING_SPEED or LANDED_SPEED)
+    local wasFlying = memory.isFlying
+    Settle(
+        memory,
+        "isFlying",
+        isFast,
+        memory.isSettingSail and SAILING_SECONDS or FLYING_SECONDS,
+        isSlow,
+        LANDED_SECONDS
+    )
+    memory.isSailingSlowly = memory.isFlying and not isFastest and (memory.isSailingSlowly or not wasFlying)
+end
+
 --- Notes from which stop somebody leaves. It is kept through a loading screen, as in a boat between two continents.
 local function UpdateVehicle(memory, wasFlying)
     local now = GetTime()
@@ -220,8 +248,7 @@ local function UpdateMovement(memory, member, toEdge)
     elseif wasOnTaxi and member.isPlayer then -- anybody else may have only gone away
         memory.isFlying = false
     else
-        local isFast, isSlow = speed and speed >= FLYING_SPEED, speed and speed < LANDED_SPEED
-        Settle(memory, "isFlying", isFast, FLYING_SECONDS, isSlow, LANDED_SECONDS)
+        UpdateCarried(memory, member, speed)
     end
     UpdateVehicle(memory, wasFlying)
     local isWaiting = toEdge and toEdge <= 0 and not (speed and speed >= LANDED_SPEED)
@@ -231,7 +258,7 @@ end
 --- Forgets where somebody was, so that whether they move is told only from what is seen from now on.
 local function ForgetSteps(memory)
     memory.stillSince, memory.isStopped, memory.isMoving, memory.stoppedMinutes = false, false, false, false
-    memory.waitingFor, memory.isOverdue = false, false
+    memory.waitingFor, memory.isOverdue, memory.isSettingSail = false, false, false
     memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
 end
 
@@ -261,6 +288,7 @@ local function UpdateWait(memory, stop, wait, now)
     elseif not SETS_SAIL[memory.waitingFor] or now - memory.waitedAt > SAIL_SECONDS then
         memory.waitingFor, memory.isOverdue = false, false
     end
+    memory.isSettingSail = not stop and SETS_SAIL[memory.waitingFor] == true
 end
 
 --- Notes the stop where somebody is.

@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
     The window with the group: what each one is doing and how long they need, and
-    how many are at the door. Under it, who wrote to the player while they look
+    how many have arrived. Under it, who wrote to the player while they look
     for people.
 
     It opens by itself when a group has a dungeon to go to, and when somebody
@@ -51,7 +51,7 @@ local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who
 -- The window
 --------------------------------------------------------------------------------
 
---- How many are at the door, under a line.
+--- How many have arrived, under a line.
 local function CreateFooter(frame)
     local footer = CreateFrame("Frame", nil, frame)
     footer:SetHeight(FOOTER_HEIGHT)
@@ -335,6 +335,7 @@ end
 -- something else.
 local STATES_WITHOUT_TIME = {
     AT_DOOR = true,
+    AT_STONE = true,
     INSIDE = true,
     MAYBE_INSIDE = true,
     OFFLINE = true,
@@ -443,7 +444,8 @@ local function FillRow(row, member, isBlind)
 end
 
 local function DescribeCount(total)
-    local text = L["PANEL_COUNT"]:format(ns.Status:Count("AT_DOOR"), total)
+    local arrived = ns.Status:Count("AT_DOOR") + ns.Status:Count("AT_STONE")
+    local text = L["PANEL_COUNT"]:format(arrived, total)
     local inside = ns.Status:Count("INSIDE")
     return inside > 0 and L["PANEL_COUNT_INSIDE"]:format(text, inside) or text
 end
@@ -473,7 +475,7 @@ end
 
 local function Fill(frame)
     local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
-    -- How many are at the door, when it is known which one.
+    -- How many have arrived, when it is known which one.
     local hasCount = #members > 0 and ns.Destination.name ~= nil and not notice
     Arrange(frame, #members, notice ~= nil, hasCount)
     FillPin(frame.pin, Panel.saved.isPinned)
@@ -588,7 +590,7 @@ local function OpenForJourney()
 end
 
 local closesAt -- while everybody is there, as of GetTime. False once it has closed for them
-local ARRIVED_STATES = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true }
+local ARRIVED_STATES = { AT_DOOR = true, AT_STONE = true, INSIDE = true, MAYBE_INSIDE = true }
 
 --- Returns whether nobody has to be waited for: the group is full, and all of them are there. While the
 --- player sees nobody, or no door is known, it cannot be told.

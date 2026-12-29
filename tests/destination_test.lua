@@ -56,9 +56,9 @@ test("who waits at the stone of the dungeon has arrived, and at the one of anoth
     game.positions.party1 = { -11087, 1559, 0, KINGDOMS }
     game.pass(30)
     ns.Destination:Choose(DEADMINES)
-    equal(GetState(ns), "AT_DOOR", "172 yards from the door")
+    equal(GetState(ns), "AT_STONE", "172 yards from the door")
     ns.Destination:Choose(STOCKADES)
-    equal(GetState(ns) ~= "AT_DOOR", true)
+    equal(GetState(ns) ~= "AT_STONE", true)
 end)
 
 test("with another dungeon everybody is looked at again at once", function()

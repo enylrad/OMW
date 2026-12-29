@@ -10,8 +10,9 @@
               nobody else can use the place, and the stop, see STOP_DISTANCES, when
               one waits there. A shortcut is a pass that not everybody takes
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
-      zones   { [map] = { north, south, west, east, continent } }, the rectangle
-              that the map of each one draws
+      zones   { [map] = { north, south, west, east, continent, level } }, the
+              rectangle that the map of each one draws, and the level from which
+              people go there. A city has none
       pieces  { land, zone, north, south, west, east }, parts of a zone that
               cannot be walked to from the rest of it, such as an island
       doors   { [activity] = { door, ... } }, the ones of each dungeon of the
@@ -251,6 +252,18 @@ end
 function World:ForEachFlight(land, run)
     for _, place in ipairs(placesOfLand[land] or {}) do
         if places[place].stop == "FLIGHT" then
+            run(place)
+        end
+    end
+end
+
+--- The same with the ones of every zone up to a level.
+--- @param level number
+--- @param run fun(place: number)
+function World:ForEachFlightUpTo(level, run)
+    for place, details in ipairs(places) do
+        local zone = zones[self:GetZone(details.lands[1])]
+        if details.stop == "FLIGHT" and zone and zone.level and zone.level <= level then
             run(place)
         end
     end

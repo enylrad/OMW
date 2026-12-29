@@ -181,6 +181,10 @@
             { "zones": ["Felwood", "Winterspring"], "north": 6850, "west": -2280 }
         ]
     },
+    "levels": {
+        "source": "The level from which people go to a zone comes from the client (AreaTable.ExplorationLevel of its places). It is noted here only where that is not what decides who gets there: to Moonglade one walks through Felwood.",
+        "list": { "Moonglade": 47 }
+    },
     "pieces": {
         "source": "Parts of a zone that cannot be walked to from the rest of it. The rectangle was drawn on the map of the zone.",
         "list": [

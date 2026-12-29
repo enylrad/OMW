@@ -163,7 +163,8 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 | --- | --- | --- | --- |
 | The way on foot is from 1.15 to 1.6 times a straight line | `Guess` | Never tuned. The walks above are out of it, for more and for less | `Core/Estimate.lua` |
 | From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |
-| Everybody has the flight masters of the capitals, of their zone and of the dungeon | `Guess` | Who goes there for the first time does not have the last one | `Core/Estimate.lua` |
+| Everybody has the flight masters of the capitals, of the lands where they were, and of the zones 5 levels below theirs | `Guess` | A, at level 40, had all the ones of the Eastern Kingdoms up to a zone of level 36, and none from 41. Nobody else was asked | `Core/Estimate.lua` |
+| The level of a zone is under the one of 9 of each 10 of its places | `Read` | `AreaTable.ExplorationLevel`. The row of a zone says 0, and the cities, Mount Hyjal, Shen'dralas and Zephras Isle have none | `tools/data/zones.mjs` |
 | A boat loses 24 seconds in each stop | `Guess` | The one boat that was timed fits better with 16 | `tools/data/boats.mjs` |
 | The passes between zones | `Guess` | Placed by hand, up to 200 yards off. On 2026-12-29 four crossings were 48 to 90 yards from two of them, and other five showed three that were missing | `tools/data/manual.json` |
 | From level 30 anybody takes the shortcut from Dalaran down to Silverpine | `Guess` | A crossed it at level 40. The owner doubts that a level 20 would | `Core/Estimate.lua` |

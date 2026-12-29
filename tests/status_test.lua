@@ -581,6 +581,28 @@ test("it is known where somebody left from, and how long ago, until they get off
     equal(ns.Status:GetRide(member), nil, "landed")
 end)
 
+test("who takes off beside a dock and goes over it is flying, and not on the boat", function()
+    local FLIGHT_MASTER = 1
+    local get, _, ns = Start()
+    ns.World:SetData({
+        places = {
+            { north = 5000, west = 0, lands = { WESTFALL }, stop = "FLIGHT" },
+            { north = 5120, west = 0, lands = { WESTFALL }, stop = "BOAT" },
+        },
+        links = {},
+    })
+    game.zones.party1 = WESTFALL
+    for _, yards in ipairs({ 0, 60 }) do -- flown when the game first tells of it. So few seem to be on foot
+        Place(5000)
+        game.pass(100)
+        equal(get(), "AT_FLIGHT_MASTER", yards)
+        Place(5000 + yards)
+        Travel(30, 40, FAR_UPDATE)
+        equal(get(), "FLYING", yards)
+        equal((ns.Status:GetRide(ns.Roster.members[2])), FLIGHT_MASTER, yards)
+    end
+end)
+
 test("nobody knows where from of who was already flying when they joined", function()
     local get, _, ns = Start()
     Travel(30, 40, FAR_UPDATE)

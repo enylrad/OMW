@@ -102,6 +102,18 @@ test("one can walk from zone to zone, and not over the sea", function()
     equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), nil, "from Mount Hyjal, which only has flights")
 end)
 
+test("who is in Feralas has a latest to every dungeon, also the Horde, who has no way out of the island", function()
+    local ns = suite.login()
+    local FERALAS = 1444
+    for activity, doors in pairs(ns.WorldData.doors) do
+        ns.Estimate:SetDoors(doors)
+        for _, faction in ipairs({ "Alliance", "Horde" }) do
+            local _, latest = ns.Estimate:FromZone({ faction = faction, level = 45, class = "WARRIOR" }, FERALAS)
+            equal(latest ~= nil, true, faction .. ", " .. activity)
+        end
+    end
+end)
+
 test("a dungeon that is new in Forever has the door that was found in the game", function()
     local ns = suite.login()
     local CITY_OF_DALARAN, ALTERAC, HILLSBRAD = 1983, 1416, 1424

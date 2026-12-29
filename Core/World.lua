@@ -418,19 +418,35 @@ local function GetBestSeconds(routes, land)
     return best
 end
 
---- Seconds to the nearest door from the worst place of a zone, looking at points all over its map. Infinite if there is
---- no way from any of them.
+--- Returns whether only the other faction can leave a land, such as the island of Feathermoon for the Horde. Then
+--- nobody else is expected there.
+local function IsOfOtherFaction(land, faction)
+    local near = placesOfLand[land]
+    for i = 1, near and #near or 0 do
+        local owner = places[near[i]].faction
+        if not owner or owner == faction then
+            return false
+        end
+    end
+    return near ~= nil
+end
+
+--- Seconds to the nearest door from the worst place of a zone, looking at points all over its map, without the lands of
+--- the other faction. Infinite if there is no way from any of them, or if no point is left.
 local function GetWorstSeconds(routes, zone)
-    local map, worst = zones[zone], 0
+    local map, worst = zones[zone], nil
     for row = 1, GRID_POINTS do
         for column = 1, GRID_POINTS do
             local north = map.south + (map.north - map.south) * (row - 0.5) / GRID_POINTS
             local west = map.east + (map.west - map.east) * (column - 0.5) / GRID_POINTS
             local land = World:GetLand(zone, north, west)
-            worst = math.max(worst, World:GetSeconds(routes, land, north, west) or math.huge)
+            local seconds = World:GetSeconds(routes, land, north, west)
+            if seconds or not IsOfOtherFaction(land, routes.traveler.faction) then
+                worst = math.max(worst or 0, seconds or math.huge)
+            end
         end
     end
-    return worst
+    return worst or math.huge
 end
 
 local function ToFinite(seconds)

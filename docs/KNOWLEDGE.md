@@ -40,7 +40,9 @@ This part is good for any addon.
 | `UnitPosition` tells north, west and continent of anybody in the group, however far, also on another continent | `Solid` | `probe party` five times, with A, B and two of C | More than three players |
 | It does so too for who is in another party of the raid | `Once` | `probe raid`, A and B | A big raid |
 | The place of who is far changes every 5 or 6 seconds, in whole yards | `Solid` | `probe watch` three times: one flying, two on foot | |
-| `C_Map.GetBestMapForUnit` tells the zone of who is far | `Solid` | With the ones above | |
+| `C_Map.GetBestMapForUnit` tells the zone of who is far | `Solid` | With the ones above | The next row |
+| **When the player leaves the city where both were, it tells a wider map of who stays there**, who has not moved: from Ironforge, first Dun Morogh, for some 40 seconds, and in Loch Modan only the Eastern Kingdoms, for some 80. Then Ironforge again. Their position is right all the time | `Once` | The debug log on 2026-12-29, build 1.60.1, A flying away and a level 1 standing still. The owner has seen it other times, with Dun Morogh | Other cities, and somebody who moves meanwhile. Undercity and Thunder Bluff have more ways out than the data |
+| It tells only the continent of who swims by a coast, also of the player, for 10 to 20 seconds | `Once` | The debug log on 2026-12-29, build 1.60.1, A: twice at the Zoram Strand, and in two flights over the sea of Darkshore | Other coasts |
 | Inside a dungeon the player has no place and no map: `UnitPosition` gives only the number of the instance | `Once` | A, in the Stockade | Other dungeons, and what the others see of who is inside |
 | As a loading screen begins, `UnitPosition` can answer with a place where the player was minutes before | `Once` | A, going into the Hall of Thanes | Why |
 | The map of a zone never comes back as a cave or a part of a city: the client has no such maps | `Read` | Table `UiMap`: 51 zones, 4 continents, 4 maps apart | |
@@ -53,6 +55,7 @@ This part is good for any addon.
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
 | `UnitLevel`, `UnitClass`, `UnitRace`, `UnitIsConnected` and `UnitIsDeadOrGhost` answer for who is far | `Solid` | `probe party` five times | Whether the last one is right: nobody was dead |
+| `UnitClass` also gives the number of the class, as its third value | `Once` | The debug log on 2026-12-29, build 1.60.1, a group of two: 11 for the druid and 2 for the paladin, also far away | The other classes |
 | `GetPlayerInfoByGUID` gives class, race, sex and name of who whispers, and the level as the eighth value | `Once` | `probe whisper`, A writing to itself | Somebody else |
 | The casts of the others are secret, so a hearthstone cannot be seen without their addon | `Read` | Source: `SecretWhenUnitSpellCastRestricted` | `C_Secrets.GetSpellCastSecrecy(8690)` |
 | The auras of the others are secret in combat, and can be missing for who is not visible | `Read` | Source | What they say of a mount |
@@ -159,7 +162,8 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 | From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |
 | Everybody has the flight masters of the capitals, of their zone and of the dungeon | `Guess` | Who goes there for the first time does not have the last one | `Core/Estimate.lua` |
 | A boat loses 24 seconds in each stop | `Guess` | The one boat that was timed fits better with 16 | `tools/data/boats.mjs` |
-| The passes between zones | `Guess` | Placed by hand, up to 200 yards off | `tools/data/manual.json` |
+| The passes between zones | `Guess` | Placed by hand, up to 200 yards off. On 2026-12-29 four crossings were 48 to 90 yards from two of them, and other five showed three that were missing | `tools/data/manual.json` |
+| From level 30 anybody takes the shortcut from Dalaran down to Silverpine | `Guess` | A crossed it at level 40. The owner doubts that a level 20 would | `Core/Estimate.lua` |
 | Somebody has stopped after 20 seconds | `Guess` | With 45 it seemed not to notice. Not tried in a real group | `Core/Status.lua` |
 | Who goes at 20 yards per second or more is flying or in a boat | `Read` | The fastest mount goes at 14, and a flight at 30 | `Core/Status.lua` |
 | The doors with `isMeasured` | `Once` | Marked or walked through in the game | `tools/data/manual.json` |

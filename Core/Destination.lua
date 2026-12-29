@@ -52,6 +52,7 @@ local function Apply(activity, name)
     local info = activity and C_LFGList.GetActivityInfoTable(activity)
     local doors = info and ns.Entrances:GetDoors(activity, info.mapID)
     Destination.name, Destination.isToPlayer = name, not doors
+    ns.Trace:Write("DESTINATION", "player", activity)
     ns.Status:SetDoors(doors or {}, doors and ns.World:GetStone(activity))
     ns.Estimate:SetDoors(doors or {})
     if Destination.isToPlayer then

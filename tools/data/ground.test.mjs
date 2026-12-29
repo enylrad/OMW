@@ -16,6 +16,14 @@ test('a pass is a place of both zones', () => {
     assert.deepEqual(buildPasses(pass(950), ZONES), [expected]);
 });
 
+test('a pass that not everybody takes is a shortcut', () => {
+    const [shortcut] = buildPasses(
+        { passes: { list: [{ zones: ['Plain', 'Hills'], north: 950, west: 500, isShortcut: true }] } },
+        ZONES,
+    );
+    assert.equal(shortcut.isShortcut, true);
+});
+
 test('a pass out of the map of one of its zones is an error', () => {
     assert.throws(() => buildPasses(pass(500), ZONES), /The pass from Plain to Hills is not in the map of Hills/);
     assert.throws(() => buildPasses(pass(1500), ZONES), /is not in the map of Plain/);

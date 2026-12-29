@@ -60,11 +60,10 @@ end
 
 local zoneNames = {} -- of each map: the game makes a new table each time it is asked
 
---- The name of the zone where a unit is, in the language of the game, or nil.
---- @param unit string
+--- The name of a zone, in the language of the game, or nil.
+--- @param map number|nil see Client:GetZone
 --- @return string|nil
-function Client:GetZoneName(unit)
-    local map = self:GetZone(unit)
+function Client:GetZoneName(map)
     if map and not zoneNames[map] then
         local info = C_Map.GetMapInfo(map)
         zoneNames[map] = info and info.name
@@ -78,6 +77,14 @@ end
 function Client:GetClass(unit)
     local _, class = UnitClass(unit)
     return not ns.IsSecret(class) and class or nil
+end
+
+--- The number that the game gives to the class of a unit, or nil.
+--- @param unit string
+--- @return number|nil
+function Client:GetClassNumber(unit)
+    local _, _, number = UnitClass(unit)
+    return SafeNumber(number)
 end
 
 --- The level of a unit, or nil if the game does not tell: for who is far it can say zero, or less.

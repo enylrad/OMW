@@ -7,14 +7,15 @@ const DOOR_RADIUS = 40;
 
 /** The passes as places of two lands. */
 export function buildPasses(manual, zones, pieces = []) {
-    return manual.passes.list.map(({ zones: names, north, west }) => {
+    return manual.passes.list.map(({ zones: names, north, west, isShortcut }) => {
         const sides = names.map((name) => findZoneByNameOnly(zones, name));
         const point = { north, west, continent: sides[0].continent };
         const outside = sides.find((zone) => !isInside(zone, point));
         if (outside) {
             throw new Error(`The pass from ${names.join(' to ')} is not in the map of ${outside.name}`);
         }
-        return { name: names.join(' - '), north, west, lands: sides.map((zone) => findLand(zone, pieces, point)) };
+        const lands = sides.map((zone) => findLand(zone, pieces, point));
+        return { name: names.join(' - '), north, west, lands, ...(isShortcut && { isShortcut }) };
     });
 }
 

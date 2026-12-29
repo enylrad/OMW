@@ -48,6 +48,36 @@ test("the hearthstone of the player goes to their inn, and the group is told", f
     equal(Read(), { "1 TELEPORT 0 0" })
 end)
 
+test("the debug log keeps which one the player used, and where they appeared", function()
+    local ELWYNN = 1429
+    game.names.player, game.names.party1, game.party = { "Tarn", "Hollow" }, { "Aldric", "Vey" }, 1
+    game.positions.player, game.zones.player = HERE, ELWYNN
+    suite.login({ schema = 1, debug = { isOn = true, entries = {} } })
+    game.pass(12)
+    game.positions.player = { 7, 0, 0, 0 }
+    game.pass(2)
+    Cast("START", HEARTHSTONE)
+    Cast("INTERRUPTED", HEARTHSTONE)
+    Cast("START", TELEPORT_IRONFORGE)
+    Cast("SUCCEEDED", TELEPORT_IRONFORGE)
+    game.positions.player = THERE
+    game.pass(2)
+    local found = {}
+    for _, entry in ipairs(_G.OMWDB.debug.entries) do
+        local text = entry:match("^%d+ (.*)")
+        if text:find("^USED") or text:find("^JUMPED") or text:find("^WAY") then
+            found[#found + 1] = text
+        end
+    end
+    equal(found, {
+        "WAY ME 0 0 0 1429",
+        "WAY ME 7 0 0 1429",
+        "USED ME 3562",
+        "JUMPED ME 0",
+        "WAY ME 5000 5000 0 1429",
+    }, "the last place is not ten seconds after the one before")
+end)
+
 test("nobody waits to know that it begins or ends", function()
     local ns, player, member = Start()
     Cast("START", HEARTHSTONE)

@@ -39,6 +39,7 @@ local WORDS = {
     LEARNED = true, -- the player went in through a door that was not known, with the map of the dungeon
     ENTERED = true, -- the player is in a dungeon, with its map and whether the group goes there
     DESTINATION = true, -- the group goes somewhere else, with the number of the dungeon in the finder
+    WAY = true, -- where the player goes by: north, west, continent and zone. Never where somebody else is
     RANGE = true, -- what is told of how long a member needs has changed, see Estimate
 
     -- What a member is doing, see Status.

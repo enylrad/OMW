@@ -112,8 +112,9 @@ result with flights that were timed in the game: add the ones that you time.
 
 The last 5,000 entries are in `OMWDB.debug`, in the same file as the reports of the probe, after a `/reload`. Each one
 is a line: the moment, in epoch seconds, what happened, who (`ME`, `P1`, `P2`... or `-` for nobody) and its values. The
-numbers of the players start again on each login. What is quoted from a log anywhere is read first, to be sure that
-nobody can be known by it.
+numbers of the players start again on each login. It holds where the player goes by, every ten seconds while they move,
+and never where somebody else is. What is quoted from a log anywhere is read first, to be sure that nobody can be known
+by it.
 
 ## Pull requests
 

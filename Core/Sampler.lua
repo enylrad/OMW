@@ -25,6 +25,8 @@ local UPDATE_SECONDS = 6
 -- Nobody travels this fast, in yards per second: a flight goes at 30, and at 36 with the perk that speeds it up.
 local JUMP_SPEED = 60
 
+local NOTE_SECONDS = 10 -- between two places of the player in the debug log: some 70 yards on foot
+
 Sampler.isBlind = false -- true while the game does not say where the player is
 
 local tracks = {} -- { [member] = track }, see NewTrack
@@ -46,6 +48,7 @@ local function NewTrack()
         seenAt = nil, -- the last time that the game told where they are
         lostAt = nil, -- since when it does not, or nil
         jumpedAt = nil, -- the last time they appeared somewhere else
+        notedAt = nil, -- the last time that the debug log got where they are. Only of the player
         isStale = false, -- the next point begins a new measure
     }
 end
@@ -77,6 +80,15 @@ end
 -- Looking
 --------------------------------------------------------------------------------
 
+--- Notes in the debug log the way of the player, to try another way of calculating on a journey that was already made.
+--- Never the one of somebody else.
+local function NoteWay(track, now, north, west, continent)
+    if not track.notedAt or now - track.notedAt >= NOTE_SECONDS then
+        track.notedAt = now
+        ns.Trace:Write("WAY", "player", math.floor(north), math.floor(west), continent, ns.Client:GetZone("player"))
+    end
+end
+
 local function Look(member, track, now)
     local north, west, continent = ns.Client:GetPosition(member.unit)
     if not north then
@@ -104,6 +116,9 @@ local function Look(member, track, now)
     track.seenAt, track.continent = now, continent
     if track.count == 0 or moved > 0 then
         AddPoint(track, north, west, now)
+        if member.isPlayer then
+            NoteWay(track, now, north, west, continent)
+        end
     end
 end
 

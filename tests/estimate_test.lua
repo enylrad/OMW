@@ -19,12 +19,14 @@ local PLACES = {
     { north = 9000, west = 0, lands = { HILLS }, stop = "BOAT" },
     { north = 30000, west = 0, lands = { ISLE }, stop = "BOAT" },
     { north = -5000, west = 0, lands = { ORGRIMMAR }, stop = "FLIGHT", faction = "Horde" },
+    { north = -8992, west = 849, lands = { STORMWIND }, faction = "Alliance" }, -- the tower, where a mage arrives
 }
 local LINKS = {
     { from = 1, to = 3, seconds = 240, kind = "FLIGHT" },
     { from = 2, to = 1, seconds = 600, kind = "FLIGHT" },
     { from = 2, to = 3, seconds = 720, kind = "LONG_FLIGHT" },
     { from = 6, to = 5, seconds = 100, wait = 300, kind = "RIDE" },
+    { from = 8, to = 3, seconds = 200, wait = 0, kind = "RIDE" },
 }
 local ZONES = {
     [PLAIN] = { north = 8000, south = 7000, west = 500, east = -500, continent = 0 },
@@ -163,27 +165,31 @@ end
 
 test("a mage learns the teleport of each capital at its level", function()
     local DARNASSUS, THUNDER_BLUFF, UNDERCITY = 1457, 1456, 1458
-    local get = StartStranded({ north = 40000, west = 0, lands = { DARNASSUS }, faction = "Alliance" })
-    equal({ get(29, "MAGE"), get(30, "MAGE") }, { nil, 10 + 100 + 115 }, "nobody flies from inside of Darnassus")
+    local get = StartStranded({ north = 9660, west = 2508, lands = { DARNASSUS }, faction = "Alliance" })
+    equal({ get(29, "MAGE"), get(30, "MAGE") }, { nil, 10 + 100 + 115 })
     equal(get(30, "MAGE", "Horde"), nil)
     equal(get(60, "PRIEST"), nil)
-    get = StartStranded({ north = 40000, west = 0, lands = { THUNDER_BLUFF }, stop = "FLIGHT", faction = "Horde" })
+    get = StartStranded({ north = -964, west = 283, lands = { THUNDER_BLUFF }, faction = "Horde" })
     equal({ get(29, "MAGE", "Horde"), get(30, "MAGE", "Horde") }, { nil, 225 })
-    get = StartStranded({ north = 40000, west = 0, lands = { UNDERCITY }, stop = "FLIGHT", faction = "Horde" })
+    get = StartStranded({ north = 1770, west = 62, lands = { UNDERCITY }, faction = "Horde" })
     equal({ get(19, "MAGE", "Horde"), get(20, "MAGE", "Horde") }, { nil, 225 })
 end)
 
-test("a mage of any faction teleports to Dalaran, and not to the rest of its zone", function()
+test("from where the teleport arrives there is still a way to walk", function()
+    local STORMWIND_FLIGHT = { north = -8832, west = 479, lands = { STORMWIND }, faction = "Alliance" }
+    equal(StartStranded(STORMWIND_FLIGHT)(20, "MAGE"), 10 + 66 + 100 + 115, "403 yards from the tower of the mages")
+end)
+
+test("only a mage of the Alliance teleports to Dalaran", function()
     local ALTERAC = 1416
-    local get = StartStranded({ north = 40000, west = 0, lands = { ALTERAC }, stop = "ZEPPELIN" })
+    local get = StartStranded({ north = 545, west = 424, lands = { ALTERAC } })
     equal({ get(49, "MAGE"), get(50, "MAGE") }, { nil, 10 + 100 + 72 })
-    equal(get(50, "MAGE", "Horde"), 182)
-    equal(StartStranded({ north = 40000, west = 0, lands = { ALTERAC } })(50, "MAGE"), nil, "a pass of the zone")
+    equal(get(50, "MAGE", "Horde"), nil)
 end)
 
 test("a druid of any faction teleports to Moonglade", function()
     local MOONGLADE = 1450
-    local get = StartStranded({ north = 40000, west = 0, lands = { MOONGLADE }, stop = "FLIGHT", class = "DRUID" })
+    local get = StartStranded({ north = 7993, west = -2680, lands = { MOONGLADE }, class = "DRUID" })
     equal({ get(9, "DRUID"), get(10, "DRUID") }, { nil, 225 })
     equal(get(10, "DRUID", "Horde"), 225)
     equal(get(nil, "DRUID"), 10 + 100 + 58, "of an unknown level: it could be 60, with the fastest mount")

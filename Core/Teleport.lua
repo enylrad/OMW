@@ -17,31 +17,93 @@ local Teleport = ns:NewModule("Teleport")
 
 local HOME = "HOME" -- the place is the one of the inn of the player
 
---- The teleports that a class learns: { spell, area, class, level, faction, land, near }.
+--- The teleports that a class learns: { spell, area, class, level, faction, land, north, west }.
 ---   area     the number of the place in the game, from the table AreaTable of the client
 ---   level    the one to learn it, from the table SpellLevels
----   faction  "Alliance" or "Horde", or nil for both
----   land     the map where it takes them
----   near     what stops where they arrive, see World:FindStop, or nil for any place of the land that World knows. The
----            client does not say where that is, so it is a guess
+---   faction  "Alliance" or "Horde", from the races of the table SkillLineAbility, or nil for both
+---   land     the map where it takes them, with the point in yards. The client does not say the point: in a capital it
+---            is the one of who teaches its portals, from the map of a guide. See docs/KNOWLEDGE.md
 --- The portals of the mages are not here: they take whoever walks into them.
 Teleport.LEARNED = {
-    -- Stormwind City
-    { spell = 3561, area = 1519, class = "MAGE", level = 20, faction = "Alliance", land = 1453, near = "FLIGHT" },
-    -- Ironforge
-    { spell = 3562, area = 1537, class = "MAGE", level = 20, faction = "Alliance", land = 1455, near = "FLIGHT" },
-    -- Undercity
-    { spell = 3563, area = 1497, class = "MAGE", level = 20, faction = "Horde", land = 1458, near = "FLIGHT" },
-    -- Darnassus
-    { spell = 3565, area = 1657, class = "MAGE", level = 30, faction = "Alliance", land = 1457 },
-    -- Thunder Bluff
-    { spell = 3566, area = 1638, class = "MAGE", level = 30, faction = "Horde", land = 1456, near = "FLIGHT" },
-    -- Orgrimmar
-    { spell = 3567, area = 1637, class = "MAGE", level = 20, faction = "Horde", land = 1454, near = "FLIGHT" },
-    -- Moonglade
-    { spell = 18960, area = 493, class = "DRUID", level = 10, land = 1450, near = "FLIGHT" },
-    -- Dalaran
-    { spell = 1297659, area = 279, class = "MAGE", level = 50, land = 1416, near = "ZEPPELIN" },
+    { -- Stormwind City, the tower of the mages
+        spell = 3561,
+        area = 1519,
+        class = "MAGE",
+        level = 20,
+        faction = "Alliance",
+        land = 1453,
+        north = -8992,
+        west = 849,
+    },
+    { -- Ironforge, the Mystic Ward
+        spell = 3562,
+        area = 1537,
+        class = "MAGE",
+        level = 20,
+        faction = "Alliance",
+        land = 1455,
+        north = -4614,
+        west = -919,
+    },
+    { -- Darnassus, the Temple of the Moon
+        spell = 3565,
+        area = 1657,
+        class = "MAGE",
+        level = 30,
+        faction = "Alliance",
+        land = 1457,
+        north = 9660,
+        west = 2508,
+    },
+    { -- Undercity, the Magic Quarter
+        spell = 3563,
+        area = 1497,
+        class = "MAGE",
+        level = 20,
+        faction = "Horde",
+        land = 1458,
+        north = 1770,
+        west = 62,
+    },
+    { -- Orgrimmar, the Valley of Spirits
+        spell = 3567,
+        area = 1637,
+        class = "MAGE",
+        level = 20,
+        faction = "Horde",
+        land = 1454,
+        north = 1471,
+        west = -4222,
+    },
+    { -- Thunder Bluff, the Spirit Rise
+        spell = 3566,
+        area = 1638,
+        class = "MAGE",
+        level = 30,
+        faction = "Horde",
+        land = 1456,
+        north = -964,
+        west = 283,
+    },
+    { -- Dalaran. Nobody knows the point: it is the one of the zeppelin
+        spell = 1297659,
+        area = 279,
+        class = "MAGE",
+        level = 50,
+        faction = "Alliance",
+        land = 1416,
+        north = 545,
+        west = 424,
+    },
+    { -- Moonglade, seen in the game
+        spell = 18960,
+        area = 493,
+        class = "DRUID",
+        level = 10,
+        land = 1450,
+        north = 7993,
+        west = -2680,
+    },
 }
 
 -- The spells that take a player somewhere, from the table SpellEffect of the client. The learned ones are added below.

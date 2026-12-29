@@ -178,7 +178,7 @@ local function GetTeleportSeconds(traveler, routes)
     local best
     for _, teleport in ipairs(ns.Teleport.LEARNED) do
         if CanLearn(traveler, teleport) then
-            best = GetSooner(best, ns.World:GetArrivalSeconds(routes, teleport.land, teleport.near))
+            best = GetSooner(best, ns.World:GetSeconds(routes, teleport.land, teleport.north, teleport.west))
         end
     end
     return best and best + TELEPORT_SECONDS

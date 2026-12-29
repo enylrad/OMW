@@ -76,6 +76,33 @@ test("a boat may be leaving, or have just left", function()
     equal(Start()(ISLE, 30000, 20), { 314, 697 })
 end)
 
+--- The same with the world of the game, for the doors of one of its dungeons.
+local function StartInGame(activity)
+    local ns = suite.login()
+    ns.Estimate:SetDoors(ns.World:GetDoors(activity))
+    return function(land, north, west, level, class)
+        local traveler = { faction = "Alliance", level = level, class = class }
+        local soonest, latest = ns.Estimate:FromPoint(traveler, land, north, west)
+        return { Round(soonest), Round(latest) }
+    end
+end
+
+test("the ways that were walked in the game took what is told", function()
+    local HILLSBRAD, DARKSHORE, ALTERAC = 1424, 1439, 1416
+    local DALARAN, BLACKFATHOM, SHADOWFANG = 1983, 801, 800
+    equal(StartInGame(DALARAN)(HILLSBRAD, -445, -247, 40, "DRUID"), { 117, 260 }, "from Southshore: 142")
+    equal(StartInGame(BLACKFATHOM)(DARKSHORE, 4479, 722, 40, "DRUID"), { 71, 159 }, "by the coast: 101")
+    equal(StartInGame(SHADOWFANG)(ALTERAC, 418, 536, 40, "DRUID"), { 126, 280 }, "straight down from Dalaran: 152")
+end)
+
+test("a shortcut is for whoever may take it, and for sure only for who is of a high level", function()
+    local ALTERAC, SHADOWFANG = 1416, 800
+    local get = StartInGame(SHADOWFANG)
+    equal(get(ALTERAC, 418, 536, 29, "WARRIOR"), { 202, 553 }, "around by Hillsbrad, at worst")
+    equal(get(ALTERAC, 418, 536, 30, "WARRIOR"), { 202, 280 })
+    equal(get(ALTERAC, 418, 536, nil, "WARRIOR")[2], 553)
+end)
+
 test("where only who knows every flight master gets, there is no latest", function()
     equal(Start({ LINKS[1], LINKS[3] })(FAR, 20000, 20), { 715, nil })
 end)

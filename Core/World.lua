@@ -4,10 +4,11 @@
 
     The world is a list of places where a journey can change: flight masters,
     docks, the ends of the tram and the passes between two zones. It is made of
-      places  { north, west, lands, faction, class, stop, taxiNode }, in yards.
+      places  { north, west, lands, faction, class, stop, taxiNode, isShortcut },
+              in yards.
               The faction, "Alliance" or "Horde", and the class are only there when
               nobody else can use the place, and the stop, see STOP_DISTANCES, when
-              one waits there
+              one waits there. A shortcut is a pass that not everybody takes
       links   { from, to, seconds, kind, wait }, one way each: see KINDS
       zones   { [map] = { north, south, west, east, continent } }, the rectangle
               that the map of each one draws
@@ -235,8 +236,10 @@ local function GetLinkSeconds(link, traveler)
 end
 
 local function IsOpen(place, traveler)
-    local faction, class = places[place].faction, places[place].class
-    return (not faction or faction == traveler.faction) and (not class or class == traveler.class)
+    local details = places[place]
+    return (not details.faction or details.faction == traveler.faction)
+        and (not details.class or details.class == traveler.class)
+        and (not details.isShortcut or traveler.takesShortcuts)
 end
 
 --- Notes a shorter way from a place, if it is one.
@@ -273,6 +276,7 @@ end
 ---   waitFactor      how much of the longest wait they have for a boat: 0 for none, 1 for all
 ---   faction         "Alliance" or "Horde"
 ---   class           as the game calls it, or nil when it should not count
+---   takesShortcuts  true if they go by the passes that not everybody takes
 ---   knowsFlights    true if they know every flight master
 ---   known           otherwise, { [place] = true } with the ones they know
 --- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds

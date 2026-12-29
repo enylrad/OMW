@@ -143,6 +143,53 @@ test("nobody flies to a place of the other side", function()
     equal(StartRide("Horde")(true, 2, 0, 20000), { 600 + 115, 720 + 30 + 160 }, "the capital is of the Alliance")
 end)
 
+--- Returns a function that gives the soonest of somebody in a land with no way out, who can only teleport. From where
+--- they arrive it is 100 seconds to the flight master of PLAIN, and 700 yards more to the door.
+local function StartStranded(arrival)
+    local NOWHERE, PLAIN_FLIGHT = 99, 3
+    local ns, places = suite.load(), { unpack(PLACES) }
+    places[#places + 1] = arrival
+    ns.World:SetData({
+        places = places,
+        links = { { from = #places, to = PLAIN_FLIGHT, seconds = 100, wait = 0, kind = "RIDE" } },
+        zones = ZONES,
+    })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    return function(level, class, faction)
+        local traveler = { faction = faction or "Alliance", level = level, class = class }
+        return Round((ns.Estimate:FromPoint(traveler, NOWHERE, 0, 0)))
+    end
+end
+
+test("a mage learns the teleport of each capital at its level", function()
+    local DARNASSUS, THUNDER_BLUFF, UNDERCITY = 1457, 1456, 1458
+    local get = StartStranded({ north = 40000, west = 0, lands = { DARNASSUS }, faction = "Alliance" })
+    equal({ get(29, "MAGE"), get(30, "MAGE") }, { nil, 10 + 100 + 115 }, "nobody flies from inside of Darnassus")
+    equal(get(30, "MAGE", "Horde"), nil)
+    equal(get(60, "PRIEST"), nil)
+    get = StartStranded({ north = 40000, west = 0, lands = { THUNDER_BLUFF }, stop = "FLIGHT", faction = "Horde" })
+    equal({ get(29, "MAGE", "Horde"), get(30, "MAGE", "Horde") }, { nil, 225 })
+    get = StartStranded({ north = 40000, west = 0, lands = { UNDERCITY }, stop = "FLIGHT", faction = "Horde" })
+    equal({ get(19, "MAGE", "Horde"), get(20, "MAGE", "Horde") }, { nil, 225 })
+end)
+
+test("a mage of any faction teleports to Dalaran, and not to the rest of its zone", function()
+    local ALTERAC = 1416
+    local get = StartStranded({ north = 40000, west = 0, lands = { ALTERAC }, stop = "ZEPPELIN" })
+    equal({ get(49, "MAGE"), get(50, "MAGE") }, { nil, 10 + 100 + 72 })
+    equal(get(50, "MAGE", "Horde"), 182)
+    equal(StartStranded({ north = 40000, west = 0, lands = { ALTERAC } })(50, "MAGE"), nil, "a pass of the zone")
+end)
+
+test("a druid of any faction teleports to Moonglade", function()
+    local MOONGLADE = 1450
+    local get = StartStranded({ north = 40000, west = 0, lands = { MOONGLADE }, stop = "FLIGHT", class = "DRUID" })
+    equal({ get(9, "DRUID"), get(10, "DRUID") }, { nil, 225 })
+    equal(get(10, "DRUID", "Horde"), 225)
+    equal(get(nil, "DRUID"), 10 + 100 + 58, "of an unknown level: it could be 60, with the fastest mount")
+    equal(get(60, "MAGE"), nil)
+end)
+
 test("a mage may teleport to a capital, if that is better", function()
     local get = Start()
     equal(get(FAR, 20000, 20, "MAGE"), { 10 + 315, 1000 })

@@ -5,7 +5,8 @@
     The game does not say what another player has, so everything is calculated
     twice over the same world (see World):
       the soonest  with the best mount of their level, every flight master known
-                   and no wait for a boat. A mage teleports to a capital
+                   and no wait for a boat. A mage and a druid use the teleports
+                   of their level
       the latest   on foot until level 60, with the flight masters that almost
                    anybody has, and a whole turn of waiting for each boat
     The second one is never better than the first in anything, so the range is
@@ -26,7 +27,6 @@ local Estimate = ns:NewModule("Estimate")
 local MOUNT_LEVEL = 40
 local FAST_MOUNT_LEVEL = 60
 local FAST_CLASS_LEVEL = 20 -- of the ghost wolf, the aspect of the cheetah and the cat of a druid with talents
-local TELEPORT_LEVEL = 20
 
 -- Yards per second.
 local ON_FOOT_SPEED = 7
@@ -161,26 +161,27 @@ local function GetLatestRoutes(goal, traveler, land)
     return routes[land]
 end
 
---- Seconds for a mage who teleports to the best capital, or nil for who cannot. They arrive near its flight master.
-local function GetTeleportSeconds(traveler, routes)
-    if traveler.class ~= "MAGE" or (traveler.level or TELEPORT_LEVEL) < TELEPORT_LEVEL then
-        return nil
-    end
-    if routes.teleport == nil then
-        local best = math.huge
-        for _, capital in ipairs(CAPITALS[traveler.faction] or {}) do
-            ns.World:ForEachFlight(capital, function(place)
-                best = math.min(best, routes.seconds[place] or math.huge)
-            end)
-        end
-        routes.teleport = best < math.huge and best + TELEPORT_SECONDS
-    end
-    return routes.teleport or nil
-end
-
 --- The soonest of two ways, where nil is no way.
 local function GetSooner(seconds, other)
     return seconds and other and math.min(seconds, other) or seconds or other
+end
+
+--- Returns whether somebody can have learned a teleport. Of who has no known level, it is supposed that they have.
+local function CanLearn(traveler, teleport)
+    return teleport.class == traveler.class
+        and (not teleport.faction or teleport.faction == traveler.faction)
+        and (not traveler.level or traveler.level >= teleport.level)
+end
+
+--- Seconds for who uses the best of the teleports of their class and level, or nil if they have none.
+local function GetTeleportSeconds(traveler, routes)
+    local best
+    for _, teleport in ipairs(ns.Teleport.LEARNED) do
+        if CanLearn(traveler, teleport) then
+            best = GetSooner(best, ns.World:GetArrivalSeconds(routes, teleport.land, teleport.near))
+        end
+    end
+    return best and best + TELEPORT_SECONDS
 end
 
 --------------------------------------------------------------------------------

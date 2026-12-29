@@ -6,6 +6,9 @@
     place of their inn. The others say it themselves if they have the addon: see
     Share. A place goes between them as its number in the game, so that each one
     reads it in their own language.
+
+    What a class can learn is here too, for whoever wants to know how somebody
+    may travel: see Teleport.LEARNED.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -14,22 +17,44 @@ local Teleport = ns:NewModule("Teleport")
 
 local HOME = "HOME" -- the place is the one of the inn of the player
 
--- The spells that take a player somewhere, from the tables SpellEffect and AreaTable of the client. The portals of the
--- mages are not here: they take whoever walks into them.
+--- The teleports that a class learns: { spell, area, class, level, faction, land, near }.
+---   area     the number of the place in the game, from the table AreaTable of the client
+---   level    the one to learn it, from the table SpellLevels
+---   faction  "Alliance" or "Horde", or nil for both
+---   land     the map where it takes them
+---   near     what stops where they arrive, see World:FindStop, or nil for any place of the land that World knows. The
+---            client does not say where that is, so it is a guess
+--- The portals of the mages are not here: they take whoever walks into them.
+Teleport.LEARNED = {
+    -- Stormwind City
+    { spell = 3561, area = 1519, class = "MAGE", level = 20, faction = "Alliance", land = 1453, near = "FLIGHT" },
+    -- Ironforge
+    { spell = 3562, area = 1537, class = "MAGE", level = 20, faction = "Alliance", land = 1455, near = "FLIGHT" },
+    -- Undercity
+    { spell = 3563, area = 1497, class = "MAGE", level = 20, faction = "Horde", land = 1458, near = "FLIGHT" },
+    -- Darnassus
+    { spell = 3565, area = 1657, class = "MAGE", level = 30, faction = "Alliance", land = 1457 },
+    -- Thunder Bluff
+    { spell = 3566, area = 1638, class = "MAGE", level = 30, faction = "Horde", land = 1456, near = "FLIGHT" },
+    -- Orgrimmar
+    { spell = 3567, area = 1637, class = "MAGE", level = 20, faction = "Horde", land = 1454, near = "FLIGHT" },
+    -- Moonglade
+    { spell = 18960, area = 493, class = "DRUID", level = 10, land = 1450, near = "FLIGHT" },
+    -- Dalaran
+    { spell = 1297659, area = 279, class = "MAGE", level = 50, land = 1416, near = "ZEPPELIN" },
+}
+
+-- The spells that take a player somewhere, from the table SpellEffect of the client. The learned ones are added below.
 local SPELLS = {
     [8690] = { kind = "HEARTHSTONE", area = HOME },
     [419417] = { kind = "HEARTHSTONE", area = HOME }, -- A Place Very Homelike
     [1315212] = { kind = "HEARTHSTONE", area = HOME }, -- the scarlet one
     [556] = { kind = "TELEPORT", area = HOME }, -- Astral Recall
-    [3561] = { kind = "TELEPORT", area = 1519 }, -- Stormwind City
-    [3562] = { kind = "TELEPORT", area = 1537 }, -- Ironforge
-    [3563] = { kind = "TELEPORT", area = 1497 }, -- Undercity
-    [3565] = { kind = "TELEPORT", area = 1657 }, -- Darnassus
-    [3566] = { kind = "TELEPORT", area = 1638 }, -- Thunder Bluff
-    [3567] = { kind = "TELEPORT", area = 1637 }, -- Orgrimmar
-    [18960] = { kind = "TELEPORT", area = 493 }, -- Moonglade
-    [1297659] = { kind = "TELEPORT", area = 279 }, -- Dalaran
 }
+
+for _, learned in ipairs(Teleport.LEARNED) do
+    SPELLS[learned.spell] = { kind = "TELEPORT", area = learned.area }
+end
 
 local LAST_AREA = 20000 -- above the highest number of the areas of the game, which is 17707
 local LONGEST_SECONDS = 15 -- they take 10, and longer if somebody hits who is using it

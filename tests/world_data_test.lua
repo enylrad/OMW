@@ -146,6 +146,26 @@ test("only a druid counts on the flight of Nighthaven", function()
     equal(GetSoonest("PRIEST"), GetSoonest(nil))
 end)
 
+test("from where each teleport arrives there is a way on", function()
+    local ns = suite.login()
+    local DEADMINES = 799
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        for _, teleport in ipairs(ns.Teleport.LEARNED) do
+            local routes = ns.World:FindRoutes(ns.World:GetDoors(DEADMINES), {
+                secondsPerYard = 1,
+                flightFactor = 1,
+                waitFactor = 0,
+                faction = faction,
+                class = teleport.class,
+                knowsFlights = true,
+            })
+            local isTheirs = not teleport.faction or teleport.faction == faction
+            local seconds = ns.World:GetArrivalSeconds(routes, teleport.land, teleport.near)
+            equal(seconds ~= nil or not isTheirs, true, faction .. ", " .. teleport.spell)
+        end
+    end
+end)
+
 test("every zone with a flight master or a door is joined to the world", function()
     local ns = suite.login()
     local data, routes = ns.WorldData, {}

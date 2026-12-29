@@ -322,6 +322,22 @@ function World:GetSeconds(routes, land, north, west)
     return best < math.huge and best or nil
 end
 
+--- Seconds to the nearest door for somebody who appears in a land, from the best of the places where that can be. Nil
+--- if there is no way from any.
+--- @param routes table see World:FindRoutes
+--- @param land number
+--- @param stop string|nil only beside the places where this one stops, see World:FindStop
+--- @return number|nil
+function World:GetArrivalSeconds(routes, land, stop)
+    local near, best = placesOfLand[land], math.huge
+    for i = 1, near and #near or 0 do
+        if not stop or places[near[i]].stop == stop then
+            best = math.min(best, routes.seconds[near[i]] or math.huge)
+        end
+    end
+    return best < math.huge and best or nil
+end
+
 --- Seconds that a flight cannot be shorter than, from a point in the air to a place.
 local function GetShortestFlight(routes, place, north, west)
     return GetDistance(places[place], north, west) / FLIGHT_SPEED * routes.traveler.flightFactor
@@ -412,10 +428,7 @@ local function GetBestSeconds(routes, land)
     for _, door in ipairs(routes.doors) do
         best = door.land == land and 0 or best
     end
-    for _, place in ipairs(placesOfLand[land] or {}) do
-        best = math.min(best, routes.seconds[place] or math.huge)
-    end
-    return best
+    return math.min(best, World:GetArrivalSeconds(routes, land) or math.huge)
 end
 
 --- Seconds to the nearest door from the worst place of a zone, looking at points all over its map. Infinite if there is

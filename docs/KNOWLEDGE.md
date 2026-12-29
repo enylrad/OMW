@@ -107,6 +107,7 @@ All of these have a cast of 10 seconds.
 | A mage learns Stormwind (3561), Ironforge (3562), Undercity (3563) and Orgrimmar (3567) at level 20, Darnassus (3565) and Thunder Bluff (3566) at 30, and Dalaran (1297659) at 50 | `Read` | Table `SpellLevels` | |
 | Each one takes a Rune of Teleportation (17031), and a portal takes a Rune of Portals (17032) | `Read` | Table `SpellReagents` | |
 | A druid learns Moonglade (18960) at level 10. It takes no reagent and has no cooldown | `Read` | Tables | |
+| The client does not say where a teleport arrives: the server decides it | `Read` | Table `SpellEffect`: the target of all of them is a place of the server | The point where each one arrives |
 | Astral Recall (556) of a shaman is of level 30, with 15 minutes of cooldown | `Read` | Tables | |
 | Ritual of Summoning (698) is of level 20, and takes the warlock and two more of the group, out of combat | `Read` | Its text in the client | Whether it takes a soul shard, and whether it works from inside a dungeon |
 | `C_IncomingSummon.IncomingSummonStatus` answers 0 for who has no summon, also far away | `Solid` | `probe party` five times | 1 pending, 2 accepted and 3 declined: only read |
@@ -153,6 +154,7 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 | The way on foot is from 1.15 to 1.6 times a straight line | `Guess` | Never tuned. The walks above are out of it, for more and for less | `Core/Estimate.lua` |
 | From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |
 | Everybody has the flight masters of the capitals, of their zone and of the dungeon | `Guess` | Who goes there for the first time does not have the last one | `Core/Estimate.lua` |
+| Who teleports arrives beside the flight master, in Dalaran beside the zeppelin, and in Darnassus at its portal or its gate | `Guess` | The client does not say it | `Core/Teleport.lua` |
 | A boat loses 24 seconds in each stop | `Guess` | The one boat that was timed fits better with 16 | `tools/data/boats.mjs` |
 | The passes between zones | `Guess` | Placed by hand, up to 200 yards off | `tools/data/manual.json` |
 | Somebody has stopped after 20 seconds | `Guess` | With 45 it seemed not to notice. Not tried in a real group | `Core/Status.lua` |

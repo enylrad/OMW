@@ -1436,4 +1436,12 @@ ns.WorldData = {
         [1985] = { { north = -12360, west = 860, continent = 0, land = 1434, radius = 0, isMeasured = false } }, -- The Drowned City
         [1986] = { { north = -7680, west = -3710, continent = 0, land = 2548, radius = 0, isMeasured = false } }, -- Krol'dok Stronghold
     },
+    stones = {
+        [799] = { north = -11087, west = 1559, continent = 0 }, -- Deadmines
+        [800] = { north = -245, west = 1509, continent = 0 }, -- Shadowfang Keep
+        [801] = { north = 4076, west = 818, continent = 1 }, -- Blackfathom Deeps
+        [803] = { north = -5210, west = 605, continent = 0 }, -- Gnomeregan
+        [807] = { north = -6113, west = -3300, continent = 0 }, -- Uldaman
+        [1983] = { north = 425, west = 533, continent = 0 }, -- City of Dalaran
+    },
 }

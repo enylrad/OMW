@@ -55,6 +55,7 @@ local LANDED_SPEED = 17
 local SPEED_SECONDS = 4 -- the time a speed is measured over: here it matters more to be soon than to be exact
 
 -- Yards.
+local STONE_RADIUS = 40 -- around the stone of a dungeon, as around a door
 local LEAVE_DOOR_MARGIN = 40 -- beyond the radius of the door, for who walks around while waiting
 local ENTER_DOOR_DISTANCE = 150 -- from the door to the last place of who went in, seen every few seconds
 local STEP_DISTANCE = 15 -- less than this is the same place
@@ -73,6 +74,7 @@ local WAITING_STATES = { BOAT = "AT_DOCK", ZEPPELIN = "AT_ZEPPELIN", FLIGHT = "A
 local RIDING_STATES = { BOAT = "ON_BOAT", ZEPPELIN = "ON_ZEPPELIN", FLIGHT = "FLYING" }
 
 local doors = {} -- see Status:SetDoors
+local stone -- the same
 local memories = {} -- { [member] = memory }, see NewMemory
 
 --------------------------------------------------------------------------------
@@ -151,11 +153,14 @@ end
 -- Looking
 --------------------------------------------------------------------------------
 
---- Yards from the last known place of a member to the edge of the nearest door, less than zero inside of its radius,
---- and to the nearest door whose place was measured in the game. Nil for what there is not.
+--- Yards from the last known place of a member to the edge of the nearest door, or of the stone, less than zero inside
+--- of its radius, and to the nearest door whose place was measured in the game. Nil for what there is not.
 local function GetDoorDistances(member)
     local north, west, continent = ns.Sampler:GetPosition(member)
     local toEdge, toMeasured
+    if north and stone and stone.continent == continent then
+        toEdge = math.sqrt((north - stone.north) ^ 2 + (west - stone.west) ^ 2) - STONE_RADIUS
+    end
     for i = 1, north and #doors or 0 do
         local door = doors[i]
         if door.continent == continent then
@@ -425,8 +430,10 @@ end
 --- the new one for a while does not have to wait there again.
 --- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
 ---   stood there: the place that comes with the game can be off, and is not enough to guess who went in
-function Status:SetDoors(newDoors)
-    doors = newDoors
+--- @param newStone table|nil { north, west, continent }, the stone where the group may wait instead. It can be hundreds
+---   of yards from the door
+function Status:SetDoors(newDoors, newStone)
+    doors, stone = newDoors, newStone
     for member, memory in pairs(memories) do
         local toEdge = GetDoorDistances(member)
         local isWaiting = memory.stillSince and GetTime() - memory.stillSince >= AT_DOOR_SECONDS

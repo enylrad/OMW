@@ -51,6 +51,16 @@ test("a listing with one dungeon says where the group goes", function()
     equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
 end)
 
+test("who waits at the stone of the dungeon has arrived, and at the one of another they have not", function()
+    local ns = Start()
+    game.positions.party1 = { -11087, 1559, 0, KINGDOMS }
+    game.pass(30)
+    ns.Destination:Choose(DEADMINES)
+    equal(GetState(ns), "AT_DOOR", "172 yards from the door")
+    ns.Destination:Choose(STOCKADES)
+    equal(GetState(ns) ~= "AT_DOOR", true)
+end)
+
 test("with another dungeon everybody is looked at again at once", function()
     local ns = Start()
     game.pass(30)

@@ -15,6 +15,7 @@
               cannot be walked to from the rest of it, such as an island
       doors   { [activity] = { door, ... } }, the ones of each dungeon of the
               group finder: see World:GetDoors
+      stones  { [activity] = { north, west, continent } }, where its groups meet
     A land is a part of the world that can be walked from end to end without
     leaving it. Almost always it is a zone, with the number of its map. A pass is
     a place of two lands, and it is the only way to walk from one to the other.
@@ -53,6 +54,7 @@ local GRID_POINTS = 5
 local zones = {}
 local pieces = {}
 local doorsOfActivity = {}
+local stonesOfActivity = {}
 local placesOfLand = {} -- { [land] = { place, ... } }
 local waits = {} -- { [place] = seconds }, the longest one of what leaves from there
 local linksFrom = {} -- { [place] = { link, ... } }, the ones that begin there
@@ -73,9 +75,10 @@ local function GetDistance(point, north, west)
 end
 
 --- Changes the world. The one of the game, in Data/World.lua, is there from the start.
---- @param data table { places, links, zones, pieces, doors }, see above
+--- @param data table { places, links, zones, pieces, doors, stones }, see above
 function World:SetData(data)
-    zones, pieces, doorsOfActivity = data.zones or {}, data.pieces or {}, data.doors or {}
+    zones, pieces = data.zones or {}, data.pieces or {}
+    doorsOfActivity, stonesOfActivity = data.doors or {}, data.stones or {}
     places, placesOfLand, waits, flightMasters = data.places, {}, {}, {}
     linksFrom, linksTo = {}, {}
     for place, details in ipairs(places) do
@@ -145,6 +148,13 @@ end
 ---   when the place is only good to know how far it is, and not to tell who is there
 function World:GetDoors(activity)
     return doorsOfActivity[activity]
+end
+
+--- The stone outside of a dungeon, where its groups meet, or nil if nobody marked it.
+--- @param activity number the one of the group finder
+--- @return table|nil { north, west, continent }
+function World:GetStone(activity)
+    return stonesOfActivity[activity]
 end
 
 --- What stops beside a point: "BOAT", "ZEPPELIN" or "FLIGHT", and how many seconds it can take to leave. Nil if nothing

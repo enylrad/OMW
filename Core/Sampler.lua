@@ -104,6 +104,7 @@ local function Look(member, track, now)
     local moved = last and not isElsewhere and GetDistance(track, last, north, west) or 0
     if last and (isElsewhere or moved > JUMP_SPEED * math.max(now - track.seenAt, UPDATE_SECONDS)) then
         track.jumpedAt, track.isStale = now, true
+        track.notedAt = nil -- where they appear is worth more than any other place
         ns.Trace:WriteMember("JUMPED", member, continent)
     end
     if track.lostAt then

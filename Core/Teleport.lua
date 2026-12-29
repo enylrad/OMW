@@ -15,6 +15,7 @@ local _, ns = ...
 
 local Teleport = ns:NewModule("Teleport")
 
+local SUCCEEDED = "UNIT_SPELLCAST_SUCCEEDED"
 local HOME = "HOME" -- the place is the one of the inn of the player
 
 --- The teleports that a class learns: { spell, area, class, level, faction, land, north, west }.
@@ -203,15 +204,18 @@ ns:RegisterEvent("UNIT_SPELLCAST_START", function(_, unit, _, spell)
 end)
 
 --- Forgets it when it is over, whether it took them there or not. One that is secret may be it.
-local function OnEnd(_, unit, _, spell)
+local function OnEnd(event, unit, _, spell)
     if not started or ns.IsSecret(unit) or unit ~= "player" then
         return
     elseif ns.IsSecret(spell) or SPELLS[spell] == started then
+        if event == SUCCEEDED then
+            ns.Trace:Write("USED", "player", spell)
+        end
         started = nil
         ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, player)
     end
 end
 
-ns:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", OnEnd)
+ns:RegisterEvent(SUCCEEDED, OnEnd)
 ns:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED", OnEnd)
 ns:RegisterEvent("UNIT_SPELLCAST_STOP", OnEnd)

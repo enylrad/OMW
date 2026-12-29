@@ -85,12 +85,12 @@ end)
 
 test("the oldest entries leave when there are too many", function()
     local trace = StartOn()
-    for i = 1, 2001 do
+    for i = 1, 5001 do
         trace:Write("ON", nil, i)
     end
-    equal(#Entries(), 2000)
+    equal(#Entries(), 5000)
     equal(Entries()[1], NOW .. "ON - 2")
-    equal(Entries()[2000], NOW .. "ON - 2001")
+    equal(Entries()[5000], NOW .. "ON - 5001")
 end)
 
 test("the last entries are shown in the chat, and cleared when asked", function()

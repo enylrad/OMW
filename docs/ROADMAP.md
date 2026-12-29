@@ -17,12 +17,12 @@ before it is coded.
 
 ### How long each one needs
 
-About half of the trips are told as "5+ min", with the latest hidden. The owner decided on 2026-12-29 to tell a **likely
+Many trips are told as "5+ min", with the latest hidden. The owner decided on 2026-12-29 to tell a **likely
 range**, such as "10-20 min", which can be wrong now and then: the aim is one time out of ten. Each step is a pull
 request, or a few:
 
-1. **Flight masters by level**, which is what widens the range most. The ones of a zone where a member was seen stay
-   known, so that nobody's latest jumps when they cross into another zone. Then the **likely range**, with both ends.
+1. **The likely range**, with both ends. From each flight master to each dungeon, the latest is hidden in 70 of each 100
+   trips at level 12, 36 at level 25 and none at 60.
 2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
 3. **A latest for who is flying.**
 4. **The ground where it is worst:** a short list with the real yards from a flight master to a door, such as the ones of

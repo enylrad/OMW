@@ -20,6 +20,9 @@ paths:
   [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/forever), not a wiki about Retail. What it returns,
   whether it can be secret and whether it is protected is read there. What could not be checked is said, and what only
   the game can answer is asked with a probe before anything is built on it.
+- **Look in [docs/KNOWLEDGE.md](../../docs/KNOWLEDGE.md) before asking the owner to try something.** It says what the
+  game answered already, and how good the proof is. What is learned is noted there in the pull request that uses it,
+  with its proof, and also what does not work.
 - **What the game says about somebody is read in `Core/Client.lua`**, and nowhere else in the addon. It gives back a
   clean value or `nil`: the game answers `nil`, or a secret value that raises an error on any arithmetic, comparison,
   concatenation or use as a table key. A secret value is never handed to another function of the game.

@@ -81,8 +81,9 @@ UI/       the panel of the group with who whispers under it, the list of dungeon
           finder, and the page of the options, with the art of the game
 tools/    linking into the game, setup, the generator of Data/ and the checks of npm run check
 tooling/  the guards behind the git hooks
-docs/     how a change is made (WORKFLOW.md) and a version published (RELEASING.md), what is still to be done
-          (ROADMAP.md), and the description of the addon on CurseForge (CURSEFORGE.md)
+docs/     how a change is made (WORKFLOW.md) and a version published (RELEASING.md), what the game
+          answered and how good the proof is (KNOWLEDGE.md), what is still to be done (ROADMAP.md), and the
+          description of the addon on CurseForge (CURSEFORGE.md)
 ```
 
 ## License

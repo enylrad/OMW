@@ -431,19 +431,35 @@ local function GetBestSeconds(routes, land)
     return math.min(best, World:GetArrivalSeconds(routes, land) or math.huge)
 end
 
---- Seconds to the nearest door from the worst place of a zone, looking at points all over its map. Infinite if there is
---- no way from any of them.
+--- Returns whether a land is closed to a traveler: everything that leaves it is of the other faction, as on the island
+--- of Feathermoon for the Horde. A land that nobody knows how to leave is not closed.
+local function IsClosedTo(land, travelerFaction)
+    local near = placesOfLand[land]
+    for i = 1, near and #near or 0 do
+        local owner = places[near[i]].faction
+        if not owner or owner == travelerFaction then
+            return false
+        end
+    end
+    return near ~= nil
+end
+
+--- Seconds to the nearest door from the worst place of a zone, looking at points all over its map, without the lands
+--- that are closed to the traveler. Infinite if there is no way from any of them, or if no point is left.
 local function GetWorstSeconds(routes, zone)
-    local map, worst = zones[zone], 0
+    local map, worst = zones[zone], nil
     for row = 1, GRID_POINTS do
         for column = 1, GRID_POINTS do
             local north = map.south + (map.north - map.south) * (row - 0.5) / GRID_POINTS
             local west = map.east + (map.west - map.east) * (column - 0.5) / GRID_POINTS
             local land = World:GetLand(zone, north, west)
-            worst = math.max(worst, World:GetSeconds(routes, land, north, west) or math.huge)
+            local seconds = World:GetSeconds(routes, land, north, west)
+            if seconds or not IsClosedTo(land, routes.traveler.faction) then
+                worst = math.max(worst or 0, seconds or math.huge)
+            end
         end
     end
-    return worst
+    return worst or math.huge
 end
 
 local function ToFinite(seconds)

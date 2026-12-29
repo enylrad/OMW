@@ -21,7 +21,7 @@ About half of the trips are told as "5+ min", with the latest hidden. The owner 
 range**, such as "10-20 min", which can be wrong now and then: the aim is one time out of ten. Each step is a pull
 request, or a few:
 
-1. **Faults:** the Horde has no latest from Feralas, and some teleports are counted at the wrong level or not at all.
+1. **Faults:** some teleports are counted at the wrong level or not at all.
 2. **A record of the journeys** in the debug log, with what was told and what it took. Without it, nobody can say how
    often a range is right.
 3. **Flight masters by level**, which is what widens the range most, and then the likely range.

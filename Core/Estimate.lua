@@ -44,6 +44,9 @@ local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and n
 
 local TELEPORT_SECONDS = 10
 
+-- From this level nobody is afraid of the monsters of a shortcut. There is only one, from Dalaran. A guess.
+local SHORTCUT_LEVEL = 30
+
 local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
 
 local SECONDS_PER_MINUTE = 60
@@ -79,7 +82,7 @@ function Estimate:NewGoal(doors)
     return {
         doors = doors,
         soonest = {}, -- { [faction] = { [class] = { [speed] = routes } } }
-        latest = {}, -- { [faction] = { [speed] = { [land] = routes } } }
+        latest = {}, -- { [faction] = { [speed] = { [takesShortcuts] = { [land] = routes } } } }
     }
 end
 
@@ -140,20 +143,22 @@ local function GetSoonestRoutes(goal, traveler)
             waitFactor = 0,
             faction = traveler.faction,
             class = traveler.class,
+            takesShortcuts = true,
             knowsFlights = true,
         })
     return routes[speed]
 end
 
 local function GetLatestRoutes(goal, traveler, land)
-    local speed = GetLatestSpeed(traveler)
-    local routes = Reach(Reach(goal.latest, traveler.faction), speed)
+    local speed, takesShortcuts = GetLatestSpeed(traveler), (traveler.level or 0) >= SHORTCUT_LEVEL
+    local routes = Reach(Reach(Reach(goal.latest, traveler.faction), speed), takesShortcuts)
     routes[land] = routes[land]
         or ns.World:FindRoutes(goal.doors, {
             secondsPerYard = LATEST_DETOUR / speed,
             flightFactor = LATEST_FLIGHT,
             waitFactor = 1,
             faction = traveler.faction,
+            takesShortcuts = takesShortcuts,
             known = GetCommonFlights(goal.doors, traveler.faction, land),
         })
     return routes[land]

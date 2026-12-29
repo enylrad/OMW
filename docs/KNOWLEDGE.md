@@ -161,7 +161,8 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 | From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |
 | Everybody has the flight masters of the capitals, of their zone and of the dungeon | `Guess` | Who goes there for the first time does not have the last one | `Core/Estimate.lua` |
 | A boat loses 24 seconds in each stop | `Guess` | The one boat that was timed fits better with 16 | `tools/data/boats.mjs` |
-| The passes between zones | `Guess` | Placed by hand, up to 200 yards off | `tools/data/manual.json` |
+| The passes between zones | `Guess` | Placed by hand, up to 200 yards off. On 2026-12-29 four crossings were 48 to 90 yards from two of them, and other five showed three that were missing | `tools/data/manual.json` |
+| From level 30 anybody takes the shortcut from Dalaran down to Silverpine | `Guess` | A crossed it at level 40. The owner doubts that a level 20 would | `Core/Estimate.lua` |
 | Somebody has stopped after 20 seconds | `Guess` | With 45 it seemed not to notice. Not tried in a real group | `Core/Status.lua` |
 | Who goes at 20 yards per second or more is flying or in a boat | `Read` | The fastest mount goes at 14, and a flight at 30 | `Core/Status.lua` |
 | The doors with `isMeasured` | `Once` | Marked or walked through in the game | `tools/data/manual.json` |

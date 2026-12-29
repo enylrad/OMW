@@ -26,8 +26,7 @@ request, or a few:
 2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
 3. **A latest for who is flying.**
 4. **The ground where it is worst:** a short list with the real yards from a flight master to a door, such as the ones of
-   Maraudon and Wailing Caverns, and the pass between Hillsbrad and Alterac, which makes the way from Southshore to
-   Dalaran some 640 yards too long. A boat stays about 16 seconds in each dock, and not 24.
+   Maraudon and Wailing Caverns. A boat stays about 16 seconds in each dock, and not 24.
 5. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
    reagents, Legacy and hearthstone. The hearthstone is told apart from the range. Needs a prototype.
 6. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.

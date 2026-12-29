@@ -124,7 +124,7 @@
         }
     ],
     "passes": {
-        "source": "Where the road goes from one zone to the next, estimated on the maps of both: it can be off by 200 yards. A zone that is not here can only be left by a flight or a boat: nobody knows yet how Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle join the others.",
+        "source": "Where the road goes from one zone to the next, estimated on the maps of both: it can be off by 200 yards. The one of Hillsbrad to the crater of Dalaran, the one of the coast of Ashenvale and the one of Dalaran to Silverpine are where somebody crossed in the game. A shortcut goes over the hills and past monsters of a higher level than the way it saves, so not everybody takes it. A zone that is not here can only be left by a flight or a boat: nobody knows yet how Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle join the others.",
         "list": [
             { "zones": ["Stormwind City", "Elwynn Forest"], "north": -9080, "west": 430 },
             { "zones": ["Elwynn Forest", "Westfall"], "north": -9791, "west": 806 },
@@ -147,6 +147,8 @@
             { "zones": ["Wetlands", "Arathi Highlands"], "north": -2400, "west": -2500 },
             { "zones": ["Arathi Highlands", "Hillsbrad Foothills"], "north": -853, "west": -1587 },
             { "zones": ["Hillsbrad Foothills", "Alterac Mountains"], "north": 100, "west": -750 },
+            { "zones": ["Hillsbrad Foothills", "Alterac Mountains"], "north": -195, "west": 95 },
+            { "zones": ["Alterac Mountains", "Silverpine Forest"], "north": 420, "west": 535, "isShortcut": true },
             { "zones": ["Hillsbrad Foothills", "Silverpine Forest"], "north": -581, "west": 650 },
             { "zones": ["Hillsbrad Foothills", "The Hinterlands"], "north": -304, "west": -1622 },
             { "zones": ["Alterac Mountains", "Western Plaguelands"], "north": 786, "west": -1518 },
@@ -157,6 +159,7 @@
             { "zones": ["Western Plaguelands", "Eastern Plaguelands"], "north": 1933, "west": -2583 },
             { "zones": ["Darnassus", "Teldrassil"], "north": 9984, "west": 2017 },
             { "zones": ["Darkshore", "Ashenvale"], "north": 4185, "west": 125 },
+            { "zones": ["Darkshore", "Ashenvale"], "north": 4245, "west": 1045 },
             { "zones": ["Ashenvale", "Felwood"], "north": 3558, "west": -1471 },
             { "zones": ["Ashenvale", "Azshara"], "north": 2828, "west": -3778 },
             { "zones": ["Ashenvale", "The Barrens"], "north": 1275, "west": -2242 },

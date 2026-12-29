@@ -1,0 +1,161 @@
+# What we know of the game
+
+What the game answered, and how good the proof is, so that nothing is tried twice. **Look here before asking the owner
+to try something.** What is still to be asked is in the [roadmap](ROADMAP.md#to-be-asked-to-the-game).
+
+## How it is written
+
+Each fact has a proof:
+
+| Proof | It means |
+| --- | --- |
+| `Solid` | Seen in the game several times and with more than one character, or in two ways that agree |
+| `Once` | Seen in the game one time, or with a single character |
+| `Read` | It is in the source or in the tables of the client, and nobody has seen it work |
+| `Told` | A guide or another source says it |
+| `Guess` | We suppose it, and it is still to be tuned |
+
+- Unless a row says otherwise, everything is of **WoW: Forever 1.60.1 (71619)**, the client in English, and was seen on
+  2026-12-27 and 2026-12-28.
+- The characters were **A**, a night elf druid of level 40 without a mount, and **B**, a dwarf paladin of level 1 in a
+  trial account. **C** are two other players of a group, of level 60. The others were always far when they were asked
+  for, so nothing here says what the game tells of somebody beside the player.
+- The answer to something that was tried goes here in the pull request that uses it: the fact, the proof, how it was
+  tried and what it does not cover. **What does not work is noted too.**
+- A fact is asked again only if its proof is not enough for what will be built on it, or if the client changed. With a
+  new build, the rows that a change of the game can touch get the build they were seen in, until they are seen again.
+- No names of players, characters or accounts.
+
+"Source" is the `forever` branch of [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/forever), and
+"tables" are the ones of the client in [wago.tools](https://wago.tools).
+
+# The game
+
+This part is good for any addon.
+
+## Where somebody is
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `UnitPosition` tells north, west and continent of anybody in the group, however far, also on another continent | `Solid` | `probe party` five times, with A, B and two of C | More than three players |
+| It does so too for who is in another party of the raid | `Once` | `probe raid`, A and B | A big raid |
+| The place of who is far changes every 5 or 6 seconds, in whole yards | `Solid` | `probe watch` three times: one flying, two on foot | |
+| `C_Map.GetBestMapForUnit` tells the zone of who is far | `Solid` | With the ones above | |
+| Inside a dungeon the player has no place and no map: `UnitPosition` gives only the number of the instance | `Once` | A, in the Stockade | Other dungeons, and what the others see of who is inside |
+| As a loading screen begins, `UnitPosition` can answer with a place where the player was minutes before | `Once` | A, going into the Hall of Thanes | Why |
+| The map of a zone never comes back as a cave or a part of a city: the client has no such maps | `Read` | Table `UiMap`: 51 zones, 4 continents, 4 maps apart | |
+| `UnitIsVisible` is false for who is far | `Solid` | `probe party` five times | From how many yards |
+| `UnitPhaseReason` is nil for who is far, as for the player, so it tells nothing of the distance | `Solid` | `probe party` five times | Somebody beside the player, or in another phase |
+| `UnitInRange` is always secret, so it is of no use | `Read` | Source | |
+
+## Who somebody is
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `UnitLevel`, `UnitClass`, `UnitRace`, `UnitIsConnected` and `UnitIsDeadOrGhost` answer for who is far | `Solid` | `probe party` five times | Whether the last one is right: nobody was dead |
+| `GetPlayerInfoByGUID` gives class, race, sex and name of who whispers, and the level as the eighth value | `Once` | `probe whisper`, A writing to itself | Somebody else |
+| The casts of the others are secret, so a hearthstone cannot be seen without their addon | `Read` | Source: `SecretWhenUnitSpellCastRestricted` | `C_Secrets.GetSpellCastSecrecy(8690)` |
+| The auras of the others are secret in combat, and can be missing for who is not visible | `Read` | Source | What they say of a mount |
+
+## How fast somebody goes
+
+In yards per second.
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| On foot, 7 | `Solid` | `GetUnitSpeed` with B, and the 7.14 of A | |
+| A night elf, 2 % more: 7.14 | `Once` | A, many times | |
+| A druid as a cat with its talent 9.24, and in travel form 9.94, both with the 2 % of the night elf | `Once` | A, many times | Without the talent |
+| A went at 10.64 for some 10 seconds, without a mount, in Moonglade | `Once` | `probe watch` | Why |
+| The second value of `GetUnitSpeed("player")` is the best speed on foot at that moment, also standing still | `Once` | A, in its three forms | With a mount |
+| **`GetUnitSpeed` answers 0, 0, 0, 0 for who is far.** It means unknown, not standing still | `Solid` | `probe party` and `probe watch`, with B and C | Somebody beside the player |
+| A mount goes at 11.2 from level 40, and at 14 from level 60 | `Read` | Tables: 60 % and 100 % more | Any mount seen in the game |
+| A tauren on foot gets 2 % faster every 5 seconds, up to 60 % (Plainsrunning, 1259918) | `Read` | Table `Spell` | What it does in travel form |
+| Riding has to be bought, so who has the level may have no mount | `Told` | Guides, and A | How many have one |
+
+## Flights
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| A flight goes at 30 yards per second | `Solid` | 29.9 to 30.3 measured, and 30 of 34 routes within 1.7 % of the length of their path | Flights of the Horde |
+| **Four long flights took 37 to 108 seconds more than the shortest chain**: the time is the one of going by Stormwind | `Once` | Ironforge to Lakeshire 309 s, and from Darkshire to Ironforge 333, to Southshore 517 and to Menethil 416 | That it is because of the flight masters that the player knew |
+| `UnitOnTaxi` is true for the player | `Once` | A | |
+| **`UnitOnTaxi` is false for who flies far away** | `Once` | One of C, at 32 yards per second for 10 seconds | Somebody near |
+| `IsMounted` is true while flying | `Once` | A | |
+| With the flight map open, `C_TaxiMap.GetAllTaxiNodes` tells the flight masters of that continent that are known: state 0 or 1, against 2. With it closed there are none | `Once` | A, in the Eastern Kingdoms: 11 known and 7 not | Kalimdor, and any other character |
+| **`isUndiscovered` of `C_TaxiMap.GetTaxiNodesForMap` is of no use:** false for all, known or not | `Once` | A, three times, with the map open and closed | |
+
+## Boats and ways on foot
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| The boat between Auberdine and Stormwind crossed twice in 377 to 386 seconds. The data says 406 | `Once` | A, one pair of crossings | The other boats |
+| Stormwind to the door of the City of Dalaran, flying and running, takes 652 seconds, and 205 to 208 are from Southshore | `Once` | A, without a mount | |
+| The flight master of Ironforge to the Hall of Thanes takes about 100 seconds, for 224 yards in a straight line | `Once` | A, on a first visit. The way back, 77 to 119 | Somebody who knows the way |
+| There are no summoning stones: only a warlock can summon | `Told` | Guides | |
+
+## Teleports
+
+All of these have a cast of 10 seconds.
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| `C_Container.GetItemCooldown(6948)` tells the hearthstone: 0, 0, 1 when it is ready | `Once` | A, seven times | While it is not ready. The tables say an hour |
+| `GetBindLocation` gives the name of the area of the inn, in the language of the client | `Once` | A: "Stormwind City" | An inn out of a city |
+| `C_SpellBook.IsSpellKnown` answers false for what is not known | `Once` | A, with 1225490 | True for what is known |
+| `C_Item.GetItemCount` counts what is in the bags, and is not secret | `Read` | Source | |
+| A mage learns Stormwind (3561), Ironforge (3562), Undercity (3563) and Orgrimmar (3567) at level 20, Darnassus (3565) and Thunder Bluff (3566) at 30, and Dalaran (1297659) at 50 | `Read` | Table `SpellLevels` | |
+| Each one takes a Rune of Teleportation (17031), and a portal takes a Rune of Portals (17032) | `Read` | Table `SpellReagents` | |
+| A druid learns Moonglade (18960) at level 10. It takes no reagent and has no cooldown | `Read` | Tables | |
+| Astral Recall (556) of a shaman is of level 30, with 15 minutes of cooldown | `Read` | Tables | |
+| Ritual of Summoning (698) is of level 20, and takes the warlock and two more of the group, out of combat | `Read` | Its text in the client | Whether it takes a soul shard, and whether it works from inside a dungeon |
+| `C_IncomingSummon.IncomingSummonStatus` answers 0 for who has no summon, also far away | `Solid` | `probe party` five times | 1 pending, 2 accepted and 3 declined: only read |
+
+## Legacy
+
+The perks that a character chooses in three trees: 1187 for professions, 1188 for adventure and 1189 for
+resourcefulness. Two guides say that a character has 16 points at most.
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| Reagent Economy (1225503): the abilities of the class take no reagent that a vendor sells | `Read` | Tables, tree 1189 | That a mage teleports without runes |
+| Frequent Flier (1225490): flights are 20 % faster and cheaper | `Read` | Tables, tree 1188. A does not have it | A flight with it, and `IsSpellKnown` answering true |
+| The Quick and the Dead (1225500): who is dead goes faster | `Read` | Tables, tree 1189: 10 % for each of its 2 points | |
+| Mount Up (1225498) and Second Home (1225494) exist, but **are in no tree**: nobody can have them | `Read` | Tables | A later version. Two places of each tree say "to be added" |
+
+## Messages between addons
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| They work in a group, by `PARTY` and by whisper, outside a dungeon and out of combat | `Once` | `probe comms`, A to B | Inside a dungeon, and in combat |
+| A whisper arrives if it is sent to the name and the surname with a space between them, and also with a hyphen | `Once` | The same | |
+| In a raid, `RAID` reaches the other parties and `PARTY` does not | `Once` | `probe raid`, A to B | More than two players |
+| **A trial account cannot send, and is not told:** the game answers 0, as if it had worked, and nobody hears it | `Once` | `probe comms` and `probe raid`, B to A | |
+| 60 messages in a minute are accepted | `Once` | The same | Where the limit is |
+| **`AreOutgoingAddonChatMessagesRestricted` is always true**, also when they work | `Solid` | A and B, nine times | |
+| What the player sends to the group comes back to them | `Once` | The same, A | |
+
+## The finder and who whispers
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| A listing says where its leader is with the name of a zone or of a dungeon, in the language of the client | `Once` | `probe lfg` four times: of 240 listings, 228 a zone, 9 a dungeon and 3 "Dalaran", which has no map | Other languages |
+| An addon can write in the rows of the finder, and the game blocks nothing | `Once` | `probe finder`, 57 rows | Pressing "Send Message" and "Group Invite" then |
+| **A `/who` that the player types does not send `WHO_LIST_UPDATE`** while its window is closed | `Once` | A | How the answer comes |
+| No restriction is on outside a dungeon. In the Stockade only the one of the map (4) is, and the group could still be read | `Once` | `probe env`, A | In combat, and with a boss |
+
+# OMW?
+
+Numbers of the addon that decide what is told, and what they are worth. Each one is a named constant with its comment.
+
+| What | Proof | Why | Where |
+| --- | --- | --- | --- |
+| The way on foot is from 1.15 to 1.6 times a straight line | `Guess` | Never tuned. The walks above are out of it, for more and for less | `Core/Estimate.lua` |
+| From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |
+| Everybody has the flight masters of the capitals, of their zone and of the dungeon | `Guess` | Who goes there for the first time does not have the last one | `Core/Estimate.lua` |
+| A boat loses 24 seconds in each stop | `Guess` | The one boat that was timed fits better with 16 | `tools/data/boats.mjs` |
+| The passes between zones | `Guess` | Placed by hand, up to 200 yards off | `tools/data/manual.json` |
+| Somebody has stopped after 20 seconds | `Guess` | With 45 it seemed not to notice. Not tried in a real group | `Core/Status.lua` |
+| Who goes at 20 yards per second or more is flying or in a boat | `Read` | The fastest mount goes at 14, and a flight at 30 | `Core/Status.lua` |
+| The doors with `isMeasured` | `Once` | Marked or walked through in the game | `tools/data/manual.json` |
+| The doors with `isRough` | `Told` | The point of the map of several guides | `tools/data/manual.json` |

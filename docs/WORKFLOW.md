@@ -11,7 +11,8 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 2. **Build**, on a branch from `develop`: the logic in `Core/` with its test, then what is saved, then what `UI/` shows.
    A fixed fault starts with the test that shows it. While working, run only the tests of what changes.
 3. **Self-check.** `npm run check`, and the whole diff read again as if somebody else had written it.
-4. **Try it in the game.** Only the owner can: say what to try, and with how many players. See below.
+4. **Try it in the game.** Only the owner can: say what to try, and with how many players. What it teaches of the game is
+   noted in [KNOWLEDGE.md](KNOWLEDGE.md). See below.
 5. **Open the pull request**, with the documents updated in it, once no other is open.
 6. **Correct** with new commits. **The owner approves and merges, always.**
 
@@ -47,8 +48,12 @@ Nothing here can run the game, so no check replaces this.
 
 ## Asking the game
 
-What no document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the
-packager leaves it out, and it speaks only English.
+What the game answered already is in [KNOWLEDGE.md](KNOWLEDGE.md), with how good the proof is: look there first. What no
+document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the packager
+leaves it out, and it speaks only English.
+
+The answer is noted in KNOWLEDGE.md in the pull request that uses it: the proof, how it was tried and what it does not
+cover. What the roadmap had to ask goes out of it then.
 
 | Command | What it asks |
 | --- | --- |

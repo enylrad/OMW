@@ -43,6 +43,7 @@ local GONE_SECONDS = 10 -- more than most loading screens
 local NEVER_PLACED_SECONDS = 20
 local STOPPED_SECONDS = 20 -- three or four changes of place of somebody far. With 45 it seemed not to notice
 local BOARD_SECONDS = 60 -- from the dock until a boat is fast enough to be noticed, seen every few seconds
+local STAY_SECONDS = 8 -- longer than one change of place of somebody far lasts, with the time between two looks
 local TAKE_FLIGHT_SECONDS = 180 -- to choose a flight. Whoever is there for longer is doing something else
 local LATE_SECONDS = 60 -- beyond the longest wait for a boat
 
@@ -102,13 +103,15 @@ local function NewMemory()
         headingSince = false, -- since when their path tells where they go
         elsewhereSince = false,
         jumpedAt = false,
-        stop = false, -- where they were last: see World:FindStop
+        stop = false, -- the last one where they were on the ground: see World:FindStop
         stopSeenAt = false,
         waitingFor = false, -- the stop where they are waiting
         isOverdue = false, -- they have been there for longer than it can take to leave
         vehicle = false, -- the stop where they left from
         place = false, -- the one of World where they were seen last, before they were carried anywhere
         placeSeenAt = false,
+        nearPlace = false, -- the one that is near now, where they may only be passing
+        nearSince = false,
         from = false, -- the one where they left from, or false if nobody saw it
         leftAt = false,
         wasUnseen = false, -- the player could not see anybody for a while
@@ -217,17 +220,31 @@ local function ForgetSteps(memory)
     memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
 end
 
+--- Returns whether somebody is at a place, and not only passing over it. A flight goes over docks and other flight
+--- masters, and its first seconds can look like walking. So who was at another place a moment ago has to stay at this.
+local function IsStaying(memory, member, place, now)
+    if place ~= memory.nearPlace then
+        memory.nearPlace, memory.nearSince = place, now
+    end
+    local speed = ns.Sampler:GetSpeed(member, SPEED_SECONDS)
+    if speed and speed >= LANDED_SPEED then
+        return false
+    end
+    local wasElsewhere = memory.place and memory.place ~= place and now - memory.placeSeenAt <= BOARD_SECONDS
+    return not wasElsewhere or now - memory.nearSince >= STAY_SECONDS
+end
+
 --- Notes the stop where somebody is, and whether they have been there for too long.
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
     local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
     local faction = ns.Client:GetFaction(member.unit) or ns.Client:GetFaction("player")
     local stop, wait, place = ns.World:FindStop(land, north, west, faction)
-    if stop then
+    if IsStaying(memory, member, place or false, now) and stop then
         memory.stop, memory.stopSeenAt = stop, now
-    end
-    if stop and not memory.isFlying then -- a flight goes over other flight masters
-        memory.place, memory.placeSeenAt = place, now
+        if not memory.isFlying then
+            memory.place, memory.placeSeenAt = place, now
+        end
     end
     local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
     memory.waitingFor = memory.isStopped and stop or false

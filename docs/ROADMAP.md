@@ -43,6 +43,8 @@ ground is the largest error left.
 - **Doors that are only known roughly**, so nobody is told to be at them: Maraudon, Dire Maul, The Drowned City,
   Blackmaw Hold, Alcaz Prison, Excavation Site: Wetlands, Ruins of Lordaeron, The Shaper's Terrace and Krol'dok
   Stronghold. Walking in through one with the addon makes it exact.
+- **The meeting stones of the other dungeons.** Only six are known, and at any other one who waits there has not arrived.
+  Each one is marked standing beside it.
 - **Zones that nobody knows how to walk to:** Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle.
 
 ### Publishing

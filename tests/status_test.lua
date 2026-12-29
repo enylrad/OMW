@@ -546,6 +546,29 @@ test("who leaves a dock as fast as a flight is on the boat, also at the other si
     equal(changes[#changes - 1], "ON_BOAT > none")
 end)
 
+test("who waits for a boat is at the dock until it sails, also while they go aboard", function()
+    local get, changes, ns = StartAtCoast(0)
+    local member = ns.Roster.members[2]
+    game.pass(130)
+    equal(changes, { "none > AT_DOCK" })
+    Travel(5, 6, 1) -- aboard
+    game.pass(60)
+    equal(get(), "AT_DOCK")
+    equal(ns.Status:GetStoppedMinutes(member), 3, "the minutes are the ones of the whole wait")
+    -- As the boat of Auberdine was seen to leave: slowly at first.
+    Travel(6, 10, 1)
+    Travel(14.5, 10, 1)
+    Travel(22, 20, 1)
+    equal(changes, { "none > AT_DOCK", "AT_DOCK > ON_BOAT" })
+end)
+
+test("who leaves the dock on foot is moving soon", function()
+    local get = StartAtCoast(0)
+    game.pass(60)
+    Travel(7, 60, FAR_UPDATE)
+    equal(get(), "MOVING")
+end)
+
 test("a loading screen in the middle of the sea does not turn the boat into a flight", function()
     local get = StartAtCoast(0)
     game.pass(60)

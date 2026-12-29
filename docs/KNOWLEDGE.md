@@ -92,6 +92,7 @@ In yards per second.
 | The boat between Auberdine and Stormwind crossed twice in 377 to 386 seconds. The data says 406 | `Once` | A, one pair of crossings | The other boats |
 | Stormwind to the door of the City of Dalaran, flying and running, takes 652 seconds, and 205 to 208 are from Southshore | `Once` | A, without a mount | |
 | The flight master of Ironforge to the Hall of Thanes takes about 100 seconds, for 224 yards in a straight line | `Once` | A, on a first visit. The way back, 77 to 119 | Somebody who knows the way |
+| The boat of Auberdine to Stormwind stays at the dock for at least 63 seconds, and leaves slowly: 62 yards in 10 seconds, 207 in 20, and then some 22 yards per second | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard | The other boats |
 | There are no summoning stones: only a warlock can summon | `Told` | Guides | |
 
 ## Teleports

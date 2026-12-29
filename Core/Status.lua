@@ -46,6 +46,7 @@ local BOARD_SECONDS = 60 -- from the dock until a boat is fast enough to be noti
 local STAY_SECONDS = 8 -- longer than one change of place of somebody far lasts, with the time between two looks
 local TAKE_FLIGHT_SECONDS = 180 -- to choose a flight. Whoever is there for longer is doing something else
 local LATE_SECONDS = 60 -- beyond the longest wait for a boat
+local SAIL_SECONDS = 25 -- from the place where it waits until a boat is told by its speed: 19 the time it was seen
 
 local SECONDS_PER_MINUTE = 60
 
@@ -67,6 +68,9 @@ local COMING_SECONDS, COMING_DISTANCE = 60, 100 -- the path that is looked at, a
 local RETURN_SECONDS = 120 -- the same for who was going elsewhere: going around in circles is not coming
 local ELSEWHERE_SHARE = 0.2
 local ELSEWHERE_SECONDS, ELSEWHERE_DISTANCE = 180, 150
+
+-- The stops that carry who waits there away slowly at first.
+local SETS_SAIL = { BOAT = true, ZEPPELIN = true }
 
 -- What each stop of World is for who waits there, and for who left from it.
 local WAITING_STATES = { BOAT = "AT_DOCK", ZEPPELIN = "AT_ZEPPELIN", FLIGHT = "AT_FLIGHT_MASTER" }
@@ -106,6 +110,8 @@ local function NewMemory()
         stop = false, -- the last one where they were on the ground: see World:FindStop
         stopSeenAt = false,
         waitingFor = false, -- the stop where they are waiting
+        waitingSince = false,
+        waitedAt = false, -- the last time that they were there
         isOverdue = false, -- they have been there for longer than it can take to leave
         vehicle = false, -- the stop where they left from
         place = false, -- the one of World where they were seen last, before they were carried anywhere
@@ -234,7 +240,21 @@ local function IsStaying(memory, member, place, now)
     return not wasElsewhere or now - memory.nearSince >= STAY_SECONDS
 end
 
---- Notes the stop where somebody is, and whether they have been there for too long.
+--- Notes who waits at a stop, and whether they have been there for too long. It begins when they stop, and walking
+--- around the dock, or going aboard, does not end it.
+local function UpdateWait(memory, stop, wait, now)
+    if stop and (memory.isStopped or memory.waitingFor == stop) then
+        if memory.waitingFor ~= stop then
+            memory.waitingFor, memory.waitingSince = stop, memory.stillSince
+        end
+        local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
+        memory.waitedAt, memory.isOverdue = now, now - memory.waitingSince > patience
+    elseif not SETS_SAIL[memory.waitingFor] or now - memory.waitedAt > SAIL_SECONDS then
+        memory.waitingFor, memory.isOverdue = false, false
+    end
+end
+
+--- Notes the stop where somebody is.
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
     local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
@@ -246,9 +266,7 @@ local function UpdateStop(memory, member, now)
             memory.place, memory.placeSeenAt = place, now
         end
     end
-    local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
-    memory.waitingFor = memory.isStopped and stop or false
-    memory.isOverdue = memory.waitingFor and now - memory.stillSince > patience
+    UpdateWait(memory, stop, wait, now)
 end
 
 --- Tells who has stopped from who moves. A short pause does not end a movement, and appearing somewhere else, as with a
@@ -270,8 +288,9 @@ local function UpdateSteps(memory, member)
     elseif now - memory.stillSince >= STOPPED_SECONDS then
         memory.isStopped, memory.isMoving = true, false
     end
-    memory.stoppedMinutes = memory.isStopped and math.floor((now - memory.stillSince) / SECONDS_PER_MINUTE)
     UpdateStop(memory, member, now)
+    local since = memory.waitingFor and memory.waitingSince or memory.isStopped and memory.stillSince
+    memory.stoppedMinutes = since and math.floor((now - since) / SECONDS_PER_MINUTE)
 end
 
 --- The part of the path of a member since a moment that took them closer to the door, from 1 for all of it to less than
@@ -389,7 +408,8 @@ function Status:GetRide(member)
     end
 end
 
---- For how many whole minutes a member has not moved. Nil unless they have stopped.
+--- For how many whole minutes a member has not moved, or has been waiting at a dock or a flight master. Nil unless they
+--- are.
 --- @return number|nil
 function Status:GetStoppedMinutes(member)
     return memories[member] and memories[member].stoppedMinutes or nil

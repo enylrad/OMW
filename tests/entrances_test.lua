@@ -172,6 +172,15 @@ test("looking at the player makes no garbage", function()
     equal(grown < 1, true, grown .. " KB")
 end)
 
+test("a door where the game only says the continent is of the zone that the player came by", function()
+    local EASTERN_KINGDOMS = 1415
+    local ns = Start()
+    WalkTo(300, 400, ALTERAC)
+    WalkTo(330, 400, EASTERN_KINGDOMS)
+    Load(DALARAN_MAP)
+    equal(ns.Entrances:GetDoors(DALARAN, DALARAN_MAP)[1].land, ALTERAC)
+end)
+
 test("the debug log keeps that the player went into a dungeon, and if it was the one of the group", function()
     game.names.player, game.names.party1, game.party = { "Tarn", "Hollow" }, { "Aldric", "Vey" }, 1
     local ns = Start({ schema = 1, debug = { isOn = true, entries = {} } })

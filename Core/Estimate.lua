@@ -46,12 +46,6 @@ local TELEPORT_SECONDS = 10
 
 local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
 
---- The maps of the capitals. Almost everybody has their flight masters.
-local CAPITALS = {
-    Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
-    Horde = { 1454, 1456, 1458 }, -- Orgrimmar, Thunder Bluff and Undercity
-}
-
 local SECONDS_PER_MINUTE = 60
 
 -- What a range is told with, in minutes. A range always grows to the nearest of these.
@@ -127,7 +121,7 @@ local function GetCommonFlights(doors, faction, land)
         known[place] = true
     end
     ns.World:ForEachFlight(land, Know)
-    for _, capital in ipairs(CAPITALS[faction] or {}) do
+    for _, capital in ipairs(ns.World.CAPITALS[faction] or {}) do
         ns.World:ForEachFlight(capital, Know)
     end
     for _, door in ipairs(doors) do
@@ -255,7 +249,10 @@ function Estimate:GetPlayerGoal()
     if not north then
         return nil
     end
-    local land, place = ns.World:GetLand(ns.Client:GetZone("player"), north, west), playerGoal and playerGoal.doors[1]
+    local place = playerGoal and playerGoal.doors[1]
+    local known = place and ns.World:GetZone(place.land)
+    local zone = ns.World:KeepZone(known, ns.Client:GetZone("player"), north, west, continent)
+    local land = ns.World:GetLand(zone, north, west)
     local isSame = place and place.land == land and place.continent == continent
     if not isSame or math.sqrt((north - place.north) ^ 2 + (west - place.west) ^ 2) >= FOLLOW_DISTANCE then
         playerGoal = self:NewGoal({ { north = north, west = west, continent = continent, land = land } })
@@ -363,7 +360,7 @@ end
 --- @param toNorth number where they are, and toWest too
 --- @return number|nil
 function Estimate:GetApproach(member, north, west, toNorth, toWest)
-    local memory, zone = memories[member], ns.Client:GetZone(member.unit)
+    local memory, zone = memories[member], ns.Sampler:GetZone(member)
     local isDoor = member.isPlayer and ns.Destination.isToPlayer
     if not zone or isDoor or not memory or not memory.traveler.faction then
         return nil
@@ -401,7 +398,7 @@ local function Calculate(member, traveler)
     if to and traveler.faction then
         return Estimate:FromFlight(traveler, to, from, GetTime() - startedAt)
     end
-    local state, zone = ns.Status:Get(member), ns.Client:GetZone(member.unit)
+    local state, zone = ns.Status:Get(member), ns.Sampler:GetZone(member)
     local north, west, continent = ns.Sampler:GetPosition(member)
     if IS_CARRIED[state] and north and traveler.faction then
         local place, elapsed = ns.Status:GetRide(member)

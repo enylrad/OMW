@@ -15,10 +15,26 @@ before it is coded.
   the client, and nobody has read them in the game.
 - **Russian**, if somebody can review it. Korean and Chinese are for later.
 
+### How long each one needs
+
+About half of the trips are told as "5+ min", with the latest hidden. The owner decided on 2026-12-29 to tell a **likely
+range**, such as "10-20 min", which can be wrong now and then: the aim is one time out of ten. Each step is a pull
+request, or a few:
+
+1. **Faults:** who takes off over a dock is shown in a boat, the Horde has no latest from Feralas, and some teleports are
+   counted at the wrong level or not at all.
+2. **A record of the journeys** in the debug log, with what was told and what it took. Without it, nobody can say how
+   often a range is right.
+3. **Flight masters by level**, which is what widens the range most, and then the likely range.
+4. **A latest for who is flying.**
+5. **Real distances on foot**, from the terrain of the game, and not a straight line.
+6. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
+   reagents, Legacy and hearthstone. The hearthstone is told apart from the range. Needs a prototype.
+7. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
+8. **The speed that is seen** of who does not have the addon.
+
 ### The world
 
-- **Remembering how long the flights of the player take**, to tell the next ones with a narrower range. An idea, to be
-  looked at: today the times come from the length of each flight in the game.
 - **Dungeons without a door:** Karazhan Crypts, Demon Fall Canyon and the service entrance of Stratholme.
 - **Doors that are only known roughly**, so nobody is told to be at them: Maraudon, Dire Maul, The Drowned City,
   Blackmaw Hold, Alcaz Prison, Excavation Site: Wetlands, Ruins of Lordaeron, The Shaper's Terrace and Krol'dok
@@ -49,12 +65,17 @@ longest. To be asked to somebody who leads raids before anything is written.
 
 ## To be asked to the game
 
-Only the owner can answer these, by trying it:
+Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md](KNOWLEDGE.md):
 
 - Whether a click anywhere on the panel can ask where who whispers is, as the option offers. The game allows a `/who`
   inside a click, and a press on a window may not count as one.
 - How the game answers the button "Where?": in the chat, or in the window of the finder.
 - Whether it tells the hearthstone of who is near and does not have the addon.
 - Whether the addons can talk to each other inside a dungeon: `/omwparty probe comms`.
+- With a mage or a druid, whether it tells the teleports that they learned and their runes.
+- With Reagent Economy, whether it says so, and whether a mage teleports without runes.
+- Whether it tells the speed of somebody beside the player: standing, running and on a mount.
+- Whether a warlock inside a dungeon can summon who is out of it.
+- Whether the portals of the first days are still beside the docks of Auberdine and Menethil.
 - Whether the thresholds of the states, such as when somebody has stopped, are right in a real group: with
   `/omwparty debug` on, and then a `/reload`.

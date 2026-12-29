@@ -212,3 +212,16 @@ test("every zone with a flight master or a door is joined to the world", functio
         equal(isJoined, true, "place " .. i)
     end
 end)
+
+test("the stone of a dungeon is outside of its door, and not far", function()
+    local ns = suite.login()
+    local FARTHEST = 400
+    local count = 0
+    for activity, stone in pairs(ns.WorldData.stones) do
+        local door = ns.World:GetDoors(activity)[1]
+        local yards = math.sqrt((stone.north - door.north) ^ 2 + (stone.west - door.west) ^ 2)
+        equal(yards > door.radius and yards < FARTHEST and stone.continent == door.continent, true, activity)
+        count = count + 1
+    end
+    equal(count, 6)
+end)

@@ -9,6 +9,7 @@
       FLYING        on a flight path
       ON_BOAT, ON_ZEPPELIN  as fast as a flight, since they were where one stops
       AT_DOOR       waiting at the door of the dungeon
+      AT_STONE      waiting at its stone, which can be hundreds of yards from it
       NO_DATA       the game says neither the place nor the zone
       AT_DOCK, AT_ZEPPELIN, AT_FLIGHT_MASTER  stopped where a boat, a zeppelin or a
                     flight leaves. See Status:IsOverdue
@@ -55,6 +56,7 @@ local LANDED_SPEED = 17
 local SPEED_SECONDS = 4 -- the time a speed is measured over: here it matters more to be soon than to be exact
 
 -- Yards.
+local STONE_RADIUS = 40 -- around the stone of a dungeon, as around a door
 local LEAVE_DOOR_MARGIN = 40 -- beyond the radius of the door, for who walks around while waiting
 local ENTER_DOOR_DISTANCE = 150 -- from the door to the last place of who went in, seen every few seconds
 local STEP_DISTANCE = 15 -- less than this is the same place
@@ -73,6 +75,7 @@ local WAITING_STATES = { BOAT = "AT_DOCK", ZEPPELIN = "AT_ZEPPELIN", FLIGHT = "A
 local RIDING_STATES = { BOAT = "ON_BOAT", ZEPPELIN = "ON_ZEPPELIN", FLIGHT = "FLYING" }
 
 local doors = {} -- see Status:SetDoors
+local stone -- the same
 local memories = {} -- { [member] = memory }, see NewMemory
 
 --------------------------------------------------------------------------------
@@ -87,7 +90,8 @@ local function NewMemory()
         isOffline = false,
         isDead = false,
         isFlying = false,
-        isAtDoor = false,
+        isAtDoor = false, -- or at the stone
+        isAtStone = false, -- of the two, the stone is the nearest one
         isOnTaxi = false, -- the game says that they fly, and it is not a guess
         isToldToFly = false, -- they said it, see Share
         toldToFlyAt = false,
@@ -151,11 +155,16 @@ end
 -- Looking
 --------------------------------------------------------------------------------
 
---- Yards from the last known place of a member to the edge of the nearest door, less than zero inside of its radius,
---- and to the nearest door whose place was measured in the game. Nil for what there is not.
+--- Yards from the last known place of a member to the edge of the nearest door, or of the stone, less than zero inside
+--- of its radius, and to the nearest door whose place was measured in the game. Nil for what there is not. The last one
+--- says if the nearest one is the stone.
 local function GetDoorDistances(member)
     local north, west, continent = ns.Sampler:GetPosition(member)
-    local toEdge, toMeasured
+    local toEdge, toMeasured, toStone
+    if north and stone and stone.continent == continent then
+        toStone = math.sqrt((north - stone.north) ^ 2 + (west - stone.west) ^ 2) - STONE_RADIUS
+        toEdge = toStone
+    end
     for i = 1, north and #doors or 0 do
         local door = doors[i]
         if door.continent == continent then
@@ -166,7 +175,7 @@ local function GetDoorDistances(member)
             end
         end
     end
-    return toEdge, toMeasured
+    return toEdge, toMeasured, toStone ~= nil and toStone <= toEdge
 end
 
 --- Notes from which stop somebody leaves. It is kept through a loading screen, as in a boat between two continents.
@@ -326,7 +335,7 @@ local function ChooseState(member, memory, hasZone)
         or memory.inside
         or ns.Teleport:Get(member) and "TELEPORTING"
         or memory.isFlying and RIDING_STATES[memory.vehicle or "FLIGHT"]
-        or memory.isAtDoor and "AT_DOOR"
+        or memory.isAtDoor and (memory.isAtStone and "AT_STONE" or "AT_DOOR")
         or memory.isGone and not hasZone and "NO_DATA"
         or memory.waitingFor and WAITING_STATES[memory.waitingFor]
         or memory.isStopped and "STOPPED"
@@ -346,7 +355,8 @@ local function Update(member, memory)
         Settle(memory, "isDead", isDead == true, DEAD_SECONDS, isDead == false, ALIVE_SECONDS)
 
         local isLost = ns.Sampler:GetLostTime(member) ~= nil
-        local toEdge, toMeasured = GetDoorDistances(member)
+        local toEdge, toMeasured, isNearStone = GetDoorDistances(member)
+        memory.isAtStone = isNearStone
         Settle(memory, "isGone", isLost, GONE_SECONDS, not isLost, 0)
         if memory.isGone then
             memory.isFlying, memory.isAtDoor = false, false
@@ -425,10 +435,13 @@ end
 --- the new one for a while does not have to wait there again.
 --- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
 ---   stood there: the place that comes with the game can be off, and is not enough to guess who went in
-function Status:SetDoors(newDoors)
-    doors = newDoors
+--- @param newStone table|nil { north, west, continent }, the stone where the group may wait instead. It can be hundreds
+---   of yards from the door
+function Status:SetDoors(newDoors, newStone)
+    doors, stone = newDoors, newStone
     for member, memory in pairs(memories) do
-        local toEdge = GetDoorDistances(member)
+        local toEdge, _, isNearStone = GetDoorDistances(member)
+        memory.isAtStone = isNearStone
         local isWaiting = memory.stillSince and GetTime() - memory.stillSince >= AT_DOOR_SECONDS
         memory.isAtDoor = toEdge ~= nil and toEdge <= 0 and isWaiting
         memory.isNeverPlaced, memory.inside = false, false

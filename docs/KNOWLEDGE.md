@@ -95,7 +95,8 @@ In yards per second.
 | The boat between Auberdine and Stormwind crossed twice in 377 to 386 seconds. The data says 406 | `Once` | A, one pair of crossings | The other boats |
 | Stormwind to the door of the City of Dalaran, flying and running, takes 652 seconds, and 205 to 208 are from Southshore | `Once` | A, without a mount | |
 | The flight master of Ironforge to the Hall of Thanes takes about 100 seconds, for 224 yards in a straight line | `Once` | A, on a first visit. The way back, 77 to 119 | Somebody who knows the way |
-| There are no summoning stones: only a warlock can summon | `Told` | Guides | |
+| The meeting stones are there, outside of the dungeons, and it is where groups wait. They are 50 yards from the door in Dalaran, 65 in Shadowfang Keep, 172 in the Deadmines, 187 in Blackfathom Deeps, 330 in Gnomeregan and some 350 in Uldaman | `Once` | Marked by the owner on 2026-12-29, build 1.60.1, standing at each one. In a straight line, to the door of the client | The other dungeons. The owner found none at the Stockades |
+| The stones summon nobody: only a warlock can | `Told` | Guides | |
 
 ## Teleports
 

@@ -50,6 +50,7 @@ local WORDS = {
     MAYBE_INSIDE = true,
     FLYING = true,
     AT_DOOR = true,
+    AT_STONE = true,
     NO_DATA = true,
     STOPPED = true,
     MOVING = true,

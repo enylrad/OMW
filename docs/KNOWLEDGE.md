@@ -107,6 +107,7 @@ All of these have a cast of 10 seconds.
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
 | `C_Container.GetItemCooldown(6948)` tells the hearthstone: 0, 0, 1 when it is ready | `Once` | A, seven times | While it is not ready. The tables say an hour |
+| After a hearthstone is used the player stays where they were until the loading screen: they appeared at the other place 9 seconds after `UNIT_SPELLCAST_SUCCEEDED` | `Once` | The debug log on 2026-12-29, build 1.60.1, A, from Ashenvale to Stormwind | A teleport, and another computer |
 | `GetBindLocation` gives the name of the area of the inn, in the language of the client | `Once` | A: "Stormwind City" | An inn out of a city |
 | `C_SpellBook.IsSpellKnown` answers false for what is not known | `Once` | A, with 1225490 | True for what is known |
 | `C_Item.GetItemCount` counts what is in the bags, and is not secret | `Read` | Source | |

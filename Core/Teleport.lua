@@ -121,10 +121,13 @@ end
 
 local LAST_AREA = 20000 -- above the highest number of the areas of the game, which is 17707
 local LONGEST_SECONDS = 15 -- they take 10, and longer if somebody hits who is using it
+local LONGEST_LOAD_SECONDS = 20 -- from when it is over until they appear there: 9 the time it was seen
 
 local player -- the member of the group, or nil out of one
 local started -- the one of SPELLS that the player is using, or nil
 local startedAt -- as of GetTime
+local isUsed = false -- it took the player, and they have not appeared there yet
+local usedAt, usedNorth, usedWest -- when it did, and where they were
 local homeName, homeArea -- the last inn that was looked for, and its number, or nil
 
 --- The name of a place in the language of the game, or nil.
@@ -149,16 +152,20 @@ local function GetHomeArea()
     return homeArea
 end
 
---- Tells if one that began then can still be going on.
-local function IsRecent(moment)
-    return GetTime() - moment < LONGEST_SECONDS
+--- Tells if one that the player began can still be going on.
+local function IsGoingOn()
+    if not isUsed then
+        return GetTime() - startedAt < LONGEST_SECONDS
+    end
+    local north, west = ns.Sampler:GetPosition(player)
+    return north == usedNorth and west == usedWest and GetTime() - usedAt < LONGEST_LOAD_SECONDS
 end
 
---- What the player is using now, or nil.
+--- What the player is using now, or nil. It goes on until they appear at the other place.
 --- @return string|nil kind "HEARTHSTONE" or "TELEPORT"
 --- @return number|nil area the number of the place in the game, if it is known
 function Teleport:GetStarted()
-    if started and IsRecent(startedAt) then
+    if started and IsGoingOn() then
         local area = started.area
         if area == HOME then
             area = GetHomeArea()
@@ -176,7 +183,8 @@ function Teleport:Get(member)
         return kind, GetAreaName(area)
     end
     local kind, area, toldAt = ns.Share:GetTeleport(member)
-    if kind and IsRecent(toldAt) and (ns.Sampler:GetJumpTime(member) or 0) <= toldAt then
+    local isRecent = kind and GetTime() - toldAt < LONGEST_SECONDS + LONGEST_LOAD_SECONDS
+    if isRecent and (ns.Sampler:GetJumpTime(member) or 0) <= toldAt then
         return kind, GetAreaName(area)
     end
 end
@@ -199,22 +207,35 @@ ns:RegisterEvent("UNIT_SPELLCAST_START", function(_, unit, _, spell)
     if ns.IsSecret(unit) or unit ~= "player" or ns.IsSecret(spell) or not SPELLS[spell] then
         return
     end
-    started, startedAt = SPELLS[spell], GetTime()
+    started, startedAt, isUsed = SPELLS[spell], GetTime(), false
     ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, player)
 end)
 
---- Forgets it when it is over, whether it took them there or not. One that is secret may be it.
+local function Forget()
+    started, isUsed = nil, false
+    ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, player)
+end
+
+--- Forgets it when it is over. If it took them there, only once they appear. One that is secret may be it.
 local function OnEnd(event, unit, _, spell)
-    if not started or ns.IsSecret(unit) or unit ~= "player" then
+    if not started or isUsed or ns.IsSecret(unit) or unit ~= "player" then
         return
     elseif ns.IsSecret(spell) or SPELLS[spell] == started then
         if event == SUCCEEDED then
             ns.Trace:Write("USED", "player", spell)
+            isUsed, usedAt = true, GetTime()
+            usedNorth, usedWest = ns.Sampler:GetPosition(player)
+        else
+            Forget()
         end
-        started = nil
-        ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, player)
     end
 end
+
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
+    if isUsed and not IsGoingOn() then
+        Forget()
+    end
+end)
 
 ns:RegisterEvent(SUCCEEDED, OnEnd)
 ns:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED", OnEnd)

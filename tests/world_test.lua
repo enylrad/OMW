@@ -143,13 +143,17 @@ test("a flight is for who knows both ends, and only in its direction", function(
     local links = { Flight(CITY, KEEP, 200) }
     local known = { [CITY] = true, [KEEP] = true }
     equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = known }))(PLAIN, 0), 300)
-    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ knowsFlights = true }))(PLAIN, 0), 300)
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = suite.EVERY_FLIGHT, fliesOver = true }))(PLAIN, 0), 300)
     equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = { [CITY] = true } }))(PLAIN, 0), 2900)
     equal(Travel(links, { CITY_DOOR }, MakeTraveler({ known = known }))(HILLS, 3000), 2900)
 end)
 
 test("walking away from the door to take a flight is the way when it is shorter", function()
-    local seconds = Travel({ Flight(CITY, KEEP, 200) }, { KEEP_DOOR }, MakeTraveler({ knowsFlights = true }))
+    local seconds = Travel(
+        { Flight(CITY, KEEP, 200) },
+        { KEEP_DOOR },
+        MakeTraveler({ known = suite.EVERY_FLIGHT, fliesOver = true })
+    )
     equal(seconds(PLAIN, 500), 500 + 200 + 100)
     equal(seconds(PLAIN, 900), 900 + 200 + 100)
     equal(seconds(HILLS, 2500), 400)
@@ -159,7 +163,7 @@ test("the flight that does not land on the way is only for who knows every fligh
     local links = { Flight(CITY, DOCK, 200), Flight(DOCK, KEEP, 200), Flight(CITY, KEEP, 350, "LONG_FLIGHT") }
     local known = { [CITY] = true, [DOCK] = true, [KEEP] = true }
     equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = known }))(PLAIN, 0), 500)
-    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ knowsFlights = true }))(PLAIN, 0), 450)
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = suite.EVERY_FLIGHT, fliesOver = true }))(PLAIN, 0), 450)
 end)
 
 test("a boat takes what the crossing lasts, and the part of the wait that is asked for", function()
@@ -169,7 +173,8 @@ test("a boat takes what the crossing lasts, and the part of the wait that is ask
 end)
 
 test("a faster traveler takes less on the ground, and one with the perk less in the air", function()
-    local fast = MakeTraveler({ secondsPerYard = 0.5, flightFactor = 0.8, knowsFlights = true })
+    local fast =
+        MakeTraveler({ secondsPerYard = 0.5, flightFactor = 0.8, known = suite.EVERY_FLIGHT, fliesOver = true })
     equal(Travel({ Flight(CITY, KEEP, 200) }, { KEEP_DOOR }, fast)(PLAIN, 100), 50 + 160 + 50)
 end)
 

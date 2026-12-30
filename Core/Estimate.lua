@@ -4,8 +4,9 @@
 
     The game does not say what another player has, so everything is calculated
     twice over the same world (see World):
-      the soonest  on a good day: the best mount of their level, every flight
-                   master known and a short wait for the boat
+      the soonest  on a good day: the best mount of their level, the flight
+                   masters of the zones a bit above it too, and a short wait for
+                   the boat
       the latest   on a bad day: the mount or the form that almost anybody of
                    their level has, the flight masters too, a long wait for each
                    boat and some time lost on the way
@@ -40,8 +41,11 @@ local FAST_CLASS_SPEEDS = { SHAMAN = 9.8, DRUID = 9.8, HUNTER = 9.1 }
 -- What a good day and a bad one are made of. The detour is how much longer than the shortest way on the ground somebody
 -- walks, by the roads and around the monsters, and the wait how much of the longest one for a boat. Guesses that hold
 -- the eight journeys that were timed, all of a druid of level 40, who walked 1.05 times the shortest way.
-local GOOD_DAY = { detour = 1, wait = 0.25 }
-local BAD_DAY = { detour = 1.3, wait = 0.8 }
+--
+-- Of the flight masters, they have the ones of the zones up to so many levels over theirs. The one of level 40 that was
+-- seen had all of them up to a zone of 36, and none from 41. Whoever made the effort of going further is an exception.
+local GOOD_DAY = { detour = 1, wait = 0.25, flightLevels = 5 }
+local BAD_DAY = { detour = 1.3, wait = 0.8, flightLevels = -5 }
 
 -- On a bad day somebody also sells, fights or looks at the map: this share of the way, up to so many seconds. Guesses.
 local LOST_SHARE, LONGEST_LOST_SECONDS = 0.2, 180
@@ -54,9 +58,6 @@ local COMMON_TELEPORT_LEVELS = 10 -- after learning a teleport, until it is supp
 -- From this level nobody is afraid of the monsters of a shortcut. There is only one, from Dalaran. A guess.
 local SHORTCUT_LEVEL = 30
 
--- Somebody has the flight masters of the zones whose level they passed by this much. The one of level 40 that was seen
--- had all of them up to 36, and none from 41.
-local FLIGHT_LEVELS = 5
 local NOWHERE = 0 -- the land of who is where every flight master is one that they had already
 local NO_LANDS = "" -- the key of who was seen in no land with a flight master
 
@@ -84,7 +85,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 3
+local MODEL = 4
 
 local memories = {} -- { [member] = memory }, see NewMemory
 
@@ -94,9 +95,8 @@ local memories = {} -- { [member] = memory }, see NewMemory
 function Estimate:NewGoal(doors)
     return {
         doors = doors,
-        soonest = {}, -- { [faction] = { [class] = { [speed] = routes } } }
-        latest = {}, -- { [faction] = { [class] = { [flights] = { [seen] = { [land] = ways } } } } }, see GetWays
-        flights = {}, -- { [level] = { places, count } }, see GetFlightsUpTo
+        ways = {}, -- by day, faction, class, how many flight masters, lands where they were seen and land: see GetWays
+        flights = {}, -- { [day] = { [level] = { places, count } } }, see GetFlights
     }
 end
 
@@ -148,39 +148,45 @@ local function HasCommonTeleport(traveler, teleport)
     return traveler.level ~= nil and CanLearn(traveler, teleport, COMMON_TELEPORT_LEVELS)
 end
 
---- The class of who has a common teleport, since the way goes on from where it arrives. Of anybody else it changes
+-- Which teleports count each day.
+GOOD_DAY.hasTeleport, BAD_DAY.hasTeleport = CanLearn, HasCommonTeleport
+
+--- The class of who has a teleport on that day, since the way goes on from where it arrives. Of anybody else it changes
 --- nothing, and one key is enough for all.
-local function GetTeleportClass(traveler)
+local function GetTeleportClass(day, traveler)
     for _, teleport in ipairs(ns.Teleport.LEARNED) do
-        if HasCommonTeleport(traveler, teleport) then
+        if day.hasTeleport(traveler, teleport) then
             return traveler.class
         end
     end
     return UNKNOWN_CLASS
 end
 
---- The flight masters that almost anybody of a level has, and how many they are: the ones of a level are always among
---- the ones of a higher one, so two levels with as many have the same.
-local function GetFlightsUpTo(goal, level)
-    local flights = goal.flights[level]
+--- The flight masters that somebody of a level has on that day, and how many they are: the ones of a level are always
+--- among the ones of a higher one, so two levels with as many have the same.
+local function GetFlights(goal, day, level)
+    local ofDay = Reach(goal.flights, day)
+    local flights = ofDay[level]
     if not flights then
         flights = { places = {}, count = 0 }
-        goal.flights[level] = flights
-        ns.World:ForEachFlightUpTo(level - FLIGHT_LEVELS, function(place)
+        ofDay[level] = flights
+        ns.World:ForEachFlightUpTo(level + day.flightLevels, day == GOOD_DAY, function(place)
             flights.places[place], flights.count = true, flights.count + 1
         end)
     end
     return flights
 end
 
---- The flight masters that somebody has at least, and the routes that were already found with them, as
+--- The flight masters that somebody has on that day, and the routes that were already found with them, as
 --- { known, byShortcuts = { [takesShortcuts] = { [speed] = routes } } }. They have the ones of their
 --- level, of the capitals, of where they teleport to, of the lands where they were seen and of the one where they are.
-local function GetWays(goal, traveler, land)
-    local flights = GetFlightsUpTo(goal, traveler.level or 0)
+--- @param land number|nil the one where they are, or nil if nobody knows where they will land
+local function GetWays(goal, day, traveler, land)
+    local flights = GetFlights(goal, day, traveler.level or day == GOOD_DAY and FAST_MOUNT_LEVEL or 0)
     local seen = traveler.seen
-    local ofClass = Reach(Reach(goal.latest, traveler.faction), GetTeleportClass(traveler))
+    local ofClass = Reach(Reach(Reach(goal.ways, day), traveler.faction), GetTeleportClass(day, traveler))
     local ofLands = Reach(Reach(ofClass, flights.count), seen and seen.key or NO_LANDS)
+    land = land or NOWHERE
     if ofLands[land] then
         return ofLands[land]
     end
@@ -200,7 +206,7 @@ local function GetWays(goal, traveler, land)
         ns.World:ForEachFlight(seenLand, Know)
     end
     for _, teleport in ipairs(ns.Teleport.LEARNED) do
-        if HasCommonTeleport(traveler, teleport) then
+        if day.hasTeleport(traveler, teleport) then
             ns.World:ForEachFlight(teleport.land, Know)
         end
     end
@@ -211,37 +217,31 @@ local function GetWays(goal, traveler, land)
     return ways
 end
 
-local function GetSoonestRoutes(goal, traveler)
-    local routes = Reach(Reach(goal.soonest, traveler.faction), traveler.class or UNKNOWN_CLASS)
-    local speed = GetSoonestSpeed(traveler)
-    routes[speed] = routes[speed]
-        or ns.World:FindRoutes(goal.doors, {
-            secondsPerYard = GOOD_DAY.detour / speed,
-            flightFactor = 1,
-            waitFactor = GOOD_DAY.wait,
-            faction = traveler.faction,
-            class = traveler.class,
-            takesShortcuts = true,
-            knowsFlights = true,
-        })
-    return routes[speed]
-end
-
-local function GetLatestRoutes(goal, traveler, land)
-    local speed, takesShortcuts = GetLatestSpeed(traveler), (traveler.level or 0) >= SHORTCUT_LEVEL
-    local ways = GetWays(goal, traveler, land)
+--- The routes of somebody on a good day or on a bad one.
+local function GetRoutes(goal, day, traveler, land, speed, takesShortcuts)
+    local ways = GetWays(goal, day, traveler, land)
     local bySpeed = Reach(ways.byShortcuts, takesShortcuts)
     bySpeed[speed] = bySpeed[speed]
         or ns.World:FindRoutes(goal.doors, {
-            secondsPerYard = BAD_DAY.detour / speed,
+            secondsPerYard = day.detour / speed,
             flightFactor = 1,
-            waitFactor = BAD_DAY.wait,
+            waitFactor = day.wait,
             faction = traveler.faction,
-            class = GetTeleportClass(traveler),
+            class = GetTeleportClass(day, traveler),
             takesShortcuts = takesShortcuts,
+            fliesOver = day == GOOD_DAY,
             known = ways.known,
         })
     return bySpeed[speed]
+end
+
+local function GetSoonestRoutes(goal, traveler, land)
+    return GetRoutes(goal, GOOD_DAY, traveler, land, GetSoonestSpeed(traveler), true)
+end
+
+local function GetLatestRoutes(goal, traveler, land)
+    local takesShortcuts = (traveler.level or 0) >= SHORTCUT_LEVEL
+    return GetRoutes(goal, BAD_DAY, traveler, land, GetLatestSpeed(traveler), takesShortcuts)
 end
 
 --- The soonest of two ways, where nil is no way.
@@ -359,7 +359,7 @@ end
 --- @param land number see World:GetLand
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromPoint(traveler, land, north, west)
-    local routes = GetSoonestRoutes(groupGoal, traveler)
+    local routes = GetSoonestRoutes(groupGoal, traveler, land)
     local soonest = ns.World:GetSeconds(routes, land, north, west)
     soonest = GetSooner(soonest, GetTeleportSeconds(traveler, routes, CanLearn))
     if soonest then
@@ -376,7 +376,7 @@ end
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromZone(traveler, zone, goal)
     goal = goal or groupGoal
-    local routes = GetSoonestRoutes(goal, traveler)
+    local routes = GetSoonestRoutes(goal, traveler, zone)
     local soonest = GetSooner(ns.World:GetZoneSeconds(routes, zone), GetTeleportSeconds(traveler, routes, CanLearn))
     if soonest then
         local lateRoutes = GetLatestRoutes(goal, traveler, zone)
@@ -418,8 +418,10 @@ function Estimate:FromRide(traveler, isFlight, from, elapsed, north, west, conti
     local routes = GetSoonestRoutes(groupGoal, traveler)
     local soonest, only, left = ns.World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
     if only then
-        local _, latest = self:FromPoint(traveler, ns.World:GetPlace(only))
-        return soonest, latest and latest + left + (isFlight and LATE_LANDING_SECONDS or 0) or nil
+        -- Where they land they know the flight master, so the way goes on from there as for anybody who is there.
+        local first, latest = self:FromPoint(traveler, ns.World:GetPlace(only))
+        return soonest - routes.seconds[only] + first,
+            latest and latest + left + (isFlight and LATE_LANDING_SECONDS or 0) or nil
     elseif soonest or not isFlight then
         return soonest, nil
     end
@@ -463,7 +465,7 @@ function Estimate:GetApproach(member, north, west, toNorth, toWest)
         return nil
     end
     local land = ns.World:GetLand(zone, toNorth, toWest)
-    return ns.World:GetApproach(GetSoonestRoutes(groupGoal, memory.traveler), land, north, west, toNorth, toWest)
+    return ns.World:GetApproach(GetSoonestRoutes(groupGoal, memory.traveler, land), land, north, west, toNorth, toWest)
 end
 
 --- How long a member of the group needs, in minutes: from the first to the second one, or that long and maybe much more

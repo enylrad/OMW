@@ -52,6 +52,17 @@ local function Start(links)
     end
 end
 
+--- The same with the world of the game, for the doors of one of its dungeons.
+local function StartInGame(activity)
+    local ns = suite.login()
+    ns.Estimate:SetDoors(ns.World:GetDoors(activity))
+    return function(land, north, west, level, class)
+        local traveler = { faction = "Alliance", level = level, class = class }
+        local soonest, latest = ns.Estimate:FromPoint(traveler, land, north, west)
+        return { Round(soonest), Round(latest) }
+    end
+end
+
 test("on the ground it depends on the level and the class", function()
     local get = Start()
     equal(get(PLAIN, 6300, 19, "WARRIOR"), { 200, 312 }, "1400 yards on foot")
@@ -84,6 +95,21 @@ test("nobody is sure to have the flight master of a zone until they are 5 levels
     equal(get(PLAIN, 6300, 10)[2], 312, "on foot nobody needs it")
 end)
 
+test("nobody is supposed to have the flight master of a zone more than 5 levels above theirs", function()
+    local get = Start()
+    equal(get(STORMWIND, 0, 9), { 340, 2187 }, "240 seconds of flight, and 100 on foot")
+    equal(get(STORMWIND, 0, 8), { 1290 + 200 + 100, 2187 }, "9032 yards to the tower")
+    equal(get(PLAIN, 6300, 8)[1], 200, "on foot nobody needs it")
+end)
+
+test("a newcomer of Ironforge does not fly to the Plaguelands, as a druid of level 40 did not", function()
+    local RUINS_OF_LORDAERON, IRONFORGE = 1982, 1455
+    local get = StartInGame(RUINS_OF_LORDAERON)
+    local newcomer = get(IRONFORGE, -4821, -1152, 1, "PALADIN")
+    equal(newcomer[1] > 20 * 60, true, "by the boats, and not in the 10 minutes of who has it: " .. newcomer[1])
+    equal(get(IRONFORGE, -4821, -1152, 50, "PALADIN")[1] < 10 * 60, true)
+end)
+
 test("a boat may be leaving, or have just left", function()
     equal(
         Start()(ISLE, 30000, 20),
@@ -91,17 +117,6 @@ test("a boat may be leaving, or have just left", function()
         "240 seconds of waiting, 100 aboard and 241 on foot, and a fifth more"
     )
 end)
-
---- The same with the world of the game, for the doors of one of its dungeons.
-local function StartInGame(activity)
-    local ns = suite.login()
-    ns.Estimate:SetDoors(ns.World:GetDoors(activity))
-    return function(land, north, west, level, class)
-        local traveler = { faction = "Alliance", level = level, class = class }
-        local soonest, latest = ns.Estimate:FromPoint(traveler, land, north, west)
-        return { Round(soonest), Round(latest) }
-    end
-end
 
 test("the ways that were walked in the game took what is told", function()
     local HILLSBRAD, DARKSHORE, ALTERAC = 1424, 1439, 1416

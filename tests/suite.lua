@@ -14,6 +14,13 @@ local function LoadFile(path, ...)
 end
 
 local suite = { game = LoadFile("tests/game.lua") }
+
+--- What a traveler of World knows if they have every flight master.
+suite.EVERY_FLIGHT = setmetatable({}, {
+    __index = function()
+        return true
+    end,
+})
 local hasInterface = false
 local tests = {}
 

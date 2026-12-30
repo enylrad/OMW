@@ -81,7 +81,14 @@ end)
 test("the world of the game is there from the start", function()
     local world = suite.login().World
     local lakeshire = { north = -9429, west = -2231, land = 1433 }
-    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", knowsFlights = true }
+    local traveler = {
+        secondsPerYard = 1,
+        flightFactor = 1,
+        waitFactor = 0,
+        faction = "Alliance",
+        known = suite.EVERY_FLIGHT,
+        fliesOver = true,
+    }
     local seconds = world:GetSeconds(world:FindRoutes({ lakeshire }, traveler), 1453, -8833, 479)
     equal(seconds, 113, "from the flight master of Stormwind")
 end)
@@ -214,7 +221,8 @@ test("from where each teleport arrives there is a way on", function()
                 waitFactor = 0,
                 faction = faction,
                 class = teleport.class,
-                knowsFlights = true,
+                known = suite.EVERY_FLIGHT,
+                fliesOver = true,
             })
             local isTheirs = not teleport.faction or teleport.faction == faction
             local seconds = ns.World:GetSeconds(routes, teleport.land, teleport.north, teleport.west)
@@ -243,7 +251,8 @@ test("every zone with a flight master or a door is joined to the world", functio
     local ns = suite.login()
     local data, routes = ns.WorldData, {}
     for _, faction in ipairs({ "Alliance", "Horde" }) do
-        local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, knowsFlights = true }
+        local traveler =
+            { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, known = suite.EVERY_FLIGHT, fliesOver = true }
         traveler.takesShortcuts = true
         traveler.faction, traveler.class = faction, "DRUID" -- there are flight masters only for them
         routes[faction] = ns.World:FindRoutes(data.doors[799], traveler)
@@ -274,7 +283,7 @@ end)
 test("the flight masters of a level are the ones that somebody of it had in the game", function()
     local ns = suite.login()
     local known = {}
-    ns.World:ForEachFlightUpTo(40 - 5, function(place)
+    ns.World:ForEachFlightUpTo(40 - 5, false, function(place)
         local details = ns.WorldData.places[place]
         known[details.taxiNode or 0] = true
     end)

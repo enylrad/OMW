@@ -227,11 +227,8 @@ end
 
 ns:RegisterEvent("LFG_LIST_ACTIVE_ENTRY_UPDATE", ReadListing)
 
-ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
-    if member.isPlayer then
-        ForgetWithoutGroup()
-    end
-end)
+-- Another destination makes the others look at everybody again, so it waits until they have forgotten who left.
+ns:RegisterMessage(ns.MESSAGES.GROUP_ENDED, ForgetWithoutGroup)
 
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- Estimate loads later, so it already goes to the new place
     FollowSearch()

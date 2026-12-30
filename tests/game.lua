@@ -368,6 +368,29 @@ _G.C_Map = {
     end,
 }
 
+--- Asking for the unit of nobody is an error in the game, and not an empty answer.
+local function RefuseNobody(holder, name)
+    local ask = holder[name]
+    holder[name] = function(unit)
+        assert(type(unit) == "string", "bad argument #1 to '" .. name .. "'")
+        return ask(unit)
+    end
+end
+for _, name in ipairs({
+    "UnitClass",
+    "UnitFactionGroup",
+    "UnitIsConnected",
+    "UnitIsDeadOrGhost",
+    "UnitLevel",
+    "UnitName",
+    "UnitOnTaxi",
+    "UnitPosition",
+    "UnitRace",
+}) do
+    RefuseNobody(_G, name)
+end
+RefuseNobody(_G.C_Map, "GetBestMapForUnit")
+
 _G.INVSLOT_FIRST_EQUIPPED, _G.INVSLOT_LAST_EQUIPPED = 1, 19
 
 function _G.GetInventoryItemDurability(slot)

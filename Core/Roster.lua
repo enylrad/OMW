@@ -91,6 +91,9 @@ function Roster:Refresh()
     end
     Announce(ns.MESSAGES.MEMBER_LEFT, "LEFT", before, after, #after)
     Announce(ns.MESSAGES.MEMBER_JOINED, "JOINED", after, before, #after)
+    if #before > 0 and #after == 0 then
+        ns:SendMessage(ns.MESSAGES.GROUP_ENDED)
+    end
 end
 
 function Roster:OnLogin()

@@ -56,6 +56,8 @@ Core\Share.lua
 UI\Theme.lua
 UI\Help.lua
 UI\Row.lua
+UI\Arrow.lua
+UI\GuideStrip.lua
 UI\Picker.lua
 UI\Whispers.lua
 UI\Panel.lua

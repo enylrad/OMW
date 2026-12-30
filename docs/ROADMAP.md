@@ -60,7 +60,7 @@ The addon already looks for the shortest way, so it can say the next step of it.
 [its prototype](https://claude.ai/artifact/VWz16ndqjsn217zeLqYrWc), which only the owner can open, on 2026-12-30:
 
 - Its picture is the arrow of amber that the owner chose, "Tosca", in three dimensions: copies of it one over another,
-  tilted. Whether the game can draw it so, with `SetVertexOffset`, is still to be tried there.
+  lying in front of the player. The owner chose how much on 2026-12-30, after seeing it in the game.
 - It guides only the player, and only to the dungeon of the group. The others keep their time.
 - **In the panel** by default: a strip under the name of the dungeon, with the arrow, the next step (the flight master,
   the dock, the pass, the door), where it is and how far.
@@ -75,9 +75,8 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
   it is loose (small, medium or big).
 
-The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is). The way,
-its next step and where it is are known already, in `Core/Guide.lua`. What is left are two pull requests: the arrow in
-the panel, and letting it loose with its options.
+The strip in the panel is done, with the arrow, the icons, the colors and the whole way: `UI/GuideStrip.lua` and
+`UI/Arrow.lua`. What is left is one pull request: letting it loose, with its button, its size and the options.
 
 ### Going anywhere, and not only to a dungeon
 
@@ -90,6 +89,9 @@ owner can open, on 2026-12-30, **with menus** and not with tabs:
 - The cities and the towns are the ones of `homes` in the data, named by the game. Only the ones of the faction of the
   player and the neutral ones, so the data has to say whose each one is.
 - The times and the arrow go to a town as to a dungeon. Who gets there has arrived.
+- Its lists open unfolding, in 0.16 seconds: the first one down from the plaque, and the second one out to its side. The
+  small arrow of the plaque turns, and what was chosen comes into it. They close at once.
+- "Automatic" says where it comes from: the finder, for which nobody else needs the addon, the leader, or nothing yet.
 - With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own
   keeps it. The message is checked as any other from a player.
 

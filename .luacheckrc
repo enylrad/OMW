@@ -24,7 +24,7 @@ read_globals = {
     "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight", "GameTooltip", "GetAddOnMemoryUsage", "GetBindLocation", "GetInstanceInfo",
     "GetInventoryItemDurability", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED",
     "GetLocale",
-    "GetNumGroupMembers", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
+    "GetNumGroupMembers", "GetPlayerFacing", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
     "IsInRaid", "IsMounted", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame",
     "MinimalSliderWithSteppersMixin", "PixelUtil", "RAID_CLASS_COLORS", "ReloadUI", "Settings", "StaticPopup_AddDefinition",
     "StaticPopup_Hide", "StaticPopup_Show", "UIParent",

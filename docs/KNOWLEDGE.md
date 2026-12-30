@@ -104,6 +104,9 @@ In yards per second.
 | Nobody walks to Zephras Isle: it is a map of its own | `Read` | Tables `Map` and `UiMapAssignment` | |
 | The client has the ground of the whole world, with the buildings, the water and the zone of each piece of 33 yards. What a server places, such as the meeting stones, is not in it | `Read` | The files of the client, read on 2026-12-30 | What is encrypted: some of what is still to come |
 | One walks from the harbor of Stormwind into the city by its gate, although the ground of the client has a hole of 26 yards there | `Once` | A, on 2026-12-29 | Other holes like it, which nobody has seen |
+| The door of Blackrock Depths is at the bottom of the mountain, over the lava: one gets in by some chains and goes down | `Told` | The owner, on 2026-12-30. The ground of the client has a floor there, 1852 yards from Thorium Point | The time that it takes |
+| One gets to the door of the Wailing Caverns by its cave, whose mouth is to the east. In the ground of the client its tunnel is cut for some 12 yards | `Told` | The owner, on 2026-12-30. With the tunnel joined there are 1309 yards from the Crossroads, 495 in a straight line | The time that it takes |
+| One swims at 4.72 yards per second, and nobody does it on a mount, so the way by land is better when it is not twice as long | `Told` | What is known of any version of the game: 4.72 against 7 on foot. The ways are looked for with a yard of water as 2.1 of land, and then it counts as 1.48, which is what it takes on foot. For a mount it is 2.37 | The aquatic form of a druid |
 | The stones summon nobody: only a warlock can | `Told` | Guides | |
 | The boat of Stormwind to Auberdine: the loading screen comes some 29 seconds after it leaves, and takes 4. At the other side it goes at 19 yards per second for 9 seconds, and then slowly, some 20 seconds to the dock | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard twice. A place every 10 seconds | The other boats |
 

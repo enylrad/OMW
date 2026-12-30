@@ -135,13 +135,17 @@ test("the ground knows the way around what a straight line goes through", functi
     local BLACKROCK_DEPTHS, SEARING_GORGE = 811, 1427
     yards = GetYards(BLACKROCK_DEPTHS, SEARING_GORGE, -6559, -1169)
     equal(yards > 1500 and yards < 2100, true, "664 in a straight line, and 1852 down to its door: " .. yards)
+
+    local WAILING_CAVERNS, BARRENS = 796, 1413
+    yards = GetYards(WAILING_CAVERNS, BARRENS, -437, -2596)
+    equal(yards > 1100 and yards < 1500, true, "495 in a straight line, and 1309 through its cave: " .. yards)
 end)
 
 test("one can walk from zone to zone", function()
     local world = suite.login().World
     local DEADMINES, WAILING_CAVERNS = 799, 796
     equal(GetMinutes(world, DEADMINES, 1453, -8833, 479), 7, "from Stormwind")
-    equal(GetMinutes(world, WAILING_CAVERNS, 1454, 1600, -4400), 8, "from Orgrimmar")
+    equal(GetMinutes(world, WAILING_CAVERNS, 1454, 1600, -4400), 10, "from Orgrimmar, and through its cave")
 end)
 
 test("one can walk to the zones that are new in Forever, and out of them", function()

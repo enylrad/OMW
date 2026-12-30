@@ -18,6 +18,8 @@
       doors   { [activity] = { door, ... } }, the ones of each dungeon of the
               group finder: see World:GetDoors
       stones  { [activity] = { north, west, continent } }, where its groups meet
+      homes   { [area] = { land, north, west } }, the towns, by the number of
+              their area in the game: see World:GetHome
     A land is a part of the world that can be walked from end to end without
     leaving it. Almost always it is a zone, with the number of its map. A pass is
     a place of two lands, and it is the only way to walk from one to the other.
@@ -62,6 +64,7 @@ World.CAPITALS = {
 }
 
 local places = {}
+local homes = {}
 
 -- Nobody takes the best way every time. Another one is as good if it takes no longer than this.
 local GOOD_WAY_TIMES = 1.5
@@ -205,6 +208,7 @@ end
 function World:SetData(data, ground)
     zones, pieces = data.zones or {}, data.pieces or {}
     doorsOfActivity, stonesOfActivity = data.doors or {}, data.stones or {}
+    homes = data.homes or {}
     places, placesOfLand, waits, flightMasters = data.places, {}, {}, {}
     linksFrom, linksTo = {}, {}
     for place, details in ipairs(places) do
@@ -394,6 +398,16 @@ end
 function World:GetPlace(place)
     local details = places[place]
     return details.lands[1], details.north, details.west
+end
+
+--- Where a town is, for whoever goes there with their hearthstone. Nil if it is not one of the data.
+--- @param area number|nil the one of the game
+--- @return number|nil land, number|nil north, number|nil west
+function World:GetHome(area)
+    local home = homes[area]
+    if home then
+        return home.land, home.north, home.west
+    end
 end
 
 --- Where a flight master is. Nil if it is not one of the data.

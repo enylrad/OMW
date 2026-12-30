@@ -105,7 +105,7 @@ ns.Locales.ptBR = {
     OPTION_ASK_CLICK = "Com qualquer clique no painel",
 
     OPTIONS_GROUP = "Seu grupo",
-    OPTION_SHARES = "Dizer ao grupo aonde vou e como está meu equipamento",
+    OPTION_SHARES = "Dizer ao grupo aonde vou, minha Pedra de Regresso e como está meu equipamento",
     OPTION_GEAR = "Avisar de equipamento gasto",
     OPTION_GEAR_FROM = "A partir de %d%%",
     OPTION_GEAR_BROKEN = "Só se houver algo quebrado",

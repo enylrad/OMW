@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     OMW? - Share
     What the addons of a group tell each other: where each one flies or teleports
-    to, and how worn their gear is. And so, who has the addon.
+    to, where their hearthstone goes and how worn their gear is. And so, who has
+    the addon.
 
     The game does not say it of the others, so whoever has the addon tells it to
     their group, in messages that nobody sees in the chat:
@@ -13,6 +14,8 @@
       "1 TELEPORT 1 87"       uses the hearthstone, which takes them to the area
                               87 of the game. A 2 is a teleport, and a 0 is that
                               it is over. The area 0 is nobody knows
+      "1 STONE 87 240"        their hearthstone goes to the area 87, and is ready
+                              in 240 seconds. The area 0 is no hearthstone
       "1 GEAR 60 2"           60 % is left of their gear, and two pieces are
                               broken
       "1 BYE"                 they do not want to tell anything any more
@@ -21,8 +24,9 @@
     Not everybody can send them: the trial accounts cannot, and the game does not
     tell it. Whoever says nothing counts as somebody without the addon. They still
     hear, but after a /reload they cannot ask again, so while there is somebody
-    like that in the group the gear is told again now and then. The game
-    gives back to the player what reaches the group, so it is known if theirs does.
+    like that in the group the gear and the hearthstone are told again now and
+    then. The game gives back to the player what reaches the group, so it is known
+    if theirs does.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -39,21 +43,26 @@ local TELEPORT, TELEPORT_PATTERN = "1 TELEPORT %d %d", "^1 TELEPORT (%d) (%d+)$"
 local TELEPORT_KINDS = { "HEARTHSTONE", "TELEPORT" }
 local TELEPORT_NUMBERS = { HEARTHSTONE = 1, TELEPORT = 2 }
 local TELEPORT_OVER = 0
+local STONE, STONE_PATTERN = "1 STONE %d %d", "^1 STONE (%d+) (%d+)$"
 local GEAR, GEAR_PATTERN = "1 GEAR %d %d", "^1 GEAR (%d+) (%d+)$"
 local WHOLE_GEAR = 100 -- percent
 local KNOWN_VERSION = "^1 "
 local UNKNOWN = 0
 local MAX_LENGTH = 40 -- of a message, and more than any of them needs
 local LONGEST_FLIGHT = 3600 -- seconds, and far more than any takes
+local LONGEST_STONE_WAIT = 3600 -- seconds: what a hearthstone takes to be ready again
 local REPEAT_SECONDS = 60 -- seldom: it is only for who cannot ask, and most of them do not have the addon
 local SEND_SECONDS = 2 -- between what there is to say and saying it, so that many reasons are one message
 
 local flights = {} -- { [member] = { to, from, startedAt } }, what the others said
 local teleports = {} -- { [member] = { kind, area, toldAt } }, the same
+local stones = {} -- { [member] = { area, readyAt } }, the same
 local gears = {} -- { [member] = { percent, broken } }, the same
 local talkers = {} -- { [key] = true }, who said anything, which can be before the game tells that they joined
 local isHeard = false -- whether what the player says reaches the group
-local isGreeting, hasNews, hasTeleportNews, hasGearNews = false, false, false, false -- what the next messages will say
+local isGreeting, hasNews, hasTeleportNews = false, false, false -- what the next messages will say
+local hasStoneNews, hasGearNews = false, false -- the same
+local isStoneTold = false -- whether the group knows where the hearthstone of the player goes
 local ticker
 local sentAt = -math.huge -- the last time that something was said, as of GetTime
 
@@ -78,6 +87,16 @@ function Share:GetTeleport(member)
     local teleport = teleports[member]
     if teleport then
         return teleport.kind, teleport.area, teleport.toldAt
+    end
+end
+
+--- The hearthstone of a member, as they said, or nil.
+--- @param member table one of the others, see Roster
+--- @return number|nil area, number|nil readyAt see Teleport:GetOwnStone
+function Share:GetStone(member)
+    local stone = stones[member]
+    if stone then
+        return stone.area, stone.readyAt
     end
 end
 
@@ -129,6 +148,7 @@ end
 local function Send()
     local to, from, startedAt = ns.Flight:GetTaken()
     local kind, area = ns.Teleport:GetStarted()
+    local stoneArea, stoneReadyAt = ns.Teleport:GetOwnStone()
     local percent, broken = ns.Gear:GetOwn()
     if #ns.Roster.members > 0 and ns.Options:Get("sharesWithGroup") then
         if isGreeting then
@@ -144,11 +164,17 @@ local function Send()
         elseif hasTeleportNews then
             Say(TELEPORT:format(TELEPORT_OVER, UNKNOWN))
         end
+        if stoneArea and (hasStoneNews or isGreeting) then
+            Say(STONE:format(stoneArea, math.ceil(stoneReadyAt - GetTime())))
+        elseif isStoneTold and hasStoneNews then
+            Say(STONE:format(UNKNOWN, 0))
+        end
+        isStoneTold = stoneArea ~= nil
         if percent and (hasGearNews or isGreeting) then
             Say(GEAR:format(percent, broken))
         end
     end
-    isGreeting, hasNews, hasTeleportNews, hasGearNews = false, false, false, false
+    isGreeting, hasNews, hasTeleportNews, hasStoneNews, hasGearNews = false, false, false, false, false
     sentAt = GetTime()
     if ticker then
         ticker:Cancel()
@@ -212,6 +238,18 @@ local function ReadTeleport(member, text)
     ns:SendMessage(ns.MESSAGES.TELEPORT_CHANGED, member)
 end
 
+--- Notes where a member says that their hearthstone goes, unless it cannot be true.
+local function ReadStone(member, text)
+    local area, wait = text:match(STONE_PATTERN)
+    area, wait = tonumber(area), tonumber(wait)
+    if area == UNKNOWN then
+        stones[member] = nil
+    elseif area and wait <= LONGEST_STONE_WAIT then
+        stones[member] = { area = area, readyAt = GetTime() + wait }
+        ns.Trace:WriteMember("TOLD_STONE", member, area, wait)
+    end
+end
+
 --- Notes how worn a member says that their gear is, unless it cannot be true.
 local function ReadGear(member, text)
     local percent, broken = text:match(GEAR_PATTERN)
@@ -223,7 +261,8 @@ local function ReadGear(member, text)
 end
 
 local function ForgetMember(member)
-    flights[member], teleports[member], gears[member], talkers[member.key] = nil, nil, nil, nil
+    flights[member], teleports[member], stones[member], gears[member] = nil, nil, nil, nil
+    talkers[member.key] = nil
 end
 
 ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
@@ -246,11 +285,12 @@ ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
         talkers[key] = true
     end
     if text == HELLO then
-        hasNews, hasGearNews = true, true
+        hasNews, hasStoneNews, hasGearNews = true, true, true
         SendSoon()
     elseif member then
         ReadFlight(member, text)
         ReadTeleport(member, text)
+        ReadStone(member, text)
         ReadGear(member, text)
     end
 end)
@@ -291,6 +331,11 @@ ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)
     end
 end)
 
+ns:RegisterMessage(ns.MESSAGES.STONE_CHANGED, function()
+    hasStoneNews = true
+    SendSoon()
+end)
+
 ns:RegisterMessage(ns.MESSAGES.GEAR_CHANGED, function()
     hasGearNews = true
     SendSoon()
@@ -307,11 +352,12 @@ ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function(_, name)
     end
 end)
 
---- Tells the gear again if there is somebody who never said anything. A flight that is not over goes along.
+--- Tells the hearthstone and the gear again if there is somebody who never said anything. A flight that is not over
+--- goes along.
 local function RepeatForSilent()
     for _, member in ipairs(ns.Roster.members) do
         if not member.isPlayer and not Share:HasAddon(member) then
-            hasGearNews = true
+            hasStoneNews, hasGearNews = true, true
             SendSoon()
             return
         end

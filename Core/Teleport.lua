@@ -1,6 +1,7 @@
 --[[----------------------------------------------------------------------------
     OMW? - Teleport
-    Who is using their hearthstone or a teleport, and where it takes them.
+    Who is using their hearthstone or a teleport, and where it takes them. And
+    where the hearthstone of each one goes, and when they can use it.
 
     Of the player the game tells the spell when it begins, and the name of the
     place of their inn. The others say it themselves if they have the addon: see
@@ -122,6 +123,7 @@ end
 local LAST_AREA = 20000 -- above the highest number of the areas of the game, which is 17707
 local LONGEST_SECONDS = 15 -- they take 10, and longer if somebody hits who is using it
 local LONGEST_LOAD_SECONDS = 20 -- from when it is over until they appear there: 9 the time it was seen
+local STONE_MARGIN = 5 -- seconds that the time when it is ready has to change to be something new
 
 local player -- the member of the group, or nil out of one
 local started -- the one of SPELLS that the player is using, or nil
@@ -129,6 +131,7 @@ local startedAt -- as of GetTime
 local isUsed = false -- it took the player, and they have not appeared there yet
 local usedAt, usedNorth, usedWest -- when it did, and where they were
 local homeName, homeArea -- the last inn that was looked for, and its number, or nil
+local stoneArea, stoneReadyAt -- what Teleport:GetOwnStone said the last time
 
 --- The name of a place in the language of the game, or nil.
 local function GetAreaName(area)
@@ -189,6 +192,33 @@ function Teleport:Get(member)
     end
 end
 
+--- The hearthstone of the player, or nil if they have none or nobody knows where it goes.
+--- @return number|nil area the number of the town in the game
+--- @return number|nil readyAt when they can use it, as of GetTime
+function Teleport:GetOwnStone()
+    local wait = ns.Client:GetHearthstoneWait()
+    local area = wait and GetHomeArea()
+    if area then
+        return area, GetTime() + wait
+    end
+end
+
+--- The hearthstone of a member, or nil if nobody knows.
+--- @return number|nil area the number of the town in the game
+--- @return number|nil wait seconds until they can use it, and 0 when it is ready
+--- @return string|nil name of the town, in the language of the game
+function Teleport:GetStone(member)
+    local area, readyAt
+    if member.isPlayer then
+        area, readyAt = self:GetOwnStone()
+    else
+        area, readyAt = ns.Share:GetStone(member)
+    end
+    if area then
+        return area, math.max(0, readyAt - GetTime()), GetAreaName(area)
+    end
+end
+
 --------------------------------------------------------------------------------
 -- What the player casts
 --------------------------------------------------------------------------------
@@ -234,6 +264,19 @@ end
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
     if isUsed and not IsGoingOn() then
         Forget()
+    end
+end)
+
+--- Tells when the hearthstone goes to another town, or was used. That it gets ready is known without being told.
+ns:RegisterMessage(ns.MESSAGES.SAMPLED, function()
+    local area, readyAt = Teleport:GetOwnStone()
+    local isSameTown = area == stoneArea
+    if isSameTown and area then
+        stoneReadyAt = math.max(stoneReadyAt, GetTime())
+    end
+    if not isSameTown or area and math.abs(readyAt - stoneReadyAt) > STONE_MARGIN then
+        stoneArea, stoneReadyAt = area, readyAt
+        ns:SendMessage(ns.MESSAGES.STONE_CHANGED)
     end
 end)
 

@@ -29,9 +29,8 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>`, `test/<topic>` or
   `release/<version>`. `master` holds released versions only.
 - Pull requests into `develop` are always squashed; releases reach `master` with a merge commit.
-- **The first version to be published is 1.0.0-beta.1.** The 0.x versions are only notes in the changelog, without a
-  tag. Until the owner makes the repository public, the hooks are the check: the CI only runs by hand, and the rulesets
-  of `.github/rulesets/` are not applied yet.
+- The first version published was 1.0.0-beta.1. The 0.x versions are only notes in the changelog, without a tag.
+- The repository is public: the CI runs on every pull request, and the rulesets of `.github/rulesets/` are applied.
 - **The game runs nowhere but in the game.** The tests run `Core/` against a made-up API. `npm run check` is every
   check there is. After that the owner tries the change, and the game loads the checked-out branch through the link of
   `tools/link-wow.ps1`: `/reload`, with `/console scriptErrors 1`. Say what to try. Never say a change was verified in

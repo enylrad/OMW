@@ -50,17 +50,9 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
 
 - **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
 
-## After the second beta
+## For the second beta
 
-Nobody out of the project knows these four yet, so they stay out of the changelog, of the README and of the page of
-CurseForge until each one is out. If this repository ever goes public, take them out of here before. In this order:
-
-### The map as a public web
-
-`omw-map`, today only for the owner, so that anybody plans a journey and sees how long it takes. To be decided first:
-the pictures and the relief of its map belong to Blizzard, and have never left the computer of the owner. The legal
-questions of Blizzard allow its pictures in a web that earns nothing and says whose they are, and can take that back.
-They say nothing of maps taken from the client. The other way is a map drawn by us.
+The owner decided on 2026-12-30 that it waits for these two. In this order:
 
 ### The arrow to the dungeon
 
@@ -100,13 +92,6 @@ owner can open, on 2026-12-30, **with menus** and not with tabs:
 - The times and the arrow go to a town as to a dungeon. Who gets there has arrived.
 - With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own
   keeps it. The message is checked as any other from a player.
-
-### A client for the journeys
-
-A program for Windows, in the style of the one of Wowhead, that uploads the journeys the addon recorded, to make the
-times better. It only reads the saved variables, and never touches the game nor its files. It needs a server, the
-permission of who installs it, no names in what it sends, and a way to throw out false journeys. It goes in a private
-repository of its own.
 
 ## To be asked to the game
 

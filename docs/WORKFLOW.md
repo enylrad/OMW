@@ -23,7 +23,7 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 | Claude runs a command | It does not skip the hooks, rewrite pushed history, push to the main branches, approve or merge |
 | `git commit` | The branch, the message, and that the staged Lua is formatted and passes the linter |
 | `git push` | The branch, that nothing is left uncommitted, and `npm run check` |
-| Pull request of a version (`.github/workflows/ci.yml`) | The title and the messages, `npm run check` on a clean machine, and that the addon packages |
+| Pull request (`.github/workflows/ci.yml`) | The title and the messages, `npm run check` on a clean machine, and that the addon packages |
 
 `npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, the
 tests of the tools and the tests of the addon. Each one says the file and what is wrong. `npm run format` formats the
@@ -31,10 +31,8 @@ code.
 
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
 
-**The hooks are the check of every pull request.** The repository is private, and there the minutes of GitHub are
-counted: it runs the same checks only on the pull request of a `release/` branch, on the tag of a version, and by hand
-(`gh workflow run CI --ref <branch>`). The `OMW` artifact of a run is the addon as it would be published. The rules of
-`.github/rulesets/`, which let nothing be merged without the checks, are applied only if it is public.
+**GitHub runs the same checks on every pull request**, and the rules of `.github/rulesets/` let nothing be merged into
+`develop` or `master` without them. The `OMW` artifact of a run is the addon as it would be published.
 
 ## Trying it in the game
 

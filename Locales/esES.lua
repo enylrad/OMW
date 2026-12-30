@@ -49,7 +49,7 @@ ns.Locales.esES = {
 
     PIN_IN = "Clavar el panel",
     PIN_OUT = "Soltar el panel",
-    PIN_HELP = "Clavado, se queda aquí al cerrar el buscador.",
+    PIN_HELP = "Clavado, se queda aquí siempre, también sin grupo.",
 
     TAB_HELP = "Quién viene de camino y cuánto le falta.",
     TAB_CLICK = "Haz clic para abrir o cerrar el panel.",

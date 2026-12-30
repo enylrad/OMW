@@ -49,7 +49,7 @@ ns.Locales.enUS = {
 
     PIN_IN = "Pin the panel",
     PIN_OUT = "Unpin the panel",
-    PIN_HELP = "Pinned, it stays here when the finder closes.",
+    PIN_HELP = "Pinned, it is always here, also without a group.",
 
     TAB_HELP = "Who is on the way, and how long they need.",
     TAB_CLICK = "Click to open or close the panel.",

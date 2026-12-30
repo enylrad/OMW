@@ -49,7 +49,7 @@ ns.Locales.deDE = {
 
     PIN_IN = "Fenster anheften",
     PIN_OUT = "Fenster lösen",
-    PIN_HELP = "Angeheftet bleibt es hier, wenn der Dungeonbrowser geschlossen wird.",
+    PIN_HELP = "Angeheftet bleibt es immer hier, auch ohne Gruppe.",
 
     TAB_HELP = "Wer unterwegs ist und wie lange es noch dauert.",
     TAB_CLICK = "Klicken, um das Fenster zu öffnen oder zu schließen.",

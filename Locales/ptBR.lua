@@ -49,7 +49,7 @@ ns.Locales.ptBR = {
 
     PIN_IN = "Fixar o painel",
     PIN_OUT = "Desafixar o painel",
-    PIN_HELP = "Fixado, ele fica aqui quando o localizador fecha.",
+    PIN_HELP = "Fixado, ele fica sempre aqui, mesmo sem grupo.",
 
     TAB_HELP = "Quem está a caminho e quanto tempo falta.",
     TAB_CLICK = "Clique para abrir ou fechar o painel.",

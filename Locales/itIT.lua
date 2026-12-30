@@ -49,7 +49,7 @@ ns.Locales.itIT = {
 
     PIN_IN = "Fissa il pannello",
     PIN_OUT = "Sblocca il pannello",
-    PIN_HELP = "Fissato, resta qui quando si chiude la ricerca gruppi.",
+    PIN_HELP = "Fissato, resta sempre qui, anche senza gruppo.",
 
     TAB_HELP = "Chi è in arrivo e quanto tempo gli serve.",
     TAB_CLICK = "Clicca per aprire o chiudere il pannello.",

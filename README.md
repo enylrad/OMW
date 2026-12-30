@@ -3,12 +3,13 @@
 An addon for **World of Warcraft: Forever** that tells who is really on the way to the dungeon.
 
 In Forever nobody teleports to a dungeon: everybody travels on their own. You form a group, they all say "omw", and you
-cannot tell who is coming. OMW? shows, for each player of the group, what they are doing (on the way, flying,
-stopped, at the door...) and how long they need, as an honest range and never as an invented exact time. If they have the
-addon and their hearthstone would save them a lot, it also says how long they need with it. Of the player, it tells the
-next step of the way to the dungeon, how far it is, and points to it with an arrow. Before inviting, it
-writes in each row of the finder where who leads the listing is, and how long they need to reach the dungeon. The
-panel lists who whispers to you while you look for people too: a click asks the game where they are, as a `/who` does.
+cannot tell who is coming. OMW? shows, for each player of the group, what they are doing (on the way, flying, stopped,
+at the door...) and how long they need, as an honest range and never as an invented exact time. If they have the addon
+and their hearthstone would save them a lot, it also says how long they need with it. Of the player, it tells the next
+step of the way to the dungeon, how far it is, and points to it with an arrow, which can also be anywhere on the screen.
+Before inviting, it writes in each row of the finder where who leads the listing is, and how long they need to reach the
+dungeon. The panel lists who whispers to you while you look for people too: a click asks the game where they are, as a
+`/who` does.
 
 ## Install
 
@@ -78,7 +79,8 @@ Data/     the world of the game: flights, boats, passes between zones, doors and
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base), esES (also used for esMX), frFR, deDE, ptBR and itIT
 Media/    the icon of the addon, the ones of what each player is doing, the pin of the panel, the
-          arrows of who has the addon, the sign of the worn gear, and the arrow of the way
+          arrows of who has the addon, the sign of the worn gear, the arrow of the way and
+          what lets it loose
 tests/    the tests of the addon, and the made-up game and interface they run against
 UI/       the panel of the group with the next step of the way and its arrow, and who whispers under it, the list of
           dungeons, the rows and the tab of the finder, and the page of the options, with the art of the game

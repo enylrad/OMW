@@ -16,7 +16,7 @@ local Row = {
 ns.Row = Row
 
 local ICON_SIZE = 26
-local TEXT_LEFT = Row.MARGIN + ICON_SIZE + Row.MARGIN
+Row.TEXT_LEFT = Row.MARGIN + ICON_SIZE + Row.MARGIN -- where the texts begin, with the icon in the middle of the rest
 local TEXT_MARGIN = 3 -- over the first line and under the second one
 
 local LINK_SIZE = 11 -- both arrows together
@@ -134,10 +134,10 @@ function Row.Create(window, hasStripe, timeWidth, showHelp)
     row.icon:SetSize(ICON_SIZE, ICON_SIZE)
     row.icon:SetPoint("LEFT", Row.MARGIN, 0)
     row.name = Row.CreateText(row)
-    row.name:SetPoint("TOPLEFT", TEXT_LEFT, -TEXT_MARGIN)
+    row.name:SetPoint("TOPLEFT", Row.TEXT_LEFT, -TEXT_MARGIN)
     row.name:SetPoint("TOPRIGHT", -(timeWidth + 2 * Row.MARGIN), -TEXT_MARGIN)
     row.state = Row.CreateText(row, "GameFontHighlightSmall")
-    row.state:SetPoint("BOTTOMLEFT", TEXT_LEFT, TEXT_MARGIN)
+    row.state:SetPoint("BOTTOMLEFT", Row.TEXT_LEFT, TEXT_MARGIN)
     row.state:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
     row.extra = Row.CreateText(row, "GameFontHighlightSmall")
     row.extra:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)

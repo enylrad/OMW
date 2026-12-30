@@ -35,6 +35,14 @@ local function ListAsking()
     return list:GetData()
 end
 
+local function ListArrowSizes()
+    local list = Settings.CreateControlTextContainer()
+    for _, size in ipairs(ns.Options.ARROW_SIZES) do
+        list:Add(size, L["OPTION_ARROW_" .. size])
+    end
+    return list:GetData()
+end
+
 local function ListGearWarnings()
     local list = Settings.CreateControlTextContainer()
     for _, percent in ipairs(ns.Options.GEAR_WARNINGS) do
@@ -105,6 +113,10 @@ function Page:OnLogin()
     local size = Settings.CreateSliderOptions(ns.Options.MIN_SCALE, ns.Options.MAX_SCALE, ns.Options.SCALE_STEP)
     size:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, DescribePercent)
     Settings.CreateSlider(category, RegisterOption(category, "scale", L["OPTION_SCALE"]), size)
+
+    AddHeader(L["OPTIONS_ARROW"])
+    AddCheckbox("showsArrow", L["OPTION_ARROW"])
+    Settings.CreateDropdown(category, RegisterOption(category, "arrowSize", L["OPTION_ARROW_SIZE"]), ListArrowSizes)
 
     AddHeader(L["OPTIONS_INVITE"])
     AddCheckbox("showsInFinder", L["OPTION_SHOWS_IN_FINDER"])

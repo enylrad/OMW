@@ -17,6 +17,9 @@ local UNTOUCHED = {
     "Open it with the finder | yes",
     "Close it when the five of you are there | yes",
     "Size | 100%",
+    "The arrow of the way",
+    "Show the next step to the dungeon | yes",
+    "Size out of the panel | Medium",
     "Before inviting",
     "Time and zone in each row of the finder | yes",
     "List of who whispers to you | yes",
@@ -75,7 +78,7 @@ test("what the player chooses is there after a /reload", function()
     interface.setOption("Warn of worn gear", "Only if broken")
     interface.setOption("Open it with the finder", false)
     local options = Start(0, _G.OMWDB).readOptions()
-    equal({ options[5], options[7], options[14] }, {
+    equal({ options[5], options[7], options[17] }, {
         "Open it with the finder | no",
         "Size | 120%",
         "Warn of worn gear | Only if broken",
@@ -83,7 +86,7 @@ test("what the player chooses is there after a /reload", function()
 end)
 
 test("a damaged option is as if nobody had touched it", function()
-    local options = { scale = 900, gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
+    local options = { scale = 900, arrowSize = "HUGE", gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
     equal(Start(0, { schema = 1, options = options }).readOptions(), UNTOUCHED)
 end)
 

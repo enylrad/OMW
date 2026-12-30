@@ -66,6 +66,7 @@ The addon already looks for the shortest way, so it can say the next step of it.
   the dock, the pass, the door), where it is and how far.
 - **A button of the strip lets it loose**: a big arrow without a frame, which is dragged anywhere on the screen. Its own
   button, seen only with the mouse over it, puts it back. The arrow flies from one place to the other in 0.28 seconds.
+  The right button of the mouse opens a menu, which leaves it still where it is or puts it back.
 - Loose, it stays when the panel is closed. In the panel, it goes with it.
 - It turns green when the player looks the right way. In a flight or on a boat there is an icon in its place, and at the
   door it says so.
@@ -75,8 +76,8 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
   it is loose (small, medium or big).
 
-The strip in the panel is done, with the arrow, the icons, the colors and the whole way: `UI/GuideStrip.lua` and
-`UI/Arrow.lua`. What is left is one pull request: letting it loose, with its button, its size and the options.
+All of it is done: `UI/GuideStrip.lua`, `UI/Arrow.lua` and `UI/LooseArrow.lua`. How the loose one looks and flies in the
+game is still to be seen by the owner.
 
 ### Going anywhere, and not only to a dungeon
 

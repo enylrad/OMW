@@ -40,6 +40,10 @@ ns.Locales.enUS = {
     GUIDE_RIDE_PORTAL = "Portal to %s",
     GUIDE_RIDE_TELEPORT = "Teleport to %s",
 
+    ARROW_LOOSEN = "Let the arrow loose",
+    ARROW_DOCK = "Put the arrow back in the panel",
+    ARROW_LOCK = "Keep it still here",
+
     PIN_IN = "Pin the panel",
     PIN_OUT = "Unpin the panel",
     PIN_HELP = "Pinned, it stays here when the finder closes.",
@@ -123,6 +127,13 @@ ns.Locales.enUS = {
     OPTION_CLOSES_WHEN_ARRIVED = "Close it when the five of you are there",
     OPTION_SCALE = "Size",
     OPTION_PERCENT = "%d%%",
+
+    OPTIONS_ARROW = "The arrow of the way",
+    OPTION_ARROW = "Show the next step to the dungeon",
+    OPTION_ARROW_SIZE = "Size out of the panel",
+    OPTION_ARROW_SMALL = "Small",
+    OPTION_ARROW_MEDIUM = "Medium",
+    OPTION_ARROW_BIG = "Big",
 
     OPTIONS_INVITE = "Before inviting",
     OPTION_SHOWS_IN_FINDER = "Time and zone in each row of the finder",

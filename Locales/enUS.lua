@@ -115,6 +115,7 @@ ns.Locales.enUS = {
 
     DEBUG_ON = "The debug log is on. It keeps no names. /omwparty debug turns it off, and /omwparty log shows it.",
     DEBUG_OFF = "The debug log is off. /omwparty log clear forgets what it holds.",
+    LOG_COST = "OMW? takes %.2f%% of the processor on average, %.2f ms in the worst frame, and %.0f KB of memory.",
     LOG_COUNT = "Entries in the debug log: %d",
     LOG_CLEARED = "The debug log is empty.",
 }

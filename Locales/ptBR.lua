@@ -115,6 +115,7 @@ ns.Locales.ptBR = {
 
     DEBUG_ON = "O registro de depuração está ligado. Não guarda nomes. /omwparty debug o desliga e /omwparty log o mostra.",
     DEBUG_OFF = "O registro de depuração está desligado. /omwparty log clear apaga o que ele contém.",
+    LOG_COST = "OMW? usa %.2f%% do processador em média, %.2f ms no pior quadro e %.0f KB de memória.",
     LOG_COUNT = "Entradas no registro de depuração: %d",
     LOG_CLEARED = "O registro de depuração está vazio.",
 }

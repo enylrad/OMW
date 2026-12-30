@@ -115,6 +115,7 @@ ns.Locales.esES = {
 
     DEBUG_ON = "Registro de depuración encendido. No guarda nombres. /omwparty debug lo apaga y /omwparty log lo enseña.",
     DEBUG_OFF = "Registro de depuración apagado. /omwparty log clear borra lo que contiene.",
+    LOG_COST = "OMW? gasta un %.2f%% del procesador de media, %.2f ms en el peor fotograma y %.0f KB de memoria.",
     LOG_COUNT = "Entradas en el registro de depuración: %d",
     LOG_CLEARED = "El registro de depuración está vacío.",
 }

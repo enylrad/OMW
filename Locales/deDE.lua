@@ -115,6 +115,7 @@ ns.Locales.deDE = {
 
     DEBUG_ON = "Das Fehlerprotokoll ist an. Es enthält keine Namen. Aus: /omwparty debug. Anzeigen: /omwparty log.",
     DEBUG_OFF = "Das Fehlerprotokoll ist aus. /omwparty log clear löscht seinen Inhalt.",
+    LOG_COST = "OMW? braucht im Schnitt %.2f%% des Prozessors, %.2f ms im schlechtesten Bild und %.0f KB Speicher.",
     LOG_COUNT = "Einträge im Fehlerprotokoll: %d",
     LOG_CLEARED = "Das Fehlerprotokoll ist leer.",
 }

@@ -42,6 +42,7 @@ local WORDS = {
     USED = true, -- the player finished a hearthstone or a teleport, with the number of the spell
     WAY = true, -- where the player goes by: north, west, continent and zone. Never where somebody else is
     RANGE = true, -- what is told of how long a member needs has changed, see Estimate
+    COST = true, -- what the addon takes: percent of the processor, and the other values of Cost:GetProcessor
 
     -- What a member is doing, see Status.
     OFFLINE = true,
@@ -147,13 +148,17 @@ function ns.commands.debug()
     ns:Print(Trace:IsOn() and L["DEBUG_ON"] or L["DEBUG_OFF"])
 end
 
---- Shows the last entries, or forgets them all with "clear".
+--- Shows what the addon takes and the last entries, or forgets them all with "clear".
 function ns.commands.log(input)
     local entries = Trace.saved.entries
     if input == "clear" then
         Trace.saved.entries = {}
         ns:Print(L["LOG_CLEARED"])
         return
+    end
+    local share, peak = ns.Cost:GetProcessor()
+    if share then
+        ns:Print(L["LOG_COST"]:format(share, peak, ns.Cost:GetMemory()))
     end
     ns:Print(L["LOG_COUNT"]:format(#entries))
     for i = math.max(#entries - SHOWN_ENTRIES, 0) + 1, #entries do

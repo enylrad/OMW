@@ -177,6 +177,39 @@ function game.pass(seconds)
 end
 
 --------------------------------------------------------------------------------
+-- What the addons take
+--------------------------------------------------------------------------------
+
+-- { application, addons, addon, kilobytes }, where each of the first three is { [metric] = value }. Nil while the game
+-- does not measure.
+game.cost = nil
+
+local measured = 0 -- the kilobytes, as they were when somebody asked the game to count them
+
+_G.C_AddOnProfiler = {
+    IsEnabled = function()
+        return game.cost ~= nil
+    end,
+    GetApplicationMetric = function(metric)
+        return game.cost.application[metric] or 0
+    end,
+    GetOverallMetric = function(metric)
+        return game.cost.addons[metric] or 0
+    end,
+    GetAddOnMetric = function(name, metric)
+        return name == "OMW" and game.cost.addon[metric] or 0
+    end,
+}
+
+function _G.UpdateAddOnMemoryUsage()
+    measured = game.cost.kilobytes
+end
+
+function _G.GetAddOnMemoryUsage(name)
+    return name == "OMW" and measured or 0
+end
+
+--------------------------------------------------------------------------------
 -- Messages between addons
 --------------------------------------------------------------------------------
 
@@ -211,7 +244,10 @@ end
 _G.WHO_LIST_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s - %s"
 _G.WHO_LIST_GUILD_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s <%s> - %s"
 _G.WHO_TAG_EXACT = "x-"
-_G.Enum = { SocialWhoOrigin = { Item = 3 } }
+_G.Enum = {
+    SocialWhoOrigin = { Item = 3 },
+    AddOnProfilerMetric = { SessionAverageTime = 0, PeakTime = 4, CountTimeOver5Ms = 6, CountTimeOver50Ms = 8 },
+}
 
 _G.C_NameUtil = {
     ReplaceSurnameSeparatorWithLinkSeparator = function(name)

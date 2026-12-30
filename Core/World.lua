@@ -18,8 +18,9 @@
       doors   { [activity] = { door, ... } }, the ones of each dungeon of the
               group finder: see World:GetDoors
       stones  { [activity] = { north, west, continent } }, where its groups meet
-      homes   { [area] = { land, north, west } }, the towns, by the number of
-              their area in the game: see World:GetHome
+      homes   { [area] = { land, north, west, owner } }, the towns, by the number
+              of their area in the game: see World:GetHome. The owner is
+              "Alliance", "Horde" or "Neutral", and nobody goes to one without it
     A land is a part of the world that can be walked from end to end without
     leaving it. Almost always it is a zone, with the number of its map. A pass is
     a place of two lands, and it is the only way to walk from one to the other.

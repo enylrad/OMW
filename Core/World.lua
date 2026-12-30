@@ -374,11 +374,13 @@ end
 
 --- The same with the ones of every zone up to a level.
 --- @param level number
+--- @param withUnknown boolean whether the zones whose level nobody knows count too
 --- @param run fun(place: number)
-function World:ForEachFlightUpTo(level, run)
+function World:ForEachFlightUpTo(level, withUnknown, run)
     for place, details in ipairs(places) do
         local zone = zones[self:GetZone(details.lands[1])]
-        if details.stop == "FLIGHT" and zone and zone.level and zone.level <= level then
+        local zoneLevel = zone and zone.level or withUnknown and level
+        if details.stop == "FLIGHT" and zoneLevel and zoneLevel <= level then
             run(place)
         end
     end
@@ -434,9 +436,9 @@ local function GetLinkSeconds(link, traveler)
     if link.kind == World.KINDS.RIDE then
         return link.seconds + link.wait * traveler.waitFactor
     end
-    local isKnown = traveler.knowsFlights
-        or link.kind == World.KINDS.FLIGHT and traveler.known[link.from] and traveler.known[link.to]
-    return isKnown and link.seconds * traveler.flightFactor or nil
+    local isTaken = link.kind == World.KINDS.FLIGHT or traveler.fliesOver
+    local isKnown = traveler.known[link.from] and traveler.known[link.to]
+    return isTaken and isKnown and link.seconds * traveler.flightFactor or nil
 end
 
 local function IsOpen(place, traveler)
@@ -482,8 +484,8 @@ end
 ---   faction         "Alliance" or "Horde"
 ---   class           as the game calls it, or nil when it should not count
 ---   takesShortcuts  true if they go by the passes that not everybody takes
----   knowsFlights    true if they know every flight master
----   known           otherwise, { [place] = true } with the ones they know
+---   known           { [place] = true } with the flight masters they know
+---   fliesOver       true if they know the ones that a long flight goes over too
 --- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds
 function World:FindRoutes(doors, traveler)
     local routes = { doors = doors, grounds = {}, traveler = traveler, seconds = {} }

@@ -52,7 +52,7 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
 
 ## After the second beta
 
-Nobody out of the project knows these three yet, so they stay out of the changelog, of the README and of the page of
+Nobody out of the project knows these four yet, so they stay out of the changelog, of the README and of the page of
 CurseForge until each one is out. If this repository ever goes public, take them out of here before. In this order:
 
 ### The map as a public web
@@ -83,9 +83,23 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
   it is loose (small, medium or big).
 
-The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is). The steps
-of a way are known already: `World:AddSteps`. What is left are three pull requests: in which step the player is and
-towards where, the arrow in the panel, and letting it loose with its options.
+The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is). The way,
+its next step and where it is are known already, in `Core/Guide.lua`. What is left are two pull requests: the arrow in
+the panel, and letting it loose with its options.
+
+### Going anywhere, and not only to a dungeon
+
+After the arrow. The owner approved [its prototype](https://claude.ai/artifact/RTUX7bRPce6WZmgDXdUmWw), which only the
+owner can open, on 2026-12-30, **with menus** and not with tabs:
+
+- The plaque of the panel always says "Destination", with a picture of what it is and its name. Without any it says
+  "Choose a destination", and no longer "Group".
+- Its list has "Automatic", and by hand the dungeons, the cities, the towns, each in a menu of its own, and the player.
+- The cities and the towns are the ones of `homes` in the data, named by the game. Only the ones of the faction of the
+  player and the neutral ones, so the data has to say whose each one is.
+- The times and the arrow go to a town as to a dungeon. Who gets there has arrived.
+- With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own
+  keeps it. The message is checked as any other from a player.
 
 ### A client for the journeys
 

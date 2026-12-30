@@ -396,9 +396,10 @@ end
 --- Where a place is.
 --- @param place number
 --- @return number land, number north, number west
+--- @return table details with whatever is known of it
 function World:GetPlace(place)
     local details = places[place]
-    return details.lands[1], details.north, details.west
+    return details.lands[1], details.north, details.west, details
 end
 
 --- Where a town is, for whoever goes there with their hearthstone. Nil if it is not one of the data.
@@ -418,6 +419,13 @@ function World:GetFlightMaster(taxiNode)
     if flightMasters[taxiNode] then
         return self:GetPlace(flightMasters[taxiNode])
     end
+end
+
+--- The place of a flight master. Nil if it is not one of the data.
+--- @param taxiNode number its number in the game
+--- @return number|nil place
+function World:FindFlightMaster(taxiNode)
+    return flightMasters[taxiNode]
 end
 
 --- The only flight that leaves from a place. Nil if there is none, or more than one.
@@ -561,6 +569,18 @@ function World:GetSeconds(routes, land, north, west)
     end
 end
 
+--- The same for who goes first to a place, whether or not it is the best one. Nil if there is nothing to do in it: it
+--- is not of that land, or the way goes on by the same land.
+--- @param place number
+--- @return number|nil seconds
+function World:GetSecondsBy(routes, place, land, north, west)
+    local ground, leg = groundOfPlace[land], routes.legs[place]
+    if ground and leg and leg.land ~= land and tContains(places[place].lands, land) then
+        local yards = GetYards(places[place], ground[place], north, west)
+        return yards * routes.traveler.secondsPerYard + routes.seconds[place]
+    end
+end
+
 --- What carries somebody in a link: "FLIGHT", "BOAT", "ZEPPELIN", "TRAM" or "PORTAL".
 local function GetVehicle(link)
     if link.kind ~= World.KINDS.RIDE then
@@ -617,6 +637,29 @@ function World:AddSteps(steps, routes, start, left, land)
         start = leg.to
     end
     Add({ kind = "WALK", stop = "DOOR", point = start, land = start.land, radius = start.radius or 0 }, 0)
+end
+
+--- Where somebody who left from a place in a boat or a zeppelin goes: where their way does, or the only place where it
+--- goes. Nil if they can be going to more than one.
+--- @param place number
+--- @return number|nil to
+--- @return number|nil seconds that it takes
+function World:GetRide(routes, place)
+    local ride, leg = nil, routes.legs[place]
+    if leg and leg.kind == self.KINDS.RIDE then
+        return leg.to, leg.seconds
+    end
+    for _, link in ipairs(linksFrom[place] or {}) do
+        if link.kind == self.KINDS.RIDE then
+            if ride then
+                return nil
+            end
+            ride = link
+        end
+    end
+    if ride then
+        return ride.to, ride.seconds
+    end
 end
 
 --- Seconds that a flight cannot be shorter than, from a point in the air to a place.

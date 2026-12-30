@@ -24,6 +24,7 @@ local game = {
     gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
     zoneNames = {}, -- of each map
     areas = {}, -- the name of each area, which is a zone or a part of one
+    spells = {}, -- true for each one that the player has learned
     hearthstone = nil, -- of the player: { when it was used, the seconds that it takes }. Nil if they carry none
     home = "", -- the name of the area of the inn of the player
     parentMaps = {}, -- of each map, the one that has it
@@ -367,6 +368,12 @@ _G.INVSLOT_FIRST_EQUIPPED, _G.INVSLOT_LAST_EQUIPPED = 1, 19
 function _G.GetInventoryItemDurability(slot)
     return unpack(game.gear[slot] or {}, 1, 2)
 end
+
+_G.C_SpellBook = {
+    IsSpellKnown = function(spell)
+        return game.spells[spell] == true
+    end,
+}
 
 local HEARTHSTONE = 6948
 

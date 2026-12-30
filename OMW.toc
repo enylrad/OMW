@@ -48,6 +48,7 @@ Core\World.lua
 Core\Entrances.lua
 Core\Destination.lua
 Core\Estimate.lua
+Core\Guide.lua
 Core\Listings.lua
 Core\Whispers.lua
 Core\Share.lua

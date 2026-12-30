@@ -131,8 +131,8 @@ ns.Locales.deDE = {
     OPTION_SCALE = "Größe",
     OPTION_PERCENT = "%d %%",
 
-    OPTIONS_ARROW = "Der Pfeil zum Weg",
-    OPTION_ARROW = "Den nächsten Schritt zum Dungeon zeigen",
+    OPTIONS_ARROW = "Wegweiser",
+    OPTION_ARROW = "Den Weg zum Ziel zeigen, mit seinem Pfeil",
     OPTION_ARROW_SIZE = "Größe außerhalb des Fensters",
 
     OPTIONS_INVITE = "Vor dem Einladen",

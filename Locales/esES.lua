@@ -131,8 +131,8 @@ ns.Locales.esES = {
     OPTION_SCALE = "Tamaño",
     OPTION_PERCENT = "%d %%",
 
-    OPTIONS_ARROW = "La flecha del camino",
-    OPTION_ARROW = "Mostrar el siguiente paso hasta la mazmorra",
+    OPTIONS_ARROW = "Indicaciones",
+    OPTION_ARROW = "Mostrar el camino al destino, con su flecha",
     OPTION_ARROW_SIZE = "Tamaño fuera del panel",
 
     OPTIONS_INVITE = "Antes de invitar",

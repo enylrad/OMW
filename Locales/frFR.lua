@@ -131,8 +131,8 @@ ns.Locales.frFR = {
     OPTION_SCALE = "Taille",
     OPTION_PERCENT = "%d %%",
 
-    OPTIONS_ARROW = "La flèche du trajet",
-    OPTION_ARROW = "Montrer la prochaine étape jusqu'au donjon",
+    OPTIONS_ARROW = "Indications",
+    OPTION_ARROW = "Montrer le chemin vers la destination, avec sa flèche",
     OPTION_ARROW_SIZE = "Taille hors du panneau",
 
     OPTIONS_INVITE = "Avant d'inviter",

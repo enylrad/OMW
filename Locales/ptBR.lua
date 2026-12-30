@@ -131,8 +131,8 @@ ns.Locales.ptBR = {
     OPTION_SCALE = "Tamanho",
     OPTION_PERCENT = "%d%%",
 
-    OPTIONS_ARROW = "A seta do caminho",
-    OPTION_ARROW = "Mostrar o próximo passo até a masmorra",
+    OPTIONS_ARROW = "Indicações",
+    OPTION_ARROW = "Mostrar o caminho até o destino, com sua seta",
     OPTION_ARROW_SIZE = "Tamanho fora do painel",
 
     OPTIONS_INVITE = "Antes de convidar",

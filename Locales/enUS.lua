@@ -131,8 +131,8 @@ ns.Locales.enUS = {
     OPTION_SCALE = "Size",
     OPTION_PERCENT = "%d%%",
 
-    OPTIONS_ARROW = "The arrow of the way",
-    OPTION_ARROW = "Show the next step to the dungeon",
+    OPTIONS_ARROW = "Directions",
+    OPTION_ARROW = "Show the way to the destination, with its arrow",
     OPTION_ARROW_SIZE = "Size out of the panel",
 
     OPTIONS_INVITE = "Before inviting",

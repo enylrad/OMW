@@ -131,8 +131,8 @@ ns.Locales.itIT = {
     OPTION_SCALE = "Dimensioni",
     OPTION_PERCENT = "%d%%",
 
-    OPTIONS_ARROW = "La freccia del percorso",
-    OPTION_ARROW = "Mostra il prossimo passo verso la spedizione",
+    OPTIONS_ARROW = "Indicazioni",
+    OPTION_ARROW = "Mostra il percorso verso la destinazione, con la sua freccia",
     OPTION_ARROW_SIZE = "Dimensioni fuori dal pannello",
 
     OPTIONS_INVITE = "Prima di invitare",

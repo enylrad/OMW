@@ -251,24 +251,17 @@ end
 function GuideStrip.FlyFrom(sign, place)
     local here, scale = GuideStrip.GetPlace(sign), sign.spot:GetEffectiveScale()
     local offsetX, offsetY = (place.x - here.x) / scale, (place.y - here.y) / scale
-    local growth, passed = place.size / here.size - 1, 0
-    local function Move(art, elapsed)
-        passed = math.min(passed + elapsed, FLY_SECONDS)
-        local progress = passed / FLY_SECONDS
-        local left = (1 - progress) ^ 3 -- it starts fast and ends slowly
+    local growth, art = place.size / here.size - 1, sign.art
+    ns.Motion.Play(art, FLY_SECONDS, function(progress, time)
+        local left = 1 - progress
         local size = 1 + growth * left
         art:SetScale(size)
         art:SetPoint("CENTER", sign.spot, "CENTER", offsetX * left / size, offsetY * left / size)
-        local alpha = math.max(0, 2 * progress - 1)
+        local alpha = math.max(0, 2 * time - 1)
         for _, text in ipairs(sign.texts) do
             text:SetAlpha(alpha)
         end
-        if progress == 1 then
-            art:SetScript("OnUpdate", nil)
-        end
-    end
-    sign.art:SetScript("OnUpdate", Move)
-    Move(sign.art, 0)
+    end)
 end
 
 --------------------------------------------------------------------------------

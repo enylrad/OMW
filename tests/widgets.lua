@@ -128,6 +128,10 @@ end
 methods.AttachTexture = methods.CreateTexture
 methods.AttachFontString = methods.CreateFontString
 
+function methods.AttachFrame(self, kind)
+    return NewWidget(kind, self)
+end
+
 function methods.SetTexture(self, path)
     self.path = path
 end
@@ -164,6 +168,19 @@ end
 
 function methods.SetSize(self, width, height)
     self.size = { width, height }
+end
+
+function methods.GetSize(self)
+    return unpack(self.size)
+end
+
+function methods.SetClipsChildren(self, isClipping)
+    self.isClipping = isClipping
+end
+
+--- Turns a texture around its middle, so many radians to the left.
+function methods.SetRotation(self, angle)
+    self.angle = angle
 end
 
 function methods.SetWidth(self, width)
@@ -317,6 +334,20 @@ end
 function methods.SetupMenu(self, generator)
     self.generator = generator
     BuildMenu(self)
+end
+
+_G.DropdownButtonMixin = { Event = { OnMenuOpen = "OnMenuOpen", OnMenuClose = "OnMenuClose" } }
+
+function methods.RegisterCallback(self, event, callback, owner)
+    self.callbacks = self.callbacks or {}
+    self.callbacks[event] = function()
+        callback(owner)
+    end
+end
+
+--- What a menu of the game is told: the button that opened it, or nil if it is beside a line of another one.
+function methods.GetOwnerRegion(self)
+    return self.owner
 end
 
 local contextMenu = {} -- the lines of the one that the right button opened
@@ -742,16 +773,57 @@ function interface.getPlace()
     return FindVisible("OnDragStart").place
 end
 
-local function OpenList()
+--- What opens a menu when it is clicked.
+local function FindMenuButton()
     for _, widget in ipairs(widgets) do
         if widget.generator and IsVisible(widget) then
-            local list = NewWidget("Frame")
-            widget.menuMixin.Generate(list)
-            assert(widget.menuMixin:GetInset().left and widget.menuMixin:GetChildExtentPadding().width)
-            return BuildMenu(widget)
+            return widget
         end
     end
-    error("nothing on the screen opens a list")
+    error("nothing on the screen opens a menu")
+end
+
+local function OpenList()
+    local button = FindMenuButton()
+    assert(button.menuMixin:GetInset().left and button.menuMixin:GetChildExtentPadding().width)
+    return BuildMenu(button)
+end
+
+--- Opens the first menu, or the one beside a line of it. As in the game, it takes its looks before its size.
+--- @return table menu with a function that measures it, and another one that closes it
+function interface.openMenu(isBeside)
+    local button, menu = FindMenuButton(), NewWidget("Frame")
+    button.menuMixin.Generate(menu)
+    menu.owner = not isBeside and button or nil
+    menu:SetSize(200, 100)
+    button.callbacks.OnMenuOpen()
+    return {
+        measure = function()
+            return { menu.size[1], menu.size[2], menu.alpha, menu.isClipping or false }
+        end,
+        close = function()
+            menu:Hide()
+            button.callbacks.OnMenuClose()
+        end,
+    }
+end
+
+--- How much the arrow of what opens the menu is turned, in radians.
+function interface.getMenuArrow()
+    for _, widget in ipairs(widgets) do
+        if widget.angle and widget.parent == FindMenuButton() then
+            return widget.angle
+        end
+    end
+end
+
+--- Where a text is over its place, and how much of it is seen, while it comes in.
+function interface.measureText(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return { widget.parent.place[3] or 0, widget.parent.alpha or 1 }
+        end
+    end
 end
 
 --- The lines of the menu that the player opens, or of the one beside the line that says this.

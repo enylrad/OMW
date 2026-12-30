@@ -96,7 +96,7 @@ owner can open, on 2026-12-30, **with menus** and not with tabs:
 - The times and the arrow go to a town as to a dungeon. Who gets there has arrived (done). How near that is, 80 yards
   in a town and 200 in a city, is a guess.
 - Its lists open unfolding, in 0.16 seconds: the first one down from the plaque, and the second one out to its side. The
-  small arrow of the plaque turns, and what was chosen comes into it. They close at once.
+  small arrow of the plaque turns, and what was chosen comes into it. They close at once (done).
 - "Automatic" says where it comes from: the finder, for which nobody else needs the addon, or nothing yet (done), or the
   leader.
 - With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own

@@ -21,7 +21,7 @@ globals = {
 read_globals = {
     "C_AddOnProfiler", "C_ChatInfo", "C_Container", "C_EventUtils", "C_FriendList", "C_Item", "C_LFGList", "C_Map", "C_NameUtil", "C_SpellBook", "C_TaxiMap", "C_Timer", "CreateColor",
     "CreateFrame", "CreateSettingsListSectionHeaderInitializer",
-    "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight", "GameTooltip", "GetAddOnMemoryUsage", "GetBindLocation", "GetInstanceInfo",
+    "DEFAULT_CHAT_FRAME", "DropdownButtonMixin", "Enum", "GameFontHighlight", "GameTooltip", "GetAddOnMemoryUsage", "GetBindLocation", "GetInstanceInfo",
     "GetInventoryItemDurability", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED",
     "GetLocale",
     "GetNumGroupMembers", "GetPlayerFacing", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",

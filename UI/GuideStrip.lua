@@ -73,6 +73,8 @@ local function DescribeStep(step)
         return L["GUIDE_RIDE_" .. step.kind]:format(GetPlaceName(step))
     elseif step.stop == "PASS" then
         return L["GUIDE_STOP_PASS"]:format(GetPlaceName(step))
+    elseif step.stop == "DOOR" and ns.Destination.isTown then
+        return L["GUIDE_STOP_TOWN"]
     end
     return L["GUIDE_STOP_" .. step.stop]
 end
@@ -223,7 +225,7 @@ function GuideStrip.FillSign(sign)
         SetIcon(sign, icon)
     else
         sign.title:SetText(L["GUIDE_ARRIVED"])
-        sign.detail:SetText(L["STATE_AT_DOOR"])
+        sign.detail:SetText(ns.Destination.isTown and ns.Destination.name or L["STATE_AT_DOOR"])
         SetIcon(sign, "AT_DOOR")
     end
     if sign.isTelling then

@@ -1457,81 +1457,81 @@ ns.WorldData = {
     },
     homes = {
         [20] = { land = 1436, north = -11017, west = 1510 }, -- Moonbrook
-        [24] = { land = 1429, north = -8896, west = -179 }, -- Northshire Abbey
-        [35] = { land = 1434, north = -14444, west = 510 }, -- Booty Bay
-        [42] = { land = 1431, north = -10515, west = -1262 }, -- Darkshire
-        [69] = { land = 1433, north = -9429, west = -2231 }, -- Lakeshire
-        [75] = { land = 1435, north = -10457, west = -3279 }, -- Stonard
-        [77] = { land = 1426, north = -6134, west = 384 }, -- Anvilmar
-        [87] = { land = 1429, north = -9480, west = 64 }, -- Goldshire
+        [24] = { land = 1429, north = -8896, west = -179, owner = "Alliance" }, -- Northshire Abbey
+        [35] = { land = 1434, north = -14444, west = 510, owner = "Neutral" }, -- Booty Bay
+        [42] = { land = 1431, north = -10515, west = -1262, owner = "Alliance" }, -- Darkshire
+        [69] = { land = 1433, north = -9429, west = -2231, owner = "Alliance" }, -- Lakeshire
+        [75] = { land = 1435, north = -10457, west = -3279, owner = "Horde" }, -- Stonard
+        [77] = { land = 1426, north = -6134, west = 384, owner = "Alliance" }, -- Anvilmar
+        [87] = { land = 1429, north = -9480, west = 64, owner = "Alliance" }, -- Goldshire
         [94] = { land = 1431, north = -10753, west = 310 }, -- Raven Hill
-        [108] = { land = 1436, north = -10629, west = 1037 }, -- Sentinel Hill
-        [117] = { land = 1434, north = -12378, west = 186 }, -- Grom'gol Base Camp
-        [131] = { land = 1426, north = -5586, west = -482 }, -- Kharanos
-        [144] = { land = 1432, north = -5422, west = -2930 }, -- Thelsamar
-        [150] = { land = 1437, north = -3792, west = -783 }, -- Menethil Harbor
-        [154] = { land = 1420, north = 1880, west = 1588 }, -- Deathknell
-        [159] = { land = 1420, north = 2250, west = 278 }, -- Brill
-        [186] = { land = 1438, north = 9788, west = 950 }, -- Dolanaar
+        [108] = { land = 1436, north = -10629, west = 1037, owner = "Alliance" }, -- Sentinel Hill
+        [117] = { land = 1434, north = -12378, west = 186, owner = "Horde" }, -- Grom'gol Base Camp
+        [131] = { land = 1426, north = -5586, west = -482, owner = "Alliance" }, -- Kharanos
+        [144] = { land = 1432, north = -5422, west = -2930, owner = "Alliance" }, -- Thelsamar
+        [150] = { land = 1437, north = -3792, west = -783, owner = "Alliance" }, -- Menethil Harbor
+        [154] = { land = 1420, north = 1880, west = 1588, owner = "Horde" }, -- Deathknell
+        [159] = { land = 1420, north = 2250, west = 278, owner = "Horde" }, -- Brill
+        [186] = { land = 1438, north = 9788, west = 950, owner = "Alliance" }, -- Dolanaar
         [205] = { land = 1437, north = -2610, west = -2351 }, -- Dun Modr
-        [221] = { land = 1412, north = -2906, west = -254 }, -- Camp Narache
-        [222] = { land = 1412, north = -2324, west = -395 }, -- Bloodhoof Village
-        [228] = { land = 1421, north = 479, west = 1537 }, -- The Sepulcher
-        [251] = { land = 1428, north = -7504, west = -2188 }, -- Flame Crest
-        [256] = { land = 1438, north = 10463, west = 806 }, -- Aldrassil
-        [271] = { land = 1424, north = -711, west = -515 }, -- Southshore
-        [272] = { land = 1424, north = 0, west = -860 }, -- Tarren Mill
-        [320] = { land = 1417, north = -1241, west = -2515 }, -- Refuge Pointe
-        [321] = { land = 1417, north = -916, west = -3497 }, -- Hammerfall
+        [221] = { land = 1412, north = -2906, west = -254, owner = "Horde" }, -- Camp Narache
+        [222] = { land = 1412, north = -2324, west = -395, owner = "Horde" }, -- Bloodhoof Village
+        [228] = { land = 1421, north = 479, west = 1537, owner = "Horde" }, -- The Sepulcher
+        [251] = { land = 1428, north = -7504, west = -2188, owner = "Horde" }, -- Flame Crest
+        [256] = { land = 1438, north = 10463, west = 806, owner = "Alliance" }, -- Aldrassil
+        [271] = { land = 1424, north = -711, west = -515, owner = "Alliance" }, -- Southshore
+        [272] = { land = 1424, north = 0, west = -860, owner = "Horde" }, -- Tarren Mill
+        [320] = { land = 1417, north = -1241, west = -2515, owner = "Alliance" }, -- Refuge Pointe
+        [321] = { land = 1417, north = -916, west = -3497, owner = "Horde" }, -- Hammerfall
         [338] = { land = 1418, north = -6393, west = -3158 }, -- Angor Fortress
-        [340] = { land = 1418, north = -6634, west = -2180 }, -- Kargath
-        [348] = { land = 1425, north = 284, west = -2003 }, -- Aerie Peak
-        [362] = { land = 1411, north = 313, west = -4746 }, -- Razor Hill
-        [364] = { land = 1411, north = -604, west = -4203 }, -- The Den
-        [367] = { land = 1411, north = -819, west = -4918 }, -- Sen'jin Village
-        [378] = { land = 1413, north = -2381, west = -1883 }, -- Camp Taurajo
-        [380] = { land = 1413, north = -456, west = -2652 }, -- The Crossroads
-        [392] = { land = 1413, north = -895, west = -3773 }, -- Ratchet
-        [415] = { land = 1440, north = 2827, west = -289 }, -- Astranaar
-        [431] = { land = 1440, north = 2302, west = -2525 }, -- Splintertree Post
-        [442] = { land = 1439, north = 6341, west = 558 }, -- Auberdine
-        [460] = { land = 1442, north = 967, west = 1040 }, -- Sun Rock Retreat
-        [467] = { land = 1442, north = 2681, west = 1462 }, -- Stonetalon Peak
-        [484] = { land = 1441, north = -5408, west = -2414 }, -- Freewind Post
-        [489] = { land = 1444, north = -4492, west = -776 }, -- Thalanaar
+        [340] = { land = 1418, north = -6634, west = -2180, owner = "Horde" }, -- Kargath
+        [348] = { land = 1425, north = 284, west = -2003, owner = "Alliance" }, -- Aerie Peak
+        [362] = { land = 1411, north = 313, west = -4746, owner = "Horde" }, -- Razor Hill
+        [364] = { land = 1411, north = -604, west = -4203, owner = "Horde" }, -- The Den
+        [367] = { land = 1411, north = -819, west = -4918, owner = "Horde" }, -- Sen'jin Village
+        [378] = { land = 1413, north = -2381, west = -1883, owner = "Horde" }, -- Camp Taurajo
+        [380] = { land = 1413, north = -456, west = -2652, owner = "Horde" }, -- The Crossroads
+        [392] = { land = 1413, north = -895, west = -3773, owner = "Neutral" }, -- Ratchet
+        [415] = { land = 1440, north = 2827, west = -289, owner = "Alliance" }, -- Astranaar
+        [431] = { land = 1440, north = 2302, west = -2525, owner = "Horde" }, -- Splintertree Post
+        [442] = { land = 1439, north = 6341, west = 558, owner = "Alliance" }, -- Auberdine
+        [460] = { land = 1442, north = 967, west = 1040, owner = "Horde" }, -- Sun Rock Retreat
+        [467] = { land = 1442, north = 2681, west = 1462, owner = "Alliance" }, -- Stonetalon Peak
+        [484] = { land = 1441, north = -5408, west = -2414, owner = "Horde" }, -- Freewind Post
+        [489] = { land = 1444, north = -4492, west = -776, owner = "Alliance" }, -- Thalanaar
         [493] = { land = 1450, north = 7458, west = -2487 }, -- Moonglade
-        [496] = { land = 1445, north = -3147, west = -2842 }, -- Brackenwall Village
-        [513] = { land = 1445, north = -3680, west = -4389 }, -- Theramore Isle
-        [541] = { land = 1449, north = -6114, west = -1143 }, -- Marshal's Refuge
-        [608] = { land = 1443, north = 139, west = 1326 }, -- Nijel's Point
-        [702] = { land = 143802, north = 8644, west = 841 }, -- Rut'theran Village
+        [496] = { land = 1445, north = -3147, west = -2842, owner = "Horde" }, -- Brackenwall Village
+        [513] = { land = 1445, north = -3680, west = -4389, owner = "Alliance" }, -- Theramore Isle
+        [541] = { land = 1449, north = -6114, west = -1143, owner = "Neutral" }, -- Marshal's Refuge
+        [608] = { land = 1443, north = 139, west = 1326, owner = "Alliance" }, -- Nijel's Point
+        [702] = { land = 143802, north = 8644, west = 841, owner = "Alliance" }, -- Rut'theran Village
         [836] = { land = 1437, north = -4191, west = -2373 }, -- Dun Algaz
-        [976] = { land = 1446, north = -7224, west = -3735 }, -- Gadgetzan
-        [1099] = { land = 1444, north = -4420, west = 199 }, -- Camp Mojache
-        [1116] = { land = 144401, north = -4435, west = 3277 }, -- Feathermoon Stronghold
-        [1237] = { land = 1447, north = 3662, west = -4390 }, -- Valormok
-        [1438] = { land = 1419, north = -11112, west = -3436 }, -- Nethergarde Keep
-        [1446] = { land = 1427, north = -6553, west = -1168 }, -- Thorium Point
-        [1497] = { land = 1458, north = 1569, west = 268 }, -- Undercity
-        [1519] = { land = 1453, north = -8833, west = 479 }, -- Stormwind
-        [1537] = { land = 1455, north = -4822, west = -1155 }, -- Ironforge
-        [1637] = { land = 1454, north = 1678, west = -4316 }, -- Orgrimmar
-        [1638] = { land = 1456, north = -1197, west = 30 }, -- Thunder Bluff
-        [1657] = { land = 1457, north = 9952, west = 2255 }, -- Darnassus
+        [976] = { land = 1446, north = -7224, west = -3735, owner = "Neutral" }, -- Gadgetzan
+        [1099] = { land = 1444, north = -4420, west = 199, owner = "Horde" }, -- Camp Mojache
+        [1116] = { land = 144401, north = -4435, west = 3277, owner = "Alliance" }, -- Feathermoon Stronghold
+        [1237] = { land = 1447, north = 3662, west = -4390, owner = "Horde" }, -- Valormok
+        [1438] = { land = 1419, north = -11112, west = -3436, owner = "Alliance" }, -- Nethergarde Keep
+        [1446] = { land = 1427, north = -6553, west = -1168, owner = "Neutral" }, -- Thorium Point
+        [1497] = { land = 1458, north = 1569, west = 268, owner = "Horde" }, -- Undercity
+        [1519] = { land = 1453, north = -8833, west = 479, owner = "Alliance" }, -- Stormwind
+        [1537] = { land = 1455, north = -4822, west = -1155, owner = "Alliance" }, -- Ironforge
+        [1637] = { land = 1454, north = 1678, west = -4316, owner = "Horde" }, -- Orgrimmar
+        [1638] = { land = 1456, north = -1197, west = 30, owner = "Horde" }, -- Thunder Bluff
+        [1657] = { land = 1457, north = 9952, west = 2255, owner = "Alliance" }, -- Darnassus
         [1978] = { land = 1435, north = -10855, west = -4093 }, -- Misty Reed Post
-        [2255] = { land = 1452, north = 6799, west = -4742 }, -- Everlook
-        [2268] = { land = 1423, north = 2271, west = -5341 }, -- Light's Hope Chapel
-        [2361] = { land = 1450, north = 7794, west = -2403 }, -- Nighthaven
-        [2408] = { land = 1443, north = -1768, west = 3264 }, -- Shadowprey Village
-        [2418] = { land = 1428, north = -8365, west = -2738 }, -- Morgan's Vigil
-        [2897] = { land = 1440, north = 3375, west = 997 }, -- Zoram'gar Outpost
-        [3137] = { land = 1447, north = 2722, west = -3881 }, -- Talrendis Point
-        [3197] = { land = 1422, north = 931, west = -1430 }, -- Chillwind Camp
-        [3317] = { land = 1425, north = -635, west = -4720 }, -- Revantusk Village
-        [3425] = { land = 1451, north = -6811, west = 837 }, -- Cenarion Hold
-        [16724] = { land = 2548, north = -9104, west = -4830 }, -- Farholde Keep
-        [16743] = { land = 2548, north = -7924, west = -4783 }, -- Rog'mar
-        [16849] = { land = 2482, north = 5283, west = -3307 }, -- Summit of Eternity
-        [16853] = { land = 2482, north = 4394, west = -2836 }, -- Tainted Foothills
+        [2255] = { land = 1452, north = 6799, west = -4742, owner = "Neutral" }, -- Everlook
+        [2268] = { land = 1423, north = 2271, west = -5341, owner = "Neutral" }, -- Light's Hope Chapel
+        [2361] = { land = 1450, north = 7794, west = -2403, owner = "Neutral" }, -- Nighthaven
+        [2408] = { land = 1443, north = -1768, west = 3264, owner = "Horde" }, -- Shadowprey Village
+        [2418] = { land = 1428, north = -8365, west = -2738, owner = "Alliance" }, -- Morgan's Vigil
+        [2897] = { land = 1440, north = 3375, west = 997, owner = "Horde" }, -- Zoram'gar Outpost
+        [3137] = { land = 1447, north = 2722, west = -3881, owner = "Alliance" }, -- Talrendis Point
+        [3197] = { land = 1422, north = 931, west = -1430, owner = "Alliance" }, -- Chillwind Camp
+        [3317] = { land = 1425, north = -635, west = -4720, owner = "Horde" }, -- Revantusk Village
+        [3425] = { land = 1451, north = -6811, west = 837, owner = "Neutral" }, -- Cenarion Hold
+        [16724] = { land = 2548, north = -9104, west = -4830, owner = "Alliance" }, -- Farholde Keep
+        [16743] = { land = 2548, north = -7924, west = -4783, owner = "Horde" }, -- Rog'mar
+        [16849] = { land = 2482, north = 5283, west = -3307, owner = "Neutral" }, -- Summit of Eternity
+        [16853] = { land = 2482, north = 4394, west = -2836, owner = "Neutral" }, -- Tainted Foothills
     },
 }

@@ -275,6 +275,22 @@ test("every zone with a flight master or a door is joined to the world", functio
     end
 end)
 
+test("there is a way from its capital to every town where a faction can go", function()
+    local ns = suite.login()
+    local CAPITALS = { Alliance = { 1453, -8833, 479 }, Horde = { 1454, 1678, -4316 } } -- Stormwind and Orgrimmar
+    for faction, capital in pairs(CAPITALS) do
+        local count = 0
+        for _, town in ipairs(ns.World:GetTowns(faction)) do
+            ns.Estimate:SetDoors(ns.World:GetTownDoors(town.area, faction))
+            local traveler = { faction = faction, level = 60, class = "WARRIOR" }
+            local _, latest = ns.Estimate:FromPoint(traveler, unpack(capital))
+            equal(latest ~= nil, true, faction .. ", " .. town.area)
+            count = count + 1
+        end
+        equal(count > 30, true, faction)
+    end
+end)
+
 test("the stone of a dungeon is outside of its door, and not far", function()
     local ns = suite.login()
     local FARTHEST = 400

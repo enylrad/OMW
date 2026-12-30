@@ -1,18 +1,18 @@
 --[[----------------------------------------------------------------------------
     OMW? - Destination
-    Which dungeon the group goes to, or the player alone.
+    Where the group goes to, or the player alone: a dungeon, a city or a town.
 
-    It is read from the finder: the one of the listing of the group, or else the
+    A dungeon is read from the finder: the one of the listing of the group, or else the
     one that the player looks for among the others. Either way only if it is one
-    and not several. The player can also choose it here, and that wins over the
-    finder until they say otherwise.
+    and not several. The player can also choose here where to go, and that wins over
+    the finder until they say otherwise.
 
     The game takes the listing away when the group is full, so what it said stays
     until the group ends, also through a /reload. What the player looks for lasts
     as long as it is chosen there. What the player chooses alone stays until they
     choose something else, or until a group that came later ends.
 
-    Without a dungeon, or with one whose door nobody knows, what can be told is how
+    Without anywhere to go, or with a dungeon whose door nobody knows, what can be told is how
     long the others need to reach the player. Then the player is the door.
 ------------------------------------------------------------------------------]]
 
@@ -27,13 +27,15 @@ local NO_ACTIVITY_GROUP = 0 -- where the finder has what is in none of its group
 local SEARCH_SECONDS = 2 -- between two looks at what the player looks for
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell that there is a group. A guess
 
-Destination.name = nil -- the dungeon, in the language of the game, or nil
+Destination.name = nil -- the dungeon or the town, in the language of the game, or nil
+Destination.isTown = false -- also a city. Nobody goes into one through a door
 Destination.isToPlayer = true -- when the ranges are to the player, because there is no dungeon or its door is not known
 
--- { listed, chosen, isOfGroup }: the one of the listing and the one that the player chose here, numbers or false, and
--- whether the chosen one ends with the group.
+-- { listed, chosen, town, isOfGroup }: the dungeon of the listing, the one that the player chose here and the area of
+-- the town that they chose instead, numbers or false, and whether what they chose ends with the group.
 local saved
 local current -- the activity that the group goes to, or nil
+local currentTown -- the area of the town that it goes to instead, or nil
 local isListed = false -- true when there is a listing now that says the dungeon
 local searched -- the only dungeon that the player looks for in the finder, or nil. As there, a /reload forgets it
 local followed -- the goal of Estimate that is the player, while the ranges go to them
@@ -51,13 +53,17 @@ local function FollowPlayer()
     end
 end
 
---- Tells the other modules where the group goes.
-local function Apply(activity, name)
-    local info = activity and C_LFGList.GetActivityInfoTable(activity)
-    local doors = info and ns.Entrances:GetDoors(activity, info.mapID)
-    Destination.name, Destination.isToPlayer = name, not doors
-    ns.Trace:Write("DESTINATION", "player", activity)
-    ns.Status:SetDoors(doors or {}, doors and ns.World:GetStone(activity))
+local function GetTownDoors(area)
+    return ns.World:GetTownDoors(area, ns.Client:GetFaction("player"))
+end
+
+--- Tells the other modules where the group goes: to the current dungeon, to the current town or nowhere.
+local function Apply(name)
+    local info = current and C_LFGList.GetActivityInfoTable(current)
+    local doors = info and ns.Entrances:GetDoors(current, info.mapID) or currentTown and GetTownDoors(currentTown)
+    Destination.name, Destination.isTown, Destination.isToPlayer = name, currentTown ~= nil, not doors
+    ns.Trace:Write("DESTINATION", "player", current, currentTown)
+    ns.Status:SetDoors(doors or {}, info and doors and ns.World:GetStone(current))
     ns.Estimate:SetDoors(doors or {})
     if Destination.isToPlayer then
         followed = nil
@@ -83,16 +89,34 @@ local function GetName(dungeon)
     return shortName and shortName ~= "" and shortName or dungeon.fullName
 end
 
---- Goes to the one that the player chose, or else to the one of the finder.
+--- The name of a town where the player can go, or nil. The one that a character of the other faction chose is none.
+local function GetTownName(area)
+    return GetTownDoors(area) and ns.Client:GetAreaName(area)
+end
+
+--- Goes to where the player chose, or else to the dungeon of the finder.
 local function Update()
-    local activity = saved.chosen or saved.listed or searched
-    local dungeon = activity and GetDungeon(activity)
-    local name = dungeon and GetName(dungeon) or nil
-    activity = name and activity or nil
-    if current ~= activity or Destination.name ~= name then
-        current = activity
-        Apply(activity, name)
+    local name = saved.town and GetTownName(saved.town) or nil
+    local town, activity = name and saved.town, nil
+    if not town then
+        activity = saved.chosen or saved.listed or searched or nil
+        local dungeon = activity and GetDungeon(activity)
+        name = dungeon and GetName(dungeon) or nil
+        activity = name and activity
     end
+    if current ~= activity or currentTown ~= town or Destination.name ~= name then
+        current, currentTown = activity, town
+        Apply(name)
+    end
+end
+
+--- Keeps what the player chose, and goes there.
+--- @param activity number|false
+--- @param town number|false
+local function Keep(activity, town)
+    saved.chosen, saved.town = activity, town
+    saved.isOfGroup = ns.Roster:GetGroupSize() > 0
+    Update()
 end
 
 --- Goes to a dungeon, whatever the finder says, until the group ends if there is one.
@@ -100,15 +124,21 @@ end
 --- @return string|nil name nil if it is not a dungeon, and then the finder says it too
 function Destination:Choose(activity)
     local dungeon = activity and GetDungeon(activity)
-    saved.chosen = dungeon and activity or false
-    saved.isOfGroup = ns.Roster:GetGroupSize() > 0
-    Update()
+    Keep(dungeon and activity or false, false)
     return dungeon and GetName(dungeon) or nil
 end
 
---- The dungeon that the player chose, or nil when it is the one of the finder.
+--- The same with a town or a city.
+--- @param area number one of Destination:GetTowns
+function Destination:ChooseTown(area)
+    Keep(false, area)
+end
+
+--- What the player chose. Nothing when it is the dungeon of the finder.
+--- @return number|nil activity
+--- @return number|nil town its area
 function Destination:GetChosen()
-    return saved.chosen or nil
+    return saved.chosen or nil, saved.town or nil
 end
 
 --- The dungeon that the group goes to, or nil if it is not known.
@@ -127,7 +157,7 @@ end
 
 --- Looks again at the doors of the dungeon, when there is another one.
 function Destination:Refresh()
-    Apply(current, self.name)
+    Apply(self.name)
 end
 
 local function IsBefore(dungeon, other)
@@ -162,6 +192,28 @@ function Destination:GetDungeons()
     end
     table.sort(dungeons, IsBefore)
     return dungeons
+end
+
+local function IsNameBefore(town, other)
+    return town.name < other.name
+end
+
+--- Every city and every town where the player can go, by their names.
+--- @return table[] cities { area, name, zone }
+--- @return table[] towns the same. The zone is the name of the one where it is, or nil
+function Destination:GetTowns()
+    local cities, towns = {}, {}
+    for _, town in ipairs(ns.World:GetTowns(ns.Client:GetFaction("player"))) do
+        local name = ns.Client:GetAreaName(town.area)
+        if name then
+            local list = town.isCity and cities or towns
+            local zone = ns.Client:GetZoneName(ns.World:GetZone(town.land))
+            list[#list + 1] = { area = town.area, name = name, zone = zone }
+        end
+    end
+    table.sort(cities, IsNameBefore)
+    table.sort(towns, IsNameBefore)
+    return cities, towns
 end
 
 --------------------------------------------------------------------------------
@@ -212,7 +264,9 @@ end
 --- Without a group, forgets what was chosen for it, and also the listing if it is not there to make another one.
 local function ForgetWithoutGroup()
     if ns.Roster:GetGroupSize() == 0 then
-        saved.chosen = not saved.isOfGroup and saved.chosen
+        if saved.isOfGroup then
+            saved.chosen, saved.town = false, false
+        end
         saved.isOfGroup = false
         saved.listed = isListed and saved.listed
         Update()
@@ -221,7 +275,7 @@ end
 
 function Destination:OnInitialize()
     -- Earlier versions could only choose for a group.
-    saved = ns.Database:Section("destination", { listed = false, chosen = false, isOfGroup = true })
+    saved = ns.Database:Section("destination", { listed = false, chosen = false, town = false, isOfGroup = true })
 end
 
 function Destination:OnLogin()

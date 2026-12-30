@@ -536,12 +536,35 @@ test("a click on the dungeon opens the list of all of them, with the one of the 
     equal(interface.read()[2], "The Deadmines")
     equal(interface.readList(), {
         "* Automatic | as in the finder",
-        "Choose by hand",
+        "Dungeons",
         "Karazhan Crypts",
         "The Deadmines | 17-26",
         "The Stockades | 22-32",
         "Blackrock Depths | 60",
     })
+end)
+
+test("the list has the cities and the towns too, and the panel speaks of no door there", function()
+    local GOLDSHIRE_AREA, STORMWIND_AREA, ELWYNN = 87, 1519, 1429
+    game.areas = { [GOLDSHIRE_AREA] = "Goldshire", [STORMWIND_AREA] = "Stormwind City" }
+    game.zoneNames = { [ELWYNN] = "Elwynn Forest" }
+    game.positions.player, game.zones.player = { -9480, 64, 0, 0 }, ELWYNN
+    local interface = StartListed()
+    interface.choose("Goldshire")
+    game.pass(30)
+    local lines = interface.readList()
+    equal({ lines[1], lines[#lines - 3], lines[#lines - 2], lines[#lines - 1], lines[#lines] }, {
+        "Automatic | as in the finder",
+        "Cities",
+        "Stormwind City",
+        "Towns",
+        "* Goldshire | Elwynn Forest",
+    })
+    local texts = table.concat(interface.read(), " / ")
+    equal({ interface.read()[2], texts:find("You / Has arrived", 1, true) ~= nil }, { "Goldshire", true })
+    equal(texts:find("You have arrived / Goldshire", 1, true) ~= nil, true)
+    interface.pointAt("Aldric Vey")
+    equal(table.concat(interface.readHelp(), " / "):find("entrance", 1, true), nil)
 end)
 
 test("the one that the player chooses is there at once, and Automatic goes back to the finder", function()

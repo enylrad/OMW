@@ -106,7 +106,7 @@ test("it ends with the group, and not before", function()
     equal(ns.Destination.name, "Deadmines")
     SetGroup(0)
     equal(ns.Destination.name, nil)
-    equal(_G.OMWDB.destination, { listed = false, chosen = false, isOfGroup = false })
+    equal(_G.OMWDB.destination, { listed = false, chosen = false, town = false, isOfGroup = false })
 end)
 
 test("who is listed again without a group keeps it", function()
@@ -153,6 +153,75 @@ test("alone it is also the one that the player looks for in the finder", functio
     _G.LFGBrowseFrame = { ActivityDropdown = { selectedValues = { DEADMINES } } }
     game.pass(2)
     equal(ns.Destination.name, "Deadmines")
+end)
+
+local GOLDSHIRE_AREA, STORMWIND_AREA, BRILL_AREA, BOOTY_BAY_AREA = 87, 1519, 159, 35
+
+--- The game knows the names of these towns, and no other one.
+local function NameTowns()
+    game.areas = {
+        [GOLDSHIRE_AREA] = "Goldshire",
+        [STORMWIND_AREA] = "Stormwind City",
+        [BRILL_AREA] = "Brill",
+        [BOOTY_BAY_AREA] = "Booty Bay",
+    }
+    game.zoneNames = { [ELWYNN] = "Elwynn Forest", [1434] = "Stranglethorn Vale", [1420] = "Tirisfal Glades" }
+end
+
+test("the cities and the towns are the ones of the faction of the player and the neutral ones, by name", function()
+    NameTowns()
+    local cities, towns = Start().Destination:GetTowns()
+    equal(cities, { { area = STORMWIND_AREA, name = "Stormwind City" } })
+    equal(towns, {
+        { area = BOOTY_BAY_AREA, name = "Booty Bay", zone = "Stranglethorn Vale" },
+        { area = GOLDSHIRE_AREA, name = "Goldshire", zone = "Elwynn Forest" },
+    })
+    game.factions.player = "Horde"
+    cities, towns = Start().Destination:GetTowns()
+    equal({ #cities, towns[1].name, towns[2].name, #towns }, { 0, "Booty Bay", "Brill", 2 })
+end)
+
+test("in a town who gets there has arrived, and the others have their time", function()
+    NameTowns()
+    local ns = Start()
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.pass(30)
+    equal({ ns.Destination.name, ns.Destination.isTown, ns.Destination.isToPlayer }, { "Goldshire", true, false })
+    equal(ns.Status:Get(ns.Roster.members[1]), "AT_DOOR")
+    equal({ GetState(ns), ns.Estimate:Get(ns.Roster.members[2]) ~= nil }, { "STOPPED", true })
+    equal({ ns.Destination:GetActivity(), ns.Destination:IsReached() }, { nil, false })
+end)
+
+test("nobody goes into a town, so who cannot be seen is not inside", function()
+    NameTowns()
+    local ns = Start()
+    game.positions.party1, game.zones.party1 = nil, nil
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.pass(60)
+    equal(GetState(ns), "NO_DATA")
+    ns.Destination:Choose(DEADMINES)
+    game.pass(60)
+    equal(GetState(ns), "MAYBE_INSIDE")
+end)
+
+test("a town that is chosen stays after a /reload, and a dungeon or the finder takes its place", function()
+    NameTowns()
+    local ns = Start({ listing = { DEADMINES } })
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    ns = suite.login(_G.OMWDB)
+    equal({ ns.Destination.name, select(2, ns.Destination:GetChosen()) }, { "Goldshire", GOLDSHIRE_AREA })
+    ns.Destination:Choose(STOCKADES)
+    equal({ ns.Destination.name, ns.Destination.isTown }, { "Stormwind Stockades", false })
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    ns.Destination:Choose(nil)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Deadmines" })
+end)
+
+test("a town where a character of the other faction cannot go is no destination", function()
+    NameTowns()
+    Start({ party = 0 }).Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.factions.player = "Horde"
+    equal(suite.login(_G.OMWDB).Destination.name, nil)
 end)
 
 test("with several dungeons there is none until the player chooses it", function()
@@ -364,7 +433,7 @@ test("the debug log keeps what is told of each one, once for each change", funct
     Start({ listing = { DEADMINES }, saved = LOG_ON })
     game.pass(20)
     local log = ReadLog("DESTINATION", "RANGE")
-    equal(log[1], "DESTINATION ME 799")
+    equal(log[1], "DESTINATION ME 799 -")
     equal(#log, 3, "one range of the player, and one of the other")
     table.sort(log)
     equal(log[3], "RANGE P1 0 1 0 0 799 20 1 1436 9", "minutes, seconds, dungeon, level, class, zone and model")

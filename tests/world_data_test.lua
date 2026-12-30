@@ -304,3 +304,11 @@ test("the flight masters of a level are the ones that somebody of it had in the 
         equal(known[node], nil, node)
     end
 end)
+
+test("the towns are where the hearthstones go", function()
+    local GOLDSHIRE, STORMWIND_CITY = 87, 1519
+    local world = suite.login().World
+    equal({ world:GetHome(GOLDSHIRE) }, { 1429, -9480, 64 })
+    equal({ world:GetHome(STORMWIND_CITY) }, { 1453, -8833, 479 })
+    equal({ world:GetHome(nil) }, {})
+end)

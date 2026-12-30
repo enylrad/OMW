@@ -13,6 +13,9 @@ local Client = ns:NewModule("Client")
 
 local FACTIONS = { Alliance = true, Horde = true }
 
+local HEARTHSTONE = 6948 -- item
+local GLOBAL_COOLDOWN = 1.5 -- seconds. Every spell makes everything wait that long, also the hearthstone
+
 --- Returns true when the value is a secret one, which nothing may look into.
 function ns.IsSecret(value)
     return issecretvalue(value) == true
@@ -160,6 +163,21 @@ end
 --- @return string|nil
 function Client:GetHome()
     return SafeText(GetBindLocation())
+end
+
+--- Seconds until the player can use their hearthstone, and 0 when it is ready. Nil if they carry none, or if the game
+--- does not tell.
+--- @return number|nil
+function Client:GetHearthstoneWait()
+    local count = SafeNumber(C_Item.GetItemCount(HEARTHSTONE))
+    local startedAt, duration = C_Container.GetItemCooldown(HEARTHSTONE)
+    startedAt, duration = SafeNumber(startedAt), SafeNumber(duration)
+    if not count or count == 0 or not startedAt or not duration then
+        return nil
+    elseif duration <= GLOBAL_COOLDOWN then
+        return 0
+    end
+    return math.max(0, startedAt + duration - GetTime())
 end
 
 --- The name of a place, which is a zone or a part of one, in the language of the game. Nil if there is none.

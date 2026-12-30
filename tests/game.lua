@@ -24,6 +24,7 @@ local game = {
     gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
     zoneNames = {}, -- of each map
     areas = {}, -- the name of each area, which is a zone or a part of one
+    hearthstone = nil, -- of the player: { when it was used, the seconds that it takes }. Nil if they carry none
     home = "", -- the name of the area of the inn of the player
     parentMaps = {}, -- of each map, the one that has it
     offline = {}, -- true for each unit that is
@@ -366,6 +367,23 @@ _G.INVSLOT_FIRST_EQUIPPED, _G.INVSLOT_LAST_EQUIPPED = 1, 19
 function _G.GetInventoryItemDurability(slot)
     return unpack(game.gear[slot] or {}, 1, 2)
 end
+
+local HEARTHSTONE = 6948
+
+_G.C_Item = {
+    GetItemCount = function(item)
+        return item == HEARTHSTONE and game.hearthstone and 1 or 0
+    end,
+}
+
+_G.C_Container = {
+    GetItemCooldown = function(item)
+        if item == HEARTHSTONE and game.hearthstone then
+            return game.hearthstone[1], game.hearthstone[2], 1
+        end
+        return 0, 0, 1
+    end,
+}
 
 function _G.GetBindLocation()
     return game.home

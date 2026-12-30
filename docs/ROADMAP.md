@@ -40,6 +40,8 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
   Stronghold. Walking in through one with the addon makes it exact.
 - **The meeting stones of the other dungeons.** Only six are known, and at any other one who waits there has not arrived.
   Each one is marked standing beside it.
+- **Where the towns of Zephras Isle and Powderfuse Port are.** The client does not say it, so a hearthstone that goes
+  there counts for nothing.
 - **The passes to the new zones** were never crossed with the addon: Redridge, the Badlands and the Swamp of Sorrows to
   Riverglades, Winterspring to Mount Hyjal, and Desolace to Shen'dralas. Whoever goes there with the debug log on
   settles it. The ground also has a gentle way from the Burning Steppes to Riverglades that no guide tells of.
@@ -48,6 +50,11 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
 
 - **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
 
+## After the second beta
+
+- **The way to the door**, as a GPS: the addon already looks for the shortest way, so it can say the next step (the
+  flight master, the boat, the door), with an arrow and how far it is. Needs a prototype.
+
 ## To be asked to the game
 
 Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md](KNOWLEDGE.md):
@@ -55,6 +62,9 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
 - Whether a click anywhere on the panel can ask where who whispers is, as the option offers. The game allows a `/who`
   inside a click, and a press on a window may not count as one.
 - How the game answers the button "Where?": in the chat, or in the window of the finder.
+- Whether `C_Container.GetItemCooldown(6948)` tells what is left of a hearthstone that was used: until then the time
+  that is told with it is only sure when it is ready.
+- What `GetBindLocation` says with an inn out of a city.
 - Whether it tells the hearthstone of who is near and does not have the addon.
 - Whether the addons can talk to each other inside a dungeon: `/omwparty probe comms`.
 - With a mage or a druid, whether it tells the teleports that they learned and their runes.

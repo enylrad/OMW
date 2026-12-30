@@ -105,7 +105,7 @@ ns.Locales.frFR = {
     OPTION_ASK_CLICK = "Avec n'importe quel clic sur le panneau",
 
     OPTIONS_GROUP = "Votre groupe",
-    OPTION_SHARES = "Dire au groupe où je vais et l'état de mon équipement",
+    OPTION_SHARES = "Dire au groupe où je vais, ma pierre de foyer et l'état de mon équipement",
     OPTION_GEAR = "Signaler l'équipement usé",
     OPTION_GEAR_FROM = "À partir de %d %%",
     OPTION_GEAR_BROKEN = "Seulement si une pièce est brisée",

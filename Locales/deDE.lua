@@ -105,7 +105,7 @@ ns.Locales.deDE = {
     OPTION_ASK_CLICK = "Mit jedem Klick auf das Fenster",
 
     OPTIONS_GROUP = "Eure Gruppe",
-    OPTION_SHARES = "Der Gruppe mein Ziel und meine Ausrüstung mitteilen",
+    OPTION_SHARES = "Der Gruppe mein Ziel, meinen Ruhestein und meine Ausrüstung mitteilen",
     OPTION_GEAR = "Vor abgenutzter Ausrüstung warnen",
     OPTION_GEAR_FROM = "Ab %d %%",
     OPTION_GEAR_BROKEN = "Nur wenn etwas zerbrochen ist",

@@ -124,6 +124,7 @@ All of these have a cast of 10 seconds.
 | After a hearthstone is used the player stays where they were until the loading screen: they appeared at the other place 9 seconds after `UNIT_SPELLCAST_SUCCEEDED` | `Once` | The debug log on 2026-12-29, build 1.60.1, A, from Ashenvale to Stormwind | A teleport, and another computer |
 | Telling somebody as teleporting until they appear at the other place looks right with a hearthstone | `Once` | The owner, on 2026-12-30, build 1.60.1, with the addon of the branch `develop` | A teleport of a mage or a druid |
 | `GetBindLocation` gives the name of the area of the inn, in the language of the client | `Once` | A: "Stormwind City" | An inn out of a city |
+| The towns and the cities are in the table `AreaPOI`, with their point and the first bit of `Flags`. The other areas of the map do not have it | `Read` | The tables of the client 1.60.1.71619 | Which ones have an inn. Zephras Isle and Powderfuse Port are not there |
 | `C_SpellBook.IsSpellKnown` answers false for what is not known | `Once` | A, with 1225490 | True for what is known |
 | `C_Item.GetItemCount` counts what is in the bags, and is not secret | `Read` | Source | |
 | A mage learns Stormwind (3561), Ironforge (3562), Undercity (3563) and Orgrimmar (3567) at level 20, Darnassus (3565) and Thunder Bluff (3566) at 30, and Dalaran (1297659) at 50. **Dalaran is only for the Alliance** | `Read` | Tables `SpellLevels` and `SkillLineAbility`, whose races for Dalaran are the ones of Stormwind | |

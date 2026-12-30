@@ -100,6 +100,7 @@ ns.MESSAGES = setmetatable({
     DESTINATION_CHANGED = "OMW_DESTINATION_CHANGED", -- another dungeon, or another door of it: see Destination
     FLIGHT_CHANGED = "OMW_FLIGHT_CHANGED", -- member who takes off, or of whom nobody knows it any more: see Flight
     TELEPORT_CHANGED = "OMW_TELEPORT_CHANGED", -- member who uses one, or for whom it is over: see Teleport
+    STONE_CHANGED = "OMW_STONE_CHANGED", -- the hearthstone of the player was used, or goes elsewhere: see Teleport
     GEAR_CHANGED = "OMW_GEAR_CHANGED", -- the one of the player is more worn, or repaired: see Gear
     OPTION_CHANGED = "OMW_OPTION_CHANGED", -- name of the one that the player changed: see Options
     WHISPERS_CHANGED = "OMW_WHISPERS_CHANGED", -- somebody else wrote, or it is known where they are: see Whispers

@@ -105,7 +105,7 @@ ns.Locales.itIT = {
     OPTION_ASK_CLICK = "Con qualsiasi clic sul pannello",
 
     OPTIONS_GROUP = "Il tuo gruppo",
-    OPTION_SHARES = "Di' al gruppo dove vado e com'è il mio equipaggiamento",
+    OPTION_SHARES = "Di' al gruppo dove vado, la mia Pietra del Ritorno e com'è il mio equipaggiamento",
     OPTION_GEAR = "Avvisa dell'equipaggiamento usurato",
     OPTION_GEAR_FROM = "Dal %d%%",
     OPTION_GEAR_BROKEN = "Solo se c'è qualcosa di rotto",

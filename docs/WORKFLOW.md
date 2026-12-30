@@ -116,6 +116,25 @@ numbers of the players start again on each login. It holds where the player goes
 and never where somebody else is. What is quoted from a log anywhere is read first, to be sure that nobody can be known
 by it.
 
+### How often a range is right
+
+With the log on, `Core/Estimate.lua` writes a `RANGE` each time that what is told of a member changes. After playing,
+`/reload` or log out, and compare it with when each one arrived:
+
+```powershell
+npm run journeys -- "<World of Warcraft>\<game>\WTF\Account\<account>\SavedVariables\OMW.lua"
+```
+
+- It says which share of the time the range was right, by level, by how they went and by how long it took. The goal is 9
+  out of 10, with who arrived too early and too late in the same measure.
+- A journey counts from the first thing that was told, or from the last rest of five minutes, until the door or
+  the meeting stone. Who left, or was there already, does not count.
+- The values of a `RANGE` are the soonest and the latest as told, in minutes, the same in seconds before they are rounded,
+  the number of the dungeon, the level, the number of the class, the zone and `MODEL`.
+- **Whoever changes how the time is calculated or rounded adds one to `MODEL`**, in `Core/Estimate.lua`. The script
+  counts only the newest one, so that two ways are never mixed.
+- Some 30 journeys of a kind are needed to know its share to within ten points.
+
 ## Pull requests
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. **`master` only

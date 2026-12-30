@@ -4,8 +4,9 @@
 #
 # `checks` is the status check the rulesets of develop and master require before a merge.
 #
-# While the repository is private it only runs by hand, because the minutes of a private one are counted: until then the
-# hooks are the check. Nothing has to change here when it goes public.
+# While the repository is private the hooks are the check, because the minutes of a private one are counted. Then this
+# only runs for a version (the pull request of a release/ branch, whose package is tried in the game, and the tag) and
+# by hand. Nothing has to change here if it goes public.
 name: CI
 
 on:
@@ -39,7 +40,10 @@ jobs:
     name: checks
     if: >-
       github.event.action != 'closed' &&
-      (!github.event.repository.private || github.event_name == 'workflow_dispatch')
+      (!github.event.repository.private ||
+      github.event_name == 'workflow_dispatch' ||
+      github.ref_type == 'tag' ||
+      startsWith(github.head_ref, 'release/'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

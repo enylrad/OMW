@@ -556,6 +556,17 @@ function interface.clickArrowButton()
     button.scripts.OnClick(button, "LeftButton")
 end
 
+--- Returns whether the arrow of the way has a black copy under it.
+function interface.hasArrowShadow()
+    local arrow = FindArrow().parent
+    for _, widget in ipairs(widgets) do
+        if widget.parent == arrow and widget.isShown and widget.color and widget.color[1] == 0 then
+            return true
+        end
+    end
+    return false
+end
+
 --- Takes the mouse over that button.
 function interface.pointAtArrowButton()
     local button = FindArrowButton()

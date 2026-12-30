@@ -64,9 +64,9 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It guides only the player, and only to the dungeon of the group. The others keep their time.
 - **In the panel** by default: a strip under the name of the dungeon, with the arrow, the next step (the flight master,
   the dock, the pass, the door), where it is and how far.
-- **A button of the strip lets it loose**: a big arrow without a frame, which is dragged anywhere on the screen. It has
-  no buttons there: the right one of the mouse opens a menu with a slider for its size, and what leaves it still where it
-  is or puts it back. The arrow flies from one place to the other in 0.28 seconds.
+- **A button of the strip lets it loose**: a big arrow without a frame nor a shadow, which is dragged anywhere on the
+  screen. It has no buttons there: the right one of the mouse opens a menu with a slider for its size, and what leaves it
+  still where it is or puts it back. The arrow flies from one place to the other in 0.28 seconds.
 - Loose, it stays when the panel is closed. In the panel, it goes with it.
 - It turns green when the player looks the right way. In a flight or on a boat there is an icon in its place, and at the
   door it says so.

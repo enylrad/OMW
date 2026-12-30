@@ -83,9 +83,9 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
   it is loose (small, medium or big).
 
-The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is). The steps
-of a way are known already: `World:AddSteps`. What is left are three pull requests: in which step the player is and
-towards where, the arrow in the panel, and letting it loose with its options.
+The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is). The way,
+its next step and where it is are known already, in `Core/Guide.lua`. What is left are two pull requests: the arrow in
+the panel, and letting it loose with its options.
 
 ### A client for the journeys
 

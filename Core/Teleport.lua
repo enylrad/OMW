@@ -121,6 +121,8 @@ for _, learned in ipairs(Teleport.LEARNED) do
 end
 
 local LAST_AREA = 20000 -- above the highest number of the areas of the game, which is 17707
+Teleport.USE_SECONDS = 10 -- to use a teleport or a hearthstone
+
 local LONGEST_SECONDS = 15 -- they take 10, and longer if somebody hits who is using it
 local LONGEST_LOAD_SECONDS = 20 -- from when it is over until they appear there: 9 the time it was seen
 local STONE_MARGIN = 5 -- seconds that the time when it is ready has to change to be something new

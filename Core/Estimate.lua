@@ -67,12 +67,15 @@ local SKYSIGHT_FACTOR = 1.075
 local GOOD_DAY = { detour = 1, wait = 0.25, flightLevels = 5 }
 local BAD_DAY = { detour = 1.3, wait = 0.8, flightLevels = -5 }
 
+-- What the player is guided by: between both, but only with the flight masters that almost anybody of their level has.
+local USUAL_DAY = { detour = 1.15, wait = 0.5, flightLevels = -5 }
+
 -- On a bad day somebody also sells, fights or looks at the map: this share of the way, up to so many seconds. Guesses.
 local LOST_SHARE, LONGEST_LOST_SECONDS = 0.2, 180
 
 local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and nobody knows how long it takes
 
-local TELEPORT_SECONDS = 10
+local TELEPORT_SECONDS = ns.Teleport.USE_SECONDS
 local LONGEST_LOAD_SECONDS = 10 -- until they appear at the other place. It was 9 the time that it was seen
 local COMMON_TELEPORT_LEVELS = 10 -- after learning a teleport, until it is supposed that they use it also on a bad day
 
@@ -189,6 +192,10 @@ end
 
 -- Which teleports count each day.
 GOOD_DAY.hasTeleport, BAD_DAY.hasTeleport = CanLearn, HasCommonTeleport
+
+function USUAL_DAY.hasTeleport(_, teleport)
+    return ns.Client:KnowsSpell(teleport.spell)
+end
 
 --- The class of who has a teleport on that day, since the way goes on from where it arrives. Of anybody else it changes
 --- nothing, and one key is enough for all.
@@ -517,6 +524,22 @@ function Estimate:GetApproach(member, north, west, toNorth, toWest)
     end
     local land = ns.World:GetLand(zone, toNorth, toWest)
     return ns.World:GetApproach(GetSoonestRoutes(groupGoal, memory.traveler, land), land, north, west, toNorth, toWest)
+end
+
+--- The routes to the doors of the group for the player on a usual day.
+--- @param member table the player
+--- @param land number|nil the one where they are, or nil while they are carried
+--- @param isHopeful boolean true for the ones of a good day, with flight masters that they may not have
+--- @return table|nil routes see World:FindRoutes. Nil while nobody knows how they travel
+function Estimate:GetOwnRoutes(member, land, isHopeful)
+    local traveler = memories[member] and memories[member].traveler
+    if not traveler or not traveler.faction then
+        return nil
+    elseif isHopeful then
+        return GetSoonestRoutes(groupGoal, traveler, land)
+    end
+    local takesShortcuts = (traveler.level or 0) >= SHORTCUT_LEVEL
+    return GetRoutes(groupGoal, USUAL_DAY, traveler, land, GetLatestSpeed(traveler), takesShortcuts)
 end
 
 --- How long a member of the group needs, in minutes: from the first to the second one, or that long and maybe much more

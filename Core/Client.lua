@@ -305,6 +305,13 @@ function Client:IsDead(unit)
     return SafeBoolean(UnitIsDeadOrGhost(unit))
 end
 
+--- Returns whether the player has learned a spell. False too if the game does not tell.
+--- @param spell number
+--- @return boolean
+function Client:KnowsSpell(spell)
+    return SafeBoolean(C_SpellBook.IsSpellKnown(spell)) == true
+end
+
 --- Returns whether a unit is on a flight path. Nil if the game does not tell, and false for anybody who is far.
 --- @param unit string
 --- @return boolean|nil

@@ -94,9 +94,9 @@ The addons of a group tell each other what the game does not say:
 
 ## 🐞 Found a bug? Have an idea?
 
-Tell us in the comments or on [GitHub](https://github.com/enylrad/OMW/issues/new/choose). The text of the error helps a lot (turn errors on with `/console scriptErrors 1`). Please hide the names of other players in your screenshots.
+Tell us in the comments. The text of the error helps a lot (turn errors on with `/console scriptErrors 1`). Please hide the names of other players in your screenshots.
 
-💚 OMW? is free and open source. See you at the door!
+💚 OMW? is free. See you at the door!
 
 ***
 
@@ -190,6 +190,6 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 
 ## 🐞 ¿Has visto un fallo? ¿Tienes una idea?
 
-Cuéntanoslo en los comentarios o en [GitHub](https://github.com/enylrad/OMW/issues/new/choose). El texto del error ayuda mucho (actívalos con `/console scriptErrors 1`). Tapa los nombres de otros jugadores en tus capturas, por favor.
+Cuéntanoslo en los comentarios. El texto del error ayuda mucho (actívalos con `/console scriptErrors 1`). Tapa los nombres de otros jugadores en tus capturas, por favor.
 
-💚 OMW? es gratis y de código abierto. ¡Nos vemos en la puerta!
+💚 OMW? es gratis. ¡Nos vemos en la puerta!

@@ -45,7 +45,7 @@ because `release.yml` already uploads each version.
    ```
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
    `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge
-   and to the releases of GitHub, with the notes of that version only.
+   and to the releases of GitHub, which only the owner sees, with the notes of that version only.
 9. **Confirm** that the Release run is green, that `gh release list` shows the version as *Latest*, or a beta as
    *Pre-release*, and that the file is on CurseForge with its notes. Then go back: `git switch develop`.
 10. **Give the owner the description**, always, also when it did not change: `docs/CURSEFORGE.md`, whole and ready to

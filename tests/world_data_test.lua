@@ -131,6 +131,10 @@ test("the ground knows the way around what a straight line goes through", functi
     local STOCKADES, STORMWIND = 802, 1453
     local yards = GetYards(STOCKADES, STORMWIND, -8584, 1211)
     equal(yards > 550 and yards < 850, true, "406 in a straight line from the harbor, and 786 were walked: " .. yards)
+
+    local BLACKROCK_DEPTHS, SEARING_GORGE = 811, 1427
+    yards = GetYards(BLACKROCK_DEPTHS, SEARING_GORGE, -6559, -1169)
+    equal(yards > 1500 and yards < 2100, true, "664 in a straight line, and 1852 down to its door: " .. yards)
 end)
 
 test("one can walk from zone to zone", function()

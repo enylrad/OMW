@@ -85,7 +85,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 4
+local MODEL = 5
 
 local memories = {} -- { [member] = memory }, see NewMemory
 

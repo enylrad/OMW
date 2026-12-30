@@ -54,6 +54,10 @@ ns.Theme = {
     -- The arrow of the way, in amber and in green, one beside the other. It points up. The game shrinks it badly,
     -- so it is about as big as it is drawn.
     GUIDE_ARROW = [[Interface\AddOns\OMW\Media\Arrow]],
+    GUIDE_ARROW_BIG = [[Interface\AddOns\OMW\Media\ArrowBig]],
+
+    -- What lets the arrow loose and what puts it back, one beside the other and in white.
+    LOOSE = [[Interface\AddOns\OMW\Media\Loose]],
 
     -- Two arrows, down and up, one beside the other and in white: what is received and what is sent.
     LINK = [[Interface\AddOns\OMW\Media\Link]],

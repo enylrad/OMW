@@ -40,6 +40,10 @@ ns.Locales.esES = {
     GUIDE_RIDE_PORTAL = "Portal a %s",
     GUIDE_RIDE_TELEPORT = "Teletransporte a %s",
 
+    ARROW_LOOSEN = "Soltar la flecha",
+    ARROW_DOCK = "Devolver la flecha al panel",
+    ARROW_LOCK = "Bloquear aquí",
+
     PIN_IN = "Clavar el panel",
     PIN_OUT = "Soltar el panel",
     PIN_HELP = "Clavado, se queda aquí al cerrar el buscador.",
@@ -123,6 +127,13 @@ ns.Locales.esES = {
     OPTION_CLOSES_WHEN_ARRIVED = "Cerrarlo solo cuando estéis los cinco",
     OPTION_SCALE = "Tamaño",
     OPTION_PERCENT = "%d %%",
+
+    OPTIONS_ARROW = "La flecha del camino",
+    OPTION_ARROW = "Mostrar el siguiente paso hasta la mazmorra",
+    OPTION_ARROW_SIZE = "Tamaño fuera del panel",
+    OPTION_ARROW_SMALL = "Pequeña",
+    OPTION_ARROW_MEDIUM = "Mediana",
+    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Antes de invitar",
     OPTION_SHOWS_IN_FINDER = "Tiempo y zona en cada fila del buscador",

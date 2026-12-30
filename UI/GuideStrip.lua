@@ -8,7 +8,8 @@
     not the arrow. Near a door that is only known roughly there is no arrow either:
     it would send the player to the wrong side of a hill.
 
-    The arrow and its words are called here a sign, which can be anywhere.
+    Its button lets the arrow loose, with the same words: see UI/LooseArrow.lua.
+    What both have is called here a sign.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -25,6 +26,10 @@ local ICON_SHARE = 0.52 -- how big an icon is in the place of the arrow
 local TEXT_LEFT = ARROW_MARGIN + ARROW_SIZE + ARROW_MARGIN
 local TEXT_MARGIN = 9 -- over the first line and under the second one
 local BACKGROUND_ALPHA = 0.4
+local BUTTON_SIZE = 24
+local BUTTON_ART_SIZE = 18
+local BUTTON_MARGIN = 6 -- from the right side
+local FLY_SECONDS = 0.28 -- of the arrow, between the panel and where it is loose
 
 local SECONDS_PER_MINUTE = 60
 
@@ -172,7 +177,7 @@ end
 --- Gives a button the pieces of a sign: sign.spot, where the arrow goes, sign.title and sign.detail. They have no place
 --- yet, and the arrow has no size.
 function GuideStrip.AddSign(sign)
-    sign.spot = CreateFrame("Frame", nil, sign)
+    sign.spot = CreateFrame("Frame", nil, sign) -- it stays, and what is over it can fly
     sign.art = CreateFrame("Frame", nil, sign)
     sign.art:SetPoint("CENTER", sign.spot, "CENTER")
     sign.arrow = Arrow.Create(sign.art)
@@ -226,6 +231,70 @@ function GuideStrip.FillSign(sign)
 end
 
 --------------------------------------------------------------------------------
+-- Between the panel and the rest of the screen
+--------------------------------------------------------------------------------
+
+--- Where the arrow of a sign is on the screen, and how big, for GuideStrip.FlyFrom.
+--- @return table|nil place in pixels, or nil if it is nowhere
+function GuideStrip.GetPlace(sign)
+    local scale = sign.spot:GetEffectiveScale()
+    local x, y = sign.spot:GetCenter()
+    return x and { x = x * scale, y = y * scale, size = sign.side * scale }
+end
+
+--- Makes the arrow of a sign come from where another one was, and its words appear after it.
+--- @param place table see GuideStrip.GetPlace
+function GuideStrip.FlyFrom(sign, place)
+    local here, scale = GuideStrip.GetPlace(sign), sign.spot:GetEffectiveScale()
+    local offsetX, offsetY = (place.x - here.x) / scale, (place.y - here.y) / scale
+    local growth, passed = place.size / here.size - 1, 0
+    local function Move(art, elapsed)
+        passed = math.min(passed + elapsed, FLY_SECONDS)
+        local progress = passed / FLY_SECONDS
+        local left = (1 - progress) ^ 3 -- it starts fast and ends slowly
+        local size = 1 + growth * left
+        art:SetScale(size)
+        art:SetPoint("CENTER", sign.spot, "CENTER", offsetX * left / size, offsetY * left / size)
+        local alpha = math.max(0, 2 * progress - 1)
+        sign.title:SetAlpha(alpha)
+        sign.detail:SetAlpha(alpha)
+        if progress == 1 then
+            art:SetScript("OnUpdate", nil)
+        end
+    end
+    sign.art:SetScript("OnUpdate", Move)
+    Move(sign.art, 0)
+end
+
+--- Creates the button that lets the arrow loose, or the one that puts it back.
+--- @param cell number 1 or 2, the piece of the image
+--- @param help string the key of what it does
+function GuideStrip.CreateButton(sign, cell, help, onClick)
+    local button = CreateFrame("Button", nil, sign)
+    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+    local art = button:CreateTexture(nil, "ARTWORK")
+    art:SetTexture(Theme.LOOSE)
+    art:SetTexCoord((cell - 1) / 2, cell / 2, 0, 1)
+    art:SetVertexColor(unpack(Theme.GOLD))
+    art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
+    art:SetPoint("CENTER")
+    button:SetScript("OnClick", onClick)
+    button:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L[help], unpack(Theme.WHITE))
+        GameTooltip:Show()
+    end)
+    local function HideHelp()
+        if GameTooltip:IsOwned(button) then
+            GameTooltip:Hide()
+        end
+    end
+    button:SetScript("OnLeave", HideHelp)
+    button:SetScript("OnHide", HideHelp)
+    return button
+end
+
+--------------------------------------------------------------------------------
 -- The strip
 --------------------------------------------------------------------------------
 
@@ -257,18 +326,23 @@ function GuideStrip.Create(window)
     GuideStrip.AddSign(strip)
     GuideStrip.SetArrowSize(strip, ARROW_SIZE)
     strip.spot:SetPoint("LEFT", ARROW_MARGIN, 0)
+    local right = -(BUTTON_MARGIN + BUTTON_SIZE)
     strip.title:SetPoint("TOPLEFT", TEXT_LEFT, -TEXT_MARGIN)
-    strip.title:SetPoint("TOPRIGHT", -Row.MARGIN, -TEXT_MARGIN)
+    strip.title:SetPoint("TOPRIGHT", right, -TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMLEFT", TEXT_LEFT, TEXT_MARGIN)
-    strip.detail:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
+    strip.detail:SetPoint("BOTTOMRIGHT", right, TEXT_MARGIN)
+    GuideStrip.CreateButton(strip, 1, "ARROW_LOOSEN", function()
+        ns.LooseArrow:SetLoose(true)
+    end):SetPoint("RIGHT", -BUTTON_MARGIN, 0)
     Row.LetDrag(strip, window)
     return strip
 end
 
---- Fills the strip, or hides it if there is no way to tell.
+--- Fills the strip, or hides it if there is no way to tell or the arrow is not in the panel.
 --- @return number height what it takes, with its margin
 function GuideStrip.Fill(strip)
-    local isThere = GuideStrip.FillSign(strip)
+    local isInPanel = ns.Options:Get("showsArrow") and not ns.LooseArrow:IsLoose()
+    local isThere = isInPanel and GuideStrip.FillSign(strip)
     strip:SetShown(isThere)
     return isThere and HEIGHT + MARGIN or 0
 end

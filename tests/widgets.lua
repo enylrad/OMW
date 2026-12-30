@@ -76,10 +76,11 @@ end
 -- What only changes how something looks.
 for _, name in ipairs({
     "EnableMouse",
+    "RegisterForClicks",
+    "SetClampRectInsets",
     "CloseMenu",
     "RegisterForDrag",
     "SetAllPoints",
-    "SetAlpha",
     "SetClampedToScreen",
     "SetColorTexture",
     "SetDesaturated",
@@ -157,6 +158,10 @@ function methods.SetScale(self, scale)
     self.scale = scale
 end
 
+function methods.SetAlpha(self, alpha)
+    self.alpha = alpha
+end
+
 function methods.SetSize(self, width, height)
     self.size = { width, height }
 end
@@ -170,6 +175,23 @@ function methods.GetWidth()
 end
 methods.GetHeight = methods.GetWidth
 methods.GetStringWidth = methods.GetWidth
+
+--- Where the middle of something would be if it were as big as a point, which is enough to tell two places apart.
+function methods.GetCenter(self)
+    local x, y = 0, 0
+    while self do
+        local numbers = {}
+        for _, value in ipairs(self.place or {}) do
+            numbers[#numbers + 1] = type(value) == "number" and value or nil
+        end
+        x, y, self = x + (numbers[1] or 0), y + (numbers[2] or 0), self.parent
+    end
+    return x, y
+end
+
+function methods.IsMouseOver(self)
+    return interface.pointed == self
+end
 
 -- Where anything is on the screen, from its bottom left corner.
 function methods.GetLeft()
@@ -294,6 +316,43 @@ end
 function methods.SetupMenu(self, generator)
     self.generator = generator
     BuildMenu(self)
+end
+
+local contextMenu = {} -- the lines of the one that the right button opened
+
+_G.MenuUtil = {
+    CreateContextMenu = function(owner, generator)
+        assert(IsVisible(owner), "a menu belongs to something on the screen")
+        contextMenu = {}
+        generator(owner, {
+            CreateCheckbox = function(_, text, isSelected, setSelected)
+                contextMenu[#contextMenu + 1] = { text = text, isSelected = isSelected, respond = setSelected }
+            end,
+            CreateButton = function(_, text, respond)
+                contextMenu[#contextMenu + 1] = { text = text, respond = respond }
+            end,
+        })
+    end,
+}
+
+--- What the menu of the right button says, a text for each line. "*" is the one with the check.
+function interface.readMenu()
+    local texts = {}
+    for i, line in ipairs(contextMenu) do
+        texts[i] = (line.isSelected and line.isSelected() and "* " or "") .. line.text
+    end
+    return texts
+end
+
+--- Clicks the line of that menu that says this.
+function interface.clickMenu(text)
+    for _, line in ipairs(contextMenu) do
+        if line.text == text then
+            line.respond()
+            return
+        end
+    end
+    error("the menu has no " .. text)
 end
 
 --------------------------------------------------------------------------------
@@ -426,16 +485,62 @@ local function FindPin()
     error("there is no pin on the screen")
 end
 
+--- The last copy of the arrow of the way, which is over the others. Nil without it.
+local function FindArrow()
+    local face
+    for _, widget in ipairs(widgets) do
+        if widget.path and (widget.path:find("Arrow$") or widget.path:find("ArrowBig$")) and IsVisible(widget) then
+            face = widget
+        end
+    end
+    return face
+end
+
+--- The button that lets the arrow loose, or puts it back.
+local function FindArrowButton()
+    for _, widget in ipairs(widgets) do
+        if widget.path and widget.path:find("Loose$") and IsVisible(widget) then
+            return widget.parent
+        end
+    end
+    error("there is no button for the arrow on the screen")
+end
+
+function interface.clickArrowButton()
+    local button = FindArrowButton()
+    button.scripts.OnClick(button, "LeftButton")
+end
+
+--- Takes the mouse over the arrow or out of it, and returns whether its button is seen.
+function interface.seesArrowButton(isOver)
+    local arrow = FindArrowButton().parent
+    interface.pointed = isOver and arrow or nil
+    arrow.scripts[isOver and "OnEnter" or "OnLeave"](arrow)
+    return FindArrowButton().alpha == 1
+end
+
+--- Clicks the arrow with the right button.
+function interface.rightClickArrow()
+    local arrow = FindArrowButton().parent
+    arrow.scripts.OnClick(arrow, "RightButton")
+end
+
+--- How big the arrow of the way is, its image, and how far it is from its place while it flies there.
+--- @return number size
+--- @return string image
+--- @return number distance
+function interface.measureArrow()
+    local face = FindArrow()
+    local art = face.parent.parent
+    local x, y = unpack(art.place, 4, 5)
+    return face.parent.size[1] * art:GetEffectiveScale(), face.path:match("%a+$"), math.abs(x or 0) + math.abs(y or 0)
+end
+
 --- Where the arrow of the way points to on the screen, and whether it is the green one. Nil without it.
 --- @return string|nil side "up", "left", "down" or "right"
 --- @return boolean|nil isGreen
 function interface.getArrow()
-    local face -- the last copy, over the others
-    for _, widget in ipairs(widgets) do
-        if widget.path and widget.path:find("Arrow$") and IsVisible(widget) then
-            face = widget
-        end
-    end
+    local face = FindArrow()
     if not face then
         return nil
     end
@@ -557,7 +662,9 @@ end
 
 local function Drag(widget, ...)
     assert(widget.scripts.OnDragStart, "nothing answers to a drag there")(widget, "LeftButton")
-    moving:SetPoint(...)
+    if moving then
+        moving:SetPoint(...)
+    end
     widget.scripts.OnDragStop(widget)
 end
 

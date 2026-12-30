@@ -13,10 +13,11 @@ ns.Arrow = Arrow
 
 local TILT = math.rad(58) -- how much it lies down. Standing up it would be 0
 local THICKNESS = 0.13 -- of its size
-local EDGE_COPIES = 6 -- what its thickness is made of
+local EDGE_COPIES = 10 -- what its thickness is made of
 local LOWEST_LEVEL = -8 -- of the sixteen that the game sorts
 local EDGE_SHADE = 0.42 -- how light the edge is, from 0 to 1
 local SHADOW_ALPHA = 0.5
+local BIG_FROM = 90 -- the size from which it needs the bigger image
 
 local ALIGNED = 0.22 -- radians to each side that are still the right way: 13 degrees
 local TURN_SPEED = 9 -- how fast it goes after the right angle: in a tenth of a second, more than half of what is left
@@ -56,7 +57,7 @@ function Arrow.SetSize(arrow, size)
     arrow:SetSize(size, size)
     arrow.side, arrow.drawn = size, nil
     for _, copy in ipairs(arrow.copies) do
-        copy:SetTexture(Theme.GUIDE_ARROW)
+        copy:SetTexture(size > BIG_FROM and Theme.GUIDE_ARROW_BIG or Theme.GUIDE_ARROW)
         copy:SetTexCoord(0, 0.5, 0, 1)
     end
 end

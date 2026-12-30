@@ -40,6 +40,10 @@ ns.Locales.ptBR = {
     GUIDE_RIDE_PORTAL = "Portal: %s",
     GUIDE_RIDE_TELEPORT = "Teleporte: %s",
 
+    ARROW_LOOSEN = "Soltar a seta",
+    ARROW_DOCK = "Devolver a seta ao painel",
+    ARROW_LOCK = "Travar aqui",
+
     PIN_IN = "Fixar o painel",
     PIN_OUT = "Desafixar o painel",
     PIN_HELP = "Fixado, ele fica aqui quando o localizador fecha.",
@@ -123,6 +127,13 @@ ns.Locales.ptBR = {
     OPTION_CLOSES_WHEN_ARRIVED = "Fechar quando os cinco estiverem lá",
     OPTION_SCALE = "Tamanho",
     OPTION_PERCENT = "%d%%",
+
+    OPTIONS_ARROW = "A seta do caminho",
+    OPTION_ARROW = "Mostrar o próximo passo até a masmorra",
+    OPTION_ARROW_SIZE = "Tamanho fora do painel",
+    OPTION_ARROW_SMALL = "Pequena",
+    OPTION_ARROW_MEDIUM = "Média",
+    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Antes de convidar",
     OPTION_SHOWS_IN_FINDER = "Tempo e zona em cada linha do localizador",

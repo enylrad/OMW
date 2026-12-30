@@ -115,6 +115,7 @@ ns.Locales.frFR = {
 
     DEBUG_ON = "Le journal de débogage est activé. Il ne garde aucun nom. Désactiver : /omwparty debug. Afficher : /omwparty log.",
     DEBUG_OFF = "Le journal de débogage est désactivé. /omwparty log clear efface son contenu.",
+    LOG_COST = "OMW? utilise %.2f%% du processeur en moyenne, %.2f ms dans la pire image et %.0f Ko de mémoire.",
     LOG_COUNT = "Entrées dans le journal de débogage : %d",
     LOG_CLEARED = "Le journal de débogage est vide.",
 }

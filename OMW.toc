@@ -38,6 +38,7 @@ Core\Teleport.lua
 Core\Gear.lua
 Core\Names.lua
 Core\Trace.lua
+Core\Cost.lua
 Core\Roster.lua
 Core\Sampler.lua
 Core\Status.lua

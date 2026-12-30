@@ -163,6 +163,13 @@ resourcefulness. Two guides say that a character has 16 points at most.
 | **A `/who` that the player types does not send `WHO_LIST_UPDATE`** while its window is closed | `Once` | A | How the answer comes |
 | No restriction is on outside a dungeon. In the Stockade only the one of the map (4) is, and the group could still be read | `Once` | `probe env`, A | In combat, and with a boss |
 
+## What an addon takes
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| The game measures each addon by itself, with `C_AddOnProfiler`: the average since it was opened, the worst frame, and how many went over 1, 5, 10, 50 ms and more. No option has to be turned on | `Read` | `Blizzard_APIDocumentationGenerated`, branch `forever`, 2026-12-30 | What it says of a real group |
+| The memory is only known after `UpdateAddOnMemoryUsage`, which counts every addon | `Read` | `Blizzard_AddOnList` and `Blizzard_PerformanceBar`, the same day | How long it stops the game |
+
 # OMW?
 
 Numbers of the addon that decide what is told, and what they are worth. Each one is a named constant with its comment.

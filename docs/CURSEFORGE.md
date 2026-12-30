@@ -82,7 +82,7 @@ The addons of a group tell each other what the game does not say:
 | --- | --- |
 | <code>/omwparty</code> | 🏃 Open or close the panel |
 | <code>/omwparty debug</code> | 🐞 Turn on or off a log that helps to find a fault. It has no names |
-| <code>/omwparty log</code> | 📜 Show the end of that log |
+| <code>/omwparty log</code> | 📜 Show the end of that log, and how much of your computer the addon takes |
 
 ## ⚠️ Good to know
 
@@ -177,7 +177,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 | --- | --- |
 | <code>/omwparty</code> | 🏃 Abre o cierra el panel |
 | <code>/omwparty debug</code> | 🐞 Enciende o apaga un registro que ayuda a encontrar fallos. No lleva nombres |
-| <code>/omwparty log</code> | 📜 Enseña el final de ese registro |
+| <code>/omwparty log</code> | 📜 Enseña el final de ese registro y cuánto gasta el addon en tu ordenador |
 
 ## ⚠️ Conviene saber
 

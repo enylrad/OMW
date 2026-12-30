@@ -115,6 +115,7 @@ ns.Locales.itIT = {
 
     DEBUG_ON = "Il registro di debug è attivo. Non conserva nomi. /omwparty debug lo disattiva e /omwparty log lo mostra.",
     DEBUG_OFF = "Il registro di debug non è attivo. /omwparty log clear cancella quello che contiene.",
+    LOG_COST = "OMW? usa in media il %.2f%% del processore, %.2f ms nel fotogramma peggiore e %.0f KB di memoria.",
     LOG_COUNT = "Voci nel registro di debug: %d",
     LOG_CLEARED = "Il registro di debug è vuoto.",
 }

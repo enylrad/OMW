@@ -121,7 +121,7 @@ result with flights that were timed in the game: add the ones that you time.
 | Command | What it does |
 | --- | --- |
 | `/omwparty debug` | Turns the log on or off. It stays that way after a `/reload` |
-| `/omwparty log` | Shows the last entries |
+| `/omwparty log` | Tells what the addon takes of the processor and of the memory, and shows the last entries |
 | `/omwparty log clear` | Forgets them all |
 
 The last 5,000 entries are in `OMWDB.debug`, in the same file as the reports of the probe, after a `/reload`. Each one
@@ -129,6 +129,13 @@ is a line: the moment, in epoch seconds, what happened, who (`ME`, `P1`, `P2`...
 numbers of the players start again on each login. It holds where the player goes by, every ten seconds while they move,
 and never where somebody else is. What is quoted from a log anywhere is read first, to be sure that nobody can be known
 by it.
+
+### What the addon takes
+
+With the log on, `Core/Cost.lua` writes a `COST` every five minutes: the share of the processor in percent, the
+milliseconds of the worst frame, and the frames where the addon took more than 5 and more than 50 milliseconds. The game
+measures it since it was opened, loading included, and it is the same share that its list of addons tells. The memory is
+only in `/omwparty log`, because to know it the game counts the one of every addon.
 
 ### How often a range is right
 

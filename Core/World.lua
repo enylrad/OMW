@@ -66,6 +66,7 @@ local places = {}
 -- Nobody takes the best way every time. Another one is as good if it takes no longer than this.
 local GOOD_WAY_TIMES = 1.5
 local GOOD_WAY_SECONDS = 60 -- added to that. With more, in some zones almost any direction is a good one
+local GOOD_RIDE_TIMES = 1.25 -- the same for who is carried. Whoever flies chose where to, and seldom takes a bad way
 
 local STRAIGHT_BYTE = 35 -- the character of the ground for a straight line, "#"
 local LAST_BYTE = 126 -- of the characters that can be written
@@ -73,6 +74,7 @@ local BLOCKED_BYTE = 46 -- the one of a square where nobody can be, "."
 local SAME_POINT_DISTANCE = 60 -- yards from where a point was measured to where it is. Beyond that it is another one
 
 local FLIGHT_SPEED = 30 -- yards per second, the same as in tools/data/flights.mjs
+local FLIGHT_DETOUR = 1.5 -- how many times a straight line a flight is, as half of them are
 local LATE_SECONDS = 30 -- whoever has not arrived by then goes to another place
 
 --- Somebody who is only known to be in a zone is looked for in this many rows of as many points.
@@ -540,48 +542,82 @@ local function GetShortestFlight(routes, place, north, west)
     return GetDistance(places[place], north, west) / FLIGHT_SPEED * routes.traveler.flightFactor
 end
 
---- Seconds to the nearest door for somebody who is carried, from the best of the places where they can be going. Nil if
---- there is no way from any. Of who left from a known place, the ones that are too far for the time that is left, or
---- where they would be already, are not among them.
+--- Seconds to the nearest door for who goes in a link, through where it ends, and until it ends. Nothing if they
+--- cannot be in it: it is too far for the time that is left, or they would be there already.
+--- @param elapsed number seconds since they left
+local function GetLinkRide(routes, link, isFlight, elapsed, north, west)
+    local left = link.seconds - elapsed
+    local reach = isFlight and GetDistance(places[link.to], north, west) / FLIGHT_SPEED or 0
+    local isSame = (link.kind ~= World.KINDS.RIDE) == isFlight
+    if not isSame or not IsOpen(link.to, routes.traveler) or reach > left + LATE_SECONDS or left <= -LATE_SECONDS then
+        return nil
+    end
+    local ride = link.seconds * (isFlight and routes.traveler.flightFactor or 1) - elapsed
+    local shortest = isFlight and GetShortestFlight(routes, link.to, north, west) or 0
+    return math.max(ride, shortest) + (routes.seconds[link.to] or math.huge), math.max(left, 0)
+end
+
+--- Seconds to the nearest door for somebody who is carried and left from a known place, from the best of the places
+--- where they can be going. Nil if there is no way from any.
 --- @param routes table see World:FindRoutes
 --- @param isFlight boolean false in a boat or a zeppelin
 --- @param from number|nil the place where they left from
 --- @param elapsed number|nil seconds since then
 --- @return number|nil soonest
---- @return number|nil place the only one where they can be going, if there is only one
---- @return number|nil left seconds until they get there, at most
+--- @return number|nil place the worst one of the ones that make a good way: nobody flies away from the door
+--- @return number|nil left seconds until they get to that one, at most
+--- @return boolean|nil isOnly whether they can be going to no other place
 function World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
-    local links, soonest, only, longest, count = from and linksFrom[from], math.huge, nil, nil, 0
+    local links, soonest, count = from and linksFrom[from], math.huge, 0
     for i = 1, links and #links or 0 do
-        local link = links[i]
-        local left = link.seconds - elapsed
-        local reach = isFlight and GetDistance(places[link.to], north, west) / FLIGHT_SPEED or 0
-        local isSame = (link.kind ~= self.KINDS.RIDE) == isFlight
-        if isSame and IsOpen(link.to, routes.traveler) and reach <= left + LATE_SECONDS and left > -LATE_SECONDS then
-            local ride = link.seconds * (isFlight and routes.traveler.flightFactor or 1) - elapsed
-            local shortest = isFlight and GetShortestFlight(routes, link.to, north, west) or 0
-            soonest = math.min(soonest, math.max(ride, shortest) + (routes.seconds[link.to] or math.huge))
-            only, longest, count = link.to, math.max(left, 0), count + 1
+        local seconds = GetLinkRide(routes, links[i], isFlight, elapsed, north, west)
+        if seconds then
+            soonest, count = math.min(soonest, seconds), count + 1
         end
     end
-    if count == 1 and soonest < math.huge then
-        return soonest, only, longest
+    if soonest == math.huge then
+        return nil
     end
-    return soonest < math.huge and soonest or nil
+    local longest, worst, place, worstLeft = soonest * GOOD_RIDE_TIMES + GOOD_WAY_SECONDS, -1, nil, nil
+    for i = 1, #links do
+        local seconds, left = GetLinkRide(routes, links[i], isFlight, elapsed, north, west)
+        if seconds and seconds <= longest and seconds > worst then
+            worst, place, worstLeft = seconds, links[i].to, left
+        end
+    end
+    return soonest, place, worstLeft, count == 1
+end
+
+--- Seconds to the nearest door for who flies to a place, if it is a flight master of a continent.
+local function GetSecondsThrough(routes, place, continent, north, west)
+    local details = places[place]
+    if details.stop == "FLIGHT" and World:GetContinent(details.lands[1]) == continent then
+        return GetShortestFlight(routes, place, north, west) + routes.seconds[place]
+    end
+    return math.huge
 end
 
 --- The same for who is on a flight and nobody saw where it left from: any flight master of the continent will do.
 --- @param continent number
 --- @return number|nil soonest
+--- @return number|nil place see World:GetRideSeconds
+--- @return number|nil left
 function World:GetFlyingSeconds(routes, continent, north, west)
     local soonest = math.huge
-    for place, seconds in pairs(routes.seconds) do
-        local details = places[place]
-        if details.stop == "FLIGHT" and self:GetContinent(details.lands[1]) == continent then
-            soonest = math.min(soonest, GetShortestFlight(routes, place, north, west) + seconds)
+    for place in pairs(routes.seconds) do
+        soonest = math.min(soonest, GetSecondsThrough(routes, place, continent, north, west))
+    end
+    if soonest == math.huge then
+        return nil
+    end
+    local longest, worst, worstPlace = soonest * GOOD_RIDE_TIMES + GOOD_WAY_SECONDS, -1, nil
+    for place in pairs(routes.seconds) do
+        local seconds = GetSecondsThrough(routes, place, continent, north, west)
+        if seconds <= longest and seconds > worst then
+            worst, worstPlace = seconds, place
         end
     end
-    return soonest < math.huge and soonest or nil
+    return soonest, worstPlace, GetDistance(places[worstPlace], north, west) / FLIGHT_SPEED * FLIGHT_DETOUR
 end
 
 --- How many yards somebody got closer to a point, or minus infinity if the way through it takes too long. Closer is in

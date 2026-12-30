@@ -81,11 +81,11 @@ Data/     the world of the game: flights, boats, passes between zones, doors and
 Dev/      the probe, which asks the game what it answers. It is not packaged
 Locales/  enUS (base), esES (also used for esMX), frFR, deDE, ptBR and itIT
 Media/    the icon of the addon, the ones of what each player is doing, the pin of the panel, the
-          arrows of who has the addon, the sign of the worn gear, the arrow of the way and
-          what lets it loose
+          arrows of who has the addon, the sign of the worn gear, the arrow of the way,
+          what lets it loose and the kinds of destination
 tests/    the tests of the addon, and the made-up game and interface they run against
-UI/       the panel of the group with the next step of the way and its arrow, and who whispers under it, the list of
-          dungeons, the rows and the tab of the finder, and the page of the options, with the art of the game
+UI/       the panel of the group with the next step of the way and its arrow, and who whispers under it, the menus
+          of the destination, the rows and the tab of the finder, and the page of the options, with the art of the game
 tools/    linking into the game, setup, the generator of Data/, what measures how often a time was right, and the
           checks of npm run check
 tooling/  the guards behind the git hooks

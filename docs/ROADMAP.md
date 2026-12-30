@@ -85,18 +85,20 @@ game is still to be seen by the owner.
 After the arrow. The owner approved [its prototype](https://claude.ai/artifact/RTUX7bRPce6WZmgDXdUmWw), which only the
 owner can open, on 2026-12-30, **with menus** and not with tabs:
 
-- The plaque of the panel always says "Destination", with a picture of what it is and its name. Without any it says
-  "Choose a destination" (done).
+- The plaque of the panel always says "Destination", with a picture of what it is and its name (done). Without any it
+  says "Choose a destination".
 - It works without a group too (done). What the player chooses alone stays, also after logging in again, and ends with
   the group if one came later.
-- Its list has "Automatic", and by hand the dungeons, the cities, the towns, each in a menu of its own, and the player.
+- Its list has "Automatic", and by hand the dungeons, the cities, the towns, each in a menu of its own, and the player
+  (done).
 - The cities and the towns are the ones of `homes` in the data, named by the game. Only the ones of the faction of the
-  player and the neutral ones (done, in one list with the dungeons until the menus are there).
+  player and the neutral ones (done).
 - The times and the arrow go to a town as to a dungeon. Who gets there has arrived (done). How near that is, 80 yards
   in a town and 200 in a city, is a guess.
 - Its lists open unfolding, in 0.16 seconds: the first one down from the plaque, and the second one out to its side. The
   small arrow of the plaque turns, and what was chosen comes into it. They close at once.
-- "Automatic" says where it comes from: the finder, for which nobody else needs the addon, the leader, or nothing yet.
+- "Automatic" says where it comes from: the finder, for which nobody else needs the addon, or nothing yet (done), or the
+  leader.
 - With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own
   keeps it. The message is checked as any other from a player.
 

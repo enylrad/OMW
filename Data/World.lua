@@ -167,6 +167,11 @@ ns.WorldData = {
         { north = -6420, west = -430, lands = { 1449, 1451 } }, -- 142: Un'Goro Crater - Silithus
         { north = 7000, west = -2100, lands = { 1448, 1450 } }, -- 143: Felwood - Moonglade
         { north = 6850, west = -2280, lands = { 1448, 1452 } }, -- 144: Felwood - Winterspring
+        { north = -8705, west = -2666, lands = { 1433, 2548 } }, -- 145: Redridge Mountains - Riverglades
+        { north = -7432, west = -3443, lands = { 1418, 2548 } }, -- 146: Badlands - Riverglades
+        { north = -9650, west = -4384, lands = { 1435, 2548 } }, -- 147: Swamp of Sorrows - Riverglades
+        { north = 4568, west = -3928, lands = { 1452, 2482 } }, -- 148: Winterspring - Mount Hyjal
+        { north = -1966, west = 1334, lands = { 1443, 2652 } }, -- 149: Desolace - Shen'dralas
     },
     links = {
         { from = 1, to = 2, seconds = 78, kind = "FLIGHT" },

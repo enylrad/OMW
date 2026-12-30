@@ -54,6 +54,7 @@ World.KINDS = {
 --- How far from its place somebody can be while they wait for each vehicle, in yards. Guesses: a boat is placed by its
 --- middle, and a flight master by its feet.
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
+local PLACE_DISTANCE = 40 -- the same for a pass, the tram and a portal, from where who is there has arrived. A guess
 
 local GATE_DISTANCE = 100 -- yards. Somebody far and mounted goes some 85 between two updates of their place
 
@@ -465,18 +466,21 @@ local function IsOpen(place, traveler)
 end
 
 --- Notes a shorter way from a place, if it is one.
-local function Offer(routes, place, seconds)
+--- @param leg table how it goes on from there: a link, or { land, to } on foot, to a place or to a door
+local function Offer(routes, place, seconds, leg)
     if IsOpen(place, routes.traveler) and seconds < (routes.seconds[place] or math.huge) then
-        routes.seconds[place] = seconds
+        routes.seconds[place], routes.legs[place] = seconds, leg
     end
 end
 
 --- Offers to every place of a land the way that goes on foot to a point of it.
+--- @param to number|table the place that the point is, or the door
 --- @param ground table|nil the one towards the point
-local function OfferOnFoot(routes, land, point, ground, secondsFromPoint)
+local function OfferOnFoot(routes, land, to, point, ground, secondsFromPoint)
+    local leg = { land = land, to = to }
     for _, place in ipairs(placesOfLand[land] or {}) do
         local yards = GetYards(point, ground, places[place].north, places[place].west)
-        Offer(routes, place, yards * routes.traveler.secondsPerYard + secondsFromPoint)
+        Offer(routes, place, yards * routes.traveler.secondsPerYard + secondsFromPoint, leg)
     end
 end
 
@@ -502,12 +506,13 @@ end
 ---   takesShortcuts  true if they go by the passes that not everybody takes
 ---   known           { [place] = true } with the flight masters they know
 ---   fliesOver       true if they know the ones that a long flight goes over too
---- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds
+--- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds, and how the way goes
+---   on from it in routes.legs: see Offer
 function World:FindRoutes(doors, traveler)
-    local routes = { doors = doors, grounds = {}, traveler = traveler, seconds = {} }
+    local routes = { doors = doors, grounds = {}, traveler = traveler, seconds = {}, legs = {} }
     for i, door in ipairs(doors) do
         routes.grounds[i] = FindGround(door.land, door)
-        OfferOnFoot(routes, door.land, door, routes.grounds[i], 0)
+        OfferOnFoot(routes, door.land, door, door, routes.grounds[i], 0)
     end
     local isDone = {}
     local place = FindNearest(routes.seconds, isDone)
@@ -515,12 +520,12 @@ function World:FindRoutes(doors, traveler)
         isDone[place] = true
         local seconds = routes.seconds[place]
         for _, land in ipairs(places[place].lands) do
-            OfferOnFoot(routes, land, places[place], groundOfPlace[land][place], seconds)
+            OfferOnFoot(routes, land, place, places[place], groundOfPlace[land][place], seconds)
         end
         for _, link in ipairs(linksTo[place] or {}) do
             local ride = GetLinkSeconds(link, traveler)
             if ride then
-                Offer(routes, link.from, ride + seconds)
+                Offer(routes, link.from, ride + seconds, link)
             end
         end
         place = FindNearest(routes.seconds, isDone)
@@ -531,24 +536,87 @@ end
 --- Seconds to the nearest door from a point of a land. Nil if there is no way that the addon knows of.
 --- @param routes table see World:FindRoutes
 --- @param land number
---- @return number|nil
+--- @return number|nil seconds
+--- @return number|table|nil start where the way goes first: a place, or a door
 function World:GetSeconds(routes, land, north, west)
-    local secondsPerYard, best = routes.traveler.secondsPerYard, math.huge
+    local secondsPerYard, best, start = routes.traveler.secondsPerYard, math.huge, nil
     for i = 1, #routes.doors do
         local door = routes.doors[i]
-        if door.land == land then
-            best = math.min(best, GetYards(door, routes.grounds[i], north, west) * secondsPerYard)
+        local seconds = door.land == land and GetYards(door, routes.grounds[i], north, west) * secondsPerYard
+        if seconds and seconds < best then
+            best, start = seconds, door
         end
     end
     local near, grounds = placesOfLand[land], groundOfPlace[land]
     for i = 1, near and #near or 0 do
-        local seconds = routes.seconds[near[i]]
-        if seconds then
-            local yards = GetYards(places[near[i]], grounds[near[i]], north, west)
-            best = math.min(best, yards * secondsPerYard + seconds)
+        local place = near[i]
+        local seconds = routes.seconds[place]
+        seconds = seconds and GetYards(places[place], grounds[place], north, west) * secondsPerYard + seconds
+        if seconds and seconds < best then
+            best, start = seconds, place
         end
     end
-    return best < math.huge and best or nil
+    if start then
+        return best, start
+    end
+end
+
+--- What carries somebody in a link: "FLIGHT", "BOAT", "ZEPPELIN", "TRAM" or "PORTAL".
+local function GetVehicle(link)
+    if link.kind ~= World.KINDS.RIDE then
+        return "FLIGHT"
+    end
+    return places[link.from].stop or link.wait > 0 and "TRAM" or "PORTAL"
+end
+
+--- Adds to a list the steps of the way that begins in a place or in a door. Each one is
+---   kind     "WALK", or what carries them: see GetVehicle
+---   stop     where a walk goes: "DOOR", "PASS" to another land, or what is taken there, as in kind
+---   point    where it ends, { north, west }: a door, or a place with whatever it has
+---   land     the one where they are after it. Of a pass, the one behind it
+---   radius   how near of the point a walk is over, in yards. Of a door that nobody knows well it is 0
+---   seconds  what it takes, with the wait
+--- A place that is only on the way to another one of the same land is no step, nor is a landing between two flights.
+--- @param steps table[]
+--- @param routes table see World:FindRoutes
+--- @param start number|table see World:GetSeconds
+--- @param left number|nil seconds to the door before the first of them, or nil for who is carried to the start
+--- @param land number|nil where they walk to the start, or nil for the same
+function World:AddSteps(steps, routes, start, left, land)
+    left = left or routes.seconds[start]
+    local flight -- the last step, while it is a flight that can go on
+    local function Add(step, leftAfter)
+        step.seconds, left = left - leftAfter, leftAfter
+        steps[#steps + 1] = step
+    end
+    while type(start) == "number" do
+        local point, leg = places[start], routes.legs[start]
+        local vehicle = leg.kind and GetVehicle(leg)
+        if land and land ~= leg.land then
+            Add({
+                kind = "WALK",
+                stop = vehicle or "PASS",
+                point = point,
+                land = leg.land or land,
+                radius = STOP_DISTANCES[point.stop] or PLACE_DISTANCE,
+            }, routes.seconds[start])
+        end
+        if vehicle then
+            local arrival, leftAfter = places[leg.to], routes.seconds[leg.to]
+            if flight and vehicle == "FLIGHT" then
+                flight.point, flight.land = arrival, arrival.lands[1]
+                flight.seconds, left = flight.seconds + left - leftAfter, leftAfter
+            else
+                Add({ kind = vehicle, point = arrival, land = arrival.lands[1] }, leftAfter)
+                flight = vehicle == "FLIGHT" and steps[#steps] or nil
+            end
+            land = nil
+        else
+            land, flight = leg.land, nil
+        end
+        start = leg.to
+    end
+    Add({ kind = "WALK", stop = "DOOR", point = start, land = start.land, radius = start.radius or 0 }, 0)
 end
 
 --- Seconds that a flight cannot be shorter than, from a point in the air to a place.

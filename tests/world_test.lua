@@ -219,3 +219,56 @@ test("an island of a zone is not the zone", function()
     equal(world:GetLand(nil, 200, 0), nil)
     equal(world:GetLand(PLAIN), PLAIN, "somebody without a place")
 end)
+
+--- The steps of the way from a point, each as { kind, stop, north of where it ends, land after it, seconds }.
+local function GetSteps(links, doors, traveler, land, north)
+    local world = suite.load().World
+    world:SetData({ places = MakePlaces(), links = links })
+    local routes, steps = world:FindRoutes(doors, traveler or MakeTraveler()), {}
+    local seconds, start = world:GetSeconds(routes, land, north, 0)
+    world:AddSteps(steps, routes, start, seconds, land)
+    for i, step in ipairs(steps) do
+        steps[i] = { step.kind, step.stop or "", step.point.north, step.land, step.seconds }
+    end
+    return steps
+end
+
+test("the steps of a way are its passes, what is taken and the door", function()
+    local links = { Ride(DOCK, ISLE_DOCK, 100, 60) }
+    equal(GetSteps(links, { CAMP_DOOR }, MakeTraveler({ waitFactor = 0.5 }), PLAIN, 400), {
+        { "WALK", "PASS", 1000, HILLS, 600 },
+        { "WALK", "TRAM", 2000, HILLS, 1000 },
+        { "TRAM", "", 5000, ISLE, 130 },
+        { "WALK", "DOOR", 5900, ISLE, 900 },
+    })
+end)
+
+test("in the land of the door there is only one step", function()
+    equal(GetSteps({}, { CITY_DOOR }, nil, PLAIN, 400), { { "WALK", "DOOR", 100, PLAIN, 300 } })
+end)
+
+test("two flights in a row are one, as nobody has to do anything between them", function()
+    local traveler = MakeTraveler({ known = { [CITY] = true, [KEEP] = true, [CAMP] = true } })
+    local links = { Flight(CITY, KEEP, 50), Flight(KEEP, CAMP, 70) }
+    equal(GetSteps(links, { CAMP_DOOR }, traveler, PLAIN, 10), {
+        { "WALK", "FLIGHT", 0, PLAIN, 10 },
+        { "FLIGHT", "", 6000, ISLE, 120 },
+        { "WALK", "DOOR", 5900, ISLE, 100 },
+    })
+end)
+
+test("a place that is only on the way to another one is no step", function()
+    local world = suite.load().World
+    local measured = {
+        { north = 100, west = 0, ratios = "%%%%" }, -- the door, with a mountain before it
+        { north = 0, west = 0, ratios = "####" }, -- the city
+    }
+    local places = MakePlaces()
+    local zones = { [PLAIN] = { continent = 1, north = 1000, south = 0, west = 500, east = -500 } }
+    world:SetData({ places = places, links = {}, zones = zones }, MakeGround(measured))
+    local routes, steps = world:FindRoutes({ CITY_DOOR }, MakeTraveler()), {}
+    local seconds, start = world:GetSeconds(routes, PLAIN, 900, 0)
+    equal({ seconds, start }, { 900 + 400, CITY }, "around the mountain, by the city")
+    world:AddSteps(steps, routes, start, seconds, PLAIN)
+    equal({ #steps, steps[1].stop, steps[1].seconds }, { 1, "DOOR", 1300 })
+end)

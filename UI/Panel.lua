@@ -15,8 +15,8 @@
     Without anybody it is only there if the player asks for it with the tab. What
     appears with the finder open does it under that tab.
 
-    With its pin in, it does not go away with the finder nor when the group has
-    arrived, and it stays where it is. Closing it by hand takes the pin out.
+    With its pin in it is always there, and where it is: also without a group, inside
+    of the dungeon and after logging in. Closing it by hand takes the pin out.
 
     A button makes it wider, with room for the longest texts and for how worn the
     gear of each one is. It stays as the player left it.
@@ -504,7 +504,9 @@ local isEmptyWanted = false -- the player asked for it in the finder, also with 
 local isOpenByPin = false -- it came with the finder, still open, and only the pin will keep it
 
 local function IsWanted()
-    if HasSomebody() then
+    if Panel.saved.isPinned then
+        return true
+    elseif HasSomebody() then
         return Panel.saved.isOpen or isWithFinder
     end
     return isEmptyWanted
@@ -559,6 +561,8 @@ function Panel:SetPinned(isPinned)
         end
     elseif isOpenByPin then
         isOpenByPin, saved.isOpen = false, false
+    else -- it stays until something else closes it
+        saved.isOpen, isEmptyWanted = true, isEmptyWanted or not HasSomebody()
     end
     self:Refresh()
 end
@@ -647,6 +651,7 @@ function Panel:OnInitialize()
 end
 
 function Panel:OnLogin()
+    self:Refresh() -- with the pin in, it does not wait for anybody
     C_Timer.NewTicker(GROUP_SECONDS, ForgetOldGroup, 1)
 end
 

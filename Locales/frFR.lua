@@ -49,7 +49,7 @@ ns.Locales.frFR = {
 
     PIN_IN = "Épingler le panneau",
     PIN_OUT = "Désépingler le panneau",
-    PIN_HELP = "Épinglé, il reste ici quand la recherche de groupe se ferme.",
+    PIN_HELP = "Épinglé, il reste toujours ici, même sans groupe.",
 
     TAB_HELP = "Qui est en route, et combien de temps il lui faut.",
     TAB_CLICK = "Cliquez pour ouvrir ou fermer le panneau.",

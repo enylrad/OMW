@@ -25,7 +25,7 @@ read_globals = {
     "GetInventoryItemDurability", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED",
     "GetLocale",
     "GetNumGroupMembers", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
-    "IsInRaid", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame",
+    "IsInRaid", "IsMounted", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame",
     "MinimalSliderWithSteppersMixin", "PixelUtil", "RAID_CLASS_COLORS", "ReloadUI", "Settings", "StaticPopup_AddDefinition",
     "StaticPopup_Hide", "StaticPopup_Show", "UIParent",
     "UNKNOWNOBJECT",

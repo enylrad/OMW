@@ -259,7 +259,8 @@ end
 --- @return number|nil current the step where they are. One more than there are when they are at the door
 --- @return number|nil left seconds until that one is over, or nil if nobody knows
 function Guide:GetWay()
-    if steps and not ns.Sampler.isBlind then
+    local hasGroup = #ns.Roster.members > 0 -- the steps are still there until the next look when it ends
+    if steps and hasGroup and not ns.Sampler.isBlind then
         return steps, current, left
     end
 end

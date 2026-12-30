@@ -19,7 +19,7 @@ local UNTOUCHED = {
     "Size | 100%",
     "The arrow of the way",
     "Show the next step to the dungeon | yes",
-    "Size out of the panel | Medium",
+    "Size out of the panel | 100%",
     "Before inviting",
     "Time and zone in each row of the finder | yes",
     "List of who whispers to you | yes",
@@ -86,7 +86,7 @@ test("what the player chooses is there after a /reload", function()
 end)
 
 test("a damaged option is as if nobody had touched it", function()
-    local options = { scale = 900, arrowSize = "HUGE", gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
+    local options = { scale = 900, arrowSize = 900, gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
     equal(Start(0, { schema = 1, options = options }).readOptions(), UNTOUCHED)
 end)
 

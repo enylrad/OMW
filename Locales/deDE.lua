@@ -41,6 +41,9 @@ ns.Locales.deDE = {
     GUIDE_RIDE_TELEPORT = "Teleport: %s",
 
     ARROW_LOOSEN = "Pfeil lösen",
+    ARROW_HELP = "Gelöst: Rechtsklick ändert die Größe oder bringt ihn zurück.",
+    ARROW_SIZE = "Größe: %d%%",
+    ARROW_TIME = "Noch %s",
     ARROW_DOCK = "Pfeil zurück ins Fenster",
     ARROW_LOCK = "Hier fixieren",
 
@@ -131,9 +134,6 @@ ns.Locales.deDE = {
     OPTIONS_ARROW = "Der Pfeil zum Weg",
     OPTION_ARROW = "Den nächsten Schritt zum Dungeon zeigen",
     OPTION_ARROW_SIZE = "Größe außerhalb des Fensters",
-    OPTION_ARROW_SMALL = "Klein",
-    OPTION_ARROW_MEDIUM = "Mittel",
-    OPTION_ARROW_BIG = "Groß",
 
     OPTIONS_INVITE = "Vor dem Einladen",
     OPTION_SHOWS_IN_FINDER = "Zeit und Zone in jeder Zeile des Dungeonbrowsers",

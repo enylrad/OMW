@@ -35,14 +35,6 @@ local function ListAsking()
     return list:GetData()
 end
 
-local function ListArrowSizes()
-    local list = Settings.CreateControlTextContainer()
-    for _, size in ipairs(ns.Options.ARROW_SIZES) do
-        list:Add(size, L["OPTION_ARROW_" .. size])
-    end
-    return list:GetData()
-end
-
 local function ListGearWarnings()
     local list = Settings.CreateControlTextContainer()
     for _, percent in ipairs(ns.Options.GEAR_WARNINGS) do
@@ -102,6 +94,12 @@ function Page:OnLogin()
     local function AddCheckbox(name, text)
         Settings.CreateCheckbox(category, RegisterOption(category, name, text))
     end
+    local options = ns.Options
+    local function AddPercent(name, text, min, max, step)
+        local slider = Settings.CreateSliderOptions(min, max, step)
+        slider:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, DescribePercent)
+        Settings.CreateSlider(category, RegisterOption(category, name, text), slider)
+    end
 
     AddHeader(L["OPTIONS_LANGUAGE"])
     Settings.CreateDropdown(category, RegisterOption(category, "language", L["OPTION_LANGUAGE"]), ListLanguages)
@@ -110,13 +108,17 @@ function Page:OnLogin()
     AddCheckbox("opensForDungeon", L["OPTION_OPENS_FOR_DUNGEON"])
     AddCheckbox("opensWithFinder", L["OPTION_OPENS_WITH_FINDER"])
     AddCheckbox("closesWhenArrived", L["OPTION_CLOSES_WHEN_ARRIVED"])
-    local size = Settings.CreateSliderOptions(ns.Options.MIN_SCALE, ns.Options.MAX_SCALE, ns.Options.SCALE_STEP)
-    size:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, DescribePercent)
-    Settings.CreateSlider(category, RegisterOption(category, "scale", L["OPTION_SCALE"]), size)
+    AddPercent("scale", L["OPTION_SCALE"], options.MIN_SCALE, options.MAX_SCALE, options.SCALE_STEP)
 
     AddHeader(L["OPTIONS_ARROW"])
     AddCheckbox("showsArrow", L["OPTION_ARROW"])
-    Settings.CreateDropdown(category, RegisterOption(category, "arrowSize", L["OPTION_ARROW_SIZE"]), ListArrowSizes)
+    AddPercent(
+        "arrowSize",
+        L["OPTION_ARROW_SIZE"],
+        options.MIN_ARROW_SIZE,
+        options.MAX_ARROW_SIZE,
+        options.ARROW_SIZE_STEP
+    )
 
     AddHeader(L["OPTIONS_INVITE"])
     AddCheckbox("showsInFinder", L["OPTION_SHOWS_IN_FINDER"])

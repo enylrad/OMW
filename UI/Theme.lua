@@ -56,7 +56,7 @@ ns.Theme = {
     GUIDE_ARROW = [[Interface\AddOns\OMW\Media\Arrow]],
     GUIDE_ARROW_BIG = [[Interface\AddOns\OMW\Media\ArrowBig]],
 
-    -- What lets the arrow loose and what puts it back, one beside the other and in white.
+    -- What lets the arrow loose, in white.
     LOOSE = [[Interface\AddOns\OMW\Media\Loose]],
 
     -- Two arrows, down and up, one beside the other and in white: what is received and what is sent.
@@ -91,6 +91,7 @@ ns.Theme = {
     WHITE = { 1, 1, 1 },
     BLACK = { 0, 0, 0 },
     BRONZE = { 0.54, 0.39, 0.22 }, -- of a border, as the frame of a window
+    OLD_GOLD = { 0.79, 0.6, 0.3 }, -- of a button without a frame, as the light edge of the window
     GOLD = { 1, 0.82, 0 },
     MUTED = { 0.63, 0.62, 0.58 }, -- what is not of now, or not known
     PLACE = { 0.49, 0.79, 1 }, -- the name of a zone, where it is alone

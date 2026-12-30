@@ -41,6 +41,9 @@ ns.Locales.ptBR = {
     GUIDE_RIDE_TELEPORT = "Teleporte: %s",
 
     ARROW_LOOSEN = "Soltar a seta",
+    ARROW_HELP = "Solta, o botão direito muda o tamanho ou a devolve.",
+    ARROW_SIZE = "Tamanho: %d%%",
+    ARROW_TIME = "Faltam %s",
     ARROW_DOCK = "Devolver a seta ao painel",
     ARROW_LOCK = "Travar aqui",
 
@@ -131,9 +134,6 @@ ns.Locales.ptBR = {
     OPTIONS_ARROW = "A seta do caminho",
     OPTION_ARROW = "Mostrar o próximo passo até a masmorra",
     OPTION_ARROW_SIZE = "Tamanho fora do painel",
-    OPTION_ARROW_SMALL = "Pequena",
-    OPTION_ARROW_MEDIUM = "Média",
-    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Antes de convidar",
     OPTION_SHOWS_IN_FINDER = "Tempo e zona em cada linha do localizador",

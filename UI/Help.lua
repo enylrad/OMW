@@ -17,6 +17,27 @@ function ns.Help.DescribeRange(soonest, latest)
     return latest and L["TIME_RANGE"]:format(soonest, latest) or L["TIME_AT_LEAST"]:format(soonest)
 end
 
+-- The states of who has arrived, of who nothing is known, and of who is about to be somewhere else: a time would say
+-- something else.
+local STATES_WITHOUT_TIME = {
+    AT_DOOR = true,
+    AT_STONE = true,
+    INSIDE = true,
+    MAYBE_INSIDE = true,
+    OFFLINE = true,
+    NO_DATA = true,
+}
+
+--- How long somebody needs, or nil when it cannot be told.
+function ns.Help.DescribeTime(member)
+    local soonest, latest = ns.Estimate:Get(member)
+    local isDoor = member.isPlayer and ns.Destination.isToPlayer
+    if not soonest or isDoor or STATES_WITHOUT_TIME[ns.Status:Get(member)] then
+        return nil
+    end
+    return ns.Help.DescribeRange(soonest, latest)
+end
+
 local MUTED_COLOR = CreateColor(unpack(Theme.MUTED))
 
 --- Makes a part of a text less visible than the rest.

@@ -179,6 +179,7 @@ resourcefulness. Two guides say that a character has 16 points at most.
 | --- | --- | --- | --- |
 | The corners of a texture can be moved one by one, with `SetVertexOffset`: 1 is the top left one, 2 the bottom left, 3 the top right and 4 the bottom right. Copies of one, moved so, look like a thing with thickness | `Once` | The arrow of the panel, on 2026-12-30, build 1.60.1, two screenshots of the owner | What seven copies take on every frame |
 | An image more than twice as big as it is drawn has jagged edges: one of 128 pixels in some 50 | `Once` | The same, and a drawing that shrinks it by picking the nearest points looks as it does | Images that have their smaller sizes inside, as `BLP` |
+| A menu of the game can have a control inside, such as a slider: `CreateTemplate` with the name of its template, and `AddInitializer` to prepare it. The game uses the frame again, so `AddResetter` has to undo it | `Read` | `Blizzard_Menu`, and the level range of `LFGList.lua` | Seen working |
 
 ## What an addon takes
 

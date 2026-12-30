@@ -336,34 +336,13 @@ local function DescribeStateAndZone(member)
     return text or L["STATE_WAITING"], color
 end
 
--- The states of who has arrived, of who nothing is known, and of who is about to be somewhere else: a time would say
--- something else.
-local STATES_WITHOUT_TIME = {
-    AT_DOOR = true,
-    AT_STONE = true,
-    INSIDE = true,
-    MAYBE_INSIDE = true,
-    OFFLINE = true,
-    NO_DATA = true,
-}
-
 -- The states of who is not coming now: their time is what they would need, and not when they arrive.
 local STATES_NOT_COMING = { STOPPED = true, ELSEWHERE = true, DEAD = true }
 
---- How long somebody needs, or nil when it cannot be told.
-local function DescribeTime(member)
-    local soonest, latest = ns.Estimate:Get(member)
-    local isDoor = member.isPlayer and ns.Destination.isToPlayer
-    if not soonest or isDoor or STATES_WITHOUT_TIME[ns.Status:Get(member)] then
-        return nil
-    end
-    return Help.DescribeRange(soonest, latest)
-end
-
---- The same with their hearthstone, or nil when it is not worth it.
+--- How long somebody needs with their hearthstone, or nil when it is not worth it.
 local function DescribeStoneTime(member)
     local soonest, latest = ns.Estimate:GetWithStone(member)
-    return soonest and DescribeTime(member) and Help.DescribeRange(soonest, latest) or nil
+    return soonest and Help.DescribeTime(member) and Help.DescribeRange(soonest, latest) or nil
 end
 
 --- Returns whether there is anybody to show.
@@ -439,7 +418,7 @@ local function ShowHelp(row)
     GameTooltip:SetText(member.key, GetNameColor(member))
     Help.AddLine(L["HELP_STATE"], DescribeState(member))
     Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(ns.Sampler:GetZone(member)))
-    Help.AddLine(DescribeTimeLabel(member), DescribeTime(member))
+    Help.AddLine(DescribeTimeLabel(member), Help.DescribeTime(member))
     AddStoneHelp(member)
     Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
     GameTooltip:Show()
@@ -453,7 +432,7 @@ local function FillRow(row, member, isBlind)
     FillSigns(row, member)
     FillGear(row, member)
     row.state:SetText(text)
-    row.time:SetText(DescribeTime(member) or "")
+    row.time:SetText(Help.DescribeTime(member) or "")
     Row.SetStone(row, DescribeStoneTime(member), isBlind and Theme.MUTED or nil)
     local isComing = not isBlind and not STATES_NOT_COMING[ns.Status:Get(member)]
     row.time:SetTextColor(unpack(isComing and Theme.WHITE or Theme.MUTED))

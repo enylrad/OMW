@@ -24,9 +24,11 @@ local ARROW_SIZE = Row.TEXT_LEFT -- it takes what the icon of a line and its mar
 local ICON_SHARE = 0.62 -- how big an icon is in the place of the arrow. In the panel, as the ones of the group
 local TEXT_MARGIN = 9 -- over the first line and under the second one
 local BACKGROUND_ALPHA = 0.4
-local BUTTON_SIZE = 24
-local BUTTON_ART_SIZE = 18
-local BUTTON_MARGIN = 6 -- from the right side
+local BUTTON_SIZE = 20
+local BUTTON_ART_SIZE = 13
+local BUTTON_ALPHA = 0.7 -- without the mouse over it
+local BUTTON_RIGHT = Row.MARGIN - (BUTTON_SIZE - BUTTON_ART_SIZE) / 2 -- its drawing ends where the texts under it do
+local BUTTON_TOP = 5 -- its middle is the one of the first line
 local FLY_SECONDS = 0.28 -- of the arrow, between the panel and where it is loose
 
 local SECONDS_PER_MINUTE = 60
@@ -185,6 +187,7 @@ function GuideStrip.AddSign(sign)
     sign.icon:SetPoint("CENTER")
     sign.title, sign.detail = Row.CreateText(sign), Row.CreateText(sign, "GameFontHighlightSmall")
     sign.title:SetTextColor(unpack(Theme.GOLD))
+    sign.texts = { sign.title, sign.detail } -- what appears after the arrow has flown
     sign:SetScript("OnClick", GuideStrip.ToggleWay)
     sign:SetScript("OnLeave", StopTelling)
     sign:SetScript("OnHide", StopTelling)
@@ -208,6 +211,7 @@ function GuideStrip.FillSign(sign)
         return false
     end
     local step = steps[current]
+    sign.hasArrived = step == nil
     sign.walk = step and step.kind == "WALK" and step or nil
     if sign.walk then
         sign.name, sign.isClose = GetPlaceName(step), nil -- so that it is written again
@@ -254,42 +258,15 @@ function GuideStrip.FlyFrom(sign, place)
         art:SetScale(size)
         art:SetPoint("CENTER", sign.spot, "CENTER", offsetX * left / size, offsetY * left / size)
         local alpha = math.max(0, 2 * progress - 1)
-        sign.title:SetAlpha(alpha)
-        sign.detail:SetAlpha(alpha)
+        for _, text in ipairs(sign.texts) do
+            text:SetAlpha(alpha)
+        end
         if progress == 1 then
             art:SetScript("OnUpdate", nil)
         end
     end
     sign.art:SetScript("OnUpdate", Move)
     Move(sign.art, 0)
-end
-
---- Creates the button that lets the arrow loose, or the one that puts it back.
---- @param cell number 1 or 2, the piece of the image
---- @param help string the key of what it does
-function GuideStrip.CreateButton(sign, cell, help, onClick)
-    local button = CreateFrame("Button", nil, sign)
-    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    local art = button:CreateTexture(nil, "ARTWORK")
-    art:SetTexture(Theme.LOOSE)
-    art:SetTexCoord((cell - 1) / 2, cell / 2, 0, 1)
-    art:SetVertexColor(unpack(Theme.GOLD))
-    art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
-    art:SetPoint("CENTER")
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function()
-        GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L[help], unpack(Theme.WHITE))
-        GameTooltip:Show()
-    end)
-    local function HideHelp()
-        if GameTooltip:IsOwned(button) then
-            GameTooltip:Hide()
-        end
-    end
-    button:SetScript("OnLeave", HideHelp)
-    button:SetScript("OnHide", HideHelp)
-    return button
 end
 
 --------------------------------------------------------------------------------
@@ -314,6 +291,38 @@ local function AddBackground(strip)
     AddEdge("TOPRIGHT", "BOTTOMRIGHT", "SetWidth")
 end
 
+--- Adds the button that lets the arrow loose. Its help says how to bring it back, since the loose one has no buttons.
+local function AddButton(strip)
+    local button = CreateFrame("Button", nil, strip)
+    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+    button:SetPoint("TOPRIGHT", -BUTTON_RIGHT, -BUTTON_TOP)
+    local art = button:CreateTexture(nil, "ARTWORK")
+    art:SetTexture(Theme.LOOSE)
+    art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
+    art:SetPoint("CENTER")
+    button:SetScript("OnClick", function()
+        ns.LooseArrow:SetLoose(true)
+    end)
+    button:SetScript("OnEnter", function()
+        art:SetVertexColor(unpack(Theme.GOLD))
+        art:SetAlpha(1)
+        GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["ARROW_LOOSEN"], unpack(Theme.WHITE))
+        GameTooltip:AddLine(L["ARROW_HELP"])
+        GameTooltip:Show()
+    end)
+    local function Rest()
+        art:SetVertexColor(unpack(Theme.OLD_GOLD))
+        art:SetAlpha(BUTTON_ALPHA)
+        if GameTooltip:IsOwned(button) then
+            GameTooltip:Hide()
+        end
+    end
+    button:SetScript("OnLeave", Rest)
+    button:SetScript("OnHide", Rest)
+    Rest()
+end
+
 --- Creates the strip, hidden and without a place.
 --- @param window table the panel, which the strip drags
 function GuideStrip.Create(window)
@@ -324,14 +333,11 @@ function GuideStrip.Create(window)
     GuideStrip.AddSign(strip)
     GuideStrip.SetArrowSize(strip, ARROW_SIZE)
     strip.spot:SetPoint("LEFT")
-    local right = -(BUTTON_MARGIN + BUTTON_SIZE)
     strip.title:SetPoint("TOPLEFT", Row.TEXT_LEFT, -TEXT_MARGIN)
-    strip.title:SetPoint("TOPRIGHT", right, -TEXT_MARGIN)
+    strip.title:SetPoint("TOPRIGHT", -(BUTTON_RIGHT + BUTTON_SIZE), -TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMLEFT", Row.TEXT_LEFT, TEXT_MARGIN)
-    strip.detail:SetPoint("BOTTOMRIGHT", right, TEXT_MARGIN)
-    GuideStrip.CreateButton(strip, 1, "ARROW_LOOSEN", function()
-        ns.LooseArrow:SetLoose(true)
-    end):SetPoint("RIGHT", -BUTTON_MARGIN, 0)
+    strip.detail:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
+    AddButton(strip)
     Row.LetDrag(strip, window)
     return strip
 end

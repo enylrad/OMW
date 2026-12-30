@@ -11,7 +11,7 @@ local _, ns = ...
 local Options = ns:NewModule("Options")
 
 Options.MIN_SCALE, Options.MAX_SCALE, Options.SCALE_STEP = 70, 130, 5 -- percent
-Options.ARROW_SIZES = { "SMALL", "MEDIUM", "BIG" }
+Options.MIN_ARROW_SIZE, Options.MAX_ARROW_SIZE, Options.ARROW_SIZE_STEP = 50, 200, 10 -- percent
 Options.ONLY_BROKEN = 0
 Options.GEAR_WARNINGS = { 70, 50, 30, Options.ONLY_BROKEN } -- what is left of the gear, in percent
 
@@ -29,7 +29,7 @@ Options.DEFAULTS = {
     closesWhenArrived = true,
     scale = 100, -- of the panel, in percent
     showsArrow = true, -- the next step of the way, in the panel or loose
-    arrowSize = "MEDIUM", -- while it is loose
+    arrowSize = 100, -- while it is loose, in percent
     showsInFinder = true,
     showsWhispers = true,
     asksWithAnyClick = false, -- where who whispers is: with any click on the panel, and not only on its button
@@ -46,7 +46,7 @@ local IS_VALID = {
         return value >= Options.MIN_SCALE and value <= Options.MAX_SCALE
     end,
     arrowSize = function(value)
-        return tContains(Options.ARROW_SIZES, value)
+        return value >= Options.MIN_ARROW_SIZE and value <= Options.MAX_ARROW_SIZE
     end,
     gearWarning = function(value)
         return tContains(Options.GEAR_WARNINGS, value)

@@ -46,11 +46,17 @@ function Arrow.Create(parent)
     local shadow = AddCopy(arrow, -1)
     shadow:SetVertexColor(0, 0, 0)
     shadow:SetAlpha(SHADOW_ALPHA)
+    arrow.shadow = shadow
     for i = 1, EDGE_COPIES do
         AddCopy(arrow, (i - 1) / EDGE_COPIES):SetVertexColor(EDGE_SHADE, EDGE_SHADE, EDGE_SHADE)
     end
     arrow.face = AddCopy(arrow, 1)
     return arrow
+end
+
+--- Takes its shadow away, for an arrow with nothing under it.
+function Arrow.HideShadow(arrow)
+    arrow.shadow:Hide()
 end
 
 --- @param size number how wide and how high

@@ -41,6 +41,9 @@ ns.Locales.itIT = {
     GUIDE_RIDE_TELEPORT = "Teletrasporto: %s",
 
     ARROW_LOOSEN = "Stacca la freccia",
+    ARROW_HELP = "Staccata, il clic destro cambia le dimensioni o la rimette qui.",
+    ARROW_SIZE = "Dimensioni: %d%%",
+    ARROW_TIME = "Ancora %s",
     ARROW_DOCK = "Rimetti la freccia nel pannello",
     ARROW_LOCK = "Blocca qui",
 
@@ -131,9 +134,6 @@ ns.Locales.itIT = {
     OPTIONS_ARROW = "La freccia del percorso",
     OPTION_ARROW = "Mostra il prossimo passo verso la spedizione",
     OPTION_ARROW_SIZE = "Dimensioni fuori dal pannello",
-    OPTION_ARROW_SMALL = "Piccola",
-    OPTION_ARROW_MEDIUM = "Media",
-    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Prima di invitare",
     OPTION_SHOWS_IN_FINDER = "Tempo e zona in ogni riga della ricerca gruppi",

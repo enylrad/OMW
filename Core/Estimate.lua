@@ -103,7 +103,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 7
+local MODEL = 8
 
 local memories = {} -- { [member] = memory }, see NewMemory
 
@@ -438,7 +438,7 @@ function Estimate:FromFlight(traveler, to, from, elapsed)
 end
 
 --- The same for who is carried and nobody knows where to. The soonest is from the best of the places where they can be
---- going, and there is a latest only when it is one.
+--- going, and the latest from the worst one of the ones that make a good way.
 --- @param traveler table see Estimate:FromPoint
 --- @param isFlight boolean false in a boat or a zeppelin
 --- @param from number|nil the place of World where they left from
@@ -447,16 +447,20 @@ end
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromRide(traveler, isFlight, from, elapsed, north, west, continent)
     local routes = GetSoonestRoutes(groupGoal, traveler)
-    local soonest, only, left = ns.World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
-    if only then
-        -- Where they land they know the flight master, so the way goes on from there as for anybody who is there.
-        local first, latest = self:FromPoint(traveler, ns.World:GetPlace(only))
-        return soonest - routes.seconds[only] + first,
-            latest and latest + left + (isFlight and LATE_LANDING_SECONDS or 0) or nil
-    elseif soonest or not isFlight then
-        return soonest, nil
+    local soonest, place, left, isOnly = ns.World:GetRideSeconds(routes, isFlight, from, elapsed, north, west)
+    if not soonest and isFlight then
+        soonest, place, left = ns.World:GetFlyingSeconds(routes, continent, north, west)
     end
-    return ns.World:GetFlyingSeconds(routes, continent, north, west), nil
+    if not soonest then
+        return nil
+    end
+    -- Where they land they know the flight master, so the way goes on from there as for anybody who is there.
+    local first, latest = self:FromPoint(traveler, ns.World:GetPlace(place))
+    if isOnly then
+        soonest = soonest - routes.seconds[place] + first
+    end
+    latest = latest and latest + left + (isFlight and LATE_LANDING_SECONDS or 0)
+    return soonest, latest and math.max(soonest, latest)
 end
 
 --- How far a zone is from the doors, in a word: "SAME_ZONE", "NEAR", "FAR" or "OTHER_CONTINENT". Nil if nobody knows.

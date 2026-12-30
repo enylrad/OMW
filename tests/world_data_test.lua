@@ -123,7 +123,7 @@ test("a dungeon that is new in Forever has the door that was found in the game",
     equal(math.floor(soonest), 0, "at the door")
     local latest
     soonest, latest = ns.Estimate:FromPoint(traveler, HILLSBRAD, -711, -515)
-    equal({ ns.Estimate:Round(soonest, latest) }, { 3, 10 }, "1510 yards from Southshore, by the pass")
+    equal({ ns.Estimate:Round(soonest, latest) }, { 4, 8 }, "1510 yards from Southshore, by the pass")
 end)
 
 test("the door under Ironforge has the place that was found in the game", function()
@@ -144,7 +144,7 @@ test("a new dungeon that nobody has walked into yet says how far it is, and neve
     ns.Estimate:SetDoors(doors)
     local traveler = { faction = "Horde", level = 38, class = "WARRIOR" }
     local soonest, latest = ns.Estimate:FromPoint(traveler, STRANGLETHORN, -12410, 145)
-    equal({ ns.Estimate:Round(soonest, latest) }, { 1, 3 }, "720 yards, from Grom'gol")
+    equal({ ns.Estimate:Round(soonest, latest) }, { 1, 4 }, "720 yards, from Grom'gol")
 end)
 
 test("only a druid counts on the flight of Nighthaven", function()

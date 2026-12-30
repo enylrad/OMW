@@ -491,7 +491,7 @@ local function Fill(frame)
     Arrange(frame, #members, notice ~= nil, hasCount)
     FillPin(frame.pin, Panel.saved.isPinned)
     frame.notice:SetText(notice)
-    frame.picker.label:SetText(ns.Destination.name or L["PICKER_CHOOSE"])
+    ns.Picker:Update(frame.picker)
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end

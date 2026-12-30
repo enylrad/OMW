@@ -1,11 +1,11 @@
 --[[----------------------------------------------------------------------------
     OMW? - Picker
-    The plaque with where the group goes. A click on it opens the list of what
-    there is: the first line goes with the finder, and any other one is chosen by
-    hand, be it a dungeon, a city or a town.
+    The plaque with where the group goes. A click on it opens a menu: the first
+    line goes with the finder, and the rest is chosen by hand. The dungeons, the
+    cities and the towns have a menu each, beside it. The last line is the player.
 
-    The game opens and closes the list, and scrolls it. It takes the looks from
-    here, so that it goes with the panel.
+    The game opens and closes the menus, and scrolls them. They take the looks from
+    here, so that they go with the panel.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -14,11 +14,14 @@ local L, Theme = ns.L, ns.Theme
 local Picker = {}
 ns.Picker = Picker
 
-local WIDTH = 248 -- the plaque, and the list at least
+local WIDTH = 248 -- the plaque, and the first menu at least
 local ORNAMENT_WIDTH = 16 -- of each end of the plaque
 local ARROW_WIDTH, ARROW_HEIGHT = 12, 5
-local ARROW_MARGIN = 4 -- before the arrow
-local LIST_HEIGHT = 300 -- fifteen lines. What does not fit is scrolled
+local KIND_SIZE = 18
+local KIND_MARGIN = 6 -- after the picture
+local LINE_HEIGHT = 15 -- each of the two of the plaque
+local TEXT_WIDTH = WIDTH - 2 * ORNAMENT_WIDTH - KIND_SIZE - 2 * KIND_MARGIN - ARROW_WIDTH
+local LIST_HEIGHT = 300 -- of the dungeons and of the towns: fifteen lines. What does not fit is scrolled
 local LIST_PADDING = 8
 local LEATHER_ALPHA = 0.6 -- over black, so that the list is darker than the panel under it
 local NAME_LEFT = 20 -- the place of the check
@@ -71,72 +74,133 @@ local function DescribeLevels(dungeon)
     return L["PICKER_LEVELS"]:format(dungeon.minLevel, dungeon.maxLevel)
 end
 
-local function Choose(activity)
-    ns.Destination:Choose(activity)
+--- Shows on a texture the picture of a kind of destination.
+--- @param kind string|nil see Destination.kind
+local function SetKind(texture, kind)
+    local cell = Theme.KIND_CELLS[kind or "NONE"]
+    texture:SetTexture(Theme.KINDS)
+    texture:SetTexCoord((cell - 1) / Theme.KINDS_WIDTH, cell / Theme.KINDS_WIDTH, 0, 1)
+    texture:SetVertexColor(unpack(Theme.GOLD))
+    texture:SetSize(KIND_SIZE, KIND_SIZE)
 end
 
-local function ChooseTown(area)
-    ns.Destination:ChooseTown(area)
-end
-
---- Adds a line that chooses where to go, and says something else at its end.
---- @param choose function what a click does, with the value
---- @param value number|nil
---- @param isChosen boolean whether it is where the player goes already
-local function AddLine(list, name, detail, choose, value, isChosen)
-    local line = list:CreateButton(name, choose, value)
-    line:AddInitializer(function(button)
+--- Adds a line to a menu.
+--- @param line table { name, detail, kind, isChosen, choose, value }: what it says and what is told of it at its end,
+---   the kind of its picture, whether the player goes there already, and what a click does, with the value. Without
+---   that, it is a line that opens another menu
+--- @return table line the one of the game, where the lines of its own menu are added
+local function AddLine(list, line)
+    local added = list:CreateButton(line.name, line.choose, line.value)
+    added:AddInitializer(function(button)
+        local nameLeft = line.kind and NAME_LEFT + KIND_SIZE + KIND_MARGIN or NAME_LEFT
         button.highlight:SetAtlas(Theme.STRIPE)
-        button.fontString:SetPoint("LEFT", NAME_LEFT, 0)
-        if isChosen then
+        button.fontString:SetPoint("LEFT", nameLeft, 0)
+        if line.isChosen then
             local check = button:AttachTexture()
             check:SetAtlas(Theme.CHECK, true)
             check:SetPoint("LEFT")
         end
-        local detailText = button:AttachFontString()
-        detailText:SetHeight(button.fontString:GetHeight())
-        detailText:SetTextToFit(detail)
-        detailText:SetTextColor(unpack(Theme.MUTED))
-        detailText:SetPoint("RIGHT")
-        local width = NAME_LEFT + button.fontString:GetWidth() + DETAIL_MARGIN + detailText:GetWidth()
+        if line.kind then
+            local picture = button:AttachTexture()
+            SetKind(picture, line.kind)
+            picture:SetPoint("LEFT", NAME_LEFT, 0)
+        end
+        local detail = button:AttachFontString()
+        detail:SetHeight(button.fontString:GetHeight())
+        detail:SetTextToFit(line.detail or "")
+        detail:SetTextColor(unpack(Theme.MUTED))
+        detail:SetPoint("RIGHT")
+        local width = nameLeft + button.fontString:GetWidth() + DETAIL_MARGIN + detail:GetWidth()
         return width, button.fontString:GetHeight() -- the size that the game gives the line
     end)
+    return added
 end
 
---- Adds the lines of some towns under a title, if there is any.
+--- Adds a line that opens another menu beside this one.
+--- @param lines table[] the ones of that menu, see AddLine. Without any there is no menu
+local function AddMenu(list, name, kind, lines)
+    if #lines == 0 then
+        return
+    end
+    local isChosen = false
+    for _, line in ipairs(lines) do
+        isChosen = isChosen or line.isChosen
+    end
+    local menu = AddLine(list, { name = name, kind = kind, isChosen = isChosen })
+    menu:SetScrollMode(LIST_HEIGHT)
+    for _, line in ipairs(lines) do
+        AddLine(menu, line)
+    end
+end
+
+local function GetDungeonLines(chosen)
+    local lines = {}
+    for i, dungeon in ipairs(ns.Destination:GetDungeons()) do
+        lines[i] = {
+            name = dungeon.name,
+            detail = DescribeLevels(dungeon),
+            isChosen = dungeon.activity == chosen,
+            choose = function(activity)
+                ns.Destination:Choose(activity)
+            end,
+            value = dungeon.activity,
+        }
+    end
+    return lines
+end
+
+--- @param towns table[] see Destination:GetTowns
 --- @param chosen number|nil the area of the one where the player goes already
-local function AddTowns(list, title, towns, chosen)
-    if #towns > 0 then
-        list:CreateTitle(title)
+--- @param hasZone boolean whether the zone of each one is told
+local function GetTownLines(towns, chosen, hasZone)
+    local lines = {}
+    for i, town in ipairs(towns) do
+        lines[i] = {
+            name = town.name,
+            detail = hasZone and town.zone or nil,
+            isChosen = town.area == chosen,
+            choose = function(area)
+                ns.Destination:ChooseTown(area)
+            end,
+            value = town.area,
+        }
     end
-    for _, town in ipairs(towns) do
-        AddLine(list, town.name, town.zone or "", ChooseTown, town.area, town.area == chosen)
-    end
+    return lines
 end
 
 local function FillList(_, list)
     local activity, area = ns.Destination:GetChosen()
-    list:SetMinimumWidth(WIDTH)
-    list:SetScrollMode(LIST_HEIGHT)
-    AddLine(list, L["PICKER_AUTOMATIC"], L["PICKER_FINDER"], Choose, nil, not activity and not area)
-    list:CreateTitle(L["PICKER_DUNGEONS"])
-    for _, dungeon in ipairs(ns.Destination:GetDungeons()) do
-        local isChosen = dungeon.activity == activity
-        AddLine(list, dungeon.name, DescribeLevels(dungeon), Choose, dungeon.activity, isChosen)
-    end
+    local isPlayer = ns.Destination.kind == "PLAYER"
     local cities, towns = ns.Destination:GetTowns()
-    for _, city in ipairs(cities) do
-        city.zone = nil -- it has its own name
-    end
-    AddTowns(list, L["PICKER_CITIES"], cities, area)
-    AddTowns(list, L["PICKER_TOWNS"], towns, area)
+    list:SetMinimumWidth(WIDTH)
+    AddLine(list, {
+        name = L["PICKER_AUTOMATIC"],
+        detail = L[ns.Destination:IsFound() and "PICKER_FINDER" or "PICKER_NOTHING"],
+        isChosen = not activity and not area and not isPlayer,
+        choose = function()
+            ns.Destination:Choose(nil)
+        end,
+    })
+    list:CreateTitle(L["PICKER_BY_HAND"])
+    AddMenu(list, L["PICKER_DUNGEONS"], "DUNGEON", GetDungeonLines(activity))
+    AddMenu(list, L["PICKER_CITIES"], "CITY", GetTownLines(cities, area, false)) -- a city has its own name as its zone
+    AddMenu(list, L["PICKER_TOWNS"], "TOWN", GetTownLines(towns, area, true))
+    AddLine(list, {
+        name = L["PICKER_PLAYER"],
+        detail = L["PICKER_PLAYER_PLACE"],
+        kind = "PLAYER",
+        isChosen = isPlayer,
+        choose = function()
+            ns.Destination:ChoosePlayer()
+        end,
+    })
 end
 
 --------------------------------------------------------------------------------
 -- The plaque
 --------------------------------------------------------------------------------
 
---- Creates the plaque. It has no place yet, and picker.label says where the group goes.
+--- Creates the plaque. It has no place yet, and Picker:Update says in it where the group goes.
 function Picker:Create(parent)
     local picker = CreateFrame("DropdownButton", nil, parent)
     picker:SetSize(WIDTH, Theme.PLAQUE_HEIGHT)
@@ -149,13 +213,32 @@ function Picker:Create(parent)
     arrow:SetSize(ARROW_WIDTH, ARROW_HEIGHT)
     arrow:SetPoint("RIGHT", -ORNAMENT_WIDTH, 0)
 
-    picker.label = picker:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    picker.label:SetPoint("CENTER", 0, 1)
-    picker.label:SetWidth(WIDTH - 2 * (ORNAMENT_WIDTH + ARROW_WIDTH + ARROW_MARGIN))
-    picker.label:SetWordWrap(false)
+    picker.kind = picker:CreateTexture(nil, "OVERLAY")
+    picker.kind:SetPoint("LEFT", ORNAMENT_WIDTH, 0)
+    local function AddText(font, point)
+        local text = picker:CreateFontString(nil, "OVERLAY", font)
+        text:SetPoint(point, picker.kind, "RIGHT", KIND_MARGIN, 0)
+        text:SetSize(TEXT_WIDTH, LINE_HEIGHT)
+        text:SetJustifyH("LEFT")
+        text:SetWordWrap(false)
+        return text
+    end
+    picker.name = AddText("GameFontHighlight", "TOPLEFT")
+    picker.title = AddText("GameFontNormalSmall", "BOTTOMLEFT")
 
     picker.menuMixin = look
     picker:SetupMenu(FillList)
     picker:SetScript("OnHide", picker.CloseMenu)
     return picker
+end
+
+-- What the plaque says over the name, by the kind of destination.
+local TITLES = { DUNGEON = "PICKER_TITLE_DUNGEON", CITY = "PICKER_TITLE_CITY", TOWN = "PICKER_TITLE_TOWN" }
+
+--- Says in the plaque where the group goes now.
+function Picker:Update(picker)
+    local kind, name = ns.Destination.kind, ns.Destination.name
+    SetKind(picker.kind, kind)
+    picker.title:SetText(L[TITLES[kind] or "PICKER_TITLE"])
+    picker.name:SetText(name or L[kind == "PLAYER" and "PICKER_PLAYER" or "PICKER_CHOOSE"])
 end

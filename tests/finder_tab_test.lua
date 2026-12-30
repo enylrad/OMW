@@ -4,9 +4,10 @@ local test, equal, game = suite.test, suite.equal, suite.game
 local EMPTY = {
     "OMW?",
     "Choose a destination",
+    "Destination",
     "Choose where to go. Your group and who whispers to you will be here too.",
 }
-local OPEN = 7 -- texts on the screen with two in the group and no dungeon
+local OPEN = 8 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with so many others in the group, and with the finder never opened.
 local function Start(others)

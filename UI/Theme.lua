@@ -56,6 +56,11 @@ ns.Theme = {
     GUIDE_ARROW = [[Interface\AddOns\OMW\Media\Arrow]],
     GUIDE_ARROW_BIG = [[Interface\AddOns\OMW\Media\ArrowBig]],
 
+    -- What the destination is, in white and one beside the other, in an image as wide as so many.
+    KINDS = [[Interface\AddOns\OMW\Media\Kinds]],
+    KINDS_WIDTH = 8,
+    KIND_CELLS = { DUNGEON = 1, CITY = 2, TOWN = 3, PLAYER = 4, NONE = 5 },
+
     -- What lets the arrow loose, in white.
     LOOSE = [[Interface\AddOns\OMW\Media\Loose]],
 
@@ -80,7 +85,7 @@ ns.Theme = {
     WINDOW_TOP = 21,
     WINDOW_BOTTOM = 2,
 
-    PLAQUE_HEIGHT = 32,
+    PLAQUE_HEIGHT = 40, -- two lines
     BORDER_WIDTH = 1, -- of what has no frame of the game
 
     -- Where the windows of the game have their close button, and how big.

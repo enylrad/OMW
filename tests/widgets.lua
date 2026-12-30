@@ -440,6 +440,15 @@ function interface.getGear(text)
     end
 end
 
+--- Returns whether the icon of the hearthstone is in the line that says this.
+function interface.hasStone(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return widget.parent.stone.isShown == true
+        end
+    end
+end
+
 function interface.clickPin()
     local button = FindPin()
     button.scripts.OnClick(button, "LeftButton")

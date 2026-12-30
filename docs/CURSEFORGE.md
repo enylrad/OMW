@@ -55,7 +55,8 @@ _The players in the pictures are made up._
 The addons of a group tell each other what the game does not say:
 
 *   🦅 **Where they are flying to**, so the range is narrower.
-*   🪨 **The hearthstone** or a teleport, and where it takes them.
+*   🪨 **The hearthstone**: when it is ready and saves a lot, how long they need with it, in blue. While they use it, or
+    a teleport, where it takes them and the time from there.
 *   👕 **Worn gear**: a sign when half of it or less is left, or when something is broken.
 *   ⬆️⬇️ **Two green arrows** beside a name: you hear each other. Trial accounts can listen, but not tell.
 
@@ -72,7 +73,7 @@ The addons of a group tell each other what the game does not say:
 
 ## 🤓 Honest by design
 
-*   ❓ **It never makes up a time.** The mount of others, the flights they know and where their inn is cannot be known, so they are part of the range.
+*   ❓ **It never makes up a time.** The mount of others and the flights they know cannot be known, so they are part of the range.
 *   🚫 **It never invites, whispers or searches on its own.** It asks where somebody is only when you click.
 *   🔐 **It saves nobody's name.** What it tells goes only to your group, and is not seen in the chat.
 
@@ -150,7 +151,8 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 Los addons de un grupo se dicen lo que el juego no cuenta:
 
 *   🦅 **Hacia dónde vuelan**, así que el rango es más estrecho.
-*   🪨 **La piedra de hogar** o un teletransporte, y a dónde les lleva.
+*   🪨 **La piedra de hogar**: cuando está lista y ahorra bastante, cuánto les falta con ella, en azul. Mientras la usan, o
+    un teletransporte, a dónde les lleva y el tiempo desde allí.
 *   👕 **El equipo gastado**: un aviso cuando queda la mitad o menos, o si hay algo roto.
 *   ⬆️⬇️ **Dos flechas verdes** junto al nombre: os oís los dos. Las cuentas de prueba pueden escuchar, pero no decir nada.
 
@@ -167,7 +169,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 
 ## 🤓 Sincero ante todo
 
-*   ❓ **Nunca se inventa un tiempo.** La montura de los demás, los vuelos que conocen y dónde tienen la posada no se pueden saber, así que van dentro del rango.
+*   ❓ **Nunca se inventa un tiempo.** La montura de los demás y los vuelos que conocen no se pueden saber, así que van dentro del rango.
 *   🚫 **Nunca invita, susurra ni busca por su cuenta.** Solo pregunta dónde está alguien cuando haces clic.
 *   🔐 **No guarda el nombre de nadie.** Lo que dice solo va a tu grupo, y no se ve en el chat.
 

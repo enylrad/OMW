@@ -1,8 +1,9 @@
 --[[----------------------------------------------------------------------------
     OMW? - Row
     What the panel says of a player, in two lines: who and how long they need, and
-    under it what is known of them, with its icon. Pointing at it shows more. Where
-    the panel is wide there is something else at the right of the second line.
+    under it what is known of them, with its icon. Pointing at it shows more. At
+    the right of the second line is the time with a hearthstone, if it is worth
+    it, and where the panel is wide there is something else before it.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -22,6 +23,9 @@ local LINK_SIZE = 11 -- both arrows together
 local LINK_MARGIN = 5 -- from the name
 local GEAR_SIZE = 13
 local GEAR_MARGIN = 4 -- from the arrows
+
+local STONE_SIZE = 12
+local STONE_MARGIN = 3 -- from its time
 
 local EXTRA_FROM = 0.55 -- how wide the panel has to be before there is room for it, from 0 to 1
 
@@ -88,6 +92,17 @@ local function AddGear(row)
     row.gear:Hide()
 end
 
+--- Adds the time with a hearthstone and its icon, hidden: row.stoneTime and row.stone.
+local function AddStone(row)
+    row.stoneTime = Row.CreateText(row, "GameFontHighlightSmall")
+    row.stoneTime:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
+    row.stone = row:CreateTexture(nil, "ARTWORK")
+    row.stone:SetTexture(Theme.HEARTHSTONE)
+    row.stone:SetSize(STONE_SIZE, STONE_SIZE)
+    row.stone:SetPoint("RIGHT", row.stoneTime, "LEFT", -STONE_MARGIN, 0)
+    row.stone:Hide()
+end
+
 --- Puts the arrows after the name, or where it is cut.
 local function PlaceLink(row)
     local width = math.min(row.name:GetStringWidth(), row.name:GetWidth())
@@ -128,6 +143,7 @@ function Row.Create(window, hasStripe, timeWidth, showHelp)
     row.timeWidth = timeWidth
     AddLink(row)
     AddGear(row)
+    AddStone(row)
     row.showHelp = showHelp
     Row.SetIcon(row, nil, false)
     FollowMouse(row, window)
@@ -170,12 +186,29 @@ function Row.SetSigns(row, hasLink, isReceived, isSent, warning)
     end
 end
 
---- Fits the pieces of a row in the width of the panel, which has changed. It runs on every frame while it does.
+--- Shows the time that somebody needs with their hearthstone. The rest of the line is not in its place until
+--- Row.SetOpenness.
+--- @param text string|nil nothing without it
+--- @param color table|nil one of ns.Theme
+function Row.SetStone(row, text, color)
+    row.stoneTime:SetText(text or "")
+    row.stoneTime:SetTextColor(unpack(color or Theme.HEARTHSTONE_COLOR))
+    row.stone:SetShown(text ~= nil)
+end
+
+--- What a piece takes at the right of the second line, from what is before it.
+local function GetTaken(text, iconWidth)
+    local width = text:GetStringWidth()
+    return width > 0 and width + iconWidth + Row.MARGIN or 0
+end
+
+--- Fits the pieces of a row in the width of the panel, or after they change. It runs on every frame while it widens.
 --- @param openness number from 0, as narrow as it gets, to 1
 function Row.SetOpenness(row, openness)
-    local width = row.extra:GetStringWidth()
-    local taken = width > 0 and (width + Row.MARGIN) * openness or 0
-    row.state:SetPoint("BOTTOMRIGHT", -(Row.MARGIN + taken), TEXT_MARGIN)
+    local stone = GetTaken(row.stoneTime, STONE_MARGIN + STONE_SIZE)
+    local extra = GetTaken(row.extra, 0) * openness
+    row.state:SetPoint("BOTTOMRIGHT", -(Row.MARGIN + stone + extra), TEXT_MARGIN)
+    row.extra:SetPoint("BOTTOMRIGHT", -(Row.MARGIN + stone), TEXT_MARGIN)
     row.extra:SetShown(openness > EXTRA_FROM)
     row.extra:SetAlpha(math.max(0, openness - EXTRA_FROM) / (1 - EXTRA_FROM))
     PlaceLink(row)

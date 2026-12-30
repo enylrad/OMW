@@ -63,6 +63,9 @@ ns.Theme = {
         BROKEN = { cell = 2, color = { 1, 0.42, 0.37 } },
     },
 
+    HEARTHSTONE = [[Interface\Icons\INV_Misc_Rune_01]], -- of the game, as in the bags
+    HEARTHSTONE_COLOR = { 0.49, 0.79, 1 }, -- of the time with it, as of whoever is using one
+
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
     WINDOW_RIGHT = 2,

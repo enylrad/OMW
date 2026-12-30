@@ -71,9 +71,9 @@ test("a boat takes the crossing, and as much as a whole turn of waiting", functi
     local function FromMenethil()
         return world:GetSeconds(world:FindRoutes({ theramore }, traveler), 1437, -3905, -586)
     end
-    equal(FromMenethil(), 105)
+    equal(FromMenethil(), 89)
     traveler.waitFactor = 1
-    equal(FromMenethil(), 105 + 334)
+    equal(FromMenethil(), 89 + 342)
     traveler.faction = "Horde"
     equal(FromMenethil() > 10000, true, "on foot to the boat of Booty Bay, and across Kalimdor")
 end)

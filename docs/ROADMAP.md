@@ -23,11 +23,10 @@ is one time out of ten. It is told since then, and only one player was timed. Ea
 1. **Tune the likely range** with the journeys of somebody of a low level, who goes around the monsters.
 2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
 3. **A latest for who is flying.**
-4. **How long a boat stays in each dock**: about 16 seconds, and not 24.
-5. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
+4. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
    reagents, Legacy and hearthstone. The hearthstone is told apart from the range. Needs a prototype.
-6. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
-7. **The speed that is seen** of who does not have the addon. With a likely range it changes little, and it can take the
+5. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
+6. **The speed that is seen** of who does not have the addon. With a likely range it changes little, and it can take the
    travel form of a druid for a mount, so it goes last and only if the record of the journeys asks for it.
 
 How often a range is right is measured with `npm run journeys`, as

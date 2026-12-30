@@ -363,7 +363,8 @@ end
 
 --- Guesses who is inside, from how the game stopped placing them.
 local function UpdateInside(memory, member, isLost, hasZone, toMeasured)
-    local isNeverPlaced = isLost and not hasZone and #doors > 0 and not ns.Sampler:GetPosition(member)
+    local hasInside = doors[1] and not doors[1].isTown
+    local isNeverPlaced = isLost and not hasZone and hasInside and not ns.Sampler:GetPosition(member)
     Settle(memory, "isNeverPlaced", isNeverPlaced, NEVER_PLACED_SECONDS, not isNeverPlaced, 0)
     if not isLost then
         memory.inside = false
@@ -481,8 +482,9 @@ end
 
 --- Says which doors the group goes to. Who was at another one, or inside, is looked at again. Who has been standing at
 --- the new one for a while does not have to wait there again.
---- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
----   stood there: the place that comes with the game can be off, and is not enough to guess who went in
+--- @param newDoors table[] { north, west, continent, radius, isMeasured, isTown }, in yards. isMeasured is true when
+---   somebody stood there: the place that comes with the game can be off, and is not enough to guess who went in.
+---   isTown is true when there is nothing to go into
 --- @param newStone table|nil { north, west, continent }, the stone where the group may wait instead. It can be hundreds
 ---   of yards from the door
 function Status:SetDoors(newDoors, newStone)

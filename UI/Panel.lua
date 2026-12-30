@@ -312,7 +312,7 @@ end
 local function DescribeState(member)
     local state = ns.Status:Get(member)
     local color = state and Theme.STATES[state] or Theme.WHITE
-    local text = state and L["STATE_" .. state]
+    local text = state and Help.DescribeState(state)
     if state == "FLYING" then
         return DescribeFlight(member), color
     elseif state == "TELEPORTING" then
@@ -395,7 +395,8 @@ local function DescribeTimeLabel(member)
     if STATES_NOT_COMING[ns.Status:Get(member)] then
         return L[member.isPlayer and "HELP_IF_YOU_GO" or "HELP_IF_THEY_COME"]
     end
-    return L[ns.Destination.isToPlayer and "HELP_TO_PLAYER" or "HELP_TO_DOOR"]
+    local place = ns.Destination.isToPlayer and "PLAYER" or ns.Destination.isTown and "TOWN" or "DOOR"
+    return L["HELP_TO_" .. place]
 end
 
 --- Writes at the right of a line how much is left of the gear, which is seen while the panel is wide.

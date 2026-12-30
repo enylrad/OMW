@@ -28,6 +28,11 @@ local STATES_WITHOUT_TIME = {
     NO_DATA = true,
 }
 
+--- What a state is in words. Of who is in a town, there is no door to be at.
+function ns.Help.DescribeState(state)
+    return L[state == "AT_DOOR" and ns.Destination.isTown and "STATE_AT_TOWN" or "STATE_" .. state]
+end
+
 --- How long somebody needs, or nil when it cannot be told.
 function ns.Help.DescribeTime(member)
     local soonest, latest = ns.Estimate:Get(member)

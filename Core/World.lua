@@ -59,6 +59,13 @@ local PLACE_DISTANCE = 40 -- the same for a pass, the tram and a portal, from wh
 
 local GATE_DISTANCE = 100 -- yards. Somebody far and mounted goes some 85 between two updates of their place
 
+local NEUTRAL = "Neutral" -- the owner of a town where both factions can go
+
+--- How far from the middle of a town who is there can be, in yards. Guesses: the point is the one of its flight master,
+--- and in a city he can be far from where people go.
+local TOWN_RADIUS = 80
+local CITY_RADIUS = 200
+
 --- The maps of the capitals. Almost everybody has their flight masters.
 World.CAPITALS = {
     Alliance = { 1453, 1455, 1457 }, -- Stormwind, Ironforge and Darnassus
@@ -333,12 +340,57 @@ function World:ForEachZone(run)
     end
 end
 
+local function IsCity(home)
+    for _, cities in pairs(World.CAPITALS) do
+        for _, land in ipairs(cities) do
+            if land == home.land then
+                return true
+            end
+        end
+    end
+    return false
+end
+
 --- The doors of a dungeon, or nil if none is known.
 --- @param activity number the one of the group finder
 --- @return table[]|nil { north, west, continent, land, radius, isMeasured }: see ns.Status:SetDoors. The radius is 0
 ---   when the place is only good to know how far it is, and not to tell who is there
 function World:GetDoors(activity)
     return doorsOfActivity[activity]
+end
+
+--- The towns and the cities where somebody of a faction can go: theirs and the neutral ones, in no order.
+--- @param faction string|nil "Alliance" or "Horde"
+--- @return table[] { area, land, isCity }
+function World:GetTowns(faction)
+    local towns = {}
+    for area, home in pairs(homes) do
+        if home.owner and (home.owner == faction or home.owner == NEUTRAL) then
+            towns[#towns + 1] = { area = area, land = home.land, isCity = IsCity(home) }
+        end
+    end
+    return towns
+end
+
+--- A town as somewhere to go to: one door, in its middle. Nil if it is not one where somebody of the faction can go.
+--- @param area number the one of the game
+--- @param faction string|nil "Alliance" or "Horde"
+--- @return table[]|nil doors see World:GetDoors. isTown is true, as nobody goes in through it
+function World:GetTownDoors(area, faction)
+    local home = homes[area]
+    if not home or not home.owner or home.owner ~= faction and home.owner ~= NEUTRAL then
+        return nil
+    end
+    return {
+        {
+            north = home.north,
+            west = home.west,
+            continent = zones[self:GetZone(home.land)].continent,
+            land = home.land,
+            radius = IsCity(home) and CITY_RADIUS or TOWN_RADIUS,
+            isTown = true,
+        },
+    }
 end
 
 --- The stone outside of a dungeon, where its groups meet, or nil if nobody marked it.

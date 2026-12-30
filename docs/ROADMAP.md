@@ -91,8 +91,9 @@ owner can open, on 2026-12-30, **with menus** and not with tabs:
   the group if one came later.
 - Its list has "Automatic", and by hand the dungeons, the cities, the towns, each in a menu of its own, and the player.
 - The cities and the towns are the ones of `homes` in the data, named by the game. Only the ones of the faction of the
-  player and the neutral ones, so the data has to say whose each one is.
-- The times and the arrow go to a town as to a dungeon. Who gets there has arrived.
+  player and the neutral ones (done, in one list with the dungeons until the menus are there).
+- The times and the arrow go to a town as to a dungeon. Who gets there has arrived (done). How near that is, 80 yards
+  in a town and 200 in a city, is a guess.
 - Its lists open unfolding, in 0.16 seconds: the first one down from the plaque, and the second one out to its side. The
   small arrow of the plaque turns, and what was chosen comes into it. They close at once.
 - "Automatic" says where it comes from: the finder, for which nobody else needs the addon, the leader, or nothing yet.

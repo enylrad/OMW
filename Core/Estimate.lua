@@ -652,12 +652,11 @@ local function CalculateWithStone(member, traveler, soonest, latest)
     end
 end
 
---- Notes in the debug log what is told of a member from now on, to compare it with when they arrive. Nobody arrives to
---- the player, so then there is nothing to compare.
+--- Notes in the debug log what is told of a member from now on, to compare it with when they arrive at a dungeon.
 --- @param seconds number|nil the soonest before it was rounded
 --- @param latestSeconds number|nil the latest
 local function Note(member, memory, seconds, latestSeconds)
-    if ns.Destination.isToPlayer or not ns.Trace:IsOn() then
+    if ns.Destination.isToPlayer or not ns.Destination:GetActivity() or not ns.Trace:IsOn() then
         return
     end
     ns.Trace:WriteMember(

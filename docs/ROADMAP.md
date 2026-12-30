@@ -67,6 +67,8 @@ They say nothing of maps taken from the client. The other way is a map drawn by 
 The addon already looks for the shortest way, so it can say the next step of it. The owner approved
 [its prototype](https://claude.ai/artifact/VWz16ndqjsn217zeLqYrWc), which only the owner can open, on 2026-12-30:
 
+- Its picture is the arrow of amber that the owner chose, "Tosca", in three dimensions: copies of it one over another,
+  tilted. Whether the game can draw it so, with `SetVertexOffset`, is still to be tried there.
 - It guides only the player, and only to the dungeon of the group. The others keep their time.
 - **In the panel** by default: a strip under the name of the dungeon, with the arrow, the next step (the flight master,
   the dock, the pass, the door), where it is and how far.
@@ -81,7 +83,9 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
   it is loose (small, medium or big).
 
-The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is).
+The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is). The steps
+of a way are known already: `World:AddSteps`. What is left are three pull requests: in which step the player is and
+towards where, the arrow in the panel, and letting it loose with its options.
 
 ### A client for the journeys
 

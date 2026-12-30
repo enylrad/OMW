@@ -13,7 +13,8 @@ ns.Arrow = Arrow
 
 local TILT = math.rad(58) -- how much it lies down. Standing up it would be 0
 local THICKNESS = 0.13 -- of its size
-local EDGE_COPIES = 6 -- what its thickness is made of. The game sorts sixteen layers at most
+local EDGE_COPIES = 6 -- what its thickness is made of
+local LOWEST_LEVEL = -8 -- of the sixteen that the game sorts
 local EDGE_SHADE = 0.42 -- how light the edge is, from 0 to 1
 local SHADOW_ALPHA = 0.5
 
@@ -27,33 +28,37 @@ local CORNERS = { { -1, 1 }, { -1, -1 }, { 1, 1 }, { 1, -1 } }
 local TILTED_HEIGHT, LIFT = math.cos(TILT), math.sin(TILT)
 
 --- Adds a copy of the image.
---- @param level number the ones with more go over the others
---- @param height number how high it is over the middle of the arrow
-local function AddCopy(arrow, level, height)
-    local copy = arrow:CreateTexture(nil, "ARTWORK", nil, level)
-    copy:SetTexture(Theme.GUIDE_ARROW)
-    copy:SetTexCoord(0, 0.5, 0, 1)
+--- @param height number how high it is over the middle of the arrow, where 1 is its thickness
+local function AddCopy(arrow, height)
+    local copy = arrow:CreateTexture(nil, "ARTWORK", nil, LOWEST_LEVEL + #arrow.copies) -- each one over the last one
     copy:SetAllPoints()
-    copy.lift = height * LIFT
+    copy.height = height
     arrow.copies[#arrow.copies + 1] = copy
     return copy
 end
 
---- Creates an arrow without a place yet. It is drawn the first time that it is turned.
---- @param size number how wide and how high
-function Arrow.Create(parent, size)
+--- Creates an arrow without a place nor a size yet. It is drawn the first time that it is turned.
+function Arrow.Create(parent)
     local arrow = CreateFrame("Frame", nil, parent)
-    local thickness = size * THICKNESS
-    arrow:SetSize(size, size)
-    arrow.half, arrow.copies = size / 2, {}
-    local shadow = AddCopy(arrow, 0, -thickness)
+    arrow.copies = {}
+    local shadow = AddCopy(arrow, -1)
     shadow:SetVertexColor(0, 0, 0)
     shadow:SetAlpha(SHADOW_ALPHA)
     for i = 1, EDGE_COPIES do
-        AddCopy(arrow, i, thickness * (i - 1) / EDGE_COPIES):SetVertexColor(EDGE_SHADE, EDGE_SHADE, EDGE_SHADE)
+        AddCopy(arrow, (i - 1) / EDGE_COPIES):SetVertexColor(EDGE_SHADE, EDGE_SHADE, EDGE_SHADE)
     end
-    arrow.face = AddCopy(arrow, EDGE_COPIES + 1, thickness)
+    arrow.face = AddCopy(arrow, 1)
     return arrow
+end
+
+--- @param size number how wide and how high
+function Arrow.SetSize(arrow, size)
+    arrow:SetSize(size, size)
+    arrow.side, arrow.drawn = size, nil
+    for _, copy in ipairs(arrow.copies) do
+        copy:SetTexture(Theme.GUIDE_ARROW)
+        copy:SetTexCoord(0, 0.5, 0, 1)
+    end
 end
 
 --- The same angle, between half a turn to the right and half a turn to the left.
@@ -63,13 +68,14 @@ end
 
 --- Draws it at an angle.
 local function Draw(arrow, angle)
-    local sin, cos, half = math.sin(angle), math.cos(angle), arrow.half
+    local sin, cos, half = math.sin(angle), math.cos(angle), arrow.side / 2
+    local lift = arrow.side * THICKNESS * LIFT
     for index, corner in ipairs(CORNERS) do
         local x, y = corner[1] * half, corner[2] * half
         local offsetX = x * cos - y * sin - x
         local offsetY = (x * sin + y * cos) * TILTED_HEIGHT - y
         for _, copy in ipairs(arrow.copies) do
-            copy:SetVertexOffset(index, offsetX, offsetY + copy.lift)
+            copy:SetVertexOffset(index, offsetX, offsetY + copy.height * lift)
         end
     end
     local left = math.abs(angle) < ALIGNED and 0.5 or 0

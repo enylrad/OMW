@@ -7,6 +7,8 @@
     In a flight or on a boat there is nothing to turn to, so an icon is there and
     not the arrow. Near a door that is only known roughly there is no arrow either:
     it would send the player to the wrong side of a hill.
+
+    The arrow and its words are called here a sign, which can be anywhere.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -19,7 +21,7 @@ local HEIGHT = 48
 local MARGIN = 6 -- under it
 local ARROW_SIZE = 58 -- lying down it is about half as high, and it has room to turn
 local ARROW_MARGIN = 2 -- at both sides
-local ICON_SIZE = 30
+local ICON_SHARE = 0.52 -- how big an icon is in the place of the arrow
 local TEXT_LEFT = ARROW_MARGIN + ARROW_SIZE + ARROW_MARGIN
 local TEXT_MARGIN = 9 -- over the first line and under the second one
 local BACKGROUND_ALPHA = 0.4
@@ -89,10 +91,10 @@ local function DescribeSeconds(seconds)
     return seconds and L["GUIDE_MINUTES"]:format(math.max(1, math.floor(seconds / SECONDS_PER_MINUTE + 0.5))) or ""
 end
 
---- Tells beside the strip the whole way: what is done, what is now and what comes next.
-local function ShowWay(strip)
+--- Tells beside a sign the whole way: what is done, what is now and what comes next.
+local function ShowWay(sign)
     local steps, current, left = ns.Guide:GetWay()
-    GameTooltip:SetOwner(strip, "ANCHOR_RIGHT")
+    GameTooltip:SetOwner(sign, "ANCHOR_RIGHT")
     GameTooltip:SetText(L["GUIDE_WAY"], unpack(Theme.WHITE))
     for i, step in ipairs(steps) do
         local isDone = i < current
@@ -106,48 +108,126 @@ local function ShowWay(strip)
 end
 
 --------------------------------------------------------------------------------
--- The strip
+-- The sign: the arrow, or an icon, and its words
 --------------------------------------------------------------------------------
 
 --- Shows an icon in the place of the arrow, or the arrow without one.
 --- @param state string|nil the state whose icon it is
-local function SetIcon(strip, state)
-    strip.icon:SetShown(state ~= nil)
+local function SetIcon(sign, state)
+    sign.icon:SetShown(state ~= nil)
     if state then
-        Row.SetIcon(strip, state, false)
-        Arrow.SetShown(strip.arrow, false)
+        Row.SetIcon(sign, state, false)
+        Arrow.SetShown(sign.arrow, false)
     end
 end
 
 --- Says the walk of now and how far it is, if it is not what is written already.
 --- @param yards number|nil as they are told
 --- @param isClose boolean true if the door is near and nobody knows well where
-local function SayWalk(strip, yards, isClose)
-    if yards == strip.yards and isClose == strip.isClose then
+local function SayWalk(sign, yards, isClose)
+    if yards == sign.yards and isClose == sign.isClose then
         return
     end
-    strip.yards, strip.isClose = yards, isClose
+    sign.yards, sign.isClose = yards, isClose
     local distance = yards and not isClose and L["GUIDE_DISTANCE"]:format(yards)
-    strip.title:SetText(isClose and L["GUIDE_CLOSE"] or DescribeStep(strip.walk))
-    strip.detail:SetText(distance and L["GUIDE_PLACE"]:format(distance, strip.name) or strip.name)
+    sign.title:SetText(isClose and L["GUIDE_CLOSE"] or DescribeStep(sign.walk))
+    sign.detail:SetText(distance and L["GUIDE_PLACE"]:format(distance, sign.name) or sign.name)
 end
 
 --- Points to the step and says how far it is, on each frame of the game. Only while it is a walk.
-local function Follow(strip, elapsed)
-    if not strip.walk then
+local function Follow(sign, elapsed)
+    if not sign.walk then
         return
     end
     local bearing, yards = ns.Guide:GetDirection()
     local facing = ns.Client:GetFacing()
-    SayWalk(strip, yards and RoundYards(yards), yards ~= nil and bearing == nil)
+    SayWalk(sign, yards and RoundYards(yards), yards ~= nil and bearing == nil)
     if bearing and facing then
-        SetIcon(strip, nil)
-        Arrow.SetShown(strip.arrow, true)
-        Arrow.Turn(strip.arrow, bearing - facing, elapsed)
+        SetIcon(sign, nil)
+        Arrow.SetShown(sign.arrow, true)
+        Arrow.Turn(sign.arrow, bearing - facing, elapsed)
     else
-        SetIcon(strip, "ON_THE_WAY")
+        SetIcon(sign, "ON_THE_WAY")
     end
 end
+
+--- Hides the way that a click told.
+local function StopTelling(sign)
+    if sign.isTelling then
+        sign.isTelling = false
+        GameTooltip:Hide()
+    end
+end
+
+--- Tells the whole way beside a sign, or hides it if it is there.
+function GuideStrip.ToggleWay(sign)
+    if sign.isTelling then
+        StopTelling(sign)
+    else
+        sign.isTelling = true
+        ShowWay(sign)
+    end
+end
+
+--- Gives a button the pieces of a sign: sign.spot, where the arrow goes, sign.title and sign.detail. They have no place
+--- yet, and the arrow has no size.
+function GuideStrip.AddSign(sign)
+    sign.spot = CreateFrame("Frame", nil, sign)
+    sign.art = CreateFrame("Frame", nil, sign)
+    sign.art:SetPoint("CENTER", sign.spot, "CENTER")
+    sign.arrow = Arrow.Create(sign.art)
+    sign.arrow:SetPoint("CENTER")
+    sign.icon = sign.art:CreateTexture(nil, "ARTWORK")
+    sign.icon:SetTexture(Theme.STATE_ICONS)
+    sign.icon:SetPoint("CENTER")
+    sign.title, sign.detail = Row.CreateText(sign), Row.CreateText(sign, "GameFontHighlightSmall")
+    sign.title:SetTextColor(unpack(Theme.GOLD))
+    sign:SetScript("OnClick", GuideStrip.ToggleWay)
+    sign:SetScript("OnLeave", StopTelling)
+    sign:SetScript("OnHide", StopTelling)
+    sign:SetScript("OnUpdate", Follow)
+end
+
+--- @param size number how wide and how high the arrow is
+function GuideStrip.SetArrowSize(sign, size)
+    sign.side = size
+    sign.spot:SetSize(size, size)
+    sign.art:SetSize(size, size)
+    sign.icon:SetSize(size * ICON_SHARE, size * ICON_SHARE)
+    Arrow.SetSize(sign.arrow, size)
+end
+
+--- Says the step where the player is now.
+--- @return boolean hasWay false if there is nothing to say
+function GuideStrip.FillSign(sign)
+    local steps, current = ns.Guide:GetWay()
+    if not steps then
+        return false
+    end
+    local step = steps[current]
+    sign.walk = step and step.kind == "WALK" and step or nil
+    if sign.walk then
+        sign.name, sign.isClose = GetPlaceName(step), nil -- so that it is written again
+        Follow(sign, 0)
+    elseif step then
+        local text, icon = DescribeRide(step, steps[current + 1])
+        sign.title:SetText(DescribeStep(step))
+        sign.detail:SetText(text)
+        SetIcon(sign, icon)
+    else
+        sign.title:SetText(L["GUIDE_ARRIVED"])
+        sign.detail:SetText(L["STATE_AT_DOOR"])
+        SetIcon(sign, "AT_DOOR")
+    end
+    if sign.isTelling then
+        ShowWay(sign)
+    end
+    return true
+end
+
+--------------------------------------------------------------------------------
+-- The strip
+--------------------------------------------------------------------------------
 
 --- Makes the leather of the window a little darker, inside of a thin border.
 local function AddBackground(strip)
@@ -174,65 +254,21 @@ function GuideStrip.Create(window)
     strip:Hide()
     strip:SetHeight(HEIGHT)
     AddBackground(strip)
-    strip.arrow = Arrow.Create(strip, ARROW_SIZE)
-    strip.arrow:SetPoint("LEFT", ARROW_MARGIN, 0)
-    strip.icon = strip:CreateTexture(nil, "ARTWORK")
-    strip.icon:SetTexture(Theme.STATE_ICONS)
-    strip.icon:SetSize(ICON_SIZE, ICON_SIZE)
-    strip.icon:SetPoint("CENTER", strip.arrow, "CENTER")
-    strip.title = Row.CreateText(strip)
+    GuideStrip.AddSign(strip)
+    GuideStrip.SetArrowSize(strip, ARROW_SIZE)
+    strip.spot:SetPoint("LEFT", ARROW_MARGIN, 0)
     strip.title:SetPoint("TOPLEFT", TEXT_LEFT, -TEXT_MARGIN)
     strip.title:SetPoint("TOPRIGHT", -Row.MARGIN, -TEXT_MARGIN)
-    strip.title:SetTextColor(unpack(Theme.GOLD))
-    strip.detail = Row.CreateText(strip, "GameFontHighlightSmall")
     strip.detail:SetPoint("BOTTOMLEFT", TEXT_LEFT, TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
     Row.LetDrag(strip, window)
-    strip:SetScript("OnClick", function()
-        strip.isTelling = not strip.isTelling
-        if strip.isTelling then
-            ShowWay(strip)
-        else
-            GameTooltip:Hide()
-        end
-    end)
-    local function StopTelling()
-        if strip.isTelling then
-            strip.isTelling = false
-            GameTooltip:Hide()
-        end
-    end
-    strip:SetScript("OnLeave", StopTelling)
-    strip:SetScript("OnHide", StopTelling)
-    strip:SetScript("OnUpdate", Follow)
     return strip
 end
 
---- Says the step where the player is now, or hides the strip if there is no way to tell.
+--- Fills the strip, or hides it if there is no way to tell.
 --- @return number height what it takes, with its margin
 function GuideStrip.Fill(strip)
-    local steps, current = ns.Guide:GetWay()
-    strip:SetShown(steps ~= nil)
-    if not steps then
-        return 0
-    end
-    local step = steps[current]
-    strip.walk = step and step.kind == "WALK" and step or nil
-    if strip.walk then
-        strip.name, strip.isClose = GetPlaceName(step), nil -- so that it is written again
-        Follow(strip, 0)
-    elseif step then
-        local text, icon = DescribeRide(step, steps[current + 1])
-        strip.title:SetText(DescribeStep(step))
-        strip.detail:SetText(text)
-        SetIcon(strip, icon)
-    else
-        strip.title:SetText(L["GUIDE_ARRIVED"])
-        strip.detail:SetText(L["STATE_AT_DOOR"])
-        SetIcon(strip, "AT_DOOR")
-    end
-    if strip.isTelling then
-        ShowWay(strip)
-    end
-    return HEIGHT + MARGIN
+    local isThere = GuideStrip.FillSign(strip)
+    strip:SetShown(isThere)
+    return isThere and HEIGHT + MARGIN or 0
 end

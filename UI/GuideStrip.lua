@@ -293,25 +293,27 @@ local function AddButton(strip)
     button:SetPoint("RIGHT", -BUTTON_MARGIN, 0)
     local art = button:CreateTexture(nil, "ARTWORK")
     art:SetTexture(Theme.LOOSE)
-    art:SetVertexColor(unpack(Theme.GOLD))
+    art:SetVertexColor(unpack(Theme.OLD_GOLD))
     art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
     art:SetPoint("CENTER")
     button:SetScript("OnClick", function()
         ns.LooseArrow:SetLoose(true)
     end)
     button:SetScript("OnEnter", function()
+        art:SetVertexColor(unpack(Theme.GOLD))
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["ARROW_LOOSEN"], unpack(Theme.WHITE))
         GameTooltip:AddLine(L["ARROW_HELP"])
         GameTooltip:Show()
     end)
-    local function HideHelp()
+    local function Rest()
+        art:SetVertexColor(unpack(Theme.OLD_GOLD))
         if GameTooltip:IsOwned(button) then
             GameTooltip:Hide()
         end
     end
-    button:SetScript("OnLeave", HideHelp)
-    button:SetScript("OnHide", HideHelp)
+    button:SetScript("OnLeave", Rest)
+    button:SetScript("OnHide", Rest)
 end
 
 --- Creates the strip, hidden and without a place.

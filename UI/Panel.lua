@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
-    The window with the group: what each one is doing and how long they need, and
-    how many have arrived. Under it, who wrote to the player while they look
-    for people.
+    The window with the group: where the player has to go next, what each one is
+    doing and how long they need, and how many have arrived. Under it, who wrote to
+    the player while they look for people.
 
     It opens by itself when a group has a dungeon to go to, and when somebody
     writes and nobody else is in that list. It closes when the player goes into
@@ -272,6 +272,10 @@ local function CreateWindow(saved)
     frame.titleButtons = { closeButton, frame.pin, CreateSizeButton(frame, frame.pin, saved) }
     MakeMovable(frame, saved)
     frame:SetScript("OnMouseUp", AskNext)
+    frame.guide = ns.GuideStrip.Create(frame)
+    frame.guide:SetPoint("TOPLEFT", SIDE_MARGIN, -CONTENT_TOP)
+    frame.guide:SetPoint("TOPRIGHT", -SIDE_MARGIN, -CONTENT_TOP)
+    frame.guide:SetScript("OnMouseUp", AskNext)
     Resize(frame, saved)
     return frame
 end
@@ -473,7 +477,8 @@ end
 --- Puts the rows one under another, and makes the window as high as they need.
 local function Arrange(frame, count, hasNotice, hasCount)
     local isEmpty = not HasSomebody()
-    local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or isEmpty and EMPTY_HEIGHT or 0)
+    local guideHeight = ns.GuideStrip.Fill(frame.guide)
+    local top = CONTENT_TOP + guideHeight + (hasNotice and NOTICE_HEIGHT or isEmpty and EMPTY_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
         if not frame.rows[i] then
             frame.rows[i] = Row.Create(frame, i % 2 == 1, TIME_WIDTH, ShowHelp)

@@ -172,6 +172,13 @@ resourcefulness. Two guides say that a character has 16 points at most.
 | **A `/who` that the player types does not send `WHO_LIST_UPDATE`** while its window is closed | `Once` | A | How the answer comes |
 | No restriction is on outside a dungeon. In the Stockade only the one of the map (4) is, and the group could still be read | `Once` | `probe env`, A | In combat, and with a boss |
 
+## What an addon can draw
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| The corners of a texture can be moved one by one, with `SetVertexOffset`: 1 is the top left one, 2 the bottom left, 3 the top right and 4 the bottom right. Copies of one, moved so, look like a thing with thickness | `Once` | The arrow of the panel, on 2026-12-30, build 1.60.1, two screenshots of the owner | What seven copies take on every frame |
+| An image more than twice as big as it is drawn has jagged edges: one of 128 pixels in some 50 | `Once` | The same, and a drawing that shrinks it by picking the nearest points looks as it does | Images that have their smaller sizes inside, as `BLP` |
+
 ## What an addon takes
 
 | Fact | Proof | How it was tried | Not covered |

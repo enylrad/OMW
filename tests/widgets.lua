@@ -112,6 +112,13 @@ function methods.CreateTexture(self)
     return NewWidget("Texture", self)
 end
 
+--- Moves a corner of a texture from where it would be. The game counts them so: top left, bottom left, top right and
+--- bottom right.
+function methods.SetVertexOffset(self, index, x, y)
+    self.corners = self.corners or {}
+    self.corners[index] = { x, y }
+end
+
 function methods.CreateFontString(self)
     return NewWidget("FontString", self)
 end
@@ -419,6 +426,28 @@ local function FindPin()
     error("there is no pin on the screen")
 end
 
+--- Where the arrow of the way points to on the screen, and whether it is the green one. Nil without it.
+--- @return string|nil side "up", "left", "down" or "right"
+--- @return boolean|nil isGreen
+function interface.getArrow()
+    local face -- the last copy, over the others
+    for _, widget in ipairs(widgets) do
+        if widget.path and widget.path:find("Arrow$") and IsVisible(widget) then
+            face = widget
+        end
+    end
+    if not face then
+        return nil
+    end
+    local width, height = unpack(face.parent.size)
+    local topLeft, bottomLeft, topRight, bottomRight = unpack(face.corners, 1, 4)
+    local x = (topLeft[1] + topRight[1] - bottomLeft[1] - bottomRight[1]) / 2
+    local y = height + (topLeft[2] + topRight[2] - bottomLeft[2] - bottomRight[2]) / 2
+    assert(math.abs(x) <= width, "the arrow is not bigger than its place")
+    local isUpright = math.abs(y) > math.abs(x)
+    return isUpright and (y > 0 and "up" or "down") or (x > 0 and "right" or "left"), face.piece[1] == 0.5
+end
+
 --- The colors of the arrows beside this name: what is received and what is sent. Nil without them.
 function interface.getLink(text)
     for _, widget in ipairs(widgets) do
@@ -480,10 +509,11 @@ local function FindVisible(script)
 end
 
 --- The line with this text. In the game, what answers to the mouse also keeps its clicks from the window behind.
-local function FindLine(text)
+--- @param script string what it answers to
+local function FindLine(text, script)
     for _, widget in ipairs(widgets) do
         local line = widget.text == text and IsVisible(widget) and widget.parent
-        if line and line.scripts.OnEnter then
+        if line and line.scripts[script] then
             return line
         end
     end
@@ -492,7 +522,7 @@ end
 
 --- Takes the mouse over the line with this text, and gives a function that takes it away.
 function interface.pointAt(text)
-    local line = FindLine(text)
+    local line = FindLine(text, "OnEnter")
     line.scripts.OnEnter(line)
     return function()
         line.scripts.OnLeave(line)
@@ -538,7 +568,7 @@ end
 
 --- The same, with the mouse on the line with this text.
 function interface.dragFrom(text, ...)
-    Drag(FindLine(text), ...)
+    Drag(FindLine(text, "OnDragStart"), ...)
 end
 
 --- Where the thing that can be dragged is.
@@ -771,7 +801,7 @@ end
 
 --- Clicks a line, or the window where nothing answers to a click.
 function interface.clickPanel(text)
-    local target = text and FindLine(text) or FindVisible("OnDragStart")
+    local target = text and FindLine(text, "OnMouseUp") or FindVisible("OnDragStart")
     assert(target.scripts.OnMouseUp, "nothing answers to a click there")(target, "LeftButton")
 end
 

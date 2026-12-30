@@ -51,12 +51,18 @@ function Row.AddDivider(frame)
     divider:SetPoint("TOPRIGHT")
 end
 
---- Makes a row answer to the mouse. The game then keeps the clicks from the window behind, so the row drags it too.
+--- Makes a piece of a window answer to the mouse. The game then keeps the clicks from the window behind, so the piece
+--- drags it too.
+function Row.LetDrag(piece, window)
+    piece:EnableMouse(true)
+    piece:RegisterForDrag("LeftButton")
+    piece:SetScript("OnDragStart", window:GetScript("OnDragStart"))
+    piece:SetScript("OnDragStop", window:GetScript("OnDragStop"))
+end
+
+--- Makes a row show its help while the mouse is on it, and drag the window.
 local function FollowMouse(row, window)
-    row:EnableMouse(true)
-    row:RegisterForDrag("LeftButton")
-    row:SetScript("OnDragStart", window:GetScript("OnDragStart"))
-    row:SetScript("OnDragStop", window:GetScript("OnDragStop"))
+    Row.LetDrag(row, window)
     row:SetScript("OnEnter", function()
         pointed = row
         row.showHelp(row)

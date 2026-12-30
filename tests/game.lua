@@ -345,6 +345,11 @@ function _G.UnitOnTaxi(unit)
     return Answer(game.taxi, unit)
 end
 
+--- Radians from the north to the left. The game says nothing inside of a dungeon.
+function _G.GetPlayerFacing()
+    return game.facing
+end
+
 function _G.UnitPosition(unit)
     return unpack(game.positions[unit] or {}, 1, 4)
 end

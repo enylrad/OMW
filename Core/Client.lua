@@ -47,6 +47,12 @@ function Client:GetPosition(unit)
     end
 end
 
+--- Where the player looks, or nil if the game does not say it, as inside of a dungeon.
+--- @return number|nil facing radians from the north to the left
+function Client:GetFacing()
+    return SafeNumber(GetPlayerFacing())
+end
+
 --- The map of the zone where a unit is, or nil.
 --- @param unit string
 --- @return number|nil uiMapID

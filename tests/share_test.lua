@@ -302,3 +302,14 @@ test("the gear is told again while somebody says nothing, who may have forgotten
     game.pass(120)
     equal(Read(), {}, "both can ask")
 end)
+
+test("alone nothing is said, and the group that comes is greeted though the player goes somewhere already", function()
+    local ns = Start(0)
+    ns.Roster:FollowPlayer(true)
+    game.pass(20)
+    equal({ #ns.Roster.members, Read() }, { 1, {} })
+    game.party = 1
+    game.fire("GROUP_ROSTER_UPDATE")
+    game.pass(10)
+    equal(Read()[1], { "OMWParty", HELLO, "PARTY" })
+end)

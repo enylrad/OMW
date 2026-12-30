@@ -214,7 +214,7 @@ local function Tell(member, seconds)
     current, left, toldAt, timesSeen = now, ahead, GetTime(), 0
 end
 
---- The player, if they are to be guided: they are in a group that goes to a known door, and alive.
+--- The player, if they are to be guided: they go to a known door, and are alive.
 local function GetPlayer()
     local member = ns.Roster.members[1]
     if member and not ns.Destination.isToPlayer and ns.Status:Get(member) ~= "DEAD" then
@@ -259,8 +259,8 @@ end
 --- @return number|nil current the step where they are. One more than there are when they are at the door
 --- @return number|nil left seconds until that one is over, or nil if nobody knows
 function Guide:GetWay()
-    local hasGroup = #ns.Roster.members > 0 -- the steps are still there until the next look when it ends
-    if steps and hasGroup and not ns.Sampler.isBlind then
+    local isFollowed = #ns.Roster.members > 0 -- the steps are still there until the next look when they go nowhere
+    if steps and isFollowed and not ns.Sampler.isBlind then
         return steps, current, left
     end
 end

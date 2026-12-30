@@ -240,8 +240,12 @@ test("without a flight master that is usual at their level, the way is the one o
     equal((GetWay(Start({ level = 5 }))), {}, "nobody has it yet")
 end)
 
-test("only who goes with a group to a dungeon is guided, alive and out of it", function()
-    equal((GetWay(Start({ party = 0 }))), {})
+test("who goes to a dungeon is guided, also without a group", function()
+    local alone, group = GetWay(Start({ party = 0 })), GetWay(Start())
+    equal({ #alone > 0, alone }, { true, group })
+end)
+
+test("only who is alive and out of the dungeon is guided", function()
     local ns = Start()
     game.dead.player = true
     game.pass(10)

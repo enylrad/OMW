@@ -96,7 +96,8 @@ end)
 ns.MESSAGES = setmetatable({
     MEMBER_JOINED = "OMW_MEMBER_JOINED", -- member, see Roster
     MEMBER_LEFT = "OMW_MEMBER_LEFT", -- member, which has no unit any more
-    GROUP_ENDED = "OMW_GROUP_ENDED", -- nobody is in it, and every module has heard who left
+    GROUP_STARTED = "OMW_GROUP_STARTED", -- the player is not alone any more, and every module has heard who joined
+    GROUP_ENDED = "OMW_GROUP_ENDED", -- nobody else is in it, and every module has heard who left
     SAMPLED = "OMW_SAMPLED", -- the Sampler looked at everybody
     DESTINATION_CHANGED = "OMW_DESTINATION_CHANGED", -- another dungeon, or another door of it: see Destination
     FLIGHT_CHANGED = "OMW_FLIGHT_CHANGED", -- member who takes off, or of whom nobody knows it any more: see Flight

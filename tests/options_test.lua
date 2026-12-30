@@ -235,7 +235,7 @@ end)
 test("a language that the addon does not speak any more is the one of the game", function()
     game.locale = "esES"
     local _, ns = Start(1, { schema = 1, options = { language = "xxXX" } })
-    equal({ ns.Options:Get("language"), ns.L["PANEL_GROUP"] }, { ns.Options.GAME_LANGUAGE, "Grupo" })
+    equal({ ns.Options:Get("language"), ns.L["PANEL_YOU"] }, { ns.Options.GAME_LANGUAGE, "Tú" })
 end)
 
 test("another language offers, in that one, to load the interface again, and the player decides", function()

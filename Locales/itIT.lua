@@ -8,14 +8,12 @@ ns.Locales.itIT = {
     COMMAND_HELP = "/omwparty apre e chiude il pannello con il tuo gruppo.",
 
     PANEL_YOU = "Tu",
-    PANEL_GROUP = "Gruppo",
     PANEL_COUNT = "%d di %d arrivati",
     PANEL_COUNT_INSIDE = "%s, %d forse dentro",
     PANEL_BLIND = "Da qui non vedo posizioni",
     PANEL_TO_PLAYER = "Ingresso sconosciuto: tempi fino a te",
     PANEL_NO_DUNGEON = "Tempi fino a te",
-    PANEL_WAITS = "Il pannello apparirà quando sarai in un gruppo di massimo cinque.",
-    PANEL_EMPTY = "Ancora nessuno. Qui appariranno il tuo gruppo e chi ti sussurra.",
+    PANEL_EMPTY = "Scegli dove andare. Qui appariranno anche il tuo gruppo e chi ti sussurra.",
 
     GUIDE_WAY = "Il percorso",
     GUIDE_ARRIVED = "Sei a destinazione",
@@ -54,6 +52,7 @@ ns.Locales.itIT = {
     TAB_HELP = "Chi è in arrivo e quanto tempo gli serve.",
     TAB_CLICK = "Clicca per aprire o chiudere il pannello.",
 
+    PICKER_CHOOSE = "Scegli una destinazione",
     PICKER_AUTOMATIC = "Automatico",
     PICKER_FINDER = "quella della ricerca gruppi",
     PICKER_BY_HAND = "Scegli a mano",

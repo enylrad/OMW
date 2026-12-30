@@ -46,6 +46,7 @@ This part is good for any addon.
 | Inside a dungeon the player has no place and no map: `UnitPosition` gives only the number of the instance | `Once` | A, in the Stockade | Other dungeons, and what the others see of who is inside |
 | As a loading screen begins, `UnitPosition` can answer with a place where the player was minutes before | `Once` | A, going into the Hall of Thanes | Why |
 | The map of a zone never comes back as a cave or a part of a city: the client has no such maps | `Read` | Table `UiMap`: 51 zones, 4 continents, 4 maps apart | |
+| `GetPlayerFacing` tells where the player looks, in radians from the north to the left, on every frame. It is the way they go, half a degree off at most | `Once` | `probe facing` on 2026-12-30, build 1.60.1, one character on foot, two tries: a number in 8,709 frames of 8,709, and 36 seconds in a straight line. The player saw the arrow turn smoothly and point to where they began | On a mount, flying, swimming and inside a dungeon |
 | `UnitIsVisible` is false for who is far | `Solid` | `probe party` five times | From how many yards |
 | `UnitPhaseReason` is nil for who is far, as for the player, so it tells nothing of the distance | `Solid` | `probe party` five times | Somebody beside the player, or in another phase |
 | `UnitInRange` is always secret, so it is of no use | `Read` | Source | |

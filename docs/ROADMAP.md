@@ -81,7 +81,7 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
   it is loose (small, medium or big).
 
-Whether `GetPlayerFacing` tells where the player looks has to be asked to the game first: other addons use it.
+The game tells where the player looks: `GetPlayerFacing`, in [KNOWLEDGE.md](KNOWLEDGE.md#where-somebody-is).
 
 ### A client for the journeys
 
@@ -106,7 +106,7 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
 - Where the teleport to Dalaran arrives, and the exact point in each capital.
 - With Reagent Economy, whether it says so, and whether a mage teleports without runes.
 - Whether it tells the speed of somebody beside the player: standing, running and on a mount.
-- Whether `GetPlayerFacing` tells where the player looks, standing, running and on a mount.
+- Whether `GetPlayerFacing` is as right on a mount as on foot: `/omwparty probe facing`.
 - Whether a warlock inside a dungeon can summon who is out of it.
 - Whether the portals of the first days are still beside the docks of Auberdine and Menethil.
 - Whether the thresholds of the states, such as when somebody has stopped, are right in a real group: with

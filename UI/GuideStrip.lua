@@ -24,9 +24,11 @@ local ARROW_SIZE = Row.TEXT_LEFT -- it takes what the icon of a line and its mar
 local ICON_SHARE = 0.62 -- how big an icon is in the place of the arrow. In the panel, as the ones of the group
 local TEXT_MARGIN = 9 -- over the first line and under the second one
 local BACKGROUND_ALPHA = 0.4
-local BUTTON_SIZE = 24
-local BUTTON_ART_SIZE = 18
-local BUTTON_MARGIN = 6 -- from the right side
+local BUTTON_SIZE = 20
+local BUTTON_ART_SIZE = 13
+local BUTTON_ALPHA = 0.7 -- without the mouse over it
+local BUTTON_RIGHT = Row.MARGIN - (BUTTON_SIZE - BUTTON_ART_SIZE) / 2 -- its drawing ends where the texts under it do
+local BUTTON_TOP = 5 -- its middle is the one of the first line
 local FLY_SECONDS = 0.28 -- of the arrow, between the panel and where it is loose
 
 local SECONDS_PER_MINUTE = 60
@@ -290,10 +292,9 @@ end
 local function AddButton(strip)
     local button = CreateFrame("Button", nil, strip)
     button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    button:SetPoint("RIGHT", -BUTTON_MARGIN, 0)
+    button:SetPoint("TOPRIGHT", -BUTTON_RIGHT, -BUTTON_TOP)
     local art = button:CreateTexture(nil, "ARTWORK")
     art:SetTexture(Theme.LOOSE)
-    art:SetVertexColor(unpack(Theme.OLD_GOLD))
     art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
     art:SetPoint("CENTER")
     button:SetScript("OnClick", function()
@@ -301,6 +302,7 @@ local function AddButton(strip)
     end)
     button:SetScript("OnEnter", function()
         art:SetVertexColor(unpack(Theme.GOLD))
+        art:SetAlpha(1)
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["ARROW_LOOSEN"], unpack(Theme.WHITE))
         GameTooltip:AddLine(L["ARROW_HELP"])
@@ -308,12 +310,14 @@ local function AddButton(strip)
     end)
     local function Rest()
         art:SetVertexColor(unpack(Theme.OLD_GOLD))
+        art:SetAlpha(BUTTON_ALPHA)
         if GameTooltip:IsOwned(button) then
             GameTooltip:Hide()
         end
     end
     button:SetScript("OnLeave", Rest)
     button:SetScript("OnHide", Rest)
+    Rest()
 end
 
 --- Creates the strip, hidden and without a place.
@@ -326,11 +330,10 @@ function GuideStrip.Create(window)
     GuideStrip.AddSign(strip)
     GuideStrip.SetArrowSize(strip, ARROW_SIZE)
     strip.spot:SetPoint("LEFT")
-    local right = -(BUTTON_MARGIN + BUTTON_SIZE)
     strip.title:SetPoint("TOPLEFT", Row.TEXT_LEFT, -TEXT_MARGIN)
-    strip.title:SetPoint("TOPRIGHT", right, -TEXT_MARGIN)
+    strip.title:SetPoint("TOPRIGHT", -(BUTTON_RIGHT + BUTTON_SIZE), -TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMLEFT", Row.TEXT_LEFT, TEXT_MARGIN)
-    strip.detail:SetPoint("BOTTOMRIGHT", right, TEXT_MARGIN)
+    strip.detail:SetPoint("BOTTOMRIGHT", -Row.MARGIN, TEXT_MARGIN)
     AddButton(strip)
     Row.LetDrag(strip, window)
     return strip

@@ -17,6 +17,7 @@ ns.Picker = Picker
 local WIDTH = 248 -- the plaque, and the first menu at least
 local ORNAMENT_WIDTH = 16 -- of each end of the plaque
 local ARROW_WIDTH, ARROW_HEIGHT = 12, 5
+local HALF_TURN = math.pi
 local KIND_SIZE = 18
 local KIND_MARGIN = 6 -- after the picture
 local LINE_HEIGHT = 15 -- each of the two of the plaque
@@ -26,6 +27,11 @@ local LIST_PADDING = 8
 local LEATHER_ALPHA = 0.6 -- over black, so that the list is darker than the panel under it
 local NAME_LEFT = 20 -- the place of the check
 local DETAIL_MARGIN = 12 -- between a name and what is said of it, at least
+
+local UNFOLD_SECONDS = 0.16 -- of a menu that opens, and of the arrow of the plaque that turns
+local UNFOLD_START = 0.55 -- how much of a menu is there at once
+local ENTER_SECONDS = 0.22 -- of what was chosen, into the plaque
+local ENTER_RISE = 7
 
 --------------------------------------------------------------------------------
 -- The looks of the list
@@ -43,12 +49,39 @@ local function AddLayer(list, level, margin)
     return layer
 end
 
+--- Opens a menu little by little: the first one down from the plaque, and the others out to their side. The game lets
+--- nobody animate its menus, so their size changes, and what is out of it is not drawn. They close at once.
+--- @param menu table the one of the game, which is given as big as it will be
+local function Unfold(menu, clock)
+    local width, height = menu:GetSize()
+    local isFirst = menu:GetOwnerRegion() ~= nil -- the others belong to a line of the one before
+    menu:SetClipsChildren(true)
+    ns.Motion.Play(clock, UNFOLD_SECONDS, function(progress)
+        local part = UNFOLD_START + (1 - UNFOLD_START) * progress
+        menu:SetSize(isFirst and width or width * part, isFirst and height * part or height)
+        menu:SetAlpha(progress)
+        if progress == 1 then
+            menu:SetClipsChildren(false)
+        end
+    end)
+end
+
 function look:Generate()
     AddLayer(self, 0, 0):SetColorTexture(unpack(Theme.BRONZE))
     AddLayer(self, 1, Theme.BORDER_WIDTH):SetColorTexture(unpack(Theme.BLACK))
     local leather = AddLayer(self, 2, Theme.BORDER_WIDTH)
     leather:SetAtlas(Theme.LEATHER)
     leather:SetAlpha(LEATHER_ALPHA)
+
+    self:SetAlpha(0)
+    local clock = self:AttachFrame("Frame")
+    clock:SetScript("OnUpdate", function() -- by then the menu has its lines and its place
+        Unfold(self, clock)
+    end)
+    clock:SetScript("OnHide", function() -- the game uses the frame again for the menus of others
+        self:SetClipsChildren(false)
+        self:SetAlpha(1)
+    end)
 end
 
 local inset = { left = LIST_PADDING, top = LIST_PADDING, right = LIST_PADDING, bottom = LIST_PADDING }
@@ -200,6 +233,16 @@ end
 -- The plaque
 --------------------------------------------------------------------------------
 
+--- Turns the arrow of the plaque: up while the menu is open, and down when it is not.
+--- @param angle number where it ends, in radians
+local function Turn(picker, arrow, angle)
+    local start = picker.angle or 0
+    ns.Motion.Play(picker, UNFOLD_SECONDS, function(progress)
+        picker.angle = start + (angle - start) * progress
+        arrow:SetRotation(picker.angle)
+    end)
+end
+
 --- Creates the plaque. It has no place yet, and Picker:Update says in it where the group goes.
 function Picker:Create(parent)
     local picker = CreateFrame("DropdownButton", nil, parent)
@@ -213,10 +256,13 @@ function Picker:Create(parent)
     arrow:SetSize(ARROW_WIDTH, ARROW_HEIGHT)
     arrow:SetPoint("RIGHT", -ORNAMENT_WIDTH, 0)
 
-    picker.kind = picker:CreateTexture(nil, "OVERLAY")
+    picker.content = CreateFrame("Frame", nil, picker)
+    picker.content:SetSize(WIDTH, Theme.PLAQUE_HEIGHT)
+    picker.content:SetPoint("CENTER")
+    picker.kind = picker.content:CreateTexture(nil, "OVERLAY")
     picker.kind:SetPoint("LEFT", ORNAMENT_WIDTH, 0)
     local function AddText(font, point)
-        local text = picker:CreateFontString(nil, "OVERLAY", font)
+        local text = picker.content:CreateFontString(nil, "OVERLAY", font)
         text:SetPoint(point, picker.kind, "RIGHT", KIND_MARGIN, 0)
         text:SetSize(TEXT_WIDTH, LINE_HEIGHT)
         text:SetJustifyH("LEFT")
@@ -228,6 +274,12 @@ function Picker:Create(parent)
 
     picker.menuMixin = look
     picker:SetupMenu(FillList)
+    picker:RegisterCallback(DropdownButtonMixin.Event.OnMenuOpen, function()
+        Turn(picker, arrow, HALF_TURN)
+    end, picker)
+    picker:RegisterCallback(DropdownButtonMixin.Event.OnMenuClose, function()
+        Turn(picker, arrow, 0)
+    end, picker)
     picker:SetScript("OnHide", picker.CloseMenu)
     return picker
 end
@@ -235,10 +287,18 @@ end
 -- What the plaque says over the name, by the kind of destination.
 local TITLES = { DUNGEON = "PICKER_TITLE_DUNGEON", CITY = "PICKER_TITLE_CITY", TOWN = "PICKER_TITLE_TOWN" }
 
---- Says in the plaque where the group goes now.
+--- Says in the plaque where the group goes now. Another destination comes into it from below.
 function Picker:Update(picker)
     local kind, name = ns.Destination.kind, ns.Destination.name
     SetKind(picker.kind, kind)
     picker.title:SetText(L[TITLES[kind] or "PICKER_TITLE"])
-    picker.name:SetText(name or L[kind == "PLAYER" and "PICKER_PLAYER" or "PICKER_CHOOSE"])
+    name = name or L[kind == "PLAYER" and "PICKER_PLAYER" or "PICKER_CHOOSE"]
+    picker.name:SetText(name)
+    if picker.shown and picker.shown ~= name then
+        ns.Motion.Play(picker.content, ENTER_SECONDS, function(progress)
+            picker.content:SetPoint("CENTER", 0, -ENTER_RISE * (1 - progress))
+            picker.content:SetAlpha(progress)
+        end)
+    end
+    picker.shown = name
 end

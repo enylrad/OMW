@@ -54,6 +54,7 @@ Core\Whispers.lua
 Core\Share.lua
 
 UI\Theme.lua
+UI\Motion.lua
 UI\Help.lua
 UI\Row.lua
 UI\Arrow.lua

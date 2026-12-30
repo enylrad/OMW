@@ -20,14 +20,11 @@ before it is coded.
 The owner decided on 2026-12-29 to tell a **likely range**, such as "10-20 min", which can be wrong now and then: the aim
 is one time out of ten. It is told since then, and only one player was timed. Each step is a pull request, or a few:
 
-1. **Tune the likely range** with the journeys of somebody of a low level, who goes around the monsters. And in the
-   finder, look from where the people of a zone are, and not from its farthest corners.
+1. **Tune the likely range** with the journeys of somebody of a low level, who goes around the monsters.
 2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
 3. **A latest for who is flying.**
-4. **The real yards on foot**, and not a straight line that is made longer. They are measured in the ground of the
-   client, with a script, and only a small table with the result goes into the addon. The lifts and the portals have to
-   be told by hand. With it, the passes that were placed by hand are checked too.
-   And a boat stays about 16 seconds in each dock, and not 24.
+4. **The passes that were placed by hand**, checked with the ground of the client. And a boat stays about 16 seconds in
+   each dock, and not 24.
 5. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
    reagents, Legacy and hearthstone. The hearthstone is told apart from the range. Needs a prototype.
 6. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.

@@ -6,6 +6,7 @@
 
 # Written by npm run build:data: GitHub folds it in a pull request.
 Data/World.lua linguist-generated=true
+Data/Ground.lua linguist-generated=true
 
 # Run by a POSIX shell or on a Linux runner: a CRLF would break the shebang.
 .githooks/* text eol=lf

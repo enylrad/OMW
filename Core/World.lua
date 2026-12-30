@@ -22,6 +22,18 @@
     leaving it. Almost always it is a zone, with the number of its map. A pass is
     a place of two lands, and it is the only way to walk from one to the other.
 
+    The ground is how much longer than a straight line the way on foot is. It is
+    made of
+      cell    the side of the squares that the map of a land is cut in, in yards
+      step    how much more each character of the ratios is than the one before
+      usual   the ratio towards a point that was not measured
+      lands   { [land] = { walkable, points } }, with a character for each square,
+              row by row from the north and each row from the west. It is a "." in
+              walkable where nobody can be. The points are { north, west, ratios },
+              the ones that were measured: its places and its doors. In the ratios
+              the first character of all, "#", is a straight line
+    Without it, everybody walks in a straight line.
+
     What is not in the list is not possible: nobody is sent across the sea or
     through a mountain. Where there is no way, there is no time.
 ------------------------------------------------------------------------------]]
@@ -55,6 +67,11 @@ local places = {}
 local GOOD_WAY_TIMES = 1.5
 local GOOD_WAY_SECONDS = 60 -- added to that. With more, in some zones almost any direction is a good one
 
+local STRAIGHT_BYTE = 35 -- the character of the ground for a straight line, "#"
+local LAST_BYTE = 126 -- of the characters that can be written
+local BLOCKED_BYTE = 46 -- the one of a square where nobody can be, "."
+local SAME_POINT_DISTANCE = 60 -- yards from where a point was measured to where it is. Beyond that it is another one
+
 local FLIGHT_SPEED = 30 -- yards per second, the same as in tools/data/flights.mjs
 local LATE_SECONDS = 30 -- whoever has not arrived by then goes to another place
 
@@ -71,6 +88,12 @@ local linksFrom = {} -- { [place] = { link, ... } }, the ones that begin there
 local linksTo = {} -- { [place] = { link, ... } }, the ones that end there
 local flightMasters = {} -- { [taxiNode] = place }
 
+local cellSize, usualRatio = 1, 1
+local squaresOfLand = {} -- { [land] = squares }, see ReadGround
+local groundsOfLand = {} -- { [land] = { ground, ... } }
+local groundOfPlace = {} -- { [land] = { [place] = ground } }
+local ratioOfByte = {} -- { [the byte of a character] = ratio }
+
 local function Append(lists, key, item)
     local list = lists[key]
     if not list then
@@ -84,9 +107,100 @@ local function GetDistance(point, north, west)
     return math.sqrt((north - point.north) ^ 2 + (west - point.west) ^ 2)
 end
 
---- Changes the world. The one of the game, in Data/World.lua, is there from the start.
+--- The rectangle of a land: the map of its zone, or the piece of it that it is.
+local function GetRectangle(land)
+    for i = 1, #pieces do
+        if pieces[i].land == land then
+            return pieces[i]
+        end
+    end
+    return zones[land]
+end
+
+--- The ground towards a point of a land, or nil if nobody measured it.
+local function FindGround(land, point)
+    local nearest, best = nil, SAME_POINT_DISTANCE
+    for _, ground in ipairs(groundsOfLand[land] or {}) do
+        local distance = GetDistance(ground.point, point.north, point.west)
+        if distance <= best then
+            nearest, best = ground, distance
+        end
+    end
+    return nearest
+end
+
+--- Notes what was measured, ready to be asked at any point. The squares of a land are { north, west, rows, columns,
+--- walkable }, from its corner, and the ground towards one of its points { point, ratios, squares }.
+local function ReadGround(data)
+    cellSize, usualRatio = data.cell or 1, data.usual or 1
+    squaresOfLand, groundsOfLand, groundOfPlace, ratioOfByte = {}, {}, {}, {}
+    for byte = STRAIGHT_BYTE, LAST_BYTE do
+        ratioOfByte[byte] = (data.step or 1) ^ (byte - STRAIGHT_BYTE)
+    end
+    for land, measured in pairs(data.lands or {}) do
+        local map = GetRectangle(land)
+        local squares = {
+            north = map.north,
+            west = map.west,
+            rows = math.ceil((map.north - map.south) / cellSize),
+            columns = math.ceil((map.west - map.east) / cellSize),
+            walkable = measured.walkable,
+        }
+        squaresOfLand[land] = squares
+        for _, point in ipairs(measured.points) do
+            Append(groundsOfLand, land, { point = point, ratios = point.ratios, squares = squares })
+        end
+    end
+    for land, near in pairs(placesOfLand) do
+        groundOfPlace[land] = {}
+        for _, place in ipairs(near) do
+            groundOfPlace[land][place] = FindGround(land, places[place])
+        end
+    end
+end
+
+--- The byte of a square of a land in one of its texts. Beyond its edge it is the one of the edge.
+local function GetSquare(squares, text, row, column)
+    row = math.max(0, math.min(squares.rows - 1, row))
+    column = math.max(0, math.min(squares.columns - 1, column))
+    return text:byte(row * squares.columns + column + 1)
+end
+
+--- Returns whether somebody can be around a point of a land. Where the ground was not measured, everywhere.
+local function IsWalkable(land, north, west)
+    local squares = squaresOfLand[land]
+    if not squares then
+        return true
+    end
+    local row, column = (squares.north - north) / cellSize, (squares.west - west) / cellSize
+    return GetSquare(squares, squares.walkable, math.floor(row), math.floor(column)) ~= BLOCKED_BYTE
+end
+
+local function GetSquareRatio(ground, row, column)
+    return ratioOfByte[GetSquare(ground.squares, ground.ratios, row, column)]
+end
+
+--- Yards on the ground from somewhere in a land to a point of it. Between the middle of a square and the ones around
+--- it changes little by little, so that nobody jumps when they cross from one to the next.
+--- @param ground table|nil the one towards the point, or nil if nobody measured it
+local function GetYards(point, ground, north, west)
+    local distance = GetDistance(point, north, west)
+    if not ground then
+        return distance * usualRatio
+    end
+    local squares = ground.squares
+    local y, x = (squares.north - north) / cellSize - 0.5, (squares.west - west) / cellSize - 0.5
+    local row, column = math.floor(y), math.floor(x)
+    y, x = y - row, x - column
+    local upper = GetSquareRatio(ground, row, column) * (1 - x) + GetSquareRatio(ground, row, column + 1) * x
+    local lower = GetSquareRatio(ground, row + 1, column) * (1 - x) + GetSquareRatio(ground, row + 1, column + 1) * x
+    return distance * (upper * (1 - y) + lower * y)
+end
+
+--- Changes the world. The one of the game, in Data/, is there from the start.
 --- @param data table { places, links, zones, pieces, doors, stones }, see above
-function World:SetData(data)
+--- @param ground table|nil { cell, step, usual, lands }, see above
+function World:SetData(data, ground)
     zones, pieces = data.zones or {}, data.pieces or {}
     doorsOfActivity, stonesOfActivity = data.doors or {}, data.stones or {}
     places, placesOfLand, waits, flightMasters = data.places, {}, {}, {}
@@ -104,10 +218,11 @@ function World:SetData(data)
         Append(linksTo, link.to, link)
         waits[link.from] = math.max(waits[link.from] or 0, link.wait or 0)
     end
+    ReadGround(ground or {})
 end
 
 function World:OnInitialize()
-    self:SetData(ns.WorldData)
+    self:SetData(ns.WorldData, ns.GroundData)
 end
 
 --- The land of a point: its zone, or the piece of it where it is. Nil if the zone is not known.
@@ -339,10 +454,11 @@ local function Offer(routes, place, seconds)
 end
 
 --- Offers to every place of a land the way that goes on foot to a point of it.
-local function OfferOnFoot(routes, land, point, secondsFromPoint)
+--- @param ground table|nil the one towards the point
+local function OfferOnFoot(routes, land, point, ground, secondsFromPoint)
     for _, place in ipairs(placesOfLand[land] or {}) do
-        local distance = GetDistance(point, places[place].north, places[place].west)
-        Offer(routes, place, distance * routes.traveler.secondsPerYard + secondsFromPoint)
+        local yards = GetYards(point, ground, places[place].north, places[place].west)
+        Offer(routes, place, yards * routes.traveler.secondsPerYard + secondsFromPoint)
     end
 end
 
@@ -360,7 +476,7 @@ end
 --- tables, so it is done once for each way of traveling, and not each time that somebody moves.
 --- @param doors table[] { north, west, land }
 --- @param traveler table
----   secondsPerYard  on the ground, with its detours
+---   secondsPerYard  on the ground, with what they walk of more on it
 ---   flightFactor    how much of the usual time their flights take
 ---   waitFactor      how much of the longest wait they have for a boat: 0 for none, 1 for all
 ---   faction         "Alliance" or "Horde"
@@ -370,9 +486,10 @@ end
 ---   known           otherwise, { [place] = true } with the ones they know
 --- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds
 function World:FindRoutes(doors, traveler)
-    local routes = { doors = doors, traveler = traveler, seconds = {} }
-    for _, door in ipairs(doors) do
-        OfferOnFoot(routes, door.land, door, 0)
+    local routes = { doors = doors, grounds = {}, traveler = traveler, seconds = {} }
+    for i, door in ipairs(doors) do
+        routes.grounds[i] = FindGround(door.land, door)
+        OfferOnFoot(routes, door.land, door, routes.grounds[i], 0)
     end
     local isDone = {}
     local place = FindNearest(routes.seconds, isDone)
@@ -380,7 +497,7 @@ function World:FindRoutes(doors, traveler)
         isDone[place] = true
         local seconds = routes.seconds[place]
         for _, land in ipairs(places[place].lands) do
-            OfferOnFoot(routes, land, places[place], seconds)
+            OfferOnFoot(routes, land, places[place], groundOfPlace[land][place], seconds)
         end
         for _, link in ipairs(linksTo[place] or {}) do
             local ride = GetLinkSeconds(link, traveler)
@@ -402,14 +519,15 @@ function World:GetSeconds(routes, land, north, west)
     for i = 1, #routes.doors do
         local door = routes.doors[i]
         if door.land == land then
-            best = math.min(best, GetDistance(door, north, west) * secondsPerYard)
+            best = math.min(best, GetYards(door, routes.grounds[i], north, west) * secondsPerYard)
         end
     end
-    local near = placesOfLand[land]
+    local near, grounds = placesOfLand[land], groundOfPlace[land]
     for i = 1, near and #near or 0 do
         local seconds = routes.seconds[near[i]]
         if seconds then
-            best = math.min(best, GetDistance(places[near[i]], north, west) * secondsPerYard + seconds)
+            local yards = GetYards(places[near[i]], grounds[near[i]], north, west)
+            best = math.min(best, yards * secondsPerYard + seconds)
         end
     end
     return best < math.huge and best or nil
@@ -464,10 +582,13 @@ function World:GetFlyingSeconds(routes, continent, north, west)
     return soonest < math.huge and soonest or nil
 end
 
---- How many yards somebody got closer to a point, or minus infinity if the way through it takes too long.
-local function GetGain(point, secondsPerYard, longest, north, west, toNorth, toWest)
-    local distance = GetDistance(point, north, west)
-    return distance * secondsPerYard <= longest and distance - GetDistance(point, toNorth, toWest) or -math.huge
+--- How many yards somebody got closer to a point, or minus infinity if the way through it takes too long. Closer is in
+--- a straight line: the squares of the ground are too big to tell it of a few steps.
+local function GetGain(point, ground, secondsPerYard, longest, north, west, toNorth, toWest)
+    if GetYards(point, ground, north, west) * secondsPerYard > longest then
+        return -math.huge
+    end
+    return GetDistance(point, north, west) - GetDistance(point, toNorth, toWest)
 end
 
 --- How many yards somebody got closer to where a journey to the doors goes on: a door, or whatever leaves the land,
@@ -488,13 +609,17 @@ function World:GetApproach(routes, land, north, west, toNorth, toWest)
     for i = 1, #routes.doors do
         local door = routes.doors[i]
         if door.land == land then
-            approach = math.max(approach, GetGain(door, secondsPerYard, longest, north, west, toNorth, toWest))
+            local ground = routes.grounds[i]
+            local gain = GetGain(door, ground, secondsPerYard, longest, north, west, toNorth, toWest)
+            approach = math.max(approach, gain)
         end
     end
-    local near = placesOfLand[land]
+    local near, grounds = placesOfLand[land], groundOfPlace[land]
     for i = 1, near and #near or 0 do
-        local left = longest - (routes.seconds[near[i]] or math.huge)
-        approach = math.max(approach, GetGain(places[near[i]], secondsPerYard, left, north, west, toNorth, toWest))
+        local place = near[i]
+        local left = longest - (routes.seconds[place] or math.huge)
+        local gain = GetGain(places[place], grounds[place], secondsPerYard, left, north, west, toNorth, toWest)
+        approach = math.max(approach, gain)
     end
     return approach
 end
@@ -524,8 +649,9 @@ local function IsClosedTo(land, travelerFaction)
     return near ~= nil
 end
 
---- Seconds to the nearest door from the worst place of a zone, looking at points all over its map, without the lands
---- that are closed to the traveler. Infinite if there is no way from any of them, or if no point is left.
+--- Seconds to the nearest door from the worst place of a zone, looking at points all over its map, without the ones
+--- where nobody can be and the lands that are closed to the traveler. Infinite if there is no way from any of them, or
+--- if no point is left.
 local function GetWorstSeconds(routes, zone)
     local map, worst = zones[zone], nil
     for row = 1, GRID_POINTS do
@@ -534,7 +660,8 @@ local function GetWorstSeconds(routes, zone)
             local west = map.east + (map.west - map.east) * (column - 0.5) / GRID_POINTS
             local land = World:GetLand(zone, north, west)
             local seconds = World:GetSeconds(routes, land, north, west)
-            if seconds or not IsClosedTo(land, routes.traveler.faction) then
+            local isOpen = seconds or not IsClosedTo(land, routes.traveler.faction)
+            if isOpen and IsWalkable(land, north, west) then
                 worst = math.max(worst or 0, seconds or math.huge)
             end
         end

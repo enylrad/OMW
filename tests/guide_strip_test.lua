@@ -209,7 +209,7 @@ test("its button lets the arrow loose, bigger, and it stays without the panel", 
     equal({ interface.measureArrow() }, { 64, "Arrow", 0 })
     equal(interface.getArrow(), "left")
     interface.type("") -- closes the panel
-    equal(interface.read(), { "Flight master", "700 yd · Highgate" })
+    equal(interface.read(), { "Flight master", "700 yd · Highgate", "12-20 min to go" })
     game.positions.player = { 0, -123, 0, KINGDOMS }
     interface.draw(0.05)
     equal(Says(interface, "120 yd · Highgate"), true)
@@ -245,6 +245,15 @@ test("putting it back opens the panel", function()
     interface.type("")
     PutBack(interface)
     equal({ Says(interface, "The Sunken Halls"), Says(interface, "Flight master") }, { true, true })
+end)
+
+test("loose, it tells how long the player needs, and at the door it does not", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    equal(Says(interface, "12-20 min to go"), true)
+    interface.type("")
+    Place(ISLE, 30690)
+    equal(interface.read(), { "You have arrived", "At the door" })
 end)
 
 test("only in the panel, which is under it, the arrow has a shadow", function()
@@ -294,7 +303,7 @@ test("after a /reload it is loose where it was", function()
     local place = { isLoose = true, isLocked = true, centerX = 40, centerY = -60 }
     local interface = Start(nil, { schema = 1, arrow = place })
     interface.type("")
-    equal(interface.read(), { "Flight master", "700 yd · Highgate" })
+    equal(interface.read(), { "Flight master", "700 yd · Highgate", "12-20 min to go" })
     interface.rightClickArrow()
     equal(interface.readMenu()[2], "* Keep it still here")
 end)
@@ -331,5 +340,13 @@ test("loose, it goes away without a way to tell", function()
     interface.clickArrowButton()
     game.positions.player = nil
     game.pass(6)
+    equal(Says(interface, "Flight master"), false)
+end)
+
+test("loose, it goes away when the group ends", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    game.party = 0
+    game.fire("GROUP_ROSTER_UPDATE")
     equal(Says(interface, "Flight master"), false)
 end)

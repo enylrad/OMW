@@ -43,6 +43,7 @@ ns.Locales.ptBR = {
     ARROW_LOOSEN = "Soltar a seta",
     ARROW_HELP = "Solta, o botão direito muda o tamanho ou a devolve.",
     ARROW_SIZE = "Tamanho: %d%%",
+    ARROW_TIME = "Faltam %s",
     ARROW_DOCK = "Devolver a seta ao painel",
     ARROW_LOCK = "Travar aqui",
 

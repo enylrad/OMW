@@ -43,6 +43,7 @@ ns.Locales.frFR = {
     ARROW_LOOSEN = "Détacher la flèche",
     ARROW_HELP = "Détachée, un clic droit change sa taille ou la remet ici.",
     ARROW_SIZE = "Taille : %d%%",
+    ARROW_TIME = "Encore %s",
     ARROW_DOCK = "Remettre la flèche dans le panneau",
     ARROW_LOCK = "Verrouiller ici",
 

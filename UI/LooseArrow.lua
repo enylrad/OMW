@@ -1,14 +1,15 @@
 --[[----------------------------------------------------------------------------
     OMW? - LooseArrow
     The arrow of the way out of the panel: bigger, without a frame, and where the
-    player drags it. It is there also with the panel closed.
+    player drags it. It is there also with the panel closed, so it says too how long
+    the player needs, with the same range as their line of the panel.
 
     It has no buttons. The right one of the mouse opens a menu with its size, and
     what leaves it still where it is or puts it back in the panel.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
-local L, GuideStrip = ns.L, ns.GuideStrip
+local L, Theme, Help, Row, GuideStrip = ns.L, ns.Theme, ns.Help, ns.Row, ns.GuideStrip
 
 local LooseArrow = ns:NewModule("LooseArrow")
 
@@ -17,8 +18,8 @@ local ARROW_SIZE = 64 -- as big as the player has it when they have not touched 
 local BIG_TEXT_FROM = 90 -- the size of the arrow from which the texts are bigger too
 
 local TEXT_WIDTH = 260
-local TEXT_GAP = 2 -- between both lines
-local TEXT_HEIGHT = 36 -- of both, so that they do not go out of the screen
+local TEXT_GAP = 2 -- between the lines
+local TEXT_HEIGHT = 50 -- of the three, so that they do not go out of the screen
 
 local FIRST_HEIGHT = 180 -- over the middle of the screen, until the player drags it
 
@@ -106,7 +107,11 @@ local function Create(saved)
     frame.spot:SetPoint("CENTER")
     frame.title:SetPoint("TOP", frame, "BOTTOM")
     frame.detail:SetPoint("TOP", frame.title, "BOTTOM", 0, -TEXT_GAP)
-    for _, text in ipairs({ frame.title, frame.detail }) do
+    frame.time = Row.CreateText(frame, "GameFontHighlightSmall")
+    frame.time:SetPoint("TOP", frame.detail, "BOTTOM", 0, -TEXT_GAP)
+    frame.time:SetTextColor(unpack(Theme.MUTED))
+    frame.texts[#frame.texts + 1] = frame.time
+    for _, text in ipairs(frame.texts) do
         text:SetWidth(TEXT_WIDTH)
         text:SetJustifyH("CENTER")
     end
@@ -129,7 +134,7 @@ local function Resize()
         local font = size >= BIG_TEXT_FROM and "GameFontHighlight" or "GameFontHighlightSmall"
         frame:SetSize(size, size)
         frame.title:SetFontObject(font)
-        frame.title:SetTextColor(unpack(ns.Theme.GOLD)) -- a font brings its color
+        frame.title:SetTextColor(unpack(Theme.GOLD)) -- a font brings its color
         frame.detail:SetFontObject(font)
         GuideStrip.SetArrowSize(frame, size)
     end
@@ -153,7 +158,10 @@ local function Refresh()
     end
     if frame then
         Resize()
-        frame:SetShown(isWanted and GuideStrip.FillSign(frame))
+        local isThere = isWanted and GuideStrip.FillSign(frame)
+        local time = isThere and not frame.hasArrived and Help.DescribeTime(ns.Roster.members[1])
+        frame.time:SetText(time and L["ARROW_TIME"]:format(time) or "")
+        frame:SetShown(isThere)
     end
 end
 

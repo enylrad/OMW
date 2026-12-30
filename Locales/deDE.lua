@@ -43,6 +43,7 @@ ns.Locales.deDE = {
     ARROW_LOOSEN = "Pfeil lösen",
     ARROW_HELP = "Gelöst: Rechtsklick ändert die Größe oder bringt ihn zurück.",
     ARROW_SIZE = "Größe: %d%%",
+    ARROW_TIME = "Noch %s",
     ARROW_DOCK = "Pfeil zurück ins Fenster",
     ARROW_LOCK = "Hier fixieren",
 

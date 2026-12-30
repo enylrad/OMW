@@ -67,7 +67,8 @@ The addon already looks for the shortest way, so it can say the next step of it.
 - **A button of the strip lets it loose**: a big arrow without a frame nor a shadow, which is dragged anywhere on the
   screen. It has no buttons there: the right one of the mouse opens a menu with a slider for its size, and what leaves it
   still where it is or puts it back. The arrow flies from one place to the other in 0.28 seconds.
-- Loose, it stays when the panel is closed. In the panel, it goes with it.
+- Loose, it also tells how long the player needs, small and in gray, and it stays when the panel is closed. In the
+  panel, it goes with it.
 - It turns green when the player looks the right way. In a flight or on a boat there is an icon in its place, and at the
   door it says so.
 - A click on it shows the whole way, with the time of each step and the ones already done.

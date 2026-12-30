@@ -187,6 +187,7 @@ function GuideStrip.AddSign(sign)
     sign.icon:SetPoint("CENTER")
     sign.title, sign.detail = Row.CreateText(sign), Row.CreateText(sign, "GameFontHighlightSmall")
     sign.title:SetTextColor(unpack(Theme.GOLD))
+    sign.texts = { sign.title, sign.detail } -- what appears after the arrow has flown
     sign:SetScript("OnClick", GuideStrip.ToggleWay)
     sign:SetScript("OnLeave", StopTelling)
     sign:SetScript("OnHide", StopTelling)
@@ -210,6 +211,7 @@ function GuideStrip.FillSign(sign)
         return false
     end
     local step = steps[current]
+    sign.hasArrived = step == nil
     sign.walk = step and step.kind == "WALK" and step or nil
     if sign.walk then
         sign.name, sign.isClose = GetPlaceName(step), nil -- so that it is written again
@@ -256,8 +258,9 @@ function GuideStrip.FlyFrom(sign, place)
         art:SetScale(size)
         art:SetPoint("CENTER", sign.spot, "CENTER", offsetX * left / size, offsetY * left / size)
         local alpha = math.max(0, 2 * progress - 1)
-        sign.title:SetAlpha(alpha)
-        sign.detail:SetAlpha(alpha)
+        for _, text in ipairs(sign.texts) do
+            text:SetAlpha(alpha)
+        end
         if progress == 1 then
             art:SetScript("OnUpdate", nil)
         end

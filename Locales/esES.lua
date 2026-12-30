@@ -43,6 +43,7 @@ ns.Locales.esES = {
     ARROW_LOOSEN = "Soltar la flecha",
     ARROW_HELP = "Suelta, con el botón derecho cambias su tamaño o la devuelves.",
     ARROW_SIZE = "Tamaño: %d%%",
+    ARROW_TIME = "Te quedan %s",
     ARROW_DOCK = "Devolver la flecha al panel",
     ARROW_LOCK = "Bloquear aquí",
 

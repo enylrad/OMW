@@ -43,6 +43,7 @@ ns.Locales.itIT = {
     ARROW_LOOSEN = "Stacca la freccia",
     ARROW_HELP = "Staccata, il clic destro cambia le dimensioni o la rimette qui.",
     ARROW_SIZE = "Dimensioni: %d%%",
+    ARROW_TIME = "Ancora %s",
     ARROW_DOCK = "Rimetti la freccia nel pannello",
     ARROW_LOCK = "Blocca qui",
 

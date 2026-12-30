@@ -43,6 +43,7 @@ ns.Locales.enUS = {
     ARROW_LOOSEN = "Let the arrow loose",
     ARROW_HELP = "Loose, right-click it to change its size or put it back.",
     ARROW_SIZE = "Size: %d%%",
+    ARROW_TIME = "%s to go",
     ARROW_DOCK = "Put the arrow back in the panel",
     ARROW_LOCK = "Keep it still here",
 

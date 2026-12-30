@@ -94,6 +94,7 @@ In yards per second.
 | --- | --- | --- | --- |
 | The boat between Auberdine and Stormwind crossed twice in 377 to 386 seconds. The data says 406 | `Once` | A, one pair of crossings | The other boats |
 | Stormwind to the door of the City of Dalaran, flying and running, takes 652 seconds, and 205 to 208 are from Southshore | `Once` | A, without a mount | |
+| Eight journeys to the door of a dungeon, in seconds: Stormwind to the Deadmines 207, from there to Gnomeregan 674, to the Hall of Thanes 243, to Uldaman 321, to Dalaran 522, to Shadowfang Keep 149, to Blackfathom Deeps 613 with the teleport to Moonglade, and to the Stockades 762 by boat | `Once` | The debug log on 2026-12-29, build 1.60.1, A on their own and without a mount, in the travel form. What was left from the stone to the door is calculated, in six of them | A lower level, who goes around the monsters, and any other class |
 | The flight master of Ironforge to the Hall of Thanes takes about 100 seconds, for 224 yards in a straight line | `Once` | A, on a first visit. The way back, 77 to 119 | Somebody who knows the way |
 | The boat of Auberdine to Stormwind stays at the dock for at least 63 seconds, and leaves slowly: 62 yards in 10 seconds, 207 in 20, and then some 22 yards per second | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard | The other boats |
 | The meeting stones are there, outside of the dungeons, and it is where groups wait. They are 50 yards from the door in Dalaran, 65 in Shadowfang Keep, 172 in the Deadmines, 187 in Blackfathom Deeps, 330 in Gnomeregan and some 350 in Uldaman | `Once` | Marked by the owner on 2026-12-29, build 1.60.1, standing at each one. In a straight line, to the door of the client | The other dungeons. The owner found none at the Stockades |
@@ -161,7 +162,9 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 
 | What | Proof | Why | Where |
 | --- | --- | --- | --- |
-| The way on foot is from 1.15 to 1.6 times a straight line | `Guess` | Never tuned. The walks above are out of it, for more and for less | `Core/Estimate.lua` |
+| The way on foot is from 1.15 times a straight line on a good day to 1.5 on a bad one | `Guess` | The eight journeys of 2026-12-29 fit: see "Boats and ways on foot". All of them are of A, who goes straight because of their level. The walk to the Hall of Thanes takes longer | `Core/Estimate.lua` |
+| On a bad day somebody loses a fifth of the way, up to three minutes, and waits 0.8 of the longest wait for a boat. On a good one they wait 0.25 | `Guess` | The one boat that was waited for fits. Nobody else was timed | `Core/Estimate.lua` |
+| Almost anybody has a mount from level 45, uses the form of their class from 20, and a teleport 10 levels after learning it | `Guess` | A uses all of it at level 40, and would also at a lower one | `Core/Estimate.lua` |
 | From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |
 | Everybody has the flight masters of the capitals, of the lands where they were, and of the zones 5 levels below theirs | `Guess` | A, at level 40, had all the ones of the Eastern Kingdoms up to a zone of level 36, and none from 41. Nobody else was asked | `Core/Estimate.lua` |
 | The level of a zone is under the one of 9 of each 10 of its places | `Read` | `AreaTable.ExplorationLevel`. The row of a zone says 0, and the cities, Mount Hyjal, Shen'dralas and Zephras Isle have none | `tools/data/zones.mjs` |

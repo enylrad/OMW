@@ -69,7 +69,6 @@ ns.Locales.itIT = {
     GEAR_BROKEN_MANY = "%s, %d pezzi rotti",
 
     FINDER_ITS_ZONE = "Zona della spedizione",
-    FINDER_YOUR_ZONE = "La tua zona",
     FINDER_ITS_DUNGEON = "Nella spedizione",
     FINDER_OTHER_DUNGEON = "In un'altra spedizione",
 

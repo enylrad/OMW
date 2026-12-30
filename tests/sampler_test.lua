@@ -307,7 +307,7 @@ test("the player who swims by a coast is still in their zone, although the game 
     ns.Estimate:SetDoors({ BLACKFATHOM_DOOR })
     game.pass(10)
     local player = ns.Roster.members[1]
-    equal({ ns.Estimate:Get(player) }, { 0, 1 }, "236 yards: from 24 to 54 seconds")
+    equal({ ns.Estimate:Get(player) }, { 0, 2 }, "236 yards: from 24 to 61 seconds")
     game.positions.player, game.zones.player = { 4165, 878, 0, KALIMDOR }, KALIMDOR_MAP
     game.pass(20)
     equal(ns.Sampler:GetZone(player), ASHENVALE)

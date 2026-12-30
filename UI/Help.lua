@@ -63,17 +63,14 @@ function ns.Help.DescribePlace(place)
     return ns.Help.DescribeRange(range.soonest, range.latest), Theme.NEARNESS[range.nearness], true
 end
 
---- Adds a line with a range, or with what is known instead of it.
+--- Adds a line with a range, or with what is said when there is none.
 --- @param range table|nil see Listings:Locate
---- @param sameZone string what to say of who is in the same zone, when there is no latest
-local function AddRange(label, range, sameZone)
+local function AddRange(label, range)
     if not range then
         ns.Help.AddLine(label, L["STATE_NO_DATA"], Theme.MUTED)
         return
     end
-    local isOnlyZone = range.nearness == "SAME_ZONE" and not range.latest
-    local text = isOnlyZone and sameZone or ns.Help.DescribeRange(range.soonest, range.latest)
-    ns.Help.AddLine(label, text, Theme.NEARNESS[range.nearness])
+    ns.Help.AddLine(label, ns.Help.DescribeRange(range.soonest, range.latest), Theme.NEARNESS[range.nearness])
 end
 
 --- Adds where somebody is, and how long they need to the dungeon and to the player. In a dungeon there is no time.
@@ -84,6 +81,6 @@ function ns.Help.AddPlace(place, toPlayer)
     if place.inside then
         return
     end
-    AddRange(L["HELP_TO_DOOR"], place.range, L["FINDER_ITS_ZONE"])
-    AddRange(L["HELP_TO_PLAYER"], toPlayer, L["FINDER_YOUR_ZONE"])
+    AddRange(L["HELP_TO_DOOR"], place.range)
+    AddRange(L["HELP_TO_PLAYER"], toPlayer)
 end

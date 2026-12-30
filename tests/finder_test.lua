@@ -45,8 +45,8 @@ end
 test("a row says how long who leads the listing needs, and where they are", function()
     local interface = Start()
     interface.showListing(List("Stormwind City"))
-    equal(interface.read(), { "3-10 min", "Stormwind City" })
-    equal(interface.getColor("3-10 min"), GREEN)
+    equal(interface.read(), { "3-12 min", "Stormwind City" })
+    equal(interface.getColor("3-12 min"), GREEN)
 end)
 
 test("the color tells near, far and another continent apart", function()
@@ -55,8 +55,8 @@ test("the color tells near, far and another continent apart", function()
     equal(interface.read(), { "Dungeon zone", "Westfall" })
     equal(interface.getColor("Dungeon zone"), GREEN)
     interface.showListing(List("Elwynn Forest"), row)
-    equal(interface.read(), { "3+ min", "Elwynn Forest" })
-    equal(interface.getColor("3+ min"), GOLD)
+    equal(interface.read(), { "4-20 min", "Elwynn Forest" })
+    equal(interface.getColor("4-20 min"), GOLD)
     interface.showListing(List("The Barrens"), row)
     equal(interface.read()[2], "The Barrens")
     equal(interface.getColor(interface.read()[1]), ORANGE)
@@ -105,19 +105,19 @@ test("pointing at a row tells the time to the dungeon and to the player", functi
     equal(interface.readHelp(), {
         "OMW?",
         "Zone | Westfall",
-        "To the entrance | 0-10 min",
-        "To you | 2+ min",
+        "To the entrance | 0-12 min",
+        "To you | 2-15 min",
     })
     leave()
     equal(interface.readHelp(), {})
 end)
 
-test("who is in the zone of the player, and far from the dungeon, is in their zone and not in its one", function()
+test("of who is in the zone of the player, and far from the dungeon, there are two times", function()
     local interface = Start()
     interface.pointAtListing(interface.showListing(List("The Barrens")))
     game.positions.player, game.zones.player = { -450, -2650, 0, 1 }, THE_BARRENS
     interface.pointAtListing(interface.showListing(List("The Barrens")))
-    equal(interface.readHelp()[4], "To you | Your zone")
+    equal(interface.readHelp()[4], "To you | 0-25 min")
     equal(interface.readHelp()[3]:find("zone"), nil)
 end)
 

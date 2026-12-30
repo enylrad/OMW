@@ -71,6 +71,7 @@ cover. What the roadmap had to ask goes out of it then.
 | `/omwparty probe finder` | If the finder still works, buttons and all, while the addon writes in its rows and under its help. It stays until a `/reload` |
 | `/omwparty probe whisper` | For ten minutes, what is known of who whispers, and what the `/who` that the player types says of them |
 | `/omwparty probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
+| `/omwparty probe facing` | Where the player looks, on each frame for 90 seconds, and whether it is the way they go. An arrow points to where the command was typed |
 | `/omwparty probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
 | `/omwparty probe status [activity]` | What the addon believes that each one is doing and how long they need, and every change until `status off` |
 

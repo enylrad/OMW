@@ -111,7 +111,7 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
   that is told with it is only sure when it is ready.
 - What `GetBindLocation` says with an inn out of a city.
 - Whether it tells the hearthstone of who is near and does not have the addon.
-- Whether the addons can talk to each other inside a dungeon: `/omwparty probe comms`.
+- Whether the addons can talk to each other in combat, inside a dungeon: `/omwparty probe comms`.
 - With a mage or a druid, whether it tells the teleports that they learned and their runes.
 - Where the teleport to Dalaran arrives, and the exact point in each capital.
 - With Reagent Economy, whether it says so, and whether a mage teleports without runes.

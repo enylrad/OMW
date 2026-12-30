@@ -43,7 +43,8 @@ This part is good for any addon.
 | `C_Map.GetBestMapForUnit` tells the zone of who is far | `Solid` | With the ones above | The next row |
 | **When the player leaves the city where both were, it tells a wider map of who stays there**, who has not moved: from Ironforge, first Dun Morogh, for some 40 seconds, and in Loch Modan only the Eastern Kingdoms, for some 80. Then Ironforge again. Their position is right all the time | `Once` | The debug log on 2026-12-29, build 1.60.1, A flying away and a level 1 standing still. The owner has seen it other times, with Dun Morogh | Other cities, and somebody who moves meanwhile. Undercity and Thunder Bluff have more ways out than the data |
 | It tells only the continent of who swims by a coast, also of the player, for 10 to 20 seconds | `Once` | The debug log on 2026-12-29, build 1.60.1, A: twice at the Zoram Strand, and in two flights over the sea of Darkshore | Other coasts |
-| Inside a dungeon the player has no place and no map: `UnitPosition` gives only the number of the instance | `Once` | A, in the Stockade | Other dungeons, and what the others see of who is inside |
+| Inside a dungeon the player has no place and no map: `UnitPosition` gives only the number of the instance | `Once` | A, in the Stockade | Other dungeons |
+| **Who goes into a dungeon has no place nor zone for the others either**, some 5 seconds after they were at its door. When they come out it is told again | `Once` | The debug log of B on 2026-12-31, build 1.60.1.71619, with A in the Stockade: the addon said that A was inside 16 seconds after the door, "maybe inside" after a `/reload` of B, and at the door 6 seconds after A came out | Other dungeons |
 | As a loading screen begins, `UnitPosition` can answer with a place where the player was minutes before | `Once` | A, going into the Hall of Thanes | Why |
 | The map of a zone never comes back as a cave or a part of a city: the client has no such maps | `Read` | Table `UiMap`: 51 zones, 4 continents, 4 maps apart | |
 | `GetPlayerFacing` tells where the player looks, in radians from the north to the left, on every frame. It is the way they go, half a degree off at most | `Once` | `probe facing` on 2026-12-30, build 1.60.1, one character on foot, two tries: a number in 8,709 frames of 8,709, and 36 seconds in a straight line. The player saw the arrow turn smoothly and point to where they began | On a mount, flying, swimming and inside a dungeon |
@@ -156,7 +157,8 @@ resourcefulness. Two guides say that a character has 16 points at most.
 
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
-| They work in a group, by `PARTY` and by whisper, outside a dungeon and out of combat | `Once` | `probe comms`, A to B | Inside a dungeon, and in combat |
+| They work in a group, by `PARTY` and by whisper, outside a dungeon and out of combat | `Once` | `probe comms`, A to B | In combat |
+| From inside a dungeon too, to who is outside, by `PARTY` and by whisper. None was lost | `Once` | `probe comms` on 2026-12-31, build 1.60.1.71619, A in the Stockade and B out of it: the 46 that A sent while B listened. The message of the hearthstone came as well | From outside to inside, as B is a trial account. In combat, and with a boss |
 | A whisper arrives if it is sent to the name and the surname with a space between them, and also with a hyphen | `Once` | The same | |
 | In a raid, `RAID` reaches the other parties and `PARTY` does not | `Once` | `probe raid`, A to B | More than two players |
 | **A trial account cannot send, and is not told:** the game answers 0, as if it had worked, and nobody hears it | `Once` | `probe comms` and `probe raid`, B to A | |

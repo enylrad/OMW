@@ -39,7 +39,9 @@ local function Place(zone, north, west)
 end
 
 --- Logs in with one more in the group and the panel open, and chooses the dungeon of the isle. The player looks north.
-local function Start(radius)
+--- @param radius number|nil how roughly the door is known
+--- @param saved table|nil what was saved before
+local function Start(radius, saved)
     game.activities[DUNGEON] = {
         fullName = "The Sunken Halls",
         categoryID = 2,
@@ -51,7 +53,7 @@ local function Start(radius)
     game.zoneNames = { [CITY] = "The City", [PLAIN] = "The Plain", [ISLE] = "The Isle" }
     game.flightMasters, game.party, game.facing = FLIGHT_MASTERS, 1, 0
     local interface = suite.useInterface()
-    local ns = suite.login()
+    local ns = suite.login(saved)
     local door = { north = 30700, west = 0, continent = KALIMDOR, land = ISLE, radius = radius or 40 }
     ns.World:SetData({
         places = WORLD.places,
@@ -197,4 +199,110 @@ test("the panel can be dragged from the strip", function()
     interface.dragFrom("Flight master", "TOPLEFT", _G.UIParent, "TOPLEFT", 40, -60)
     local point, _, relativePoint, x, y = unpack(interface.getPlace(), 1, 5)
     equal({ point, relativePoint, x, y }, { "TOPLEFT", "TOPLEFT", 40, -60 })
+end)
+
+test("its button lets the arrow loose, bigger, and it stays without the panel", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    interface.draw(1)
+    equal({ Says(interface, "Flight master"), Says(interface, "700 yd · Highgate") }, { true, true })
+    equal({ interface.measureArrow() }, { 106, "ArrowBig", 0 })
+    equal(interface.getArrow(), "left")
+    interface.type("") -- closes the panel
+    equal(interface.read(), { "Flight master", "700 yd · Highgate" })
+    game.positions.player = { 0, -123, 0, KINGDOMS }
+    interface.draw(0.05)
+    equal(Says(interface, "120 yd · Highgate"), true)
+end)
+
+test("it flies from the panel to its place, and back", function()
+    local interface = Start()
+    local function CheckFlight(first, last)
+        local size, _, distance = interface.measureArrow()
+        equal({ size, distance > 50 }, { first, true }, "it begins where it was, and as big")
+        interface.draw(0.1)
+        size, _, distance = interface.measureArrow()
+        equal({ size > 42 and size < 106, distance > 0 }, { true, true }, "it is on its way")
+        interface.draw(0.2)
+        size, _, distance = interface.measureArrow()
+        equal({ size, distance }, { last, 0 })
+    end
+    interface.clickArrowButton()
+    CheckFlight(42, 106)
+    interface.clickArrowButton()
+    CheckFlight(106, 42)
+end)
+
+test("putting it back opens the panel", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    interface.type("")
+    interface.clickArrowButton()
+    equal({ Says(interface, "The Sunken Halls"), Says(interface, "Flight master") }, { true, true })
+end)
+
+test("loose, its button is only seen with the mouse over it", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    equal(interface.seesArrowButton(true), true)
+    equal(interface.seesArrowButton(false), false)
+end)
+
+test("the right button leaves it still, or puts it back", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    interface.dragFrom("Flight master", "TOP", _G.UIParent, "TOP", 40, -60)
+    interface.rightClickArrow()
+    equal(interface.readMenu(), { "Keep it still here", "Put the arrow back in the panel" })
+    interface.clickMenu("Keep it still here")
+    equal(interface.readMenu()[1], "* Keep it still here")
+    interface.dragFrom("Flight master", "TOP", _G.UIParent, "TOP", 900, -900)
+    equal({ _G.OMWDB.arrow.x, _G.OMWDB.arrow.y, _G.OMWDB.arrow.isLocked }, { 40, -60, true })
+    interface.clickMenu("Keep it still here")
+    interface.dragFrom("Flight master", "TOP", _G.UIParent, "TOP", 50, -70)
+    equal({ _G.OMWDB.arrow.x, _G.OMWDB.arrow.y }, { 50, -70 })
+    interface.clickMenu("Put the arrow back in the panel")
+    interface.draw(1)
+    equal({ interface.measureArrow() }, { 42, "Arrow", 0 })
+end)
+
+test("a click on it tells the whole way", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    interface.clickOn("Flight master")
+    equal(interface.readHelp()[1], "The way")
+end)
+
+test("after a /reload it is loose where it was", function()
+    local place = { isLoose = true, isLocked = true, point = "TOP", relativePoint = "TOP", x = 40, y = -60 }
+    local interface = Start(nil, { schema = 1, arrow = place })
+    interface.type("")
+    equal(interface.read(), { "Flight master", "700 yd · Highgate" })
+    interface.rightClickArrow()
+    equal(interface.readMenu()[1], "* Keep it still here")
+end)
+
+test("the options change its size, and take it away also from the panel", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    interface.setOption("Size out of the panel", "Small")
+    interface.draw(1)
+    equal({ interface.measureArrow() }, { 76, "Arrow", 0 })
+    interface.setOption("Size out of the panel", "Big")
+    interface.draw(1)
+    equal({ interface.measureArrow() }, { 146, "ArrowBig", 0 })
+    interface.setOption("Show the next step to the dungeon", false)
+    equal(Says(interface, "Flight master"), false)
+    interface.setOption("Show the next step to the dungeon", true)
+    interface.clickArrowButton()
+    interface.setOption("Show the next step to the dungeon", false)
+    equal(Says(interface, "Flight master"), false)
+end)
+
+test("loose, it goes away without a way to tell", function()
+    local interface = Start()
+    interface.clickArrowButton()
+    game.positions.player = nil
+    game.pass(6)
+    equal(Says(interface, "Flight master"), false)
 end)

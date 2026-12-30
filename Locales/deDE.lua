@@ -40,6 +40,10 @@ ns.Locales.deDE = {
     GUIDE_RIDE_PORTAL = "Portal: %s",
     GUIDE_RIDE_TELEPORT = "Teleport: %s",
 
+    ARROW_LOOSEN = "Pfeil lösen",
+    ARROW_DOCK = "Pfeil zurück ins Fenster",
+    ARROW_LOCK = "Hier fixieren",
+
     PIN_IN = "Fenster anheften",
     PIN_OUT = "Fenster lösen",
     PIN_HELP = "Angeheftet bleibt es hier, wenn der Dungeonbrowser geschlossen wird.",
@@ -123,6 +127,13 @@ ns.Locales.deDE = {
     OPTION_CLOSES_WHEN_ARRIVED = "Schließen, wenn alle fünf da sind",
     OPTION_SCALE = "Größe",
     OPTION_PERCENT = "%d %%",
+
+    OPTIONS_ARROW = "Der Pfeil zum Weg",
+    OPTION_ARROW = "Den nächsten Schritt zum Dungeon zeigen",
+    OPTION_ARROW_SIZE = "Größe außerhalb des Fensters",
+    OPTION_ARROW_SMALL = "Klein",
+    OPTION_ARROW_MEDIUM = "Mittel",
+    OPTION_ARROW_BIG = "Groß",
 
     OPTIONS_INVITE = "Vor dem Einladen",
     OPTION_SHOWS_IN_FINDER = "Zeit und Zone in jeder Zeile des Dungeonbrowsers",

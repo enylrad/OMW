@@ -40,6 +40,10 @@ ns.Locales.frFR = {
     GUIDE_RIDE_PORTAL = "Portail : %s",
     GUIDE_RIDE_TELEPORT = "Téléportation : %s",
 
+    ARROW_LOOSEN = "Détacher la flèche",
+    ARROW_DOCK = "Remettre la flèche dans le panneau",
+    ARROW_LOCK = "Verrouiller ici",
+
     PIN_IN = "Épingler le panneau",
     PIN_OUT = "Désépingler le panneau",
     PIN_HELP = "Épinglé, il reste ici quand la recherche de groupe se ferme.",
@@ -123,6 +127,13 @@ ns.Locales.frFR = {
     OPTION_CLOSES_WHEN_ARRIVED = "Le fermer quand vous y êtes tous les cinq",
     OPTION_SCALE = "Taille",
     OPTION_PERCENT = "%d %%",
+
+    OPTIONS_ARROW = "La flèche du trajet",
+    OPTION_ARROW = "Montrer la prochaine étape jusqu'au donjon",
+    OPTION_ARROW_SIZE = "Taille hors du panneau",
+    OPTION_ARROW_SMALL = "Petite",
+    OPTION_ARROW_MEDIUM = "Moyenne",
+    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Avant d'inviter",
     OPTION_SHOWS_IN_FINDER = "Temps et zone sur chaque ligne de la recherche",

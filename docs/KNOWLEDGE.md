@@ -74,6 +74,9 @@ In yards per second.
 | **`GetUnitSpeed` answers 0, 0, 0, 0 for who is far.** It means unknown, not standing still | `Solid` | `probe party` and `probe watch`, with B and C | Somebody beside the player |
 | A mount goes at 11.2 from level 40, and at 14 from level 60 | `Read` | Tables: 60 % and 100 % more | Any mount seen in the game |
 | A tauren on foot gets 2 % faster every 5 seconds, up to 60 % (Plainsrunning, 1259918) | `Read` | Table `Spell` | What it does in travel form |
+| A Skyborne of the Horde (race 96) gets 15 % faster for 30 seconds, on foot and mounted, every 2 minutes (Skysight, 1259686). For an hour after using it near an elemental convergence it is 30 % (Charged, 1270893) | `Read` | Tables `SpellEffect`, `SpellDuration`, `SpellCooldowns` and `SkillLineAbility` | Any of it seen in the game. The one of the Alliance (95) does not have it |
+| The ghost wolf, the aspect of the cheetah and the cat are of level 20, the travel form of 30 and the aspect of the pack of 40 | `Read` | Table `SpellLevels` | |
+| `UnitRace` gives the number of the race third, and nothing for who the client has not loaded | `Read` | Source: `UnitDocumentation.lua` | |
 | Riding has to be bought, so who has the level may have no mount | `Told` | Guides, and A | How many have one |
 
 ## Flights

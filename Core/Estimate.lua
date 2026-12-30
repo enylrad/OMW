@@ -30,13 +30,31 @@ local Estimate = ns:NewModule("Estimate")
 local MOUNT_LEVEL = 40
 local COMMON_MOUNT_LEVEL = 45 -- a few levels later almost anybody has paid for it. A guess
 local FAST_MOUNT_LEVEL = 60
-local FAST_CLASS_LEVEL = 20 -- of the ghost wolf, the aspect of the cheetah and the cat of a druid with talents
 
 -- Yards per second.
 local ON_FOOT_SPEED = 7
 local MOUNT_SPEED = 11.2
 local FAST_MOUNT_SPEED = 14
-local FAST_CLASS_SPEEDS = { SHAMAN = 9.8, DRUID = 9.8, HUNTER = 9.1 }
+
+-- What each class travels as before it has a mount, the fastest first. The cat only runs with a talent, so on a bad day
+-- a druid does not have it.
+local FORMS = {
+    SHAMAN = { { level = 20, speed = 9.8 } }, -- the ghost wolf
+    DRUID = { { level = 30, speed = 9.8 }, { level = 20, speed = 9.1, isTalent = true } }, -- the travel form, the cat
+    HUNTER = { { level = 20, speed = 9.1 } }, -- the aspect of the cheetah
+}
+local NO_FORMS = {}
+
+-- The numbers that the game gives to the races that travel faster.
+local TAUREN, WINDSHAPER = 6, 96
+
+-- A tauren on foot gets faster and faster, up to 11.2 after two minutes and a half. This is what it comes to in some
+-- 2600 yards, which are 4 minutes. Damage and stops take it away, so it is only of a good day.
+local PLAINSRUNNING_SPEED = 10
+
+-- A Windshaper goes 30 % faster for 30 seconds of every 120, on foot and mounted, for an hour after being near an
+-- elemental convergence. Nobody knows who was.
+local SKYSIGHT_FACTOR = 1.075
 
 -- What a good day and a bad one are made of. The detour is how much longer than the shortest way on the ground somebody
 -- walks, by the roads and around the monsters, and the wait how much of the longest one for a boat. Guesses that hold
@@ -85,7 +103,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 5
+local MODEL = 6
 
 local memories = {} -- { [member] = memory }, see NewMemory
 
@@ -117,14 +135,27 @@ end
 -- Ways of traveling
 --------------------------------------------------------------------------------
 
+--- How fast somebody goes without a mount.
+local function GetUnmountedSpeed(traveler, level, hasTalents)
+    for _, form in ipairs(FORMS[traveler.class] or NO_FORMS) do
+        if level >= form.level and (hasTalents or not form.isTalent) then
+            return form.speed
+        end
+    end
+    return ON_FOOT_SPEED
+end
+
 local function GetSoonestSpeed(traveler)
     local level = traveler.level or FAST_MOUNT_LEVEL
+    local speed = GetUnmountedSpeed(traveler, level, true)
     if level >= FAST_MOUNT_LEVEL then
-        return FAST_MOUNT_SPEED
+        speed = FAST_MOUNT_SPEED
     elseif level >= MOUNT_LEVEL then
-        return MOUNT_SPEED
+        speed = MOUNT_SPEED
+    elseif traveler.race == TAUREN then
+        speed = PLAINSRUNNING_SPEED
     end
-    return level >= FAST_CLASS_LEVEL and FAST_CLASS_SPEEDS[traveler.class] or ON_FOOT_SPEED
+    return traveler.race == WINDSHAPER and speed * SKYSIGHT_FACTOR or speed
 end
 
 local function GetLatestSpeed(traveler)
@@ -132,7 +163,7 @@ local function GetLatestSpeed(traveler)
     if level >= COMMON_MOUNT_LEVEL then
         return MOUNT_SPEED
     end
-    return level >= FAST_CLASS_LEVEL and FAST_CLASS_SPEEDS[traveler.class] or ON_FOOT_SPEED
+    return GetUnmountedSpeed(traveler, level, false)
 end
 
 --- Returns whether somebody has a teleport. Of who has no known level, it is supposed that they have.
@@ -486,6 +517,7 @@ end
 local function UpdateTraveler(traveler, unit)
     traveler.level = ns.Client:GetLevel(unit) or traveler.level
     traveler.class = ns.Client:GetClass(unit) or traveler.class
+    traveler.race = ns.Client:GetRaceNumber(unit) or traveler.race
     traveler.faction = ns.Client:GetFaction(unit) or traveler.faction or ns.Client:GetFaction("player")
 end
 

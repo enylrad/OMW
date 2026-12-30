@@ -45,8 +45,8 @@ local function Start(links)
     local ns = suite.load()
     ns.World:SetData({ places = PLACES, links = links or LINKS, zones = ZONES })
     ns.Estimate:SetDoors({ PLAIN_DOOR })
-    return function(land, north, level, class, faction)
-        local traveler = { faction = faction or "Alliance", level = level, class = class }
+    return function(land, north, level, class, faction, race)
+        local traveler = { faction = faction or "Alliance", level = level, class = class, race = race }
         local soonest, latest = ns.Estimate:FromPoint(traveler, land, north, 0)
         return { Round(soonest), Round(latest) }
     end
@@ -70,8 +70,18 @@ test("on the ground it depends on the level and the class", function()
     equal(get(PLAIN, 6300, 45, "WARRIOR"), { 125, 195 }, "a few levels later almost anybody has one")
     equal(get(PLAIN, 6300, 60, "WARRIOR"), { 100, 195 }, "with one or the other")
     equal(get(PLAIN, 6300, 19, "DRUID"), { 200, 312 })
-    equal(get(PLAIN, 6300, 20, "DRUID"), { 143, 223 })
+    equal(get(PLAIN, 6300, 20, "DRUID"), { 154, 312 }, "maybe as a cat with its talent")
+    equal(get(PLAIN, 6300, 30, "DRUID"), { 143, 223 }, "in travel form")
     equal(get(PLAIN, 6300, 20, "HUNTER"), { 154, 240 })
+end)
+
+test("some races may be faster, but nobody is sure of it", function()
+    local get = Start()
+    local TAUREN, WINDSHAPER = 6, 96
+    equal(get(PLAIN, 6300, 19, "WARRIOR", "Horde", TAUREN), { 140, 312 }, "a tauren gets faster while running")
+    equal(get(PLAIN, 6300, 40, "WARRIOR", "Horde", TAUREN), { 125, 312 }, "a mount is better")
+    equal(get(PLAIN, 6300, 19, "WARRIOR", "Horde", WINDSHAPER), { 186, 312 }, "with the blessing of the elements")
+    equal(get(PLAIN, 6300, 60, "WARRIOR", "Horde", WINDSHAPER), { 93, 195 }, "also with a mount")
 end)
 
 test("without the level or the class the range is as wide as it can be", function()
@@ -466,6 +476,17 @@ test("each member has a range, that gets shorter as they come", function()
     equal(get(), { 15, 25 }, "it is not told until it lasts")
     game.pass(2)
     equal(get(), { 10, 20 }, "4200 yards")
+end)
+
+test("the race of a member counts, also after the game does not tell it any more", function()
+    local TAUREN = 6
+    game.races.party1 = TAUREN
+    local get, ns = StartGroup()
+    equal(get(), { 10, 25 }, "7000 yards")
+    game.races.party1 = nil
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    game.pass(6)
+    equal(get(), { 10, 25 })
 end)
 
 test("a range that comes and goes is not told", function()

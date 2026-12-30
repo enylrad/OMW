@@ -20,10 +20,8 @@ ns.GuideStrip = GuideStrip
 
 local HEIGHT = 48
 local MARGIN = 6 -- under it
-local ARROW_SIZE = 58 -- lying down it is about half as high, and it has room to turn
-local ARROW_MARGIN = 2 -- at both sides
-local ICON_SHARE = 0.52 -- how big an icon is in the place of the arrow
-local TEXT_LEFT = ARROW_MARGIN + ARROW_SIZE + ARROW_MARGIN
+local ARROW_SIZE = Row.TEXT_LEFT -- it takes what the icon of a line and its margins do, and is over it
+local ICON_SHARE = 0.62 -- how big an icon is in the place of the arrow. In the panel, as the ones of the group
 local TEXT_MARGIN = 9 -- over the first line and under the second one
 local BACKGROUND_ALPHA = 0.4
 local BUTTON_SIZE = 24
@@ -325,11 +323,11 @@ function GuideStrip.Create(window)
     AddBackground(strip)
     GuideStrip.AddSign(strip)
     GuideStrip.SetArrowSize(strip, ARROW_SIZE)
-    strip.spot:SetPoint("LEFT", ARROW_MARGIN, 0)
+    strip.spot:SetPoint("LEFT")
     local right = -(BUTTON_MARGIN + BUTTON_SIZE)
-    strip.title:SetPoint("TOPLEFT", TEXT_LEFT, -TEXT_MARGIN)
+    strip.title:SetPoint("TOPLEFT", Row.TEXT_LEFT, -TEXT_MARGIN)
     strip.title:SetPoint("TOPRIGHT", right, -TEXT_MARGIN)
-    strip.detail:SetPoint("BOTTOMLEFT", TEXT_LEFT, TEXT_MARGIN)
+    strip.detail:SetPoint("BOTTOMLEFT", Row.TEXT_LEFT, TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMRIGHT", right, TEXT_MARGIN)
     GuideStrip.CreateButton(strip, 1, "ARROW_LOOSEN", function()
         ns.LooseArrow:SetLoose(true)

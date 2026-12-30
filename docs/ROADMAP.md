@@ -52,8 +52,43 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
 
 ## After the second beta
 
-- **The way to the door**, as a GPS: the addon already looks for the shortest way, so it can say the next step (the
-  flight master, the boat, the door), with an arrow and how far it is. Needs a prototype.
+Nobody out of the project knows these three yet, so they stay out of the changelog, of the README and of the page of
+CurseForge until each one is out. If this repository ever goes public, take them out of here before. In this order:
+
+### The map as a public web
+
+`omw-map`, today only for the owner, so that anybody plans a journey and sees how long it takes. To be decided first:
+the pictures and the relief of its map belong to Blizzard, and have never left the computer of the owner. The legal
+questions of Blizzard allow its pictures in a web that earns nothing and says whose they are, and can take that back.
+They say nothing of maps taken from the client. The other way is a map drawn by us.
+
+### The arrow to the dungeon
+
+The addon already looks for the shortest way, so it can say the next step of it. The owner approved
+[its prototype](https://claude.ai/artifact/VWz16ndqjsn217zeLqYrWc), which only the owner can open, on 2026-12-30:
+
+- It guides only the player, and only to the dungeon of the group. The others keep their time.
+- **In the panel** by default: a strip under the name of the dungeon, with the arrow, the next step (the flight master,
+  the dock, the pass, the door), where it is and how far.
+- **A button of the strip lets it loose**: a big arrow without a frame, which is dragged anywhere on the screen. Its own
+  button, seen only with the mouse over it, puts it back. The arrow flies from one place to the other in 0.28 seconds.
+- Loose, it stays when the panel is closed. In the panel, it goes with it.
+- It turns green when the player looks the right way. In a flight or on a boat there is an icon in its place, and at the
+  door it says so.
+- A click on it shows the whole way, with the time of each step and the ones already done.
+- It points straight at the next step, and does not follow the bends of the road. Near a door that is only known
+  roughly, the arrow goes away and it says that the entrance is close.
+- It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
+  it is loose (small, medium or big).
+
+Whether `GetPlayerFacing` tells where the player looks has to be asked to the game first: other addons use it.
+
+### A client for the journeys
+
+A program for Windows, in the style of the one of Wowhead, that uploads the journeys the addon recorded, to make the
+times better. It only reads the saved variables, and never touches the game nor its files. It needs a server, the
+permission of who installs it, no names in what it sends, and a way to throw out false journeys. It goes in a private
+repository of its own.
 
 ## To be asked to the game
 
@@ -71,6 +106,7 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
 - Where the teleport to Dalaran arrives, and the exact point in each capital.
 - With Reagent Economy, whether it says so, and whether a mage teleports without runes.
 - Whether it tells the speed of somebody beside the player: standing, running and on a mount.
+- Whether `GetPlayerFacing` tells where the player looks, standing, running and on a mount.
 - Whether a warlock inside a dungeon can summon who is out of it.
 - Whether the portals of the first days are still beside the docks of Auberdine and Menethil.
 - Whether the thresholds of the states, such as when somebody has stopped, are right in a real group: with

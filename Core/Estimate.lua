@@ -37,11 +37,11 @@ local MOUNT_SPEED = 11.2
 local FAST_MOUNT_SPEED = 14
 local FAST_CLASS_SPEEDS = { SHAMAN = 9.8, DRUID = 9.8, HUNTER = 9.1 }
 
--- What a good day and a bad one are made of. The detour is how much longer than a straight line the way on the ground
--- is, and the wait how much of the longest one for a boat. Guesses that hold the eight journeys that were timed, all of
--- a druid of level 40. A real way of 2,300 yards along a road had a detour of 1.24.
-local GOOD_DAY = { detour = 1.15, wait = 0.25 }
-local BAD_DAY = { detour = 1.5, wait = 0.8 }
+-- What a good day and a bad one are made of. The detour is how much longer than the shortest way on the ground somebody
+-- walks, by the roads and around the monsters, and the wait how much of the longest one for a boat. Guesses that hold
+-- the eight journeys that were timed, all of a druid of level 40, who walked 1.05 times the shortest way.
+local GOOD_DAY = { detour = 1, wait = 0.25 }
+local BAD_DAY = { detour = 1.3, wait = 0.8 }
 
 -- On a bad day somebody also sells, fights or looks at the map: this share of the way, up to so many seconds. Guesses.
 local LOST_SHARE, LONGEST_LOST_SECONDS = 0.2, 180
@@ -84,7 +84,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 2
+local MODEL = 3
 
 local memories = {} -- { [member] = memory }, see NewMemory
 

@@ -103,6 +103,7 @@ In yards per second.
 | One walks into Shen'dralas from the south of Desolace, by the Valley of Bones | `Told` | A [guide](https://overgear.com/guides/how-to-get/wow-forever/how-to-get-to-shendralas). In the ground of the client there is a gentle way there. The cave of Mulgore that is beside it does not come out at the other side, and from Feralas there are only cliffs | |
 | Nobody walks to Zephras Isle: it is a map of its own | `Read` | Tables `Map` and `UiMapAssignment` | |
 | The client has the ground of the whole world, with the buildings, the water and the zone of each piece of 33 yards. What a server places, such as the meeting stones, is not in it | `Read` | The files of the client, read on 2026-12-30 | What is encrypted: some of what is still to come |
+| One walks from the harbor of Stormwind into the city by its gate, although the ground of the client has a hole of 26 yards there | `Once` | A, on 2026-12-29 | Other holes like it, which nobody has seen |
 | The stones summon nobody: only a warlock can | `Told` | Guides | |
 | The boat of Stormwind to Auberdine: the loading screen comes some 29 seconds after it leaves, and takes 4. At the other side it goes at 19 yards per second for 9 seconds, and then slowly, some 20 seconds to the dock | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard twice. A place every 10 seconds | The other boats |
 
@@ -168,7 +169,8 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 
 | What | Proof | Why | Where |
 | --- | --- | --- | --- |
-| The way on foot is from 1.15 times a straight line on a good day to 1.5 on a bad one | `Guess` | The eight journeys of 2026-12-29 fit: see "Boats and ways on foot". All of them are of A, who goes straight because of their level. The walk to the Hall of Thanes takes longer | `Core/Estimate.lua` |
+| The way on foot is from the shortest one on the ground, on a good day, to 1.3 times it on a bad one | `Guess` | What was walked in the eight journeys of 2026-12-29 is 1.05 times the shortest way, and 1.29 times a straight line. Of their readings, 94 of each 100 are right, as many as before with a straight line. All of them are of A, who goes straight because of their level | `Core/Estimate.lua` |
+| Half of the ways on foot are more than 1.18 times a straight line, and one of each ten more than 1.8 | `Read` | Measured in the ground of the client on 2026-12-30, towards 233 points. Squares of 200 yards are off by 1% in half of the cases and by 6% in one of ten | `Data/Ground.lua` |
 | On a bad day somebody loses a fifth of the way, up to three minutes, and waits 0.8 of the longest wait for a boat. On a good one they wait 0.25 | `Guess` | The one boat that was waited for fits. Nobody else was timed | `Core/Estimate.lua` |
 | Almost anybody has a mount from level 45, uses the form of their class from 20, and a teleport 10 levels after learning it | `Guess` | A uses all of it at level 40, and would also at a lower one | `Core/Estimate.lua` |
 | From level 20 a shaman and a druid go at 9.8, and a hunter at 9.1 | `Read` | The travel form of a druid is of level 30 | `Core/Estimate.lua` |

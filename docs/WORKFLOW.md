@@ -97,6 +97,20 @@ is at the door. The addon learns the door of a dungeon when the player walks int
 by the map of the dungeon. No command is needed: the game writes the file when the character logs out. From there, the
 door can be brought to `manual.json` for everybody, in the place of the rough one.
 
+### The ground
+
+`Data/Ground.lua` is how much longer than a straight line the way on foot is, from each square of 200 yards of a land to
+each of its places and doors, and in which squares somebody can be. It is generated too. What it was measured with is
+not in the repository: it reads the ground, the buildings and the water of an installed client, without changing
+anything of it, looks for the shortest way over squares of two yards, and leaves only the ratios here. The ground itself
+is of Blizzard, and is never published. The lifts, the harbor gate of Stormwind and the tunnel of Talondeep Path were
+joined by hand.
+
+A place that moves more than 60 yards, or a new one, has no measure and goes in a straight line, made longer by what is
+usual. After adding passes or doors, it has to be measured again.
+
+### When the game changes
+
 When the game changes its flights, change the build there and run it again. `tests/world_data_test.lua` compares the
 result with flights that were timed in the game: add the ones that you time.
 

@@ -42,6 +42,7 @@ Core\Roster.lua
 Core\Sampler.lua
 Core\Status.lua
 Data\World.lua
+Data\Ground.lua
 Core\World.lua
 Core\Entrances.lua
 Core\Destination.lua

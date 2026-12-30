@@ -59,6 +59,66 @@ test("in the same land it is the distance, in a straight line", function()
     equal(seconds(PLAIN, 100), 0)
 end)
 
+--- The ground of the plain, in cells of 500 yards, two from north to south and two from west to east. A character is a
+--- ratio: "#" is a straight line, and each one after it is twice the one before, so "$" is 2 and "%" is 4.
+--- @param walkable string|nil a "#" for each square where somebody can be, and a "." for the others
+local function MakeGround(points, walkable)
+    local plain = { walkable = walkable or "####", points = points }
+    return { cell = 500, step = 2, usual = 3, lands = { [PLAIN] = plain } }
+end
+
+--- The same as Travel, in a plain of 1000 yards by 1000 whose ground was measured towards some points.
+local function TravelOnGround(points, doors, walkable)
+    local world = suite.load().World
+    local zones = { [PLAIN] = { continent = 1, north = 1000, south = 0, west = 500, east = -500 } }
+    world:SetData({ places = MakePlaces(), links = {}, zones = zones }, MakeGround(points, walkable))
+    local routes = world:FindRoutes(doors, MakeTraveler())
+    return function(land, north, west)
+        return world:GetSeconds(routes, land, north, west or 0)
+    end,
+        world,
+        routes
+end
+
+test("where the ground was measured, the way is as much longer as it says there", function()
+    local seconds = TravelOnGround({ { north = 100, west = 0, ratios = "$$##" } }, { CITY_DOOR })
+    equal(seconds(PLAIN, 750, 250), 2 * math.sqrt(650 ^ 2 + 250 ^ 2), "in the middle of a cell to the north")
+    equal(seconds(PLAIN, 250), 150, "between the two cells of the south")
+    equal(seconds(PLAIN, 500), 1.5 * 400, "halfway from one to the other")
+    equal(seconds(PLAIN, 1000), 2 * 900, "at the edge, where there is nothing beyond")
+end)
+
+test("towards a point that nobody measured, it is what is usual", function()
+    local seconds = TravelOnGround({ { north = 700, west = 0, ratios = "####" } }, { CITY_DOOR })
+    equal(seconds(PLAIN, 300), 3 * 200)
+end)
+
+test("a door that was seen some yards from where it was measured is the same one", function()
+    local measured = { { north = 130, west = 0, ratios = "$$$$" } }
+    equal(TravelOnGround(measured, { CITY_DOOR })(PLAIN, 300), 2 * 200)
+end)
+
+test("the way to a pass goes on the ground too, and from there to the door", function()
+    local measured = { { north = 1000, west = 0, ratios = "$$$$" } }
+    equal(TravelOnGround(measured, { KEEP_DOOR })(PLAIN, 600), 2 * 400 + 3 * 1900)
+end)
+
+test("nobody is looked for where nobody can be", function()
+    local measured = { { north = 100, west = 0, ratios = "####" } }
+    local function GetWorst(walkable)
+        local _, world, routes = TravelOnGround(measured, { CITY_DOOR }, walkable)
+        return select(2, world:GetZoneSeconds(routes, PLAIN))
+    end
+    equal(GetWorst("####"), math.sqrt(800 ^ 2 + 400 ^ 2), "the points are 100 yards from the edges at most")
+    equal(GetWorst("..##"), math.sqrt(400 ^ 2 + 400 ^ 2), "the north is a mountain")
+    equal(GetWorst("...."), nil)
+end)
+
+test("whoever goes around a mountain is on a good way, and gets closer in a straight line", function()
+    local _, world, routes = TravelOnGround({ { north = 100, west = 0, ratios = "$$$$" } }, { CITY_DOOR })
+    equal(world:GetApproach(routes, PLAIN, 700, 0, 650, 0), 50)
+end)
+
 test("the way to another land goes through the pass", function()
     local seconds = Travel({}, { KEEP_DOOR })
     equal(seconds(PLAIN, 0), 2900)

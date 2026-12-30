@@ -94,10 +94,42 @@ local function GetMinutes(world, activity, zone, north, west)
     return seconds and math.floor(seconds / 60 + 0.5)
 end
 
+test("the ground has a character for each square, and somewhere to be in each land", function()
+    local ns = suite.login()
+    local ground, rectangles = ns.GroundData, {}
+    for zone, map in pairs(ns.WorldData.zones) do
+        rectangles[zone] = map
+    end
+    for _, piece in ipairs(ns.WorldData.pieces) do
+        rectangles[piece.land] = piece
+    end
+    for land, measured in pairs(ground.lands) do
+        local map = rectangles[land]
+        local squares = math.ceil((map.north - map.south) / ground.cell)
+            * math.ceil((map.west - map.east) / ground.cell)
+        equal(#measured.walkable, squares, land)
+        equal(measured.walkable:find("#") ~= nil, true, land)
+        for _, point in ipairs(measured.points) do
+            equal(#point.ratios, squares, land .. ": " .. point.north .. ", " .. point.west)
+        end
+    end
+end)
+
+test("the ground knows the way around what a straight line goes through", function()
+    local world = suite.login().World
+    local traveler = { secondsPerYard = 1, flightFactor = 1, waitFactor = 0, faction = "Alliance", known = {} }
+    local function GetYards(activity, zone, north, west)
+        return world:GetSeconds(world:FindRoutes(world:GetDoors(activity), traveler), zone, north, west)
+    end
+    local STOCKADES, STORMWIND = 802, 1453
+    local yards = GetYards(STOCKADES, STORMWIND, -8584, 1211)
+    equal(yards > 550 and yards < 850, true, "406 in a straight line from the harbor, and 786 were walked: " .. yards)
+end)
+
 test("one can walk from zone to zone", function()
     local world = suite.login().World
     local DEADMINES, WAILING_CAVERNS = 799, 796
-    equal(GetMinutes(world, DEADMINES, 1453, -8833, 479), 6, "from Stormwind")
+    equal(GetMinutes(world, DEADMINES, 1453, -8833, 479), 7, "from Stormwind")
     equal(GetMinutes(world, WAILING_CAVERNS, 1454, 1600, -4400), 8, "from Orgrimmar")
 end)
 
@@ -105,10 +137,10 @@ test("one can walk to the zones that are new in Forever, and out of them", funct
     local world = suite.login().World
     local KROLDOK, MARAUDON, ZUL_FARRAK = 1986, 809, 808
     equal(GetMinutes(world, KROLDOK, 1433, -9200, -2300), 5, "from Redridge to Riverglades")
-    equal(GetMinutes(world, KROLDOK, 1418, -6634, -2180), 4, "from the Badlands to Riverglades")
-    equal(GetMinutes(world, KROLDOK, 1435, -10200, -4400), 6, "from the Swamp of Sorrows to Riverglades")
-    equal(GetMinutes(world, MARAUDON, 2652, -2500, 1200), 5, "from Shen'dralas, by Desolace")
-    equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), 48, "from Mount Hyjal, by the gorge of Winterspring")
+    equal(GetMinutes(world, KROLDOK, 1418, -6634, -2180), 6, "from the Badlands to Riverglades")
+    equal(GetMinutes(world, KROLDOK, 1435, -10200, -4400), 8, "from the Swamp of Sorrows to Riverglades")
+    equal(GetMinutes(world, MARAUDON, 2652, -2500, 1200), 6, "from Shen'dralas, by Desolace")
+    equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), 61, "from Mount Hyjal, by the gorge of Winterspring")
 end)
 
 test("who is in Feralas has a latest to every dungeon, also the Horde, who has no way out of the island", function()
@@ -132,7 +164,11 @@ test("a dungeon that is new in Forever has the door that was found in the game",
     equal(math.floor(soonest), 0, "at the door")
     local latest
     soonest, latest = ns.Estimate:FromPoint(traveler, HILLSBRAD, -711, -515)
-    equal({ ns.Estimate:Round(soonest, latest) }, { 4, 8 }, "1510 yards from Southshore, by the pass")
+    equal(
+        { ns.Estimate:Round(soonest, latest) },
+        { 3, 6 },
+        "1510 yards in a straight line from Southshore, by the pass"
+    )
 end)
 
 test("the door under Ironforge has the place that was found in the game", function()
@@ -142,7 +178,7 @@ test("the door under Ironforge has the place that was found in the game", functi
     local traveler = { faction = "Alliance", level = 15, class = "PALADIN" }
     equal(math.floor((ns.Estimate:FromPoint(traveler, IRONFORGE, -4824, -931))), 0, "at the door")
     local soonest, latest = ns.Estimate:FromPoint(traveler, IRONFORGE, -4821, -1152)
-    equal({ ns.Estimate:Round(soonest, latest) }, { 0, 1 }, "221 yards from the flight master")
+    equal({ ns.Estimate:Round(soonest, latest) }, { 0, 2 }, "221 yards in a straight line from the flight master")
 end)
 
 test("a new dungeon that nobody has walked into yet says how far it is, and never who is there", function()
@@ -153,7 +189,7 @@ test("a new dungeon that nobody has walked into yet says how far it is, and neve
     ns.Estimate:SetDoors(doors)
     local traveler = { faction = "Horde", level = 38, class = "WARRIOR" }
     local soonest, latest = ns.Estimate:FromPoint(traveler, STRANGLETHORN, -12410, 145)
-    equal({ ns.Estimate:Round(soonest, latest) }, { 1, 4 }, "720 yards, from Grom'gol")
+    equal({ ns.Estimate:Round(soonest, latest) }, { 2, 4 }, "720 yards in a straight line, from Grom'gol")
 end)
 
 test("only a druid counts on the flight of Nighthaven", function()

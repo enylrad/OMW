@@ -54,41 +54,41 @@ end
 
 test("on the ground it depends on the level and the class", function()
     local get = Start()
-    equal(get(PLAIN, 6300, 19, "WARRIOR"), { 230, 360 }, "1400 yards on foot")
-    equal(get(PLAIN, 6300, 40, "WARRIOR"), { 144, 360 }, "maybe with a mount")
-    equal(get(PLAIN, 6300, 45, "WARRIOR"), { 144, 225 }, "a few levels later almost anybody has one")
-    equal(get(PLAIN, 6300, 60, "WARRIOR"), { 115, 225 }, "with one or the other")
-    equal(get(PLAIN, 6300, 19, "DRUID"), { 230, 360 })
-    equal(get(PLAIN, 6300, 20, "DRUID"), { 164, 257 })
-    equal(get(PLAIN, 6300, 20, "HUNTER"), { 177, 277 })
+    equal(get(PLAIN, 6300, 19, "WARRIOR"), { 200, 312 }, "1400 yards on foot")
+    equal(get(PLAIN, 6300, 40, "WARRIOR"), { 125, 312 }, "maybe with a mount")
+    equal(get(PLAIN, 6300, 45, "WARRIOR"), { 125, 195 }, "a few levels later almost anybody has one")
+    equal(get(PLAIN, 6300, 60, "WARRIOR"), { 100, 195 }, "with one or the other")
+    equal(get(PLAIN, 6300, 19, "DRUID"), { 200, 312 })
+    equal(get(PLAIN, 6300, 20, "DRUID"), { 143, 223 })
+    equal(get(PLAIN, 6300, 20, "HUNTER"), { 154, 240 })
 end)
 
 test("without the level or the class the range is as wide as it can be", function()
-    equal(Start()(PLAIN, 6300), { 115, 360 })
+    equal(Start()(PLAIN, 6300), { 100, 312 })
 end)
 
 test("a flight has no stops only for who knows them all", function()
     local get = Start()
-    equal(get(STORMWIND, 0, 20), { 240 + 115, 240 + 150 + 78 }, "a fifth more is lost on the way")
-    equal(get(FAR, 20000, 20), { 720 + 115, 600 + 240 + 150 + 180 }, "but nobody loses more than three minutes")
+    equal(get(STORMWIND, 0, 20), { 240 + 100, 240 + 130 + 74 }, "a fifth more is lost on the way")
+    equal(get(FAR, 20000, 20), { 720 + 100, 600 + 240 + 130 + 180 }, "but nobody loses more than three minutes")
 end)
 
 test("nobody is sure to have the flight master of a zone until they are 5 levels above it", function()
     local get = Start()
-    equal(get(STORMWIND, 0, 19), { 355, 468 })
+    equal(get(STORMWIND, 0, 19), { 340, 444 })
     equal(
         get(STORMWIND, 0, 18),
-        { 355, 1935 + 200 + 150 + 180 },
+        { 340, 1677 + 200 + 130 + 180 },
         "also when it is the one of the dungeon: by the tower"
     )
-    equal(get(PLAIN, 6300, 10)[2], 360, "on foot nobody needs it")
+    equal(get(PLAIN, 6300, 10)[2], 312, "on foot nobody needs it")
 end)
 
 test("a boat may be leaving, or have just left", function()
     equal(
         Start()(ISLE, 30000, 20),
-        { 75 + 100 + 214, 742 },
-        "240 seconds of waiting, 100 aboard and 279 on foot, and a fifth more"
+        { 75 + 100 + 186, 698 },
+        "240 seconds of waiting, 100 aboard and 241 on foot, and a fifth more"
     )
 end)
 
@@ -106,9 +106,9 @@ end
 test("the ways that were walked in the game took what is told", function()
     local HILLSBRAD, DARKSHORE, ALTERAC = 1424, 1439, 1416
     local DALARAN, BLACKFATHOM, SHADOWFANG = 1983, 801, 800
-    equal(StartInGame(DALARAN)(HILLSBRAD, -445, -247, 40, "DRUID"), { 117, 209 }, "from Southshore: 142")
-    equal(StartInGame(BLACKFATHOM)(DARKSHORE, 4479, 722, 40, "DRUID"), { 71, 128 }, "by the coast: 101")
-    equal(StartInGame(SHADOWFANG)(ALTERAC, 418, 536, 40, "DRUID"), { 126, 225 }, "straight down from Dalaran: 152")
+    equal(StartInGame(DALARAN)(HILLSBRAD, -445, -247, 40, "DRUID"), { 105, 188 }, "from Southshore: 142")
+    equal(StartInGame(BLACKFATHOM)(DARKSHORE, 4479, 722, 40, "DRUID"), { 94, 168 }, "by the coast: 101")
+    equal(StartInGame(SHADOWFANG)(ALTERAC, 418, 536, 40, "DRUID"), { 134, 239 }, "straight down from Dalaran: 152")
 end)
 
 test("the journeys that were timed in the game took what is told at their start", function()
@@ -139,13 +139,13 @@ end)
 test("a shortcut is for whoever may take it, and for sure only for who is of a high level", function()
     local ALTERAC, SHADOWFANG = 1416, 800
     local get = StartInGame(SHADOWFANG)
-    equal(get(ALTERAC, 418, 536, 29, "WARRIOR"), { 202, 622 }, "around by Hillsbrad, at worst")
-    equal(get(ALTERAC, 418, 536, 30, "WARRIOR"), { 202, 315 })
-    equal(get(ALTERAC, 418, 536, nil, "WARRIOR")[2], 622)
+    equal(get(ALTERAC, 418, 536, 29, "WARRIOR"), { 215, 590 }, "around by Hillsbrad, at worst")
+    equal(get(ALTERAC, 418, 536, 30, "WARRIOR"), { 215, 335 })
+    equal(get(ALTERAC, 418, 536, nil, "WARRIOR")[2], 590)
 end)
 
 test("where only who knows every flight master gets, there is no latest", function()
-    equal(Start({ LINKS[1], LINKS[3] })(FAR, 20000, 20), { 835, nil })
+    equal(Start({ LINKS[1], LINKS[3] })(FAR, 20000, 20), { 820, nil })
 end)
 
 test("where nobody gets, there is no range", function()
@@ -163,13 +163,13 @@ test("on a flight it is what is left of it, and then the way from where it lands
         local soonest, latest = ns.Estimate:FromFlight(traveler, to, from, elapsed)
         return { Round(soonest), Round(latest) }
     end
-    equal(Get(30, 20, 0), { 720 + 115, 720 + 30 + 180 }, "taking off")
-    equal(Get(30, 20, 300), { 420 + 115, 420 + 30 + 180 })
-    equal(Get(30, 20, 700), { 20 + 115, 20 + 30 + 180 }, "about to land")
-    equal(Get(30, 20, 751), { 115 }, "it should have landed")
-    equal(Get(30, 10, 60), { 180 + 115, 180 + 30 + 180 }, "another flight to the same place")
-    equal(Get(30, nil, 0), { 115 }, "nobody knows where it took off")
-    equal(Get(10, 30, 0), { 240 + 115 }, "a flight that is not in the data, and then another one")
+    equal(Get(30, 20, 0), { 720 + 100, 720 + 30 + 156 }, "taking off")
+    equal(Get(30, 20, 300), { 420 + 100, 420 + 30 + 156 })
+    equal(Get(30, 20, 700), { 20 + 100, 20 + 30 + 156 }, "about to land")
+    equal(Get(30, 20, 751), { 100 }, "it should have landed")
+    equal(Get(30, 10, 60), { 180 + 100, 180 + 30 + 156 }, "another flight to the same place")
+    equal(Get(30, nil, 0), { 100 }, "nobody knows where it took off")
+    equal(Get(10, 30, 0), { 240 + 100 }, "a flight that is not in the data, and then another one")
     equal(Get(99, 20, 0), {}, "a place that is not in the data")
 end)
 
@@ -187,30 +187,30 @@ end
 
 test("of a flight that goes nobody knows where there is the soonest, and the latest when it can only be one", function()
     local get, FROM_FAR = StartRide(), 2
-    equal(get(true, FROM_FAR, 0, 18500), { 720 + 115 }, "to the capital or to the plain")
-    equal(get(true, FROM_FAR, 300, 12500), { 420 + 115, 420 + 30 + 180 }, "too far to be in the capital on time")
-    equal(get(true, FROM_FAR, 700, 7100), { 20 + 115, 20 + 30 + 180 }, "about to land")
+    equal(get(true, FROM_FAR, 0, 18500), { 720 + 100 }, "to the capital or to the plain")
+    equal(get(true, FROM_FAR, 300, 12500), { 420 + 100, 420 + 30 + 156 }, "too far to be in the capital on time")
+    equal(get(true, FROM_FAR, 700, 7100), { 20 + 100, 20 + 30 + 156 }, "about to land")
 end)
 
 test("of who took off nobody knows where, or did not land on time, any flight master will do", function()
     local get = StartRide()
-    equal(get(true, nil, nil, 12500), { 183 + 115 }, "5500 yards to the one of the plain")
-    equal(get(true, 2, 800, 12500), { 183 + 115 })
-    equal(get(true, 5, 10, 12500), { 183 + 115 }, "nobody flies from a dock")
+    equal(get(true, nil, nil, 12500), { 183 + 100 }, "5500 yards to the one of the plain")
+    equal(get(true, 2, 800, 12500), { 183 + 100 })
+    equal(get(true, 5, 10, 12500), { 183 + 100 }, "nobody flies from a dock")
     equal(get(true, nil, nil, 12500, 1), {}, "there is none in the other continent")
 end)
 
 test("a boat goes where it goes, and there is nothing more to wait", function()
     local get, FROM_ISLE = StartRide(), 6
-    equal(get(false, FROM_ISLE, 40, 29000), { 60 + 214, 60 + 334 })
-    equal(get(false, FROM_ISLE, 110, 29000), { 214, 334 }, "arriving")
+    equal(get(false, FROM_ISLE, 40, 29000), { 60 + 186, 60 + 290 })
+    equal(get(false, FROM_ISLE, 110, 29000), { 186, 290 }, "arriving")
     equal(get(false, FROM_ISLE, 140, 29000), {}, "it should be there")
     equal(get(false, nil, nil, 29000), {}, "nobody saw which one it is")
 end)
 
 test("nobody flies to a place of the other side", function()
-    equal(StartRide("Horde")(true, 1, 0, 0), { 240 + 115, 240 + 30 + 180 })
-    equal(StartRide("Horde")(true, 2, 0, 20000), { 720 + 115, 720 + 30 + 180 }, "the capital is of the Alliance")
+    equal(StartRide("Horde")(true, 1, 0, 0), { 240 + 100, 240 + 30 + 156 })
+    equal(StartRide("Horde")(true, 2, 0, 20000), { 720 + 100, 720 + 30 + 156 }, "the capital is of the Alliance")
 end)
 
 --- Returns a function that gives the soonest of somebody in a land with no way out, who can only teleport. From where
@@ -234,52 +234,52 @@ end
 test("a mage learns the teleport of each capital at its level", function()
     local DARNASSUS, THUNDER_BLUFF, UNDERCITY = 1457, 1456, 1458
     local get = StartStranded({ north = 9660, west = 2508, lands = { DARNASSUS }, faction = "Alliance" })
-    equal({ get(29, "MAGE"), get(30, "MAGE") }, { nil, 10 + 100 + 115 })
+    equal({ get(29, "MAGE"), get(30, "MAGE") }, { nil, 10 + 100 + 100 })
     equal(get(30, "MAGE", "Horde"), nil)
     equal(get(60, "PRIEST"), nil)
     get = StartStranded({ north = -964, west = 283, lands = { THUNDER_BLUFF }, faction = "Horde" })
-    equal({ get(29, "MAGE", "Horde"), get(30, "MAGE", "Horde") }, { nil, 225 })
+    equal({ get(29, "MAGE", "Horde"), get(30, "MAGE", "Horde") }, { nil, 210 })
     get = StartStranded({ north = 1770, west = 62, lands = { UNDERCITY }, faction = "Horde" })
-    equal({ get(19, "MAGE", "Horde"), get(20, "MAGE", "Horde") }, { nil, 225 })
+    equal({ get(19, "MAGE", "Horde"), get(20, "MAGE", "Horde") }, { nil, 210 })
 end)
 
 test("from where the teleport arrives there is still a way to walk", function()
     local STORMWIND_FLIGHT = { north = -8832, west = 479, lands = { STORMWIND }, faction = "Alliance" }
-    equal(StartStranded(STORMWIND_FLIGHT)(20, "MAGE"), 10 + 66 + 100 + 115, "403 yards from the tower of the mages")
+    equal(StartStranded(STORMWIND_FLIGHT)(20, "MAGE"), 10 + 58 + 100 + 100, "403 yards from the tower of the mages")
 end)
 
 test("only a mage of the Alliance teleports to Dalaran", function()
     local ALTERAC = 1416
     local get = StartStranded({ north = 545, west = 424, lands = { ALTERAC } })
-    equal({ get(49, "MAGE"), get(50, "MAGE") }, { nil, 10 + 100 + 72 })
+    equal({ get(49, "MAGE"), get(50, "MAGE") }, { nil, 10 + 100 + 63 })
     equal(get(50, "MAGE", "Horde"), nil)
 end)
 
 test("a druid of any faction teleports to Moonglade", function()
     local MOONGLADE = 1450
     local get = StartStranded({ north = 7993, west = -2680, lands = { MOONGLADE }, class = "DRUID" })
-    equal({ get(9, "DRUID"), get(10, "DRUID") }, { nil, 225 })
-    equal(get(10, "DRUID", "Horde"), 225)
-    equal(get(nil, "DRUID"), 10 + 100 + 58, "of an unknown level: it could be 60, with the fastest mount")
+    equal({ get(9, "DRUID"), get(10, "DRUID") }, { nil, 210 })
+    equal(get(10, "DRUID", "Horde"), 210)
+    equal(get(nil, "DRUID"), 10 + 100 + 50, "of an unknown level: it could be 60, with the fastest mount")
     equal(get(60, "MAGE"), nil)
 end)
 
 test("a mage may teleport to a capital, if that is better", function()
     local get = Start()
-    equal(get(FAR, 20000, 20, "MAGE"), { 10 + 315, 1170 })
-    equal(get(FAR, 20000, 19, "MAGE"), { 835, 1170 })
-    equal(get(PLAIN, 6300, 20, "MAGE"), { 230, 360 })
-    equal(get(99, 0, 20, "MAGE"), { 325 }, "from anywhere")
+    equal(get(FAR, 20000, 20, "MAGE"), { 10 + 300, 1150 })
+    equal(get(FAR, 20000, 19, "MAGE"), { 820, 1150 })
+    equal(get(PLAIN, 6300, 20, "MAGE"), { 200, 312 })
+    equal(get(99, 0, 20, "MAGE"), { 310 }, "from anywhere")
     equal(get(99, 0, 20, "MAGE", "Horde"), {}, "there is no way from their capitals")
 end)
 
 test("ten levels after learning a teleport it is also the latest", function()
     local get = Start()
-    equal(get(FAR, 20000, 29, "MAGE"), { 325, 1170 })
-    equal(get(FAR, 20000, 30, "MAGE"), { 325, 432 }, "10 seconds, 200 from the tower and 150 on foot, and a fifth more")
-    equal(get(99, 0, 30, "MAGE"), { 325, 432 }, "from anywhere")
-    equal(get(FAR, 20000, nil, "MAGE")[2], 3065, "of an unknown level nothing is supposed")
-    equal(get(FAR, 20000, 30, "WARRIOR")[2], 1170, "also after looking for the way of a mage")
+    equal(get(FAR, 20000, 29, "MAGE"), { 310, 1150 })
+    equal(get(FAR, 20000, 30, "MAGE"), { 310, 408 }, "10 seconds, 200 from the tower and 130 on foot, and a fifth more")
+    equal(get(99, 0, 30, "MAGE"), { 310, 408 }, "from anywhere")
+    equal(get(FAR, 20000, nil, "MAGE")[2], 2787, "of an unknown level nothing is supposed")
+    equal(get(FAR, 20000, 30, "WARRIOR")[2], 1150, "also after looking for the way of a mage")
 end)
 
 test("other doors, another range", function()
@@ -288,7 +288,7 @@ test("other doors, another range", function()
     local traveler = { faction = "Alliance", level = 20 }
     equal({ ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0) }, {}, "nobody said where the group goes")
     ns.Estimate:SetDoors({ PLAIN_DOOR })
-    equal(Round((ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0))), 230)
+    equal(Round((ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0))), 200)
     ns.Estimate:SetDoors({ { north = 6300, west = 0, land = PLAIN } })
     equal({ ns.Estimate:FromPoint(traveler, PLAIN, 6300, 0) }, { 0, 0 })
 end)
@@ -330,10 +330,10 @@ end
 
 test("in a zone the range goes from its best place to its worst", function()
     local get = StartInZone()
-    equal(get(PLAIN), { 0, 185 }, "at the door, or 721 yards from it at the farthest corner")
-    equal(get(HILLS), { 49, 330 }, "at the pass, or 985 yards from it")
-    equal(get(FAR), { 835, 1291 }, "at the flight master, or 566 yards from it")
-    equal(get(FAR, "MAGE"), { 325, 1291 })
+    equal(get(PLAIN), { 0, 161 }, "at the door, or 721 yards from it at the farthest corner")
+    equal(get(HILLS), { 43, 286 }, "at the pass, or 985 yards from it")
+    equal(get(FAR), { 820, 1255 }, "at the flight master, or 566 yards from it")
+    equal(get(FAR, "MAGE"), { 310, 1255 })
 end)
 
 test("of a zone that is not in the data nothing is known", function()
@@ -342,7 +342,7 @@ end)
 
 test("an island of the zone counts, for good and for bad", function()
     local island = { land = 201, zone = HILLS, north = 9000, south = 8800, west = 500, east = -500 }
-    equal(StartInZone({ island })(HILLS), { 49, nil }, "nobody knows how to leave it")
+    equal(StartInZone({ island })(HILLS), { 43, nil }, "nobody knows how to leave it")
 end)
 
 test("an island of the other faction does not count", function()
@@ -355,11 +355,11 @@ test("an island of the other faction does not count", function()
     places[#places + 1] = { north = 8900, west = 0, lands = { ISLAND }, stop = "BOAT", faction = "Horde" }
     places[#places + 1] = { north = 20000, west = 0, lands = { OTHER_ISLAND }, stop = "BOAT", faction = "Horde" }
     local get = StartInZone(pieces, places)
-    equal(get(HILLS), { 49, 284 }, "at the pass, or 806 yards from it: the farthest corner is out of the island")
-    equal(get(FAR), { 835, nil }, "all of the zone is of the other faction")
+    equal(get(HILLS), { 43, 247 }, "at the pass, or 806 yards from it: the farthest corner is out of the island")
+    equal(get(FAR), { 820, nil }, "all of the zone is of the other faction")
     places[#places] = nil
     places[#places + 1] = { north = 8950, west = 0, lands = { ISLAND }, stop = "FLIGHT", taxiNode = 40 }
-    equal(StartInZone(pieces, places)(HILLS), { 49, nil }, "a place of it is for both")
+    equal(StartInZone(pieces, places)(HILLS), { 43, nil }, "a place of it is for both")
 end)
 
 test("a zone is told as near or far with a word", function()
@@ -445,10 +445,10 @@ end
 
 test("each member has a range, that gets shorter as they come", function()
     local get = StartGroup()
-    equal(get(), { 15, 30 }, "7000 yards")
+    equal(get(), { 15, 25 }, "7000 yards")
     Place(3500)
     game.pass(4)
-    equal(get(), { 15, 30 }, "it is not told until it lasts")
+    equal(get(), { 15, 25 }, "it is not told until it lasts")
     game.pass(2)
     equal(get(), { 10, 20 }, "4200 yards")
 end)
@@ -460,7 +460,7 @@ test("a range that comes and goes is not told", function()
         game.pass(4)
         Place(700)
         game.pass(2)
-        equal(get(), { 15, 30 })
+        equal(get(), { 15, 25 })
     end
 end)
 
@@ -499,7 +499,7 @@ test("of a flight of the player there is one, from where they will land", functi
         end
     end
     game.pass(20)
-    equal({ ns.Estimate:Get(ns.Roster.members[1]) }, { 12, 20 }, "from 815 to 910 seconds")
+    equal({ ns.Estimate:Get(ns.Roster.members[1]) }, { 12, 20 }, "from 800 to 886 seconds")
 end)
 
 test("the flight master of a zone where somebody was seen stays known after they leave it", function()
@@ -516,9 +516,9 @@ test("the flight master of a zone where somebody was seen stays known after they
         game.pass(20)
         return { ns.Estimate:Get(ns.Roster.members[2]) }
     end
-    equal(Stand(STORMWIND, 0), { 5, 50 }, "a newcomer")
-    equal(Stand(PLAIN, 7000), { 1, 4 })
-    equal(Stand(STORMWIND, 0), { 5, 8 }, "355 to 468 seconds")
+    equal(Stand(STORMWIND, 0), { 5, 40 }, "a newcomer")
+    equal(Stand(PLAIN, 7000), { 1, 3 })
+    equal(Stand(STORMWIND, 0), { 5, 8 }, "340 to 444 seconds")
 end)
 
 test("while the player sees nobody, the range stays", function()
@@ -526,17 +526,17 @@ test("while the player sees nobody, the range stays", function()
     game.positions.player = nil
     Place(7000)
     game.pass(20)
-    equal(get(), { 15, 30 })
+    equal(get(), { 15, 25 })
 end)
 
 test("a level that comes later, or stops coming, makes the range better", function()
     local get = StartGroup()
     game.levels.party1 = 60
     game.pass(6)
-    equal(get(), { 8, 25 })
+    equal(get(), { 8, 20 })
     game.levels.party1 = 0
     game.pass(20)
-    equal(get(), { 8, 25 })
+    equal(get(), { 8, 20 })
 end)
 
 test("with other doors the range is a new one at once", function()

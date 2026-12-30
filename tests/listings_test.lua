@@ -72,12 +72,12 @@ local function GetRange(ns)
     return place and place.range
 end
 
-local AT_MINE_FROM_HILLS = { soonest = 0, latest = 6, nearness = "NEAR" } -- from 300 yards to 1300 on foot
+local AT_MINE_FROM_HILLS = { soonest = 0, latest = 5, nearness = "NEAR" } -- from 300 yards to 1300 on foot
 
 test("the name of the zone of a leader says how far they are", function()
     local ns = Start("Low Hills")
     equal(ns.Listings:GetPlace(LISTING), { area = "Low Hills", range = AT_MINE_FROM_HILLS })
-    equal(GetRange(Start("Golden Plain")), { soonest = 0, latest = 4, nearness = "SAME_ZONE" })
+    equal(GetRange(Start("Golden Plain")), { soonest = 0, latest = 3, nearness = "SAME_ZONE" })
     equal(GetRange(Start("Far Isle")), { soonest = 15, latest = 30, nearness = "OTHER_CONTINENT" })
 end)
 

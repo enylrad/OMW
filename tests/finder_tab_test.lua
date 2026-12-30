@@ -1,7 +1,11 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local EMPTY = { "OMW?", "Group", "Nobody yet. Your group and who whispers to you will be here." }
+local EMPTY = {
+    "OMW?",
+    "Choose a destination",
+    "Choose where to go. Your group and who whispers to you will be here too.",
+}
 local OPEN = 7 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with so many others in the group, and with the finder never opened.
@@ -45,12 +49,12 @@ test("with nobody the finder opens alone, and the tab shows an empty panel", fun
     equal({ interface.read(), IsLit(interface) }, { {}, false })
 end)
 
-test("an empty panel goes away with the finder, and is there when somebody joins", function()
+test("an empty panel stays when the finder closes, and somebody who joins is in it", function()
     local interface = Start(0)
     interface.openFinder()
     interface.clickTab()
     _G.LFGParentFrame:Hide()
-    equal(interface.read(), {})
+    equal(interface.read(), EMPTY)
     game.party = 1
     game.fire("GROUP_ROSTER_UPDATE")
     equal(#interface.read(), OPEN)

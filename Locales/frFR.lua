@@ -8,14 +8,12 @@ ns.Locales.frFR = {
     COMMAND_HELP = "/omwparty ouvre et ferme le panneau de votre groupe.",
 
     PANEL_YOU = "Vous",
-    PANEL_GROUP = "Groupe",
     PANEL_COUNT = "%d sur %d arrivés",
     PANEL_COUNT_INSIDE = "%s, %d peut-être dedans",
     PANEL_BLIND = "D'ici, je ne vois aucune position",
     PANEL_TO_PLAYER = "Entrée inconnue : temps jusqu'à vous",
     PANEL_NO_DUNGEON = "Temps jusqu'à vous",
-    PANEL_WAITS = "Le panneau s'affichera quand vous serez dans un groupe de cinq au plus.",
-    PANEL_EMPTY = "Personne pour l'instant. Votre groupe et ceux qui vous chuchotent seront ici.",
+    PANEL_EMPTY = "Choisissez où aller. Votre groupe et ceux qui vous chuchotent apparaîtront aussi ici.",
 
     GUIDE_WAY = "Le trajet",
     GUIDE_ARRIVED = "Vous êtes arrivé",
@@ -54,6 +52,7 @@ ns.Locales.frFR = {
     TAB_HELP = "Qui est en route, et combien de temps il lui faut.",
     TAB_CLICK = "Cliquez pour ouvrir ou fermer le panneau.",
 
+    PICKER_CHOOSE = "Choisissez une destination",
     PICKER_AUTOMATIC = "Automatique",
     PICKER_FINDER = "celui de la recherche",
     PICKER_BY_HAND = "Choisir à la main",
@@ -131,8 +130,8 @@ ns.Locales.frFR = {
     OPTION_SCALE = "Taille",
     OPTION_PERCENT = "%d %%",
 
-    OPTIONS_ARROW = "La flèche du trajet",
-    OPTION_ARROW = "Montrer la prochaine étape jusqu'au donjon",
+    OPTIONS_ARROW = "Indications",
+    OPTION_ARROW = "Montrer le chemin vers la destination, avec sa flèche",
     OPTION_ARROW_SIZE = "Taille hors du panneau",
 
     OPTIONS_INVITE = "Avant d'inviter",

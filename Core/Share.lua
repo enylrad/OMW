@@ -150,7 +150,7 @@ local function Send()
     local kind, area = ns.Teleport:GetStarted()
     local stoneArea, stoneReadyAt = ns.Teleport:GetOwnStone()
     local percent, broken = ns.Gear:GetOwn()
-    if #ns.Roster.members > 0 and ns.Options:Get("sharesWithGroup") then
+    if ns.Roster:GetGroupSize() > 0 and ns.Options:Get("sharesWithGroup") then
         if isGreeting then
             Say(HELLO)
         end
@@ -295,19 +295,17 @@ ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
     end
 end)
 
-ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
-    if member.isPlayer then
-        isGreeting = true
-        SendSoon()
-    end
+ns:RegisterMessage(ns.MESSAGES.GROUP_STARTED, function()
+    isGreeting = true
+    SendSoon()
 end)
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
-    if member.isPlayer then -- with them goes also whoever never got to be in the group
-        talkers = {}
-    else
-        ForgetMember(member)
-    end
+    ForgetMember(member)
+end)
+
+ns:RegisterMessage(ns.MESSAGES.GROUP_ENDED, function()
+    talkers = {} -- also whoever never got to be in the group
 end)
 
 -- Whoever comes back says hello again, if they still have the addon.
@@ -342,7 +340,7 @@ ns:RegisterMessage(ns.MESSAGES.GEAR_CHANGED, function()
 end)
 
 ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function(_, name)
-    if name ~= "sharesWithGroup" or #ns.Roster.members == 0 then
+    if name ~= "sharesWithGroup" or ns.Roster:GetGroupSize() == 0 then
         return
     elseif ns.Options:Get(name) then
         isGreeting = true

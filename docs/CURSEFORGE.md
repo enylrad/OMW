@@ -65,6 +65,7 @@ The addons of a group tell each other what the game does not say:
 *   It follows the one of your listing, or the one you look for in the finder.
 *   Going somewhere else? **Click on its name** and choose any other.
 *   No dungeon? The times are **to you**.
+*   🧭 **Playing alone?** Choose where to go, and it tells you the way and how long it takes.
 *   📌 **Pin the panel** to keep it always on the screen, also without a group.
 *   ↔️ **Make it wider** with its arrow, to read the longest places and how worn the gear of each one is.
 *   ⚙️ Everything works from the start. To change something, such as **its language**, look in **Options > AddOns**.
@@ -161,6 +162,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 *   Sigue la de tu anuncio, o la que buscas en el buscador.
 *   ¿Vais a otra? **Haz clic en su nombre** y elige la que quieras.
 *   ¿Sin mazmorra? Los tiempos son **hasta ti**.
+*   🧭 **¿Juegas solo?** Elige adónde ir, y te dice el camino y cuánto se tarda.
 *   📌 **Clava el panel** para tenerlo siempre en la pantalla, también sin grupo.
 *   ↔️ **Ensánchalo** con su flecha, para leer los sitios más largos y cómo está el equipo de cada uno.
 *   ⚙️ Todo funciona desde el principio. Si quieres cambiar algo, como **el idioma**, está en **Opciones > AddOns**.

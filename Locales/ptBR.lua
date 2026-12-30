@@ -8,14 +8,12 @@ ns.Locales.ptBR = {
     COMMAND_HELP = "/omwparty abre e fecha o painel com o seu grupo.",
 
     PANEL_YOU = "Você",
-    PANEL_GROUP = "Grupo",
     PANEL_COUNT = "%d de %d chegaram",
     PANEL_COUNT_INSIDE = "%s, %d talvez dentro",
     PANEL_BLIND = "Daqui não vejo posições",
     PANEL_TO_PLAYER = "Entrada desconhecida: tempos até você",
     PANEL_NO_DUNGEON = "Tempos até você",
-    PANEL_WAITS = "O painel aparecerá quando você estiver em um grupo de até cinco.",
-    PANEL_EMPTY = "Ninguém ainda. Seu grupo e quem sussurrar para você aparecerão aqui.",
+    PANEL_EMPTY = "Escolha aonde ir. Seu grupo e quem sussurrar para você também aparecerão aqui.",
 
     GUIDE_WAY = "O caminho",
     GUIDE_ARRIVED = "Você chegou",
@@ -54,6 +52,7 @@ ns.Locales.ptBR = {
     TAB_HELP = "Quem está a caminho e quanto tempo falta.",
     TAB_CLICK = "Clique para abrir ou fechar o painel.",
 
+    PICKER_CHOOSE = "Escolha um destino",
     PICKER_AUTOMATIC = "Automático",
     PICKER_FINDER = "a do localizador",
     PICKER_BY_HAND = "Escolher à mão",
@@ -131,8 +130,8 @@ ns.Locales.ptBR = {
     OPTION_SCALE = "Tamanho",
     OPTION_PERCENT = "%d%%",
 
-    OPTIONS_ARROW = "A seta do caminho",
-    OPTION_ARROW = "Mostrar o próximo passo até a masmorra",
+    OPTIONS_ARROW = "Indicações",
+    OPTION_ARROW = "Mostrar o caminho até o destino, com sua seta",
     OPTION_ARROW_SIZE = "Tamanho fora do painel",
 
     OPTIONS_INVITE = "Antes de convidar",

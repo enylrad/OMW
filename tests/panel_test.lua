@@ -1,7 +1,6 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local WAITS = "|cff4fc3f7OMW?|r The panel will be here when you are in a group of up to five."
 local OPEN = 7 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with the interface, and with so many others in the group.
@@ -37,11 +36,14 @@ test("the button closes it, and it opens again", function()
     equal(#interface.read(), OPEN)
 end)
 
-test("opened out of a group, it says that it waits, and goes away with the group", function()
+test("opened out of a group, it says what to do, and goes away with the group", function()
     local interface = Start(0)
     interface.type("")
-    equal(interface.read(), {})
-    equal(game.chat, { WAITS })
+    equal(interface.read(), {
+        "OMW?",
+        "Choose a destination",
+        "Choose where to go. Your group and who whispers to you will be here too.",
+    })
     ChangeGroup(1)
     equal(#interface.read(), OPEN)
     ChangeGroup(0)
@@ -82,7 +84,7 @@ test("in Spanish it speaks Spanish", function()
     game.locale = "esES"
     local interface = Start(1)
     interface.type("")
-    equal(interface.read(), { "OMW?", "Grupo", "Tiempos hasta ti", "Aldric Vey", "...", "Tú", "..." })
+    equal(interface.read(), { "OMW?", "Elige un destino", "Tiempos hasta ti", "Aldric Vey", "...", "Tú", "..." })
 end)
 
 test("a command that does not exist tells how to open the panel", function()
@@ -489,7 +491,7 @@ test("without a dungeon it is only the group, with the times to the player and n
     ns.Destination:Choose(nil)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3], texts[4] }, { "Group", "Times are to you", "Aldric Vey" })
+    equal({ texts[2], texts[3], texts[4] }, { "Choose a destination", "Times are to you", "Aldric Vey" })
     equal({ texts[5], texts[6], texts[7] }, { "In Westfall", "6-12 min", "Mira Sol" })
     equal(
         { texts[#texts - 1], texts[#texts] },
@@ -866,4 +868,13 @@ test("the buttons of the title are as big as the game draws its own", function()
     equal(Measure(1), { { 28, 28, 28 }, 3 })
     equal(Measure(1 / 1.2), { { 33, 33, 33 }, 3 }, "33.6 pixels, and 3.6 over the window")
     equal(Measure(1 / 1.8), { { 50, 50, 50 }, 5 }, "50.4 and 5.4")
+end)
+
+test("alone it shows the player and how long they need, without a count", function()
+    game.positions.player, game.zones.player = HERE, WESTFALL
+    local interface = StartGroup(0)
+    equal(IsOpen(interface), false, "it does not open by itself for the player alone")
+    interface.type("")
+    local texts = table.concat(interface.read(), " / ")
+    equal({ texts:find("You / ", 1, true) ~= nil, texts:find("of 1 arrived", 1, true) }, { true })
 end)

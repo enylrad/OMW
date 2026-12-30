@@ -11,9 +11,10 @@
     somebody joins or the group goes to another dungeon. A /reload changes nothing.
     It also remembers where the player left it.
 
-    While the finder is open the panel is there too, if there is anybody to show.
-    Without anybody it is only there if the player asks for it with the tab. What
-    appears with the finder open does it under that tab.
+    While the finder is open the panel is there too, if there is anybody else to
+    show. Without anybody it is only there if the player opened it, and then they
+    can choose where to go alone. What appears with the finder open does it under
+    that tab.
 
     With its pin in it is always there, and where it is: also without a group, inside
     of the dungeon and after logging in. Closing it by hand takes the pin out.
@@ -345,9 +346,14 @@ local function DescribeStoneTime(member)
     return soonest and Help.DescribeTime(member) and Help.DescribeRange(soonest, latest) or nil
 end
 
+--- Returns whether there is anybody else to show.
+local function HasOthers()
+    return ns.Roster:GetGroupSize() > 0 or #ns.Whispers:GetAll() > 0
+end
+
 --- Returns whether there is anybody to show.
 local function HasSomebody()
-    return #ns.Roster.members > 0 or #ns.Whispers:GetAll() > 0
+    return #ns.Roster.members > 0 or HasOthers()
 end
 
 --- What the player has to know to read the panel, or nil. Without a group nobody is looked at, so nobody is missed.
@@ -480,11 +486,11 @@ end
 local function Fill(frame)
     local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
     -- How many have arrived, when it is known which one.
-    local hasCount = #members > 0 and ns.Destination.name ~= nil and not notice
+    local hasCount = ns.Roster:GetGroupSize() > 0 and ns.Destination.name ~= nil and not notice
     Arrange(frame, #members, notice ~= nil, hasCount)
     FillPin(frame.pin, Panel.saved.isPinned)
     frame.notice:SetText(notice)
-    frame.picker.label:SetText(ns.Destination.name or L["PANEL_GROUP"])
+    frame.picker.label:SetText(ns.Destination.name or L["PICKER_CHOOSE"])
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end
@@ -500,16 +506,11 @@ end
 --------------------------------------------------------------------------------
 
 local isWithFinder = false -- the finder is open, and the player has not closed the panel since
-local isEmptyWanted = false -- the player asked for it in the finder, also with nobody to show
 local isOpenByPin = false -- it came with the finder, still open, and only the pin will keep it
 
 local function IsWanted()
-    if Panel.saved.isPinned then
-        return true
-    elseif HasSomebody() then
-        return Panel.saved.isOpen or isWithFinder
-    end
-    return isEmptyWanted
+    local saved = Panel.saved
+    return saved.isPinned or saved.isOpen and saved.isByHand or (saved.isOpen or isWithFinder) and HasOthers()
 end
 
 function Panel:IsShown()
@@ -534,14 +535,14 @@ function Panel:Refresh()
 end
 
 local function Close()
-    Panel.saved.isOpen, isWithFinder, isEmptyWanted, isOpenByPin = false, false, false, false
+    Panel.saved.isOpen, isWithFinder, isOpenByPin = false, false, false
     Panel:Refresh()
 end
 
 --- Opens or closes the panel, as the player asks. With nobody to show, an open one waits for them.
 function Panel:SetOpen(isOpen)
     if isOpen then
-        self.saved.isOpen = true
+        self.saved.isOpen, self.saved.isByHand = true, true
         self:Refresh()
     else
         self.saved.isPinned = false
@@ -562,16 +563,14 @@ function Panel:SetPinned(isPinned)
     elseif isOpenByPin then
         isOpenByPin, saved.isOpen = false, false
     else -- it stays until something else closes it
-        saved.isOpen, isEmptyWanted = true, isEmptyWanted or not HasSomebody()
+        saved.isOpen, saved.isByHand = true, true
     end
     self:Refresh()
 end
 
---- Opens or closes the panel from the finder, where it is there also with nobody to show.
+--- Opens or closes the panel by hand, also with nobody to show: there the player can choose where to go.
 function Panel:Toggle()
-    local isOpen = not self:IsShown()
-    isEmptyWanted = isOpen
-    self:SetOpen(isOpen)
+    self:SetOpen(not self:IsShown())
 end
 
 --- Shows the panel while the finder is open, if there is anybody to show and the player wants it so. After it, all is
@@ -580,7 +579,6 @@ end
 function Panel:SetFinderOpen(finderTab)
     tab, isOpenByPin = finderTab, false
     isWithFinder = finderTab ~= nil and ns.Options:Get("opensWithFinder")
-    isEmptyWanted = isEmptyWanted and self.saved.isPinned
     self:Refresh()
     if not tab and isUnderTab and self:IsShown() then
         Place(self.frame, self.saved)
@@ -592,7 +590,8 @@ local function OpenForJourney()
     if not ns.Options:Get("opensForDungeon") then
         return
     end
-    if ns.Destination.name and HasSomebody() and not ns.Destination:IsReached() then
+    if ns.Destination.name and HasOthers() and not ns.Destination:IsReached() then
+        Panel.saved.isByHand = Panel.saved.isOpen and Panel.saved.isByHand
         Panel.saved.isOpen = true
     end
 end
@@ -628,7 +627,7 @@ end
 
 --- The group that ended while the player was not in the game is not the one that comes next.
 local function ForgetOldGroup()
-    local saved, count = Panel.saved, #ns.Roster.members
+    local saved, count = Panel.saved, ns.Roster:GetGroupSize()
     if count == 0 and saved.groupSize > 0 then
         saved.isOpen = false
     end
@@ -638,6 +637,7 @@ end
 function Panel:OnInitialize()
     self.saved = ns.Database:Section("panel", {
         isOpen = false,
+        isByHand = false, -- the player opened it, so it is there also with nobody else to show
         isPinned = false,
         isWide = false,
         groupSize = 0, -- after a /reload, who was already in the group joins again. More than these are new
@@ -656,14 +656,11 @@ function Panel:OnLogin()
 end
 
 ns.commands[""] = function()
-    Panel:SetOpen(not (Panel:IsShown() or Panel.saved.isOpen))
-    if Panel.saved.isOpen and not HasSomebody() then
-        ns:Print(L["PANEL_WAITS"])
-    end
+    Panel:Toggle()
 end
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function()
-    local saved, count = Panel.saved, #ns.Roster.members
+    local saved, count = Panel.saved, ns.Roster:GetGroupSize()
     if count > saved.groupSize then
         saved.groupSize = count
         OpenForJourney()
@@ -672,13 +669,15 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function()
 end)
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
-    local saved = Panel.saved
-    if member.isPlayer then
-        saved.isOpen, saved.groupSize = false, 0
-        isEmptyWanted = isEmptyWanted and isWithFinder
-    else
+    if not member.isPlayer then
+        local saved = Panel.saved
         saved.groupSize = math.max(saved.groupSize - 1, 0) -- somebody else may join at the same time
     end
+    Panel:Refresh()
+end)
+
+ns:RegisterMessage(ns.MESSAGES.GROUP_ENDED, function()
+    Panel.saved.isOpen, Panel.saved.groupSize = false, 0
     Panel:Refresh()
 end)
 

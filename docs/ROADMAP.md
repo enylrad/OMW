@@ -86,7 +86,9 @@ After the arrow. The owner approved [its prototype](https://claude.ai/artifact/R
 owner can open, on 2026-12-30, **with menus** and not with tabs:
 
 - The plaque of the panel always says "Destination", with a picture of what it is and its name. Without any it says
-  "Choose a destination", and no longer "Group".
+  "Choose a destination" (done).
+- It works without a group too (done). What the player chooses alone stays, also after logging in again, and ends with
+  the group if one came later.
 - Its list has "Automatic", and by hand the dungeons, the cities, the towns, each in a menu of its own, and the player.
 - The cities and the towns are the ones of `homes` in the data, named by the game. Only the ones of the faction of the
   player and the neutral ones, so the data has to say whose each one is.

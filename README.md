@@ -23,6 +23,8 @@ newest of its files on CurseForge and unpack it in `_forever_\Interface\AddOns`.
   say, in messages that are not seen in the chat and go to nobody else.
 - It needs no setup: it appears when the group forms, or when somebody whispers to you while you look for people, and
   hides when you enter the dungeon.
+- It works alone too: open the panel with `/omwparty` or the tab in the finder and choose a dungeon, and it tells the
+  player the way and how long it takes.
 - It never invites, whispers or asks the game about somebody on its own.
 - It speaks English, Spanish, French, German, Portuguese and Italian: the one of the game, or another one chosen in its
   options.

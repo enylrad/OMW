@@ -8,14 +8,12 @@ ns.Locales.enUS = {
     COMMAND_HELP = "/omwparty opens and closes the panel with your group.",
 
     PANEL_YOU = "You",
-    PANEL_GROUP = "Group",
     PANEL_COUNT = "%d of %d arrived",
     PANEL_COUNT_INSIDE = "%s, %d maybe inside",
     PANEL_BLIND = "From here I see no positions",
     PANEL_TO_PLAYER = "Door not known: times are to you",
     PANEL_NO_DUNGEON = "Times are to you",
-    PANEL_WAITS = "The panel will be here when you are in a group of up to five.",
-    PANEL_EMPTY = "Nobody yet. Your group and who whispers to you will be here.",
+    PANEL_EMPTY = "Choose where to go. Your group and who whispers to you will be here too.",
 
     GUIDE_WAY = "The way",
     GUIDE_ARRIVED = "You have arrived",
@@ -54,6 +52,7 @@ ns.Locales.enUS = {
     TAB_HELP = "Who is on the way, and how long they need.",
     TAB_CLICK = "Click to open or close the panel.",
 
+    PICKER_CHOOSE = "Choose a destination",
     PICKER_AUTOMATIC = "Automatic",
     PICKER_FINDER = "as in the finder",
     PICKER_BY_HAND = "Choose by hand",
@@ -131,8 +130,8 @@ ns.Locales.enUS = {
     OPTION_SCALE = "Size",
     OPTION_PERCENT = "%d%%",
 
-    OPTIONS_ARROW = "The arrow of the way",
-    OPTION_ARROW = "Show the next step to the dungeon",
+    OPTIONS_ARROW = "Directions",
+    OPTION_ARROW = "Show the way to the destination, with its arrow",
     OPTION_ARROW_SIZE = "Size out of the panel",
 
     OPTIONS_INVITE = "Before inviting",

@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     OMW? - Destination
-    Which dungeon the group goes to.
+    Which dungeon the group goes to, or the player alone.
 
     It is read from the finder: the one of the listing of the group, or else the
     one that the player looks for among the others. Either way only if it is one
@@ -9,7 +9,8 @@
 
     The game takes the listing away when the group is full, so what it said stays
     until the group ends, also through a /reload. What the player looks for lasts
-    as long as it is chosen there.
+    as long as it is chosen there. What the player chooses alone stays until they
+    choose something else, or until a group that came later ends.
 
     Without a dungeon, or with one whose door nobody knows, what can be told is how
     long the others need to reach the player. Then the player is the door.
@@ -23,12 +24,15 @@ local DUNGEONS = 2 -- the category of the finder. The others, such as raids and 
 
 local NO_ACTIVITY_GROUP = 0 -- where the finder has what is in none of its groups
 
+local SEARCH_SECONDS = 2 -- between two looks at what the player looks for
 local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell that there is a group. A guess
 
 Destination.name = nil -- the dungeon, in the language of the game, or nil
 Destination.isToPlayer = true -- when the ranges are to the player, because there is no dungeon or its door is not known
 
-local saved -- { listed, chosen }: the one of the listing and the one that the player chose here, numbers or false
+-- { listed, chosen, isOfGroup }: the one of the listing and the one that the player chose here, numbers or false, and
+-- whether the chosen one ends with the group.
+local saved
 local current -- the activity that the group goes to, or nil
 local isListed = false -- true when there is a listing now that says the dungeon
 local searched -- the only dungeon that the player looks for in the finder, or nil. As there, a /reload forgets it
@@ -59,6 +63,7 @@ local function Apply(activity, name)
         followed = nil
         FollowPlayer()
     end
+    ns.Roster:FollowPlayer(name ~= nil)
     ns:SendMessage(ns.MESSAGES.DESTINATION_CHANGED)
 end
 
@@ -90,12 +95,13 @@ local function Update()
     end
 end
 
---- Goes to a dungeon, whatever the finder says, until the group ends.
+--- Goes to a dungeon, whatever the finder says, until the group ends if there is one.
 --- @param activity number|nil its number, or nil to go back to the one of the finder
 --- @return string|nil name nil if it is not a dungeon, and then the finder says it too
 function Destination:Choose(activity)
     local dungeon = activity and GetDungeon(activity)
     saved.chosen = dungeon and activity or false
+    saved.isOfGroup = ns.Roster:GetGroupSize() > 0
     Update()
     return dungeon and GetName(dungeon) or nil
 end
@@ -203,17 +209,19 @@ local function FollowSearch()
     Update()
 end
 
---- Without a group, forgets what the player chose, and also the listing if it is not there to make another one.
+--- Without a group, forgets what was chosen for it, and also the listing if it is not there to make another one.
 local function ForgetWithoutGroup()
-    if #ns.Roster.members == 0 then
-        saved.chosen = false
+    if ns.Roster:GetGroupSize() == 0 then
+        saved.chosen = not saved.isOfGroup and saved.chosen
+        saved.isOfGroup = false
         saved.listed = isListed and saved.listed
         Update()
     end
 end
 
 function Destination:OnInitialize()
-    saved = ns.Database:Section("destination", { listed = false, chosen = false })
+    -- Earlier versions could only choose for a group.
+    saved = ns.Database:Section("destination", { listed = false, chosen = false, isOfGroup = true })
 end
 
 function Destination:OnLogin()
@@ -222,16 +230,20 @@ function Destination:OnLogin()
     if Destination.isToPlayer then
         FollowPlayer()
     end
+    C_Timer.NewTicker(SEARCH_SECONDS, FollowSearch) -- also alone, when nobody is looked at
     C_Timer.NewTicker(GROUP_SECONDS, ForgetWithoutGroup, 1)
 end
 
 ns:RegisterEvent("LFG_LIST_ACTIVE_ENTRY_UPDATE", ReadListing)
 
+ns:RegisterMessage(ns.MESSAGES.GROUP_STARTED, function()
+    saved.isOfGroup = true
+end)
+
 -- Another destination makes the others look at everybody again, so it waits until they have forgotten who left.
 ns:RegisterMessage(ns.MESSAGES.GROUP_ENDED, ForgetWithoutGroup)
 
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- Estimate loads later, so it already goes to the new place
-    FollowSearch()
     if Destination.isToPlayer then
         FollowPlayer()
     end

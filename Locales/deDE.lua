@@ -8,14 +8,12 @@ ns.Locales.deDE = {
     COMMAND_HELP = "/omwparty öffnet und schließt das Fenster mit Eurer Gruppe.",
 
     PANEL_YOU = "Ihr",
-    PANEL_GROUP = "Gruppe",
     PANEL_COUNT = "%d von %d angekommen",
     PANEL_COUNT_INSIDE = "%s, %d vielleicht drinnen",
     PANEL_BLIND = "Von hier sehe ich keine Positionen",
     PANEL_TO_PLAYER = "Eingang unbekannt: Zeiten bis zu Euch",
     PANEL_NO_DUNGEON = "Zeiten bis zu Euch",
-    PANEL_WAITS = "Das Fenster erscheint, sobald Ihr in einer Gruppe mit bis zu fünf Spielern seid.",
-    PANEL_EMPTY = "Noch niemand da. Hier erscheinen Eure Gruppe und wer Euch anflüstert.",
+    PANEL_EMPTY = "Wählt ein Ziel. Eure Gruppe und wer Euch anflüstert, erscheinen auch hier.",
 
     GUIDE_WAY = "Der Weg",
     GUIDE_ARRIVED = "Angekommen",
@@ -54,6 +52,7 @@ ns.Locales.deDE = {
     TAB_HELP = "Wer unterwegs ist und wie lange es noch dauert.",
     TAB_CLICK = "Klicken, um das Fenster zu öffnen oder zu schließen.",
 
+    PICKER_CHOOSE = "Ziel wählen",
     PICKER_AUTOMATIC = "Automatisch",
     PICKER_FINDER = "wie im Dungeonbrowser",
     PICKER_BY_HAND = "Selbst auswählen",
@@ -131,8 +130,8 @@ ns.Locales.deDE = {
     OPTION_SCALE = "Größe",
     OPTION_PERCENT = "%d %%",
 
-    OPTIONS_ARROW = "Der Pfeil zum Weg",
-    OPTION_ARROW = "Den nächsten Schritt zum Dungeon zeigen",
+    OPTIONS_ARROW = "Wegweiser",
+    OPTION_ARROW = "Den Weg zum Ziel zeigen, mit seinem Pfeil",
     OPTION_ARROW_SIZE = "Größe außerhalb des Fensters",
 
     OPTIONS_INVITE = "Vor dem Einladen",

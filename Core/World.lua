@@ -375,7 +375,8 @@ end
 --- A town as somewhere to go to: one door, in its middle. Nil if it is not one where somebody of the faction can go.
 --- @param area number the one of the game
 --- @param faction string|nil "Alliance" or "Horde"
---- @return table[]|nil doors see World:GetDoors. isTown is true, as nobody goes in through it
+--- @return table[]|nil doors see World:GetDoors. isTown is true, as nobody goes in through it, and isCity tells which
+---   ones are a city
 function World:GetTownDoors(area, faction)
     local home = homes[area]
     if not home or not home.owner or home.owner ~= faction and home.owner ~= NEUTRAL then
@@ -389,6 +390,7 @@ function World:GetTownDoors(area, faction)
             land = home.land,
             radius = IsCity(home) and CITY_RADIUS or TOWN_RADIUS,
             isTown = true,
+            isCity = IsCity(home),
         },
     }
 end

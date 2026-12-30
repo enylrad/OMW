@@ -283,29 +283,34 @@ end
 -- Menus: a button of the game that opens a list
 --------------------------------------------------------------------------------
 
---- Makes the list again, as the game does each time that it opens.
-local function BuildMenu(button)
-    local lines = {}
+--- A menu, or a line with one of its own, that adds its lines to a table.
+local function NewMenu(lines)
     local list = { SetMinimumWidth = function() end, SetScrollMode = function() end }
     function list.CreateTitle(_, text)
         lines[#lines + 1] = { text = text }
     end
     function list.CreateButton(_, text, respond, data)
-        local line = { text = text, respond = respond, data = data }
+        local line = { text = text, respond = respond, data = data, lines = {} }
         lines[#lines + 1] = line
-        return {
-            AddInitializer = function(_, initializer)
-                local frame = NewWidget("Button")
-                frame.highlight, frame.fontString = frame:AttachTexture(), frame:AttachFontString()
-                frame.fontString:SetTextToFit(text)
-                line.first = #widgets + 1
-                initializer(frame)
-                line.last = #widgets
-                frame:Hide()
-            end,
-        }
+        local menu = NewMenu(line.lines)
+        function menu.AddInitializer(_, initializer)
+            local frame = NewWidget("Button")
+            frame.highlight, frame.fontString = frame:AttachTexture(), frame:AttachFontString()
+            frame.fontString:SetTextToFit(text)
+            line.first = #widgets + 1
+            initializer(frame)
+            line.last = #widgets
+            frame:Hide()
+        end
+        return menu
     end
-    button.generator(button, list)
+    return list
+end
+
+--- Makes the menu again, as the game does each time that it opens.
+local function BuildMenu(button)
+    local lines = {}
+    button.generator(button, NewMenu(lines))
     return lines
 end
 
@@ -749,10 +754,23 @@ local function OpenList()
     error("nothing on the screen opens a list")
 end
 
---- What the list that the player opens says, a text for each line. "*" is the one with the check.
-function interface.readList()
+--- The lines of the menu that the player opens, or of the one beside the line that says this.
+local function GetLines(menu)
+    local lines = OpenList()
+    for _, line in ipairs(menu and lines or {}) do
+        if line.text == menu then
+            return line.lines
+        end
+    end
+    return menu and error("the menu has no " .. menu) or lines
+end
+
+--- What the menu that the player opens says, a text for each line. "*" is the one with the check, and ">" one with a
+--- menu of its own.
+--- @param menu string|nil the line whose menu is read instead
+function interface.readList(menu)
     local texts = {}
-    for i, line in ipairs(OpenList()) do
+    for i, line in ipairs(GetLines(menu)) do
         texts[i] = line.text
         for j = line.first or 1, line.last or 0 do
             local piece = widgets[j]
@@ -762,13 +780,15 @@ function interface.readList()
                 texts[i] = "* " .. texts[i]
             end
         end
+        texts[i] = texts[i] .. (line.lines and #line.lines > 0 and " >" or "")
     end
     return texts
 end
 
---- Opens the list and clicks the line that says this.
-function interface.choose(text)
-    for _, line in ipairs(OpenList()) do
+--- Opens the menu and clicks the line that says this.
+--- @param menu string|nil the line whose menu has it, if it is not in the first one
+function interface.choose(text, menu)
+    for _, line in ipairs(GetLines(menu)) do
         if line.text == text and line.respond then
             line.respond(line.data)
             return

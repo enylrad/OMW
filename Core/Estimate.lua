@@ -14,7 +14,9 @@
     the worst that can happen it was so wide that it said nothing. The second one
     is never better than the first in anything, so the range is always the right
     way round. A mage and a druid use the teleports of their level. What cannot be
-    known at all, such as where their hearthstone goes, is not in the range.
+    known at all is not in the range. The hearthstone is not in it either: with it
+    there is another range, told apart when it saves enough. See
+    Estimate:GetWithStone.
 
     Of who is far the game tells only the zone. The soonest is then the one from
     its best place, and the latest from the worst.
@@ -71,7 +73,13 @@ local LOST_SHARE, LONGEST_LOST_SECONDS = 0.2, 180
 local LATE_LANDING_SECONDS = 30 -- after this, the flight goes another way and nobody knows how long it takes
 
 local TELEPORT_SECONDS = 10
+local LONGEST_LOAD_SECONDS = 10 -- until they appear at the other place. It was 9 the time that it was seen
 local COMMON_TELEPORT_LEVELS = 10 -- after learning a teleport, until it is supposed that they use it also on a bad day
+
+-- With the hearthstone there is a range of its own when it is ready, or almost, and it saves this many seconds and this
+-- share of the way. Guesses: for less, nobody spends what takes an hour to be ready again.
+local LONGEST_STONE_WAIT = 300
+local STONE_SAVED_SECONDS, STONE_SAVED_SHARE = 180, 0.25
 
 -- From this level nobody is afraid of the monsters of a shortcut. There is only one, from Dalaran. A guess.
 local SHORTCUT_LEVEL = 30
@@ -103,7 +111,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 8
+local MODEL = 9
 
 local memories = {} -- { [member] = memory }, see NewMemory
 
@@ -304,11 +312,18 @@ end
 
 --- What is told of a member, and what was seen since that is not told yet.
 local function NewMemory()
-    return { traveler = {}, soonest = false, latest = false, timesSeen = 0 }
+    return {
+        traveler = {},
+        soonest = false,
+        latest = false,
+        timesSeen = 0,
+        withStone = { soonest = false, latest = false, timesSeen = 0 },
+    }
 end
 
-local function Forget(memory)
-    memory.soonest, memory.latest, memory.timesSeen = false, false, 0
+--- @param told table a memory, or its part with the hearthstone
+local function Forget(told)
+    told.soonest, told.latest, told.timesSeen = false, false, 0
 end
 
 --- The highest step that is not above some minutes.
@@ -361,6 +376,7 @@ function Estimate:SetGoal(goal)
     groupGoal = goal
     for _, memory in pairs(memories) do
         Forget(memory)
+        Forget(memory.withStone)
     end
 end
 
@@ -513,6 +529,16 @@ function Estimate:Get(member)
     end
 end
 
+--- The same with their hearthstone, with what they still have to wait for it. Nil too if it is far from ready or saves
+--- little.
+--- @return number|nil soonest, number|nil latest
+function Estimate:GetWithStone(member)
+    local memory = memories[member]
+    if memory and memory.withStone.soonest then
+        return memory.withStone.soonest, memory.withStone.latest or nil
+    end
+end
+
 --------------------------------------------------------------------------------
 -- The group
 --------------------------------------------------------------------------------
@@ -542,6 +568,16 @@ local function NoteLand(traveler, land)
     traveler.seen = { lands = lands, key = table.concat(lands, " ") }
 end
 
+--- The range in seconds from where somebody appears with a hearthstone or a teleport. Nil if nobody knows where.
+--- @param left number seconds until they have finished using it, if nothing interrupts them
+local function CalculateArrival(traveler, left, land, north, west)
+    if not land then
+        return nil
+    end
+    local soonest, latest = Estimate:FromPoint(traveler, land, north, west)
+    return soonest and soonest + left, latest and latest + left + LONGEST_LOAD_SECONDS
+end
+
 --- The range of a member in seconds, from where the game says that they are, or from where they will land.
 local function Calculate(member, traveler)
     local to, from, _, startedAt = ns.Flight:Get(member)
@@ -553,7 +589,11 @@ local function Calculate(member, traveler)
     if IS_CARRIED[state] and north and traveler.faction then
         local place, elapsed = ns.Status:GetRide(member)
         return Estimate:FromRide(traveler, state == "FLYING", place, elapsed, north, west, continent)
-    elseif not zone or not traveler.faction or state == "TELEPORTING" then -- they will not leave from here
+    elseif not traveler.faction then
+        return nil
+    elseif state == "TELEPORTING" then -- they will not leave from here
+        return CalculateArrival(traveler, TELEPORT_SECONDS, ns.Teleport:GetArrival(member))
+    elseif not zone then
         return nil
     end
     if north and not ns.Sampler:GetLostTime(member) then
@@ -562,6 +602,31 @@ local function Calculate(member, traveler)
         return Estimate:FromPoint(traveler, land, north, west)
     end
     return Estimate:FromZone(traveler, zone)
+end
+
+--- What somebody needs more or less, to compare two ranges.
+local function GetMiddle(soonest, latest)
+    return latest and (soonest + latest) / 2 or soonest
+end
+
+--- The range of a member in seconds with their hearthstone, or nil if nobody would use it.
+--- @param soonest number|nil seconds without it, and latest too
+local function CalculateWithStone(member, traveler, soonest, latest)
+    local area, wait = ns.Teleport:GetStone(member)
+    local state = ns.Status:Get(member)
+    if not soonest or not area or wait > LONGEST_STONE_WAIT or state == "FLYING" or state == "TELEPORTING" then
+        return nil
+    end
+    local left = wait + TELEPORT_SECONDS
+    local soonestWithStone, latestWithStone = CalculateArrival(traveler, left, ns.World:GetHome(area))
+    if not latestWithStone then -- without a latest, nobody knows if it saves anything
+        return nil
+    end
+    local middle = GetMiddle(soonest, latest)
+    local saved = middle - GetMiddle(soonestWithStone, latestWithStone)
+    if saved >= math.max(STONE_SAVED_SECONDS, STONE_SAVED_SHARE * middle) then
+        return soonestWithStone, latestWithStone
+    end
 end
 
 --- Notes in the debug log what is told of a member from now on, to compare it with when they arrive. Nobody arrives to
@@ -587,23 +652,36 @@ local function Note(member, memory, seconds, latestSeconds)
     )
 end
 
-local function Update(member, memory)
-    UpdateTraveler(memory.traveler, member.unit)
-    local seconds, latestSeconds = Calculate(member, memory.traveler)
+--- Tells a range from now on, if it was seen enough times.
+--- @param told table a memory, or its part with the hearthstone
+--- @param seconds number|nil the soonest, and latestSeconds the latest
+--- @return boolean isChanged whether what is told is another one
+local function Tell(told, seconds, latestSeconds)
     local soonest, latest
     if seconds then
-        soonest, latest = Estimate:Round(seconds, latestSeconds, memory.soonest or nil, memory.latest or nil)
+        soonest, latest = Estimate:Round(seconds, latestSeconds, told.soonest or nil, told.latest or nil)
     end
     soonest, latest = soonest or false, latest or false
-    if soonest == memory.soonest and latest == memory.latest then
-        memory.timesSeen = 0
-        return
+    if soonest == told.soonest and latest == told.latest then
+        told.timesSeen = 0
+        return false
     end
-    memory.timesSeen = memory.timesSeen + 1
-    if not memory.soonest or memory.timesSeen >= SAMPLES_TO_CHANGE then
-        memory.soonest, memory.latest, memory.timesSeen = soonest, latest, 0
+    told.timesSeen = told.timesSeen + 1
+    if told.soonest and told.timesSeen < SAMPLES_TO_CHANGE then
+        return false
+    end
+    told.soonest, told.latest, told.timesSeen = soonest, latest, 0
+    return true
+end
+
+local function Update(member, memory)
+    local traveler = memory.traveler
+    UpdateTraveler(traveler, member.unit)
+    local seconds, latestSeconds = Calculate(member, traveler)
+    if Tell(memory, seconds, latestSeconds) then
         Note(member, memory, seconds, latestSeconds)
     end
+    Tell(memory.withStone, CalculateWithStone(member, traveler, seconds, latestSeconds))
 end
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function(_, member)
@@ -612,6 +690,16 @@ end)
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
     memories[member] = nil
+end)
+
+-- Whoever begins or cancels a teleport needs something else at once, and it takes too little to wait for more samples.
+ns:RegisterMessage(ns.MESSAGES.TELEPORT_CHANGED, function(_, member)
+    local memory = memories[member]
+    if memory and not ns.Sampler.isBlind then
+        Forget(memory)
+        Forget(memory.withStone)
+        Update(member, memory)
+    end
 end)
 
 local function UpdateAll()

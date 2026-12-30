@@ -177,19 +177,37 @@ function Teleport:GetStarted()
     end
 end
 
---- What a member is using now, or nil if they are not or nobody knows.
---- @return string|nil kind "HEARTHSTONE" or "TELEPORT"
---- @return string|nil name of the place where it takes them, in the language of the game
-function Teleport:Get(member)
+--- The same as Teleport:GetStarted, of any member.
+local function GetUsed(member)
     if member.isPlayer then
-        local kind, area = self:GetStarted()
-        return kind, GetAreaName(area)
+        return Teleport:GetStarted()
     end
     local kind, area, toldAt = ns.Share:GetTeleport(member)
     local isRecent = kind and GetTime() - toldAt < LONGEST_SECONDS + LONGEST_LOAD_SECONDS
     if isRecent and (ns.Sampler:GetJumpTime(member) or 0) <= toldAt then
-        return kind, GetAreaName(area)
+        return kind, area
     end
+end
+
+--- What a member is using now, or nil if they are not or nobody knows.
+--- @return string|nil kind "HEARTHSTONE" or "TELEPORT"
+--- @return string|nil name of the place where it takes them, in the language of the game
+function Teleport:Get(member)
+    local kind, area = GetUsed(member)
+    return kind, GetAreaName(area)
+end
+
+--- Where a member will appear with what they are using now, or nil if nobody knows.
+--- @return number|nil land, number|nil north, number|nil west
+function Teleport:GetArrival(member)
+    local kind, area = GetUsed(member)
+    for i = 1, kind == "TELEPORT" and #self.LEARNED or 0 do
+        local learned = self.LEARNED[i]
+        if learned.area == area then
+            return learned.land, learned.north, learned.west
+        end
+    end
+    return ns.World:GetHome(area)
 end
 
 --- The hearthstone of the player, or nil if they have none or nobody knows where it goes.

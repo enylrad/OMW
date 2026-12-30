@@ -124,7 +124,7 @@
         }
     ],
     "passes": {
-        "source": "Where the road goes from one zone to the next, estimated on the maps of both: it can be off by 200 yards. The one of Hillsbrad to the crater of Dalaran, the one of the coast of Ashenvale and the one of Dalaran to Silverpine are where somebody crossed in the game. A shortcut goes over the hills and past monsters of a higher level than the way it saves, so not everybody takes it. A zone that is not here can only be left by a flight or a boat: nobody knows yet how Riverglades, Mount Hyjal, Shen'dralas and Zephras Isle join the others.",
+        "source": "Where the road goes from one zone to the next, estimated on the maps of both: it can be off by 200 yards. The one of Hillsbrad to the crater of Dalaran, the one of the coast of Ashenvale and the one of Dalaran to Silverpine are where somebody crossed in the game. A shortcut goes over the hills and past monsters of a higher level than the way it saves, so not everybody takes it. The ones of Riverglades, Mount Hyjal and Shen'dralas were found on 2026-12-30 in the ground of the client, where the guides say they are, and nobody has crossed them. A zone that is not here can only be left by a flight or a boat, as Zephras Isle.",
         "list": [
             { "zones": ["Stormwind City", "Elwynn Forest"], "north": -9080, "west": 430 },
             { "zones": ["Elwynn Forest", "Westfall"], "north": -9791, "west": 806 },
@@ -178,7 +178,12 @@
             { "zones": ["Tanaris", "Un'Goro Crater"], "north": -8186, "west": -2057 },
             { "zones": ["Un'Goro Crater", "Silithus"], "north": -6420, "west": -430 },
             { "zones": ["Felwood", "Moonglade"], "north": 7000, "west": -2100 },
-            { "zones": ["Felwood", "Winterspring"], "north": 6850, "west": -2280 }
+            { "zones": ["Felwood", "Winterspring"], "north": 6850, "west": -2280 },
+            { "zones": ["Redridge Mountains", "Riverglades"], "north": -8705, "west": -2666 },
+            { "zones": ["Badlands", "Riverglades"], "north": -7432, "west": -3443 },
+            { "zones": ["Swamp of Sorrows", "Riverglades"], "north": -9650, "west": -4384 },
+            { "zones": ["Winterspring", "Mount Hyjal"], "north": 4568, "west": -3928 },
+            { "zones": ["Desolace", "Shen'dralas"], "north": -1966, "west": 1334 }
         ]
     },
     "levels": {

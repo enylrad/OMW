@@ -94,12 +94,21 @@ local function GetMinutes(world, activity, zone, north, west)
     return seconds and math.floor(seconds / 60 + 0.5)
 end
 
-test("one can walk from zone to zone, and not over the sea", function()
+test("one can walk from zone to zone", function()
     local world = suite.login().World
-    local DEADMINES, WAILING_CAVERNS, ZUL_FARRAK = 799, 796, 808
+    local DEADMINES, WAILING_CAVERNS = 799, 796
     equal(GetMinutes(world, DEADMINES, 1453, -8833, 479), 6, "from Stormwind")
     equal(GetMinutes(world, WAILING_CAVERNS, 1454, 1600, -4400), 8, "from Orgrimmar")
-    equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), nil, "from Mount Hyjal, which only has flights")
+end)
+
+test("one can walk to the zones that are new in Forever, and out of them", function()
+    local world = suite.login().World
+    local KROLDOK, MARAUDON, ZUL_FARRAK = 1986, 809, 808
+    equal(GetMinutes(world, KROLDOK, 1433, -9200, -2300), 5, "from Redridge to Riverglades")
+    equal(GetMinutes(world, KROLDOK, 1418, -6634, -2180), 4, "from the Badlands to Riverglades")
+    equal(GetMinutes(world, KROLDOK, 1435, -10200, -4400), 6, "from the Swamp of Sorrows to Riverglades")
+    equal(GetMinutes(world, MARAUDON, 2652, -2500, 1200), 5, "from Shen'dralas, by Desolace")
+    equal(GetMinutes(world, ZUL_FARRAK, 2482, 5000, -2000), 48, "from Mount Hyjal, by the gorge of Winterspring")
 end)
 
 test("who is in Feralas has a latest to every dungeon, also the Horde, who has no way out of the island", function()

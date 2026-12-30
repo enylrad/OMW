@@ -98,6 +98,11 @@ In yards per second.
 | The flight master of Ironforge to the Hall of Thanes takes about 100 seconds, for 224 yards in a straight line | `Once` | A, on a first visit. The way back, 77 to 119 | Somebody who knows the way |
 | The boat of Auberdine to Stormwind stays at the dock for at least 63 seconds, and leaves slowly: 62 yards in 10 seconds, 207 in 20, and then some 22 yards per second | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard | The other boats |
 | The meeting stones are there, outside of the dungeons, and it is where groups wait. They are 50 yards from the door in Dalaran, 65 in Shadowfang Keep, 172 in the Deadmines, 187 in Blackfathom Deeps, 330 in Gnomeregan and some 350 in Uldaman | `Once` | Marked by the owner on 2026-12-29, build 1.60.1, standing at each one. In a straight line, to the door of the client | The other dungeons. The owner found none at the Stockades |
+| One walks into Riverglades from Redridge, by a fork to the east just before the Burning Steppes, from the Badlands and from the Swamp of Sorrows | `Told` | Three guides, such as [this one](https://www.warcrafttavern.com/forever/guides/how-to-get-to-the-riverglades/). In the ground of the client there is a gentle way in the three places | Whether something shuts them. A way from the Burning Steppes, which is in the ground and in no guide |
+| One walks into Mount Hyjal only from Winterspring, by a tunnel at the end of Darkwhisper Gorge, 50.2 83.1 on the map | `Told` | A [guide](https://overgear.com/guides/how-to-get/wow-forever/how-to-get-to-mount-hyjal/). In the ground of the client the only way is there, 9 yards wide, and there is none from Felwood | Whether its gate is always open |
+| One walks into Shen'dralas from the south of Desolace, by the Valley of Bones | `Told` | A [guide](https://overgear.com/guides/how-to-get/wow-forever/how-to-get-to-shendralas). In the ground of the client there is a gentle way there. The cave of Mulgore that is beside it does not come out at the other side, and from Feralas there are only cliffs | |
+| Nobody walks to Zephras Isle: it is a map of its own | `Read` | Tables `Map` and `UiMapAssignment` | |
+| The client has the ground of the whole world, with the buildings, the water and the zone of each piece of 33 yards. What a server places, such as the meeting stones, is not in it | `Read` | The files of the client, read on 2026-12-30 | What is encrypted: some of what is still to come |
 | The stones summon nobody: only a warlock can | `Told` | Guides | |
 | The boat of Stormwind to Auberdine: the loading screen comes some 29 seconds after it leaves, and takes 4. At the other side it goes at 19 yards per second for 9 seconds, and then slowly, some 20 seconds to the dock | `Once` | The debug log on 2026-12-29, build 1.60.1, A aboard twice. A place every 10 seconds | The other boats |
 
@@ -109,6 +114,7 @@ All of these have a cast of 10 seconds.
 | --- | --- | --- | --- |
 | `C_Container.GetItemCooldown(6948)` tells the hearthstone: 0, 0, 1 when it is ready | `Once` | A, seven times | While it is not ready. The tables say an hour |
 | After a hearthstone is used the player stays where they were until the loading screen: they appeared at the other place 9 seconds after `UNIT_SPELLCAST_SUCCEEDED` | `Once` | The debug log on 2026-12-29, build 1.60.1, A, from Ashenvale to Stormwind | A teleport, and another computer |
+| Telling somebody as teleporting until they appear at the other place looks right with a hearthstone | `Once` | The owner, on 2026-12-30, build 1.60.1, with the addon of the branch `develop` | A teleport of a mage or a druid |
 | `GetBindLocation` gives the name of the area of the inn, in the language of the client | `Once` | A: "Stormwind City" | An inn out of a city |
 | `C_SpellBook.IsSpellKnown` answers false for what is not known | `Once` | A, with 1225490 | True for what is known |
 | `C_Item.GetItemCount` counts what is in the bags, and is not secret | `Read` | Source | |
@@ -169,7 +175,7 @@ Numbers of the addon that decide what is told, and what they are worth. Each one
 | Everybody has the flight masters of the capitals, of the lands where they were, and of the zones 5 levels below theirs | `Guess` | A, at level 40, had all the ones of the Eastern Kingdoms up to a zone of level 36, and none from 41. Nobody else was asked | `Core/Estimate.lua` |
 | The level of a zone is under the one of 9 of each 10 of its places | `Read` | `AreaTable.ExplorationLevel`. The row of a zone says 0, and the cities, Mount Hyjal, Shen'dralas and Zephras Isle have none | `tools/data/zones.mjs` |
 | A boat loses 24 seconds in each stop | `Guess` | The one boat that was timed fits better with 16 | `tools/data/boats.mjs` |
-| The passes between zones | `Guess` | Placed by hand, up to 200 yards off. On 2026-12-29 four crossings were 48 to 90 yards from two of them, and other five showed three that were missing | `tools/data/manual.json` |
+| The passes between zones | `Guess` | Placed by hand, up to 200 yards off, but the five of the zones that are new in Forever, found in the ground of the client on 2026-12-30. On 2026-12-29 four crossings were 48 to 90 yards from two of them, and other five showed three that were missing | `tools/data/manual.json` |
 | From level 30 anybody takes the shortcut from Dalaran down to Silverpine | `Guess` | A crossed it at level 40. The owner doubts that a level 20 would | `Core/Estimate.lua` |
 | Somebody has stopped after 20 seconds | `Guess` | With 45 it seemed not to notice. Not tried in a real group | `Core/Status.lua` |
 | Who goes at 20 yards per second or more is flying or in a boat | `Read` | The fastest mount goes at 14, and a flight at 30 | `Core/Status.lua` |

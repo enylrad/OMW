@@ -334,7 +334,7 @@ test("the debug log keeps what is told of each one, once for each change", funct
     equal(log[1], "DESTINATION ME 799")
     equal(#log, 3, "one range of the player, and one of the other")
     table.sort(log)
-    equal(log[3], "RANGE P1 0 1 0 0 799 20 1 1436 8", "minutes, seconds, dungeon, level, class, zone and model")
+    equal(log[3], "RANGE P1 0 1 0 0 799 20 1 1436 9", "minutes, seconds, dungeon, level, class, zone and model")
     game.pass(60)
     equal(#ReadLog("RANGE"), 2, "nothing changed")
 end)
@@ -345,7 +345,7 @@ test("what cannot be told any more is noted too", function()
     game.positions.party1, game.zones.party1 = nil, nil
     game.pass(20)
     local log = ReadLog("RANGE")
-    equal(log[#log], "RANGE P1 - - - - 799 20 1 - 8")
+    equal(log[#log], "RANGE P1 - - - - 799 20 1 - 9")
 end)
 
 test("the debug log keeps no range to the player, that nobody arrives to", function()

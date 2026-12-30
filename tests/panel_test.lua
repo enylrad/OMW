@@ -316,6 +316,40 @@ test("who uses their hearthstone says where to, without a time, and once there h
     equal(interface.read()[6], "6-12 min")
 end)
 
+test("who has a hearthstone that saves a lot has the time with it too, and where it goes in the help", function()
+    local GOLDSHIRE, BLUE = 87, { 0.49, 0.79, 1 }
+    local interface, ns = StartJourney()
+    local homes = { [GOLDSHIRE] = { land = WESTFALL, north = 1000, west = 0 } } -- a third of the way
+    ns.World:SetData({ places = {}, links = {}, homes = homes, doors = { [DEADMINES] = { DOOR } } })
+    game.areas[GOLDSHIRE] = "Goldshire"
+    local function Hear(text)
+        game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+        game.pass(6)
+    end
+    local function ReadHelp()
+        interface.pointAt("Aldric Vey")
+        local help = {}
+        for _, text in ipairs(interface.readHelp()) do
+            help[#help + 1] = text:find("earthstone") and text or nil
+        end
+        return help
+    end
+    equal(ReadHelp(), {})
+    equal(interface.hasStone("Aldric Vey"), false)
+    Hear("1 STONE 87 0")
+    equal(ReadHelp(), {
+        "With the hearthstone to Goldshire | 2-5 min",
+        "Hearthstone | Ready",
+    })
+    equal({ interface.getColor("2-5 min"), interface.hasStone("Aldric Vey") }, { BLUE, true })
+    equal(interface.read()[6], "6-12 min", "the usual one is where it was")
+    Hear("1 STONE 87 60")
+    equal(ReadHelp()[2], "Hearthstone | In 1 min")
+    Hear("1 TELEPORT 1 87")
+    equal(interface.read()[6], "2-5 min", "the only time of who is using it is the one from there")
+    equal(interface.hasStone("Aldric Vey"), false)
+end)
+
 test("who waits for a boat is at the dock, with for how long and where", function()
     local interface, ns = StartJourney()
     local dock = { north = 3000, west = 0, lands = { WESTFALL }, stop = "BOAT" }

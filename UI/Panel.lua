@@ -37,6 +37,7 @@ local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
 local PERCENT = 100
+local SECONDS_PER_MINUTE = 60
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local EMPTY_HEIGHT = 36 -- two lines
@@ -340,7 +341,6 @@ local STATES_WITHOUT_TIME = {
     MAYBE_INSIDE = true,
     OFFLINE = true,
     NO_DATA = true,
-    TELEPORTING = true,
 }
 
 -- The states of who is not coming now: their time is what they would need, and not when they arrive.
@@ -354,6 +354,12 @@ local function DescribeTime(member)
         return nil
     end
     return Help.DescribeRange(soonest, latest)
+end
+
+--- The same with their hearthstone, or nil when it is not worth it.
+local function DescribeStoneTime(member)
+    local soonest, latest = ns.Estimate:GetWithStone(member)
+    return soonest and DescribeTime(member) and Help.DescribeRange(soonest, latest) or nil
 end
 
 --- Returns whether there is anybody to show.
@@ -410,6 +416,18 @@ local function FillGear(row, member)
     row.extra:SetTextColor(unpack(sign and sign.color or Theme.MUTED))
 end
 
+--- Adds to the help how long somebody needs with their hearthstone, to where it goes, and when they can use it.
+local function AddStoneHelp(member)
+    local time = DescribeStoneTime(member)
+    local _, wait, town = ns.Teleport:GetStone(member)
+    if not time or not town then
+        return
+    end
+    local minutes = math.ceil(wait / SECONDS_PER_MINUTE)
+    Help.AddLine(L["HELP_WITH_STONE"]:format(town), time, Theme.HEARTHSTONE_COLOR)
+    Help.AddLine(L["HELP_STONE"], minutes > 0 and L["HELP_STONE_IN"]:format(minutes) or L["HELP_STONE_READY"])
+end
+
 --- Tells beside a line of the panel all that is known of who is in it.
 local function ShowHelp(row)
     local member = row.member
@@ -418,6 +436,7 @@ local function ShowHelp(row)
     Help.AddLine(L["HELP_STATE"], DescribeState(member))
     Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(ns.Sampler:GetZone(member)))
     Help.AddLine(DescribeTimeLabel(member), DescribeTime(member))
+    AddStoneHelp(member)
     Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
     GameTooltip:Show()
 end
@@ -431,6 +450,7 @@ local function FillRow(row, member, isBlind)
     FillGear(row, member)
     row.state:SetText(text)
     row.time:SetText(DescribeTime(member) or "")
+    Row.SetStone(row, DescribeStoneTime(member), isBlind and Theme.MUTED or nil)
     local isComing = not isBlind and not STATES_NOT_COMING[ns.Status:Get(member)]
     row.time:SetTextColor(unpack(isComing and Theme.WHITE or Theme.MUTED))
     if isBlind then

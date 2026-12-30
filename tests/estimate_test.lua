@@ -626,3 +626,72 @@ test("telling the ranges makes no garbage", function()
     collectgarbage("restart")
     equal(grown < 1, true, grown .. " KB")
 end)
+
+--------------------------------------------------------------------------------
+-- With a hearthstone or a teleport
+--------------------------------------------------------------------------------
+
+local TOWN, HAMLET, NOWHERE = 100, 101, 102
+
+--- The same group, with a town 700 yards from the door, a hamlet that is not much nearer to it than the member, and
+--- what the addon of the member says of their hearthstone. Returns a function that gives their range with it.
+local function StartWithStone(text)
+    local get, ns = StartGroup()
+    local homes = {
+        [TOWN] = { land = PLAIN, north = 7000, west = 0 },
+        [HAMLET] = { land = PLAIN, north = 2400, west = 0 },
+    }
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES, homes = homes })
+    local function Hear(message)
+        game.fire("CHAT_MSG_ADDON", "OMWParty", message, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+    end
+    Hear(text)
+    game.pass(2)
+    return function()
+        return { ns.Estimate:GetWithStone(ns.Roster.members[2]) }
+    end, Hear, get
+end
+
+test("a hearthstone that saves a lot has a range of its own", function()
+    local getWithStone, _, get = StartWithStone("1 STONE " .. TOWN .. " 0")
+    equal(getWithStone(), { 1, 3 }, "from 110 to 176 seconds")
+    equal(get(), { 15, 25 }, "and the usual one is the same")
+end)
+
+test("what is left until it is ready is in the range, if it is not much", function()
+    equal(StartWithStone("1 STONE " .. TOWN .. " 242")(), { 5, 8 }, "from 350 to 416 seconds")
+    local getWithStone = StartWithStone("1 STONE " .. TOWN .. " 320")
+    equal(getWithStone(), {}, "318 seconds")
+    game.pass(20)
+    equal(getWithStone(), { 6, 8 }, "298 seconds: from 408 to 474")
+end)
+
+test("a hearthstone that saves little, or goes nobody knows where, says nothing", function()
+    equal(StartWithStone("1 STONE " .. HAMLET .. " 0")(), {}, "it saves 265 seconds of 1240")
+    equal(StartWithStone("1 STONE " .. NOWHERE .. " 0")(), {})
+    local getWithStone = StartWithStone("1 STONE " .. TOWN .. " 0")
+    Place(6300)
+    game.pass(6)
+    equal(getWithStone(), {}, "113 seconds of 256")
+end)
+
+test("nobody uses it on a flight", function()
+    local getWithStone = StartWithStone("1 STONE " .. TOWN .. " 0")
+    game.taxi.party1 = true
+    game.pass(6)
+    equal(getWithStone(), {})
+end)
+
+test("who is using it, or a teleport, has the range from the other place at once", function()
+    local getWithStone, Hear, get = StartWithStone("1 STONE " .. TOWN .. " 0")
+    Hear("1 TELEPORT 1 " .. TOWN)
+    equal(get(), { 1, 3 })
+    equal(getWithStone(), {})
+    Hear("1 TELEPORT 0 0")
+    equal(get(), { 15, 25 })
+    equal(getWithStone(), { 1, 3 })
+    Hear("1 TELEPORT 2 1519")
+    equal(get(), { 5, 8 }, "from the tower of Stormwind: from 310 to 416 seconds")
+    Hear("1 TELEPORT 1 " .. NOWHERE)
+    equal(get(), {})
+end)

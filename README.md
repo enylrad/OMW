@@ -4,7 +4,8 @@ An addon for **World of Warcraft: Forever** that tells who is really on the way 
 
 In Forever nobody teleports to a dungeon: everybody travels on their own. You form a group, they all say "omw", and you
 cannot tell who is coming. OMW? shows, for each player of the group, what they are doing (on the way, flying,
-stopped, at the door...) and how long they need, as an honest range and never as an invented exact time. Before that, it
+stopped, at the door...) and how long they need, as an honest range and never as an invented exact time. If they have the
+addon and their hearthstone would save them a lot, it also says how long they need with it. Before inviting, it
 writes in each row of the finder where who leads the listing is, and how long they need to reach the dungeon. The
 panel lists who whispers to you while you look for people too: a click asks the game where they are, as a `/who` does.
 

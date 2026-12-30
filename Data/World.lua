@@ -119,31 +119,31 @@ ns.WorldData = {
         { north = -10022, west = -27, lands = { 1429, 1431 } }, -- 94: Elwynn Forest - Duskwood
         { north = -9606, west = -1690, lands = { 1429, 1433 } }, -- 95: Elwynn Forest - Redridge Mountains
         { north = -9896, west = -1705, lands = { 1433, 1431 } }, -- 96: Redridge Mountains - Duskwood
-        { north = -8600, west = -2463, lands = { 1433, 1428 } }, -- 97: Redridge Mountains - Burning Steppes
+        { north = -8666, west = -2505, lands = { 1433, 1428 } }, -- 97: Redridge Mountains - Burning Steppes
         { north = -10850, west = 617, lands = { 1431, 1436 } }, -- 98: Duskwood - Westfall
         { north = -11300, west = -382, lands = { 1431, 1434 } }, -- 99: Duskwood - Stranglethorn Vale
         { north = -10454, west = -1678, lands = { 1431, 1430 } }, -- 100: Duskwood - Deadwind Pass
         { north = -10507, west = -2292, lands = { 1430, 1435 } }, -- 101: Deadwind Pass - Swamp of Sorrows
-        { north = -10722, west = -2916, lands = { 1435, 1419 } }, -- 102: Swamp of Sorrows - Blasted Lands
-        { north = -7500, west = -1120, lands = { 1428, 1427 } }, -- 103: Burning Steppes - Searing Gorge
-        { north = -6750, west = -2100, lands = { 1427, 1418 } }, -- 104: Searing Gorge - Badlands
+        { north = -10668, west = -2916, lands = { 1435, 1419 } }, -- 102: Swamp of Sorrows - Blasted Lands
+        { north = -7401, west = -1116, lands = { 1428, 1427 } }, -- 103: Burning Steppes - Searing Gorge
+        { north = -6903, west = -2080, lands = { 1427, 1418 } }, -- 104: Searing Gorge - Badlands
         { north = -5959, west = -3290, lands = { 1418, 1432 } }, -- 105: Badlands - Loch Modan
-        { north = -5646, west = -2545, lands = { 1432, 1426 } }, -- 106: Loch Modan - Dun Morogh
-        { north = -4927, west = -2384, lands = { 1432, 1426 } }, -- 107: Loch Modan - Dun Morogh
-        { north = -4640, west = -2690, lands = { 1432, 1437 } }, -- 108: Loch Modan - Wetlands
-        { north = -5026, west = -808, lands = { 1426, 1455 } }, -- 109: Dun Morogh - Ironforge
+        { north = -5616, west = -2499, lands = { 1432, 1426 } }, -- 106: Loch Modan - Dun Morogh
+        { north = -4878, west = -2399, lands = { 1432, 1426 } }, -- 107: Loch Modan - Dun Morogh
+        { north = -4568, west = -2691, lands = { 1432, 1437 } }, -- 108: Loch Modan - Wetlands
+        { north = -5022, west = -837, lands = { 1426, 1455 } }, -- 109: Dun Morogh - Ironforge
         { north = -2400, west = -2500, lands = { 1437, 1417 } }, -- 110: Wetlands - Arathi Highlands
         { north = -853, west = -1587, lands = { 1417, 1424 } }, -- 111: Arathi Highlands - Hillsbrad Foothills
-        { north = 100, west = -750, lands = { 1424, 1416 } }, -- 112: Hillsbrad Foothills - Alterac Mountains
+        { north = 134, west = -807, lands = { 1424, 1416 } }, -- 112: Hillsbrad Foothills - Alterac Mountains
         { north = -195, west = 95, lands = { 1424, 1416 } }, -- 113: Hillsbrad Foothills - Alterac Mountains
         { north = 420, west = 535, lands = { 1416, 1421 }, isShortcut = true }, -- 114: Alterac Mountains - Silverpine Forest
         { north = -581, west = 650, lands = { 1424, 1421 } }, -- 115: Hillsbrad Foothills - Silverpine Forest
-        { north = -304, west = -1622, lands = { 1424, 1425 } }, -- 116: Hillsbrad Foothills - The Hinterlands
-        { north = 786, west = -1518, lands = { 1416, 1422 } }, -- 117: Alterac Mountains - Western Plaguelands
-        { north = 900, west = -2379, lands = { 1425, 1422 } }, -- 118: The Hinterlands - Western Plaguelands
+        { north = -132, west = -1799, lands = { 1424, 1425 } }, -- 116: Hillsbrad Foothills - The Hinterlands
+        { north = 866, west = -1518, lands = { 1416, 1422 } }, -- 117: Alterac Mountains - Western Plaguelands
+        { north = 799, west = -2403, lands = { 1425, 1422 } }, -- 118: The Hinterlands - Western Plaguelands
         { north = 1526, west = 636, lands = { 1421, 1420 } }, -- 119: Silverpine Forest - Tirisfal Glades
         { north = 1590, west = 240, lands = { 1420, 1458 } }, -- 120: Tirisfal Glades - Undercity
-        { north = 1728, west = -717, lands = { 1420, 1422 } }, -- 121: Tirisfal Glades - Western Plaguelands
+        { north = 1728, west = -799, lands = { 1420, 1422 } }, -- 121: Tirisfal Glades - Western Plaguelands
         { north = 1933, west = -2583, lands = { 1422, 1423 } }, -- 122: Western Plaguelands - Eastern Plaguelands
         { north = 9984, west = 2017, lands = { 1457, 1438 } }, -- 123: Darnassus - Teldrassil
         { north = 4185, west = 125, lands = { 1439, 1440 } }, -- 124: Darkshore - Ashenvale
@@ -151,12 +151,12 @@ ns.WorldData = {
         { north = 3558, west = -1471, lands = { 1440, 1448 } }, -- 126: Ashenvale - Felwood
         { north = 2828, west = -3778, lands = { 1440, 1447 } }, -- 127: Ashenvale - Azshara
         { north = 1275, west = -2242, lands = { 1440, 1413 } }, -- 128: Ashenvale - The Barrens
-        { north = 1730, west = -620, lands = { 1440, 1442 } }, -- 129: Ashenvale - Stonetalon Mountains
-        { north = -212, west = -924, lands = { 1442, 1413 } }, -- 130: Stonetalon Mountains - The Barrens
-        { north = 272, west = 1850, lands = { 1442, 1443 } }, -- 131: Stonetalon Mountains - Desolace
+        { north = 1768, west = -668, lands = { 1440, 1442 } }, -- 129: Ashenvale - Stonetalon Mountains
+        { north = -211, west = -866, lands = { 1442, 1413 } }, -- 130: Stonetalon Mountains - The Barrens
+        { north = 366, west = 1816, lands = { 1442, 1443 } }, -- 131: Stonetalon Mountains - Desolace
         { north = 328, west = -3660, lands = { 1413, 1411 } }, -- 132: The Barrens - Durotar
         { north = 1394, west = -4368, lands = { 1411, 1454 } }, -- 133: Durotar - Orgrimmar
-        { north = -2374, west = -1836, lands = { 1413, 1412 } }, -- 134: The Barrens - Mulgore
+        { north = -2372, west = -1532, lands = { 1413, 1412 } }, -- 134: The Barrens - Mulgore
         { north = -1280, west = 130, lands = { 1412, 1456 } }, -- 135: Mulgore - Thunder Bluff
         { north = -3657, west = -2444, lands = { 1413, 1445 } }, -- 136: The Barrens - Dustwallow Marsh
         { north = -4641, west = -1797, lands = { 1413, 1441 } }, -- 137: The Barrens - Thousand Needles
@@ -164,14 +164,16 @@ ns.WorldData = {
         { north = -2450, west = 2313, lands = { 1444, 1443 } }, -- 139: Feralas - Desolace
         { north = -6841, west = -3737, lands = { 1441, 1446 } }, -- 140: Thousand Needles - Tanaris
         { north = -8186, west = -2057, lands = { 1446, 1449 } }, -- 141: Tanaris - Un'Goro Crater
-        { north = -6420, west = -430, lands = { 1449, 1451 } }, -- 142: Un'Goro Crater - Silithus
-        { north = 7000, west = -2100, lands = { 1448, 1450 } }, -- 143: Felwood - Moonglade
-        { north = 6850, west = -2280, lands = { 1448, 1452 } }, -- 144: Felwood - Winterspring
+        { north = -6303, west = -432, lands = { 1449, 1451 } }, -- 142: Un'Goro Crater - Silithus
+        { north = 7066, west = -2111, lands = { 1448, 1450 } }, -- 143: Felwood - Moonglade
+        { north = 6989, west = -2199, lands = { 1448, 1452 } }, -- 144: Felwood - Winterspring
         { north = -8705, west = -2666, lands = { 1433, 2548 } }, -- 145: Redridge Mountains - Riverglades
-        { north = -7432, west = -3443, lands = { 1418, 2548 } }, -- 146: Badlands - Riverglades
-        { north = -9650, west = -4384, lands = { 1435, 2548 } }, -- 147: Swamp of Sorrows - Riverglades
-        { north = 4568, west = -3928, lands = { 1452, 2482 } }, -- 148: Winterspring - Mount Hyjal
-        { north = -1966, west = 1334, lands = { 1443, 2652 } }, -- 149: Desolace - Shen'dralas
+        { north = -8833, west = -3128, lands = { 1433, 2548 } }, -- 146: Redridge Mountains - Riverglades
+        { north = -7432, west = -3443, lands = { 1418, 2548 } }, -- 147: Badlands - Riverglades
+        { north = -9650, west = -4384, lands = { 1435, 2548 } }, -- 148: Swamp of Sorrows - Riverglades
+        { north = 4568, west = -3928, lands = { 1452, 2482 } }, -- 149: Winterspring - Mount Hyjal
+        { north = -1966, west = 1334, lands = { 1443, 2652 } }, -- 150: Desolace - Shen'dralas
+        { north = -2237, west = 1552, lands = { 1443, 2652 } }, -- 151: Desolace - Shen'dralas
     },
     links = {
         { from = 1, to = 2, seconds = 78, kind = "FLIGHT" },

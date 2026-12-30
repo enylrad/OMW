@@ -87,6 +87,14 @@ function Client:GetClassNumber(unit)
     return SafeNumber(number)
 end
 
+--- The number that the game gives to the race of a unit, or nil. The two kinds of Skyborne only differ in it.
+--- @param unit string
+--- @return number|nil
+function Client:GetRaceNumber(unit)
+    local _, _, number = UnitRace(unit)
+    return SafeNumber(number)
+end
+
 --- The level of a unit, or nil if the game does not tell: for who is far it can say zero, or less.
 --- @param unit string
 --- @return number|nil

@@ -19,6 +19,7 @@ local game = {
     names = {}, -- of each unit: { name, surname }
     classes = {}, -- such as "MAGE"
     levels = {}, -- of each unit
+    races = {}, -- the number of each one
     factions = {}, -- "Alliance", if it is not here
     gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
     zoneNames = {}, -- of each map
@@ -299,6 +300,14 @@ local CLASS_NUMBERS = { WARRIOR = 1, PRIEST = 5, MAGE = 8, DRUID = 11 }
 --- The class in the language of the game, the same in all of them, and its number.
 function _G.UnitClass(unit)
     return game.classes[unit], game.classes[unit], CLASS_NUMBERS[game.classes[unit]]
+end
+
+--- The race in the language of the player, the same in all of them, and its number. Nothing for who is not loaded.
+function _G.UnitRace(unit)
+    local race = game.races[unit]
+    if race then
+        return "Race", "Race", race
+    end
 end
 
 --- Zero for who the client has not loaded.

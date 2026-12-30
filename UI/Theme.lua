@@ -56,7 +56,7 @@ ns.Theme = {
     GUIDE_ARROW = [[Interface\AddOns\OMW\Media\Arrow]],
     GUIDE_ARROW_BIG = [[Interface\AddOns\OMW\Media\ArrowBig]],
 
-    -- What lets the arrow loose and what puts it back, one beside the other and in white.
+    -- What lets the arrow loose, in white.
     LOOSE = [[Interface\AddOns\OMW\Media\Loose]],
 
     -- Two arrows, down and up, one beside the other and in white: what is received and what is sent.

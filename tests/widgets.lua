@@ -189,10 +189,6 @@ function methods.GetCenter(self)
     return x, y
 end
 
-function methods.IsMouseOver(self)
-    return interface.pointed == self
-end
-
 -- Where anything is on the screen, from its bottom left corner.
 function methods.GetLeft()
     return 555
@@ -320,6 +316,31 @@ end
 
 local contextMenu = {} -- the lines of the one that the right button opened
 
+--- What MinimalSliderWithSteppersTemplate does, in a menu. The game tells the owner first, and then the value.
+local function NewSlider()
+    local slider, callbacks = {}, {}
+    function slider.Init(_, value, min, max, steps, formatters)
+        slider.min, slider.max, slider.step = min, max, (max - min) / steps
+        slider.text = formatters[_G.MinimalSliderWithSteppersMixin.Label.Top](value)
+        slider.describe = formatters[_G.MinimalSliderWithSteppersMixin.Label.Top]
+    end
+    function slider.RegisterCallback(_, event, callback, owner)
+        callbacks[event] = function(value)
+            callback(owner, value)
+        end
+    end
+    function slider.UnregisterCallback(_, event)
+        callbacks[event] = nil
+    end
+    function slider.Release() end
+    function slider.drag(value)
+        assert(value >= slider.min and value <= slider.max and value % slider.step == 0, "the slider has no such value")
+        slider.text = slider.describe(value)
+        callbacks[_G.MinimalSliderWithSteppersMixin.Event.OnValueChanged](value)
+    end
+    return slider
+end
+
 _G.MenuUtil = {
     CreateContextMenu = function(owner, generator)
         assert(IsVisible(owner), "a menu belongs to something on the screen")
@@ -330,6 +351,19 @@ _G.MenuUtil = {
             end,
             CreateButton = function(_, text, respond)
                 contextMenu[#contextMenu + 1] = { text = text, respond = respond }
+            end,
+            CreateTemplate = function(_, template)
+                assert(template == "MinimalSliderWithSteppersTemplate", "the menu knows no other")
+                local slider = NewSlider()
+                contextMenu[#contextMenu + 1] = slider
+                return {
+                    AddInitializer = function(_, initializer)
+                        initializer(slider)
+                    end,
+                    AddResetter = function(_, resetter)
+                        assert(type(resetter) == "function")
+                    end,
+                }
             end,
         })
     end,
@@ -342,6 +376,17 @@ function interface.readMenu()
         texts[i] = (line.isSelected and line.isSelected() and "* " or "") .. line.text
     end
     return texts
+end
+
+--- Drags the slider of that menu to a value.
+function interface.dragMenuSlider(value)
+    for _, line in ipairs(contextMenu) do
+        if line.drag then
+            line.drag(value)
+            return
+        end
+    end
+    error("the menu has no slider")
 end
 
 --- Clicks the line of that menu that says this.
@@ -496,7 +541,7 @@ local function FindArrow()
     return face
 end
 
---- The button that lets the arrow loose, or puts it back.
+--- The button that lets the arrow loose.
 local function FindArrowButton()
     for _, widget in ipairs(widgets) do
         if widget.path and widget.path:find("Loose$") and IsVisible(widget) then
@@ -511,17 +556,15 @@ function interface.clickArrowButton()
     button.scripts.OnClick(button, "LeftButton")
 end
 
---- Takes the mouse over the arrow or out of it, and returns whether its button is seen.
-function interface.seesArrowButton(isOver)
-    local arrow = FindArrowButton().parent
-    interface.pointed = isOver and arrow or nil
-    arrow.scripts[isOver and "OnEnter" or "OnLeave"](arrow)
-    return FindArrowButton().alpha == 1
+--- Takes the mouse over that button.
+function interface.pointAtArrowButton()
+    local button = FindArrowButton()
+    button.scripts.OnEnter(button)
 end
 
 --- Clicks the arrow with the right button.
 function interface.rightClickArrow()
-    local arrow = FindArrowButton().parent
+    local arrow = assert(FindArrow(), "there is no arrow on the screen").parent.parent.parent
     arrow.scripts.OnClick(arrow, "RightButton")
 end
 
@@ -785,7 +828,7 @@ function _G.CreateSettingsListSectionHeaderInitializer(text)
     return { text = text }
 end
 
-_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2, Top = 3 }, Event = { OnValueChanged = "OnValueChanged" } }
 _G.Settings = {
     RegisterVerticalLayoutCategory = function(name)
         return { name = name }, {

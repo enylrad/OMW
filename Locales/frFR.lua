@@ -41,6 +41,8 @@ ns.Locales.frFR = {
     GUIDE_RIDE_TELEPORT = "Téléportation : %s",
 
     ARROW_LOOSEN = "Détacher la flèche",
+    ARROW_HELP = "Détachée, un clic droit change sa taille ou la remet ici.",
+    ARROW_SIZE = "Taille : %d%%",
     ARROW_DOCK = "Remettre la flèche dans le panneau",
     ARROW_LOCK = "Verrouiller ici",
 
@@ -131,9 +133,6 @@ ns.Locales.frFR = {
     OPTIONS_ARROW = "La flèche du trajet",
     OPTION_ARROW = "Montrer la prochaine étape jusqu'au donjon",
     OPTION_ARROW_SIZE = "Taille hors du panneau",
-    OPTION_ARROW_SMALL = "Petite",
-    OPTION_ARROW_MEDIUM = "Moyenne",
-    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Avant d'inviter",
     OPTION_SHOWS_IN_FINDER = "Temps et zone sur chaque ligne de la recherche",

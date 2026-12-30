@@ -264,34 +264,6 @@ function GuideStrip.FlyFrom(sign, place)
     Move(sign.art, 0)
 end
 
---- Creates the button that lets the arrow loose, or the one that puts it back.
---- @param cell number 1 or 2, the piece of the image
---- @param help string the key of what it does
-function GuideStrip.CreateButton(sign, cell, help, onClick)
-    local button = CreateFrame("Button", nil, sign)
-    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-    local art = button:CreateTexture(nil, "ARTWORK")
-    art:SetTexture(Theme.LOOSE)
-    art:SetTexCoord((cell - 1) / 2, cell / 2, 0, 1)
-    art:SetVertexColor(unpack(Theme.GOLD))
-    art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
-    art:SetPoint("CENTER")
-    button:SetScript("OnClick", onClick)
-    button:SetScript("OnEnter", function()
-        GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L[help], unpack(Theme.WHITE))
-        GameTooltip:Show()
-    end)
-    local function HideHelp()
-        if GameTooltip:IsOwned(button) then
-            GameTooltip:Hide()
-        end
-    end
-    button:SetScript("OnLeave", HideHelp)
-    button:SetScript("OnHide", HideHelp)
-    return button
-end
-
 --------------------------------------------------------------------------------
 -- The strip
 --------------------------------------------------------------------------------
@@ -314,6 +286,34 @@ local function AddBackground(strip)
     AddEdge("TOPRIGHT", "BOTTOMRIGHT", "SetWidth")
 end
 
+--- Adds the button that lets the arrow loose. Its help says how to bring it back, since the loose one has no buttons.
+local function AddButton(strip)
+    local button = CreateFrame("Button", nil, strip)
+    button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
+    button:SetPoint("RIGHT", -BUTTON_MARGIN, 0)
+    local art = button:CreateTexture(nil, "ARTWORK")
+    art:SetTexture(Theme.LOOSE)
+    art:SetVertexColor(unpack(Theme.GOLD))
+    art:SetSize(BUTTON_ART_SIZE, BUTTON_ART_SIZE)
+    art:SetPoint("CENTER")
+    button:SetScript("OnClick", function()
+        ns.LooseArrow:SetLoose(true)
+    end)
+    button:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["ARROW_LOOSEN"], unpack(Theme.WHITE))
+        GameTooltip:AddLine(L["ARROW_HELP"])
+        GameTooltip:Show()
+    end)
+    local function HideHelp()
+        if GameTooltip:IsOwned(button) then
+            GameTooltip:Hide()
+        end
+    end
+    button:SetScript("OnLeave", HideHelp)
+    button:SetScript("OnHide", HideHelp)
+end
+
 --- Creates the strip, hidden and without a place.
 --- @param window table the panel, which the strip drags
 function GuideStrip.Create(window)
@@ -329,9 +329,7 @@ function GuideStrip.Create(window)
     strip.title:SetPoint("TOPRIGHT", right, -TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMLEFT", Row.TEXT_LEFT, TEXT_MARGIN)
     strip.detail:SetPoint("BOTTOMRIGHT", right, TEXT_MARGIN)
-    GuideStrip.CreateButton(strip, 1, "ARROW_LOOSEN", function()
-        ns.LooseArrow:SetLoose(true)
-    end):SetPoint("RIGHT", -BUTTON_MARGIN, 0)
+    AddButton(strip)
     Row.LetDrag(strip, window)
     return strip
 end

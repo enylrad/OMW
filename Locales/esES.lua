@@ -41,6 +41,8 @@ ns.Locales.esES = {
     GUIDE_RIDE_TELEPORT = "Teletransporte a %s",
 
     ARROW_LOOSEN = "Soltar la flecha",
+    ARROW_HELP = "Suelta, con el botón derecho cambias su tamaño o la devuelves.",
+    ARROW_SIZE = "Tamaño: %d%%",
     ARROW_DOCK = "Devolver la flecha al panel",
     ARROW_LOCK = "Bloquear aquí",
 
@@ -131,9 +133,6 @@ ns.Locales.esES = {
     OPTIONS_ARROW = "La flecha del camino",
     OPTION_ARROW = "Mostrar el siguiente paso hasta la mazmorra",
     OPTION_ARROW_SIZE = "Tamaño fuera del panel",
-    OPTION_ARROW_SMALL = "Pequeña",
-    OPTION_ARROW_MEDIUM = "Mediana",
-    OPTION_ARROW_BIG = "Grande",
 
     OPTIONS_INVITE = "Antes de invitar",
     OPTION_SHOWS_IN_FINDER = "Tiempo y zona en cada fila del buscador",

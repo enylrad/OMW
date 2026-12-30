@@ -3,8 +3,8 @@
     The arrow of the way out of the panel: bigger, without a frame, and where the
     player drags it. It is there also with the panel closed.
 
-    With the mouse over it there is a button that puts it back. The right button of
-    the mouse offers that too, and to leave it still where it is.
+    It has no buttons. The right one of the mouse opens a menu with its size, and
+    what leaves it still where it is or puts it back in the panel.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,12 +12,9 @@ local L, GuideStrip = ns.L, ns.GuideStrip
 
 local LooseArrow = ns:NewModule("LooseArrow")
 
--- How big the arrow is with each size of the options, and the font of what is under it.
-local SIZES = {
-    SMALL = { arrow = 76, font = "GameFontHighlightSmall" },
-    MEDIUM = { arrow = 106, font = "GameFontHighlight" },
-    BIG = { arrow = 146, font = "GameFontHighlightLarge" },
-}
+local PERCENT = 100
+local ARROW_SIZE = 64 -- as big as the player has it when they have not touched its size
+local BIG_TEXT_FROM = 90 -- the size of the arrow from which the texts are bigger too
 
 local TEXT_WIDTH = 260
 local TEXT_GAP = 2 -- between both lines
@@ -31,9 +28,10 @@ local frame -- nil until the first time that it is loose
 -- The arrow
 --------------------------------------------------------------------------------
 
+--- Its place is the one of its middle, so that it grows and shrinks to every side.
 local function Place(saved)
     frame:ClearAllPoints()
-    frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    frame:SetPoint("CENTER", UIParent, "CENTER", saved.centerX, saved.centerY)
 end
 
 --- Lets the player drag it, unless they left it still.
@@ -54,39 +52,49 @@ local function MakeMovable(saved)
         if isMoving then
             isMoving = false
             frame:StopMovingOrSizing()
-            local point, _, relativePoint, x, y = frame:GetPoint(1)
-            saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
+            local x, y = frame:GetCenter()
+            local middleX, middleY = UIParent:GetCenter()
+            saved.centerX, saved.centerY = x - middleX, y - middleY
+            Place(saved)
         end
     end)
 end
 
-local function PutBack()
-    LooseArrow:SetLoose(false)
+local function DescribeSize(percent)
+    return L["ARROW_SIZE"]:format(percent)
 end
 
---- Adds the button that puts it back, only seen with the mouse over it or over the arrow.
-local function AddButton()
-    local button = GuideStrip.CreateButton(frame, 2, "ARROW_DOCK", PutBack)
-    button:SetPoint("LEFT", frame, "RIGHT")
-    button:SetAlpha(0)
-    local function Look()
-        button:SetAlpha((frame:IsMouseOver() or button:IsMouseOver()) and 1 or 0)
-    end
-    for _, piece in ipairs({ frame, button }) do
-        piece:HookScript("OnEnter", Look)
-        piece:HookScript("OnLeave", Look)
-    end
+--- Adds the slider of the game with the size, which changes the arrow while it is dragged.
+local function AddSize(menu)
+    local options, event = ns.Options, MinimalSliderWithSteppersMixin.Event.OnValueChanged
+    local line = menu:CreateTemplate("MinimalSliderWithSteppersTemplate")
+    line:AddInitializer(function(slider)
+        local steps = (options.MAX_ARROW_SIZE - options.MIN_ARROW_SIZE) / options.ARROW_SIZE_STEP
+        slider:Init(options:Get("arrowSize"), options.MIN_ARROW_SIZE, options.MAX_ARROW_SIZE, steps, {
+            [MinimalSliderWithSteppersMixin.Label.Top] = DescribeSize,
+        })
+        slider:RegisterCallback(event, function(_, percent)
+            options:Set("arrowSize", percent)
+        end, LooseArrow)
+    end)
+    line:AddResetter(function(slider) -- the game uses it again for other menus
+        slider:UnregisterCallback(event, LooseArrow)
+        slider:Release()
+    end)
 end
 
 --- Opens the menu of the right button, with the one of the game.
 local function OpenMenu(saved)
     MenuUtil.CreateContextMenu(frame, function(_, menu)
+        AddSize(menu)
         menu:CreateCheckbox(L["ARROW_LOCK"], function()
             return saved.isLocked
         end, function()
             saved.isLocked = not saved.isLocked
         end)
-        menu:CreateButton(L["ARROW_DOCK"], PutBack)
+        menu:CreateButton(L["ARROW_DOCK"], function()
+            LooseArrow:SetLoose(false)
+        end)
     end)
 end
 
@@ -101,7 +109,6 @@ local function Create(saved)
         text:SetWidth(TEXT_WIDTH)
         text:SetJustifyH("CENTER")
     end
-    AddButton()
     MakeMovable(saved)
     frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     frame:SetScript("OnClick", function(_, mouseButton)
@@ -116,13 +123,14 @@ end
 
 --- Gives it the size that the player chose.
 local function Resize()
-    local size = SIZES[ns.Options:Get("arrowSize")]
-    if frame.side ~= size.arrow then
-        frame:SetSize(size.arrow, size.arrow)
-        frame.title:SetFontObject(size.font)
+    local size = ARROW_SIZE * ns.Options:Get("arrowSize") / PERCENT
+    if frame.side ~= size then
+        local font = size >= BIG_TEXT_FROM and "GameFontHighlight" or "GameFontHighlightSmall"
+        frame:SetSize(size, size)
+        frame.title:SetFontObject(font)
         frame.title:SetTextColor(unpack(ns.Theme.GOLD)) -- a font brings its color
-        frame.detail:SetFontObject(size.font)
-        GuideStrip.SetArrowSize(frame, size.arrow)
+        frame.detail:SetFontObject(font)
+        GuideStrip.SetArrowSize(frame, size)
     end
 end
 
@@ -168,10 +176,8 @@ function LooseArrow:OnInitialize()
     self.saved = ns.Database:Section("arrow", {
         isLoose = false,
         isLocked = false,
-        point = "CENTER",
-        relativePoint = "CENTER",
-        x = 0,
-        y = FIRST_HEIGHT,
+        centerX = 0,
+        centerY = FIRST_HEIGHT,
     })
 end
 

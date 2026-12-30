@@ -41,6 +41,8 @@ ns.Locales.enUS = {
     GUIDE_RIDE_TELEPORT = "Teleport to %s",
 
     ARROW_LOOSEN = "Let the arrow loose",
+    ARROW_HELP = "Loose, right-click it to change its size or put it back.",
+    ARROW_SIZE = "Size: %d%%",
     ARROW_DOCK = "Put the arrow back in the panel",
     ARROW_LOCK = "Keep it still here",
 
@@ -131,9 +133,6 @@ ns.Locales.enUS = {
     OPTIONS_ARROW = "The arrow of the way",
     OPTION_ARROW = "Show the next step to the dungeon",
     OPTION_ARROW_SIZE = "Size out of the panel",
-    OPTION_ARROW_SMALL = "Small",
-    OPTION_ARROW_MEDIUM = "Medium",
-    OPTION_ARROW_BIG = "Big",
 
     OPTIONS_INVITE = "Before inviting",
     OPTION_SHOWS_IN_FINDER = "Time and zone in each row of the finder",

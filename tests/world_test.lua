@@ -162,7 +162,7 @@ end)
 test("the flight that does not land on the way is only for who knows every flight", function()
     local links = { Flight(CITY, DOCK, 200), Flight(DOCK, KEEP, 200), Flight(CITY, KEEP, 350, "LONG_FLIGHT") }
     local known = { [CITY] = true, [DOCK] = true, [KEEP] = true }
-    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = known }))(PLAIN, 0), 500)
+    equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = known }))(PLAIN, 0), 480, "20 less by not landing")
     equal(Travel(links, { KEEP_DOOR }, MakeTraveler({ known = suite.EVERY_FLIGHT, fliesOver = true }))(PLAIN, 0), 450)
 end)
 
@@ -252,7 +252,7 @@ test("two flights in a row are one, as nobody has to do anything between them", 
     local links = { Flight(CITY, KEEP, 50), Flight(KEEP, CAMP, 70) }
     equal(GetSteps(links, { CAMP_DOOR }, traveler, PLAIN, 10), {
         { "WALK", "FLIGHT", 0, PLAIN, 10 },
-        { "FLIGHT", "", 6000, ISLE, 120 },
+        { "FLIGHT", "", 6000, ISLE, 100 },
         { "WALK", "DOOR", 5900, ISLE, 100 },
     })
 end)

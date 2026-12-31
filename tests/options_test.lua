@@ -25,7 +25,7 @@ local UNTOUCHED = {
     "List of who whispers to you | yes",
     'Ask where who whispers is | Only with "Where?"',
     "Your group",
-    "Tell the group where I go, my hearthstone and my gear | yes",
+    "Tell the group where I go, my flight paths, my hearthstone and my gear | yes",
     "Warn of worn gear | From 50%",
     "Help",
     "Log to find faults | no",
@@ -174,14 +174,14 @@ test("the group stops hearing the player, who still hears them", function()
     local interface, ns = Start(1)
     game.pass(10)
     Read()
-    interface.setOption("Tell the group where I go, my hearthstone and my gear", false)
+    interface.setOption("Tell the group where I go, my flight paths, my hearthstone and my gear", false)
     equal(Read(), { BYE })
     Hear(HELLO)
     Hear("1 GEAR 40 0")
     game.pass(10)
     equal(Read(), {})
     equal({ ns.Gear:Get(ns.Roster.members[2]) }, { 40, 0 })
-    interface.setOption("Tell the group where I go, my hearthstone and my gear", true)
+    interface.setOption("Tell the group where I go, my flight paths, my hearthstone and my gear", true)
     game.pass(10)
     equal(Read()[1], HELLO)
 end)

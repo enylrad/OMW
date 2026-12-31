@@ -108,3 +108,67 @@ test("each character has their own section, and damaged data of theirs is replac
     suite.login(nil, "?")
     equal(type(_G.OMWCharDB.destination), "table")
 end)
+
+local MINE, NEW = "Player-1-0000000A", "Player-1-0000000B" -- the second one was created later, with the same name
+
+--- Logs in with the character of that identifier, class and level, and with what the last one left. Returns where they
+--- had chosen to go, and chooses the dungeon 802.
+local function Play(guid, class, level)
+    game.guid, game.classes.player, game.levels.player = guid, class, level
+    suite.login(_G.OMWDB or { schema = 2 })
+    local before = _G.OMWCharDB.destination.chosen
+    _G.OMWCharDB.destination.chosen = 802
+    return before
+end
+
+test("who logs in again keeps their data, also with more levels", function()
+    equal({ Play(MINE, "MAGE", 9), Play(MINE, "MAGE", 9), Play(MINE, "MAGE", 12) }, { false, 802, 802 })
+end)
+
+test("who was created with the name of a deleted character starts from zero", function()
+    equal({ Play(MINE, "MAGE", 9), Play(NEW, "MAGE", 9), Play(NEW, "MAGE", 9) }, { false, false, 802 })
+end)
+
+test("what a module uses is emptied too, and what nobody asks for goes away", function()
+    Play(MINE, "MAGE", 9)
+    game.guid, _G.OMWCharDB.old = NEW, { x = 1 }
+    local ns = suite.login(_G.OMWDB)
+    equal({ ns.Destination:GetChosen() }, {})
+    equal(_G.OMWCharDB.old, nil)
+    ns.Destination:ChoosePlayer()
+    equal(_G.OMWCharDB.destination.isPlayer, true, "it is the same table")
+end)
+
+test("when the game does not identify them, they are known by the class and the level", function()
+    equal({ Play(nil, "MAGE", 9), Play(nil, "MAGE", 10) }, { false, 802 })
+    equal(Play(nil, "MAGE", 1), false, "nobody loses levels")
+    equal(Play(nil, "PRIEST", 1), false, "nor changes their class")
+    equal(Play(MINE, "PRIEST", 1), 802)
+    equal(Play(game.SECRET, "PRIEST", 1), 802, "a secret one is as none")
+    equal(Play(NEW, nil, nil), 802, "and the one of before had none")
+end)
+
+test("data without an owner, as 1.0.0 left it, or with a damaged one, stays", function()
+    local function Load(owner)
+        game.guid, game.classes.player, game.levels.player = MINE, "MAGE", 9
+        suite.login({ schema = 2 }, { destination = { chosen = 802 }, owner = owner })
+        return { _G.OMWCharDB.destination.chosen, type(_G.OMWCharDB.owner.mark) }
+    end
+    equal(Load(nil), { 802, "number" })
+    equal(Load("?"), { 802, "number" })
+    equal(Load({ mark = "?", class = {}, level = "?" }), { 802, "number" })
+end)
+
+test("a new character does not touch what is of the account", function()
+    Play(MINE, "MAGE", 9)
+    _G.OMWDB.panel = { x = 5 }
+    Play(NEW, "MAGE", 1)
+    equal(_G.OMWDB.panel.x, 5)
+end)
+
+test("what identifies the character is not written", function()
+    Play(MINE, "MAGE", 9)
+    for _, value in pairs(_G.OMWCharDB.owner) do
+        equal(type(value), "number")
+    end
+end)

@@ -19,6 +19,7 @@ local game = {
     names = {}, -- of each unit: { name, surname }
     classes = {}, -- such as "MAGE"
     levels = {}, -- of each unit
+    guid = nil, -- what the game identifies the character of the player with
     races = {}, -- the number of each one
     factions = {}, -- "Alliance", if it is not here
     gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
@@ -32,6 +33,7 @@ local game = {
     dead = {},
     taxi = {},
     flightMasters = {}, -- the ones in each map: { nodeID, name }
+    flightMap = 1463, -- the number of the flight map that is open: this one is of the Eastern Kingdoms
     flights = nil, -- the flight masters of the flight map that is open: { nodeID, name, slotIndex, state }
     -- Of the group finder: { fullName, categoryID, groupFinderActivityGroupID, mapID, and the suggested levels }.
     activities = {},
@@ -320,6 +322,10 @@ function _G.UnitLevel(unit)
     return game.levels[unit] or 0
 end
 
+function _G.UnitGUID(unit)
+    return unit == "player" and game.guid or nil
+end
+
 --- The side, and its name in the language of the game.
 function _G.UnitFactionGroup(unit)
     local faction = game.factions[unit] or "Alliance"
@@ -433,12 +439,12 @@ function _G.GetRealZoneText(map)
 end
 
 function _G.GetTaxiMapID()
-    return game.flights and 1463 or nil
+    return game.flights and game.flightMap or nil
 end
 
 _G.C_TaxiMap = {
     GetAllTaxiNodes = function(map)
-        assert(map == 1463, "it is not the map that is open")
+        assert(map == game.flightMap, "it is not the map that is open")
         return game.flights
     end,
     GetTaxiNodesForMap = function(map)

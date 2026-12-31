@@ -104,6 +104,7 @@ ns.MESSAGES = setmetatable({
     CHOICE_CHANGED = "OMW_CHOICE_CHANGED", -- the player chose where to go, or took it back: see Destination:GetChosen
     LEADER_CHOICE_CHANGED = "OMW_LEADER_CHOICE_CHANGED", -- the leader said what they chose: see Share
     FLIGHT_CHANGED = "OMW_FLIGHT_CHANGED", -- member who takes off, or of whom nobody knows it any more: see Flight
+    MASTERS_CHANGED = "OMW_MASTERS_CHANGED", -- the player saw which flight masters they have: see Flight:GetMasters
     TELEPORT_CHANGED = "OMW_TELEPORT_CHANGED", -- member who uses one, or for whom it is over: see Teleport
     STONE_CHANGED = "OMW_STONE_CHANGED", -- the hearthstone of the player was used, or goes elsewhere: see Teleport
     GEAR_CHANGED = "OMW_GEAR_CHANGED", -- the one of the player is more worn, or repaired: see Gear

@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     OMW? - Flight
-    Where somebody flies to, and since when.
+    Where somebody flies to and since when, and which flight masters they have.
 
     The game does not tell it while they fly. Of the player it is noted when they
     choose it in the flight map, and kept through a /reload. Whoever lands before,
@@ -10,18 +10,26 @@
 
     There are flight masters with only one flight, such as the one of the druids,
     who has no map. Of whoever was seen leaving from there, it is that one.
+
+    Which flight masters the player has is told only while the flight map is open,
+    and only of that continent. It is kept for the character. "Not reachable" could
+    also be one that they have and no flight goes to from there, so the ones that
+    were theirs once are always theirs.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Flight = ns:NewModule("Flight")
 
-local CURRENT = 0 -- Enum.FlightPathState.Current: the flight master that the player talks to
+-- Enum.FlightPathState: the flight master that the player talks to, the ones where they can fly to, and the others.
+local CURRENT, REACHABLE, UNREACHABLE = 0, 1, 2
 local NO_MAP = 0 -- the parent of the map of the whole world
 local LOOK_SECONDS = 0.2 -- who takes off sees it at once
 local TAKE_OFF_SECONDS = 10 -- what the game can take to put the player on the flight, also after a /reload
 
 local saved -- { to, from, name, startedAt }, as in Flight:Get, or false in all of them
+local savedMasters -- { [number of a flight master] = whether the player has it }, of the ones that the game told
+local ownMasters -- the same as Flight:NewMasters gives it, or nil
 local nodes = {} -- the flight masters of the map that is open, as the game gives them
 local waitingSince = false -- since when the player should be flying and was not seen to, as of GetTime
 local names = {} -- { [number of a flight master] = its name }, or false for the ones that the game does not know
@@ -95,14 +103,73 @@ function Flight:Get(member)
     end
 end
 
+--- Makes the list of the flight masters that somebody has. It never changes: whoever learns another one has a new list.
+--- @param states table { [number of a flight master] = whether they have it }. What is not of the data is left out
+--- @return table|nil masters nil if it says nothing
+---   count    how many they have
+---   key      the numbers in a text, with the ones that they do not have as negative
+---   places   { [place] = whether they have it }
+---   flights  what World:GetFlightSeconds calculated with it
+function Flight:NewMasters(states)
+    local numbers, places, count = {}, {}, 0
+    for number, isHad in pairs(states) do
+        local place = ns.World:FindFlightMaster(number)
+        if place and type(isHad) == "boolean" then
+            numbers[#numbers + 1] = isHad and number or -number
+            places[place], count = isHad, count + (isHad and 1 or 0)
+        end
+    end
+    if #numbers > 0 then
+        table.sort(numbers)
+        return { count = count, key = table.concat(numbers, " "), places = places, flights = {} }
+    end
+end
+
+--- The flight masters that a member has, as far as it is known: of the player, what the game told, and of the others
+--- what their addon said. Nil if nothing is.
+--- @return table|nil masters see Flight:NewMasters
+function Flight:GetMasters(member)
+    if member.isPlayer then
+        return ownMasters
+    end
+    return ns.Share:GetMasters(member)
+end
+
 --------------------------------------------------------------------------------
 -- The flight map
 --------------------------------------------------------------------------------
+
+--- Returns whether it matters that the player does not have a flight master: it is of the data and for them. The ones
+--- of a class have a flight of their own and no map, so this one says nothing of them.
+local function IsMissing(number)
+    local _, _, _, details = ns.World:GetFlightMaster(number)
+    return details ~= nil
+        and not details.class
+        and (not details.faction or details.faction == ns.Client:GetFaction("player"))
+end
+
+--- Notes which flight masters the player has, from the map that is open.
+local function NoteMasters()
+    local isNew = false
+    for _, node in ipairs(nodes) do
+        local number, isHad = node.nodeID, node.state == CURRENT or node.state == REACHABLE
+        local isNews = isHad or node.state == UNREACHABLE and savedMasters[number] == nil and IsMissing(number)
+        if isNews and savedMasters[number] ~= isHad then
+            savedMasters[number], isNew = isHad, true
+        end
+    end
+    if isNew then
+        ownMasters = Flight:NewMasters(savedMasters)
+        ns.Trace:Write("MASTERS", ownMasters and ownMasters.count)
+        ns:SendMessage(ns.MESSAGES.MASTERS_CHANGED)
+    end
+end
 
 --- The flight masters are read when the map opens: when the flight is taken, it may be closed already.
 local function ReadNodes()
     local map = GetTaxiMapID()
     nodes = map and C_TaxiMap.GetAllTaxiNodes(map) or {}
+    NoteMasters()
 end
 
 --- Tells when the flight leaves. Forgets it when it is over, and also the one that did not leave, as for who cannot pay
@@ -142,11 +209,13 @@ end
 
 function Flight:OnInitialize()
     saved = ns.Database:CharacterSection("flight", { to = false, from = false, name = false, startedAt = false })
+    savedMasters = ns.Database:CharacterSection("flightMasters", {})
     hooksecurefunc("TakeTaxiNode", OnTake)
     hooksecurefunc("TaxiRequestEarlyLanding", Forget)
 end
 
 function Flight:OnLogin()
+    ownMasters = self:NewMasters(savedMasters)
     if saved.startedAt and saved.startedAt > GetTime() then -- the clock of the game starts again with the computer
         Forget()
     elseif saved.to then

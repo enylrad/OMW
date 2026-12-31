@@ -280,6 +280,21 @@ function Client:ReadWhoLine(text)
     end
 end
 
+local MARK_FACTOR, MARK_LIMIT = 31, 2 ^ 31 - 1 -- two primes, and small enough for the numbers of Lua to stay exact
+
+--- A number that tells the character of the player from any other, also from a deleted one with the same name. It is
+--- made of the identifier that the game gives to each one, which cannot be read back from it. Nil if the game does not
+--- tell it.
+--- @return number|nil
+function Client:GetOwnMark()
+    local guid = SafeText(UnitGUID("player"))
+    local mark = 0
+    for i = 1, guid and #guid or 0 do
+        mark = (mark * MARK_FACTOR + guid:byte(i)) % MARK_LIMIT
+    end
+    return guid and mark or nil
+end
+
 --- What the last /who found when its answer went to the window of the game, and not to the chat.
 --- @return table[] players { name, area }: the name as the game gives it, for ns.Names
 function Client:GetWhoResults()

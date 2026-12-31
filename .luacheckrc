@@ -30,7 +30,7 @@ read_globals = {
     "StaticPopup_AddDefinition",
     "StaticPopup_Hide", "StaticPopup_Show", "UIParent",
     "UNKNOWNOBJECT",
-    "UnitClass", "UnitExists", "UnitFactionGroup", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitIsGroupLeader",
+    "UnitClass", "UnitExists", "UnitFactionGroup", "UnitGUID", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitIsGroupLeader",
     "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPosition", "UnitRace", "UpdateAddOnMemoryUsage", "WHO_LIST_FORMAT", "WHO_LIST_GUILD_FORMAT", "WHO_TAG_EXACT",
     "geterrorhandler", "hooksecurefunc", "issecretvalue", "tContains", "time",
 }

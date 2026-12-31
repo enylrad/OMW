@@ -20,11 +20,9 @@ The owner decided on 2026-12-29 to tell a **likely range**, such as "10-20 min",
 is one time out of ten. It is told since then, and only one player was timed. Each step is a pull request, or a few:
 
 1. **Tune the likely range** with the journeys of somebody of a low level, who goes around the monsters.
-2. **The long flights of the player**, by the flight masters that they know. Their latest is up to 108 seconds short.
-3. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
-   reagents and Legacy.
-4. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
-5. **The speed that is seen** of who does not have the addon. With a likely range it changes little, and it can take the
+2. **What each addon knows of its player**, told to the group: their speed, teleports with their reagents and Legacy.
+3. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
+4. **The speed that is seen** of who does not have the addon. With a likely range it changes little, and it can take the
    travel form of a druid for a mount, so it goes last and only if the record of the journeys asks for it.
 
 How often a range is right is measured with `npm run journeys`, as
@@ -45,10 +43,6 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
   Riverglades, Winterspring to Mount Hyjal, and Desolace to Shen'dralas. Whoever goes there with the debug log on
   settles it. The ground also has a gentle way from the Burning Steppes to Riverglades that no guide tells of.
 
-### Publishing
-
-- **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
-
 ## To be asked to the game
 
 Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md](KNOWLEDGE.md):
@@ -61,6 +55,10 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
 - What `GetBindLocation` says with an inn out of a city.
 - Whether it tells the hearthstone of who is near and does not have the addon.
 - Whether the addons can talk to each other in combat, inside a dungeon: `/omwparty probe comms`.
+- Whether the flight map opens with the click that learns a new flight master, or only with the next one. Until it opens,
+  the addon does not know that the player has it.
+- What the flight map says of a flight master that the player has and no flight goes to from there.
+- Whether a character that was created with the name of a deleted one starts with nothing.
 - With a mage or a druid, whether it tells the teleports that they learned and their runes.
 - Where the teleport to Dalaran arrives, and the exact point in each capital.
 - With Reagent Economy, whether it says so, and whether a mage teleports without runes.

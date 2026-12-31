@@ -19,8 +19,9 @@ With the CurseForge app, or by hand: download the zip of its newest file on Curs
 ## What it does and does not do
 
 - It works even if the others do not have it. The ones of a group who have it tell each other where they fly or
-  teleport to, where their hearthstone goes and when it is ready, how worn their gear is and where the leader chose to
-  go, which the game does not say, in messages that are not seen in the chat and go to nobody else.
+  teleport to, which flight masters they have, where their hearthstone goes and when it is ready, how worn their gear is
+  and where the leader chose to go, which the game does not say, in messages that are not seen in the chat and go to
+  nobody else.
 - It learns which flight masters each character has when they open the flight map of a continent, and never sends the
   player to one that they do not have. Until then it supposes them by their level.
 - It needs no setup: it appears when the group forms, or when somebody whispers to you while you look for people, and

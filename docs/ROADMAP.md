@@ -20,8 +20,7 @@ The owner decided on 2026-12-29 to tell a **likely range**, such as "10-20 min",
 is one time out of ten. It is told since then, and only one player was timed. Each step is a pull request, or a few:
 
 1. **Tune the likely range** with the journeys of somebody of a low level, who goes around the monsters.
-2. **What each addon knows of its player**, told to the group: their speed, flight masters, teleports with their
-   reagents and Legacy.
+2. **What each addon knows of its player**, told to the group: their speed, teleports with their reagents and Legacy.
 3. **A warlock who can summon** at the door, or beside the player, with two more. Needs a prototype.
 4. **The speed that is seen** of who does not have the addon. With a likely range it changes little, and it can take the
    travel form of a druid for a mount, so it goes last and only if the record of the journeys asks for it.

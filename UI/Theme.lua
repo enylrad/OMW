@@ -51,10 +51,8 @@ ns.Theme = {
         TELEPORTING = { 4, 4 },
     },
 
-    -- The arrow of the way, in amber and in green, one beside the other. It points up. The game shrinks it badly,
-    -- so it is about as big as it is drawn.
+    -- The arrow of the way, in amber and in green, one beside the other. It points up.
     GUIDE_ARROW = [[Interface\AddOns\OMW\Media\Arrow]],
-    GUIDE_ARROW_BIG = [[Interface\AddOns\OMW\Media\ArrowBig]],
 
     -- What the destination is, in white and one beside the other, in an image as wide as so many.
     KINDS = [[Interface\AddOns\OMW\Media\Kinds]],

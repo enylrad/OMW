@@ -589,7 +589,7 @@ end
 local function FindArrow()
     local face
     for _, widget in ipairs(widgets) do
-        if widget.path and (widget.path:find("Arrow$") or widget.path:find("ArrowBig$")) and IsVisible(widget) then
+        if widget.path and widget.path:find("Arrow$") and IsVisible(widget) then
             face = widget
         end
     end

@@ -18,5 +18,6 @@ Data/Ground.lua linguist-generated=true
 
 *.blp binary
 *.tga binary
+*.blp binary
 *.png binary
 *.zip binary

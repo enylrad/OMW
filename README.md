@@ -89,8 +89,8 @@ Media/    the icon of the addon, the ones of what each player is doing, the pin 
 tests/    the tests of the addon, and the made-up game and interface they run against
 UI/       the panel of the group with the next step of the way and its arrow, and who whispers under it, the menus
           of the destination, the rows and the tab of the finder, and the page of the options, with the art of the game
-tools/    linking into the game, setup, the generator of Data/, what measures how often a time was right, and the
-          checks of npm run check
+tools/    linking into the game, setup, the generator of Data/, what measures how often a time was right, the
+          images that npm run art writes to Media/ in the format of the game, and the checks of npm run check
 tooling/  the guards behind the git hooks
 docs/     how a change is made (WORKFLOW.md) and a version published (RELEASING.md), what the game
           answered and how good the proof is (KNOWLEDGE.md), what is still to be done (ROADMAP.md), and the

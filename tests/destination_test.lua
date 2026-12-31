@@ -24,7 +24,7 @@ local function Start(options)
     game.levels.party1, game.classes.party1 = 20, "WARRIOR"
     game.party = options.party or 1
     game.listing = options.listing
-    return suite.login(options.saved)
+    return suite.login(options.saved, options.character)
 end
 
 local function List(...)
@@ -116,7 +116,10 @@ test("it ends with the group, and not before", function()
     equal(ns.Destination.name, "Deadmines")
     SetGroup(0)
     equal(ns.Destination.name, nil)
-    equal(_G.OMWDB.destination, { listed = false, chosen = false, town = false, isPlayer = false, isOfGroup = false })
+    equal(
+        _G.OMWCharDB.destination,
+        { listed = false, chosen = false, town = false, isPlayer = false, isOfGroup = false }
+    )
 end)
 
 test("who is listed again without a group keeps it", function()
@@ -126,7 +129,7 @@ test("who is listed again without a group keeps it", function()
 end)
 
 test("the one that was saved is forgotten if there is no group after a while", function()
-    local ns = Start({ party = 0, saved = { schema = 1, destination = { listed = DEADMINES } } })
+    local ns = Start({ party = 0, character = { destination = { listed = DEADMINES } } })
     equal(ns.Destination.name, "Deadmines", "the group may come later")
     game.pass(10)
     equal(ns.Destination.name, nil)
@@ -143,18 +146,22 @@ test("what the player chooses alone stays, also after logging in again", functio
     equal({ ns.Destination.name, #ns.Roster.members }, { nil, 0 })
 end)
 
+test("another character does not go where this one chose, and this one still does", function()
+    local ns = Start({ party = 0 })
+    ns.Destination:Choose(STOCKADES)
+    local mine = _G.OMWCharDB
+    ns = suite.login(_G.OMWDB, {})
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, {})
+    ns.Destination:Choose(DEADMINES)
+    equal(suite.login(_G.OMWDB, mine).Destination.name, "Stormwind Stockades")
+end)
+
 test("what the player chose alone is of the group that comes later, and ends with it", function()
     local ns = Start({ party = 0 })
     ns.Destination:Choose(STOCKADES)
     SetGroup(1)
     equal(ns.Destination.name, "Stormwind Stockades")
     SetGroup(0)
-    equal(ns.Destination.name, nil)
-end)
-
-test("what an earlier version saved for a group that ended is forgotten", function()
-    local ns = Start({ party = 0, saved = { schema = 1, destination = { listed = false, chosen = STOCKADES } } })
-    game.pass(10)
     equal(ns.Destination.name, nil)
 end)
 

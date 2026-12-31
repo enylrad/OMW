@@ -3,11 +3,12 @@ local test, equal, game = suite.test, suite.equal, suite.game
 
 local DEFAULTS = { isShown = true, position = { x = 0, y = 0 } }
 
---- Loads the addon with `saved` as its saved variables, and a migration for each function given: the first one leaves
---- the schema 2.
+--- Loads the addon with `saved` as its saved variables, and only a migration for each function given: the first one
+--- leaves the schema 2.
 local function Start(saved, ...)
     _G.OMWDB = saved
     local ns = suite.load()
+    ns.Database.MIGRATIONS = {}
     for i, run in ipairs({ ... }) do
         ns.Database.MIGRATIONS[i] = { version = i + 1, run = run }
     end
@@ -22,7 +23,7 @@ end
 test("the first time, a section holds its defaults and is saved", function()
     local ns = suite.login()
     equal(ns.Database:Section("panel", DEFAULTS), { isShown = true, position = { x = 0, y = 0 } })
-    equal(Saved(), { schema = 1, panel = { isShown = true, position = { x = 0, y = 0 } } })
+    equal(Saved(), { schema = 2, panel = { isShown = true, position = { x = 0, y = 0 } } })
 end)
 
 test("what was saved stays, and only what is missing is filled in", function()
@@ -41,7 +42,7 @@ test("damaged data is replaced, and the rest is kept", function()
     local ns = suite.login({ schema = "?", panel = "?", entrances = { [1] = "kept" } })
     equal(ns.Database:Section("panel", DEFAULTS).isShown, true)
     equal(_G.OMWDB.entrances, { [1] = "kept" })
-    equal(_G.OMWDB.schema, 1)
+    equal(_G.OMWDB.schema, 2)
     equal(type(suite.login("?").Database.db), "table")
 end)
 
@@ -84,4 +85,26 @@ test("when a change fails nothing else starts, and it is tried again the next ti
     equal(#game.takeErrors(), 1)
     equal(hasStarted, false)
     equal(_G.OMWDB, { schema = 1, panel = { x = 5 } })
+end)
+
+test("where the player went and flew to is of each character, so the one of the account goes away", function()
+    suite.login({
+        schema = 1,
+        destination = { listed = false, chosen = 802 },
+        flight = { to = 27, from = 26, name = "Rut'theran Village", startedAt = 5 },
+        panel = { x = 5 },
+    })
+    equal({ _G.OMWDB.destination, _G.OMWDB.flight }, {})
+    equal({ _G.OMWDB.schema, _G.OMWDB.panel.x }, { 2, 5 })
+    equal({ _G.OMWCharDB.destination.chosen, _G.OMWCharDB.flight.to }, { false, false })
+end)
+
+test("each character has their own section, and damaged data of theirs is replaced", function()
+    local ns = suite.login(nil, { place = { x = 40 }, other = "?" })
+    equal(ns.Database:CharacterSection("place", { x = 0, y = 0 }), { x = 40, y = 0 })
+    ns.Database:CharacterSection("other", { x = 1 }).x = 3
+    equal({ _G.OMWCharDB.place, _G.OMWCharDB.other }, { { x = 40, y = 0 }, { x = 3 } })
+    equal({ _G.OMWDB.place, _G.OMWDB.other }, {})
+    suite.login(nil, "?")
+    equal(type(_G.OMWCharDB.destination), "table")
 end)

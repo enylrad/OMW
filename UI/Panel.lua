@@ -17,7 +17,8 @@
     that tab.
 
     With its pin in it is always there, and where it is: also without a group, inside
-    of the dungeon and after logging in. Closing it by hand takes the pin out.
+    of the dungeon and after logging in. Closing it by hand only hides it: whatever
+    shows it again, it keeps its pin and its place, and it is always there again.
 
     A button makes it wider, with room for the longest texts and for how worn the
     gear of each one is. It stays as the player left it.
@@ -511,7 +512,9 @@ local isOpenByPin = false -- it came with the finder, still open, and only the p
 
 local function IsWanted()
     local saved = Panel.saved
-    return saved.isPinned or saved.isOpen and saved.isByHand or (saved.isOpen or isWithFinder) and HasOthers()
+    return saved.isPinned and not saved.isHidden
+        or saved.isOpen and saved.isByHand
+        or (saved.isOpen or isWithFinder) and HasOthers()
 end
 
 function Panel:IsShown()
@@ -524,6 +527,7 @@ function Panel:Refresh()
         self.frame = CreateWindow(self.saved)
     end
     if isShown then
+        self.saved.isHidden = false
         Fill(self.frame)
     end
     if isShown ~= wasShown then
@@ -546,7 +550,7 @@ function Panel:SetOpen(isOpen)
         self.saved.isOpen, self.saved.isByHand = true, true
         self:Refresh()
     else
-        self.saved.isPinned = false
+        self.saved.isHidden = self.saved.isPinned
         Close()
     end
 end
@@ -640,6 +644,7 @@ function Panel:OnInitialize()
         isOpen = false,
         isByHand = false, -- the player opened it, so it is there also with nobody else to show
         isPinned = false,
+        isHidden = false, -- the player closed it with the pin in
         isWide = false,
         groupSize = 0, -- after a /reload, who was already in the group joins again. More than these are new
         dungeon = false, -- the name of the last one, to know when it is another

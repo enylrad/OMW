@@ -45,7 +45,7 @@ Nothing here can run the game, so no check replaces this.
 - Most of the addon only shows in a group, with somebody who travels. Say what each player has to do, and prefer what
   the owner can try alone when it proves the same.
 - The game writes the saved variables on `/reload` and on logout, and not before. Each character also has a file of
-  their own, with where they go.
+  their own, with where they go. It is emptied when a character is created with the name of a deleted one.
 
 ## Asking the game
 

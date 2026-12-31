@@ -97,10 +97,11 @@ owner can open, on 2026-12-30, **with menus** and not with tabs:
   in a town and 200 in a city, is a guess.
 - Its lists open unfolding, in 0.16 seconds: the first one down from the plaque, and the second one out to its side. The
   small arrow of the plaque turns, and what was chosen comes into it. They close at once (done).
-- "Automatic" says where it comes from: the finder, for which nobody else needs the addon, or nothing yet (done), or the
-  leader.
+- "Automatic" says where it comes from: the finder, for which nobody else needs the addon, the leader, or nothing yet
+  (done).
 - With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own
-  keeps it. The message is checked as any other from a player.
+  keeps it. The message is checked as any other from a player (done). "With you" of the leader is not told: nobody knows
+  their way to somebody who moves.
 
 ## To be asked to the game
 

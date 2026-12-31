@@ -84,7 +84,7 @@ local function IsLooking()
     elseif not ns.Destination:GetActivity() or count >= ns.Roster.GROUP_SIZE then
         return false
     end
-    return C_LFGList.GetActiveEntryInfo() ~= nil or count > 0 and ns.Client:IsLeader()
+    return C_LFGList.GetActiveEntryInfo() ~= nil or count > 0 and ns.Client:IsLeader("player")
 end
 
 local function IsInGroup(key)

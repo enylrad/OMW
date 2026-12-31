@@ -646,6 +646,15 @@ test("the player can be the destination, and the panel tells that the times are 
     equal(interface.readList()[4], "* With you | wherever you are")
 end)
 
+test("what the leader chose is told as theirs, in the panel and in Automatic", function()
+    game.leader = "party1"
+    local interface = StartListed()
+    game.fire("CHAT_MSG_ADDON", "OMWParty", "1 LEADS 1 802", "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+    game.pass(2)
+    equal({ interface.read()[2], interface.read()[3] }, { "The Stockades", "Destination · from the leader" })
+    equal(interface.readList()[1], "* Automatic | from the leader")
+end)
+
 test("Automatic says that there is nothing yet when the finder says no dungeon", function()
     local interface = Start(1)
     interface.type("")

@@ -21,6 +21,7 @@ local IS_OTHER = { party1 = true, party2 = true, party3 = true, party4 = true }
 
 Roster.GROUP_SIZE = #OTHERS + 1 -- a full one: the others and the player
 Roster.members = {} -- the player first, and the others in the order of the game
+Roster.leader = nil -- the member who leads the group. Nil without one, or while the game does not tell
 
 local isPlayerFollowed = false -- also without a group
 
@@ -77,6 +78,27 @@ local function Announce(message, word, members, others, count)
     end
 end
 
+--- Who leads the group now. The game can hide it inside a dungeon, and then it is still whoever it was.
+local function FindLeader(members, before)
+    if #members > 1 then
+        for _, member in ipairs(members) do
+            if ns.Client:IsLeader(member.unit) then
+                return member
+            end
+        end
+        return before and Find(members, "key", before.key)
+    end
+end
+
+--- Tells the other modules when somebody else leads the group.
+local function UpdateLeader()
+    local leader = FindLeader(Roster.members, Roster.leader)
+    if leader ~= Roster.leader then
+        Roster.leader = leader
+        ns:SendMessage(ns.MESSAGES.LEADER_CHANGED)
+    end
+end
+
 --- How many are in the group, with the player. None when they are alone.
 --- @return number
 function Roster:GetGroupSize()
@@ -106,6 +128,7 @@ function Roster:Refresh()
     if hasGroup ~= hadGroup then
         ns:SendMessage(ns.MESSAGES[hasGroup and "GROUP_STARTED" or "GROUP_ENDED"])
     end
+    UpdateLeader()
 end
 
 --- Has the player here also without a group, or not any more.
@@ -124,6 +147,8 @@ end
 ns:RegisterEvent("GROUP_ROSTER_UPDATE", function()
     Roster:Refresh()
 end)
+
+ns:RegisterEvent("PARTY_LEADER_CHANGED", UpdateLeader)
 
 ns:RegisterEvent("UNIT_NAME_UPDATE", function(_, unit)
     if not ns.IsSecret(unit) and IS_OTHER[unit] then

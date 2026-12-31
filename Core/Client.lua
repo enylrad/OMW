@@ -291,10 +291,10 @@ function Client:GetWhoResults()
     return players
 end
 
---- Returns whether the player leads the group. False without one.
+--- Returns whether a unit leads the group. False without one, and also when the game hides it.
 --- @return boolean
-function Client:IsLeader()
-    return SafeBoolean(UnitIsGroupLeader("player")) == true
+function Client:IsLeader(unit)
+    return SafeBoolean(UnitIsGroupLeader(unit)) == true
 end
 
 --- Returns whether a unit is online. Nil if the game does not tell.

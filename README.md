@@ -19,8 +19,8 @@ newest of its files on CurseForge and unpack it in `_forever_\Interface\AddOns`.
 ## What it does and does not do
 
 - It works even if the others do not have it. The ones of a group who have it tell each other where they fly or
-  teleport to, where their hearthstone goes and when it is ready, and how worn their gear is, which the game does not
-  say, in messages that are not seen in the chat and go to nobody else.
+  teleport to, where their hearthstone goes and when it is ready, how worn their gear is and where the leader chose to
+  go, which the game does not say, in messages that are not seen in the chat and go to nobody else.
 - It needs no setup: it appears when the group forms, or when somebody whispers to you while you look for people, and
   hides when you enter the dungeon.
 - It works alone too: open the panel with `/omwparty` or the tab in the finder and choose a dungeon, a city or a town,

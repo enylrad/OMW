@@ -13,7 +13,9 @@
     It is a likely range, and not one that can never be wrong: with the best and
     the worst that can happen it was so wide that it said nothing. The second one
     is never better than the first in anything, so the range is always the right
-    way round. A mage and a druid use the teleports of their level. What cannot be
+    way round. A mage and a druid use the teleports of their level. Which flight
+    masters somebody has is supposed only until they are known, see
+    Flight:GetMasters: those are the same on both days. What cannot be
     known at all is not in the range. The hearthstone is not in it either: with it
     there is another range, told apart when it saves enough. See
     Estimate:GetWithStone.
@@ -88,6 +90,7 @@ local STONE_SAVED_SECONDS, STONE_SAVED_SHARE = 180, 0.25
 local SHORTCUT_LEVEL = 30
 
 local NOWHERE = 0 -- the land of who is where every flight master is one that they had already
+local NO_MASTERS = {} -- stands for the flight masters of who did not say which ones they have
 local NO_LANDS = "" -- the key of who was seen in no land with a flight master
 
 local UNKNOWN_CLASS = "UNKNOWN" -- while the game does not tell the one of somebody
@@ -114,7 +117,7 @@ local IS_CARRIED = { FLYING = true, ON_BOAT = true, ON_ZEPPELIN = true }
 
 -- Which way of calculating wrote an entry of the debug log. It is one more with each change of what is told, so that
 -- how often it was right is not measured over two of them.
-local MODEL = 9
+local MODEL = 10
 
 local memories = {} -- { [member] = memory }, see NewMemory
 
@@ -124,7 +127,9 @@ local memories = {} -- { [member] = memory }, see NewMemory
 function Estimate:NewGoal(doors)
     return {
         doors = doors,
-        ways = {}, -- by day, faction, class, how many flight masters, lands where they were seen and land: see GetWays
+        -- By the flight masters that they are known to have, day, faction, class, how many they are supposed to have,
+        -- lands where they were seen and land: see GetWays. A list that nobody has any more goes away with its ways.
+        ways = setmetatable({}, { __mode = "k" }),
         flights = {}, -- { [day] = { [level] = { places, count } } }, see GetFlights
     }
 end
@@ -224,13 +229,15 @@ local function GetFlights(goal, day, level)
 end
 
 --- The flight masters that somebody has on that day, and the routes that were already found with them, as
---- { known, byShortcuts = { [takesShortcuts] = { [speed] = routes } } }. They have the ones of their
+--- { known, had, byShortcuts = { [takesShortcuts] = { [speed] = routes } } }. They have the ones of their
 --- level, of the capitals, of where they teleport to, of the lands where they were seen and of the one where they are.
+--- What is known for sure, which is had, goes before all of that but the last one: who gets to a flight master has it.
 --- @param land number|nil the one where they are, or nil if nobody knows where they will land
 local function GetWays(goal, day, traveler, land)
     local flights = GetFlights(goal, day, traveler.level or day == GOOD_DAY and FAST_MOUNT_LEVEL or 0)
-    local seen = traveler.seen
-    local ofClass = Reach(Reach(Reach(goal.ways, day), traveler.faction), GetTeleportClass(day, traveler))
+    local seen, had = traveler.seen, traveler.masters and traveler.masters.places
+    local ofDay = Reach(Reach(goal.ways, traveler.masters or NO_MASTERS), day)
+    local ofClass = Reach(Reach(ofDay, traveler.faction), GetTeleportClass(day, traveler))
     local ofLands = Reach(Reach(ofClass, flights.count), seen and seen.key or NO_LANDS)
     land = land or NOWHERE
     if ofLands[land] then
@@ -256,9 +263,12 @@ local function GetWays(goal, day, traveler, land)
             ns.World:ForEachFlight(teleport.land, Know)
         end
     end
+    for place, isHad in pairs(had or known) do
+        known[place] = isHad or nil
+    end
     isNew = false
     ns.World:ForEachFlight(land, Know)
-    local ways = not isNew and ofLands[NOWHERE] or { known = known, byShortcuts = {} }
+    local ways = not isNew and ofLands[NOWHERE] or { known = known, had = had, byShortcuts = {} }
     ofLands[isNew and land or NOWHERE], ofLands[land] = ways, ways
     return ways
 end
@@ -277,6 +287,7 @@ local function GetRoutes(goal, day, traveler, land, speed, takesShortcuts)
             takesShortcuts = takesShortcuts,
             fliesOver = day == GOOD_DAY,
             known = ways.known,
+            had = ways.had,
         })
     return bySpeed[speed]
 end
@@ -407,9 +418,9 @@ end
 
 --- Seconds to the nearest door from a point. Both are nil if there is no way that the addon knows of, and only the
 --- latest if there is one, but not for anybody.
---- @param traveler table { faction, level, class, seen }. The faction is "Alliance" or "Horde", and the class as the
----   game calls it in every language. Without the level or the class, the range is wider. Seen is only of the group:
----   see NoteLand
+--- @param traveler table { faction, level, class, seen, masters }. The faction is "Alliance" or "Horde", and the class
+---   as the game calls it in every language. Without the level or the class, the range is wider. Seen is only of the
+---   group: see NoteLand. The masters are the flight masters that they have, see Flight:GetMasters
 --- @param land number see World:GetLand
 --- @return number|nil soonest, number|nil latest
 function Estimate:FromPoint(traveler, land, north, west)
@@ -451,7 +462,7 @@ function Estimate:FromFlight(traveler, to, from, elapsed)
         return nil
     end
     local soonest, latest = self:FromPoint(traveler, land, north, west)
-    local flight = ns.World:GetFlightSeconds(from, to)
+    local flight = ns.World:GetFlightSeconds(from, to, traveler.masters)
     if not soonest or not flight then
         return soonest, nil
     end
@@ -567,11 +578,13 @@ end
 --------------------------------------------------------------------------------
 
 --- Notes how a member travels. What the game does not tell now stays as it was.
-local function UpdateTraveler(traveler, unit)
+local function UpdateTraveler(traveler, member)
+    local unit = member.unit
     traveler.level = ns.Client:GetLevel(unit) or traveler.level
     traveler.class = ns.Client:GetClass(unit) or traveler.class
     traveler.race = ns.Client:GetRaceNumber(unit) or traveler.race
     traveler.faction = ns.Client:GetFaction(unit) or traveler.faction or ns.Client:GetFaction("player")
+    traveler.masters = ns.Flight:GetMasters(member)
 end
 
 --- Notes that a member was in a land on foot: they have its flight master from now on. Without it, the latest of
@@ -698,7 +711,7 @@ end
 
 local function Update(member, memory)
     local traveler = memory.traveler
-    UpdateTraveler(traveler, member.unit)
+    UpdateTraveler(traveler, member)
     local seconds, latestSeconds = Calculate(member, traveler)
     if Tell(memory, seconds, latestSeconds) then
         Note(member, memory, seconds, latestSeconds)

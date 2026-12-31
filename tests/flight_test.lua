@@ -2,7 +2,7 @@ local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
 local AUBERDINE, RUT_THERAN, MOONGLADE = 26, 27, 49
-local CURRENT, REACHABLE = 0, 1
+local CURRENT, REACHABLE, UNREACHABLE = 0, 1, 2
 local PLAYER, OTHER = { isPlayer = true }, { isPlayer = false }
 
 --- Opens the flight map of Auberdine. The slots are not in the order of the numbers.
@@ -135,4 +135,55 @@ test("beside a flight master with several flights nobody knows which one it is",
     Fly(30)
     equal(ns.Status:Get(ns.Roster.members[2]), "FLYING")
     equal(Get(ns, ns.Roster.members[2]), {})
+end)
+
+local EASTERN_KINGDOMS, KALIMDOR_FLIGHTS = 1463, 1464
+local STORMWIND, IRONFORGE, NOT_IN_THE_DATA, OF_THE_DRUIDS = 2, 6, 99999, 62
+local ORGRIMMAR = 23
+
+--- Opens a flight map with the state of each flight master in it, and returns the ones that the player has as they are
+--- told to the others.
+local function See(ns, map, states)
+    game.flightMap, game.flights = map, {}
+    for number, state in pairs(states) do
+        table.insert(game.flights, { nodeID = number, name = "?", slotIndex = #game.flights + 1, state = state })
+    end
+    game.fire("TAXIMAP_OPENED", 1)
+    game.flights = nil
+    local masters = ns.Flight:GetMasters(PLAYER)
+    return masters and masters.key
+end
+
+test("the flight map tells which flight masters the player has, and they are kept", function()
+    local ns = suite.login()
+    equal(ns.Flight:GetMasters(PLAYER), nil)
+    equal(See(ns, EASTERN_KINGDOMS, { [STORMWIND] = CURRENT, [IRONFORGE] = UNREACHABLE }), "-6 2")
+    equal(
+        See(ns, KALIMDOR_FLIGHTS, { [AUBERDINE] = CURRENT, [RUT_THERAN] = REACHABLE }),
+        "-6 2 26 27",
+        "both continents"
+    )
+    equal(suite.login(_G.OMWDB).Flight:GetMasters(PLAYER).key, "-6 2 26 27", "also after a /reload")
+    equal(ns.Flight:GetMasters(OTHER), nil)
+end)
+
+test("a flight master that the player had once is theirs, and one that they did not have can be", function()
+    local ns = suite.login()
+    See(ns, EASTERN_KINGDOMS, { [STORMWIND] = CURRENT, [IRONFORGE] = UNREACHABLE })
+    equal(See(ns, EASTERN_KINGDOMS, { [STORMWIND] = UNREACHABLE, [IRONFORGE] = CURRENT }), "2 6")
+end)
+
+test("nothing is noted of the ones that are not for the player, nor of what makes no sense", function()
+    local ns = suite.login()
+    equal(See(ns, EASTERN_KINGDOMS, { [ORGRIMMAR] = UNREACHABLE, [OF_THE_DRUIDS] = UNREACHABLE }), nil)
+    equal(See(ns, EASTERN_KINGDOMS, { [NOT_IN_THE_DATA] = REACHABLE, [STORMWIND] = 7 }), nil)
+    ns = suite.login({ schema = 2 }, { flightMasters = { [STORMWIND] = "?", x = true, [IRONFORGE] = true } })
+    equal(ns.Flight:GetMasters(PLAYER).key, "6", "damaged data")
+end)
+
+test("a new character does not have the flight masters of the deleted one with the same name", function()
+    game.guid = "Player-1-0000000A"
+    See(suite.login({ schema = 2 }), EASTERN_KINGDOMS, { [STORMWIND] = CURRENT })
+    game.guid = "Player-1-0000000B"
+    equal(suite.login(_G.OMWDB).Flight:GetMasters(PLAYER), nil)
 end)

@@ -73,6 +73,7 @@ The addons of a group tell each other what the game does not say:
 *   Going somewhere else? **Click on the destination** and choose any other dungeon, 🏰 a city or 🏘️ a town of your faction, or a neutral one.
 *   **With you**: the times are to where you are, so that the others come to you.
 *   Each of your characters remembers their own.
+*   🦅 **It learns which flight masters each character has** when you open the flight map, once on each continent, and does not send you to one that you do not have.
 
 ### ⚙️ As you like it
 
@@ -178,6 +179,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 *   ¿Vais a otro sitio? **Haz clic en el destino** y elige otra mazmorra, 🏰 una ciudad o 🏘️ un pueblo de tu facción o neutral.
 *   **Contigo**: los tiempos son hasta donde estás, para que los demás vayan a ti.
 *   Cada uno de tus personajes recuerda el suyo.
+*   🦅 **Aprende qué maestros de vuelo tiene cada personaje** cuando abres el mapa de vuelo, una vez en cada continente, y no te manda a uno que no tienes.
 
 ### ⚙️ A tu gusto
 

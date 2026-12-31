@@ -33,6 +33,7 @@ local game = {
     dead = {},
     taxi = {},
     flightMasters = {}, -- the ones in each map: { nodeID, name }
+    flightMap = 1463, -- the number of the flight map that is open: this one is of the Eastern Kingdoms
     flights = nil, -- the flight masters of the flight map that is open: { nodeID, name, slotIndex, state }
     -- Of the group finder: { fullName, categoryID, groupFinderActivityGroupID, mapID, and the suggested levels }.
     activities = {},
@@ -438,12 +439,12 @@ function _G.GetRealZoneText(map)
 end
 
 function _G.GetTaxiMapID()
-    return game.flights and 1463 or nil
+    return game.flights and game.flightMap or nil
 end
 
 _G.C_TaxiMap = {
     GetAllTaxiNodes = function(map)
-        assert(map == 1463, "it is not the map that is open")
+        assert(map == game.flightMap, "it is not the map that is open")
         return game.flights
     end,
     GetTaxiNodesForMap = function(map)

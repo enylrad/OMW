@@ -87,7 +87,7 @@ end
 local function FindRide(member)
     if ns.Client:IsOnTaxi("player") then
         local to, from, _, startedAt = ns.Flight:Get(member)
-        local seconds = ns.World:GetFlightSeconds(from, to)
+        local seconds = ns.World:GetFlightSeconds(from, to, ns.Flight:GetMasters(member))
         return "FLIGHT",
             to and ns.World:FindFlightMaster(to),
             seconds and math.max(0, seconds - (GetTime() - startedAt))

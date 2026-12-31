@@ -10,8 +10,8 @@ number and their notes in the changelog, and no tag, no release and no file on C
 **A beta** is written `1.0.0-beta.1`, and the next one `1.0.0-beta.2`. The word in the tag is what makes the packager
 upload it as a beta, which the CurseForge app gives only to who chose to get them, and which GitHub shows as a
 *Pre-release*. It takes the same steps as any other version. The notes of 1.0.0 will tell everything again, because who
-never had a beta reads only those. That release also takes the word beta out of the README and of
-[CURSEFORGE.md](CURSEFORGE.md).
+never had a beta reads only those. While the newest version is a beta, the README and
+[CURSEFORGE.md](CURSEFORGE.md) say so.
 
 **The project of CurseForge** is the number 1914124, linked to this repository. Its automatic packaging stays off,
 because `release.yml` already uploads each version.

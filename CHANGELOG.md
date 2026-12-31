@@ -4,6 +4,79 @@ All notable changes to OMW? are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] - 2026-12-31
+
+The first version that is not a beta. If you never had OMW?: in a group it tells who is really on the way to the
+dungeon, what each one is doing and how long they need, and in the finder how far each one is before you invite. Nobody
+else has to have it.
+
+New since the beta:
+
+- **An arrow shows you the way**, step by step: the flight master, the dock, the way to the next zone, the door. Click
+  on it to see the whole way. It can be let loose and dragged anywhere on the screen, as big as you like.
+- **Go anywhere.** Click on the destination of the panel to choose a dungeon, a city or a town, or yourself, so that the
+  others come to you. Each of your characters remembers their own.
+- **It works alone too:** choose where to go, and it tells you the way and how long it takes.
+- **If you lead the group and choose where to go**, whoever has the addon goes there too, unless they chose their own.
+- **The hearthstone in blue:** when it would save a lot to somebody who has the addon, the panel says how long they need
+  with it.
+- **Pinned, the panel is always on the screen**, also without a group.
+
+Better:
+
+- **The times are closer to real.** They follow the real way on foot, around mountains and walls, and count the
+  flight masters that each one can have at their level, the teleports of their class and how fast their race travels.
+- They are now the likely range, such as "10-20 min", and almost always say the most too, also of who is flying.
+- Who waits at the meeting stone of a dungeon counts as arrived.
+- Better times to the City of Dalaran, Shadowfang Keep, Blackfathom Deeps, Blackrock Depths and the Wailing Caverns, and
+  to and from Riverglades, Mount Hyjal and Shen'dralas.
+
+Fixed:
+
+- Who took a flight beside a dock, as in Booty Bay, was shown on a boat.
+- Who took a boat was not always told on it until it arrived, and "At the dock" could blink.
+- Who stayed in a city was shown in the zone around it when you left.
+- Who used a hearthstone or a teleport stopped being told so before they arrived.
+- The panel jumped to another place when the finder closed.
+
+## [1.0.0] - 2026-12-31 (Español)
+
+La primera versión que no es una beta. Si nunca has tenido OMW?: en un grupo te dice quién va de verdad hacia la
+mazmorra, qué hace cada uno y cuánto le falta, y en el buscador lo lejos que está cada uno antes de invitar. Nadie más
+tiene que tenerlo.
+
+Nuevo desde la beta:
+
+- **Una flecha te enseña el camino**, paso a paso: el maestro de vuelo, el muelle, el paso a otra zona, la puerta. Haz
+  clic en ella para ver el camino entero. Se puede soltar y arrastrar a cualquier sitio de la pantalla, del tamaño que
+  quieras.
+- **Ve a donde quieras.** Haz clic en el destino del panel y elige una mazmorra, una ciudad o un pueblo, o a ti, para
+  que los demás vayan contigo. Cada uno de tus personajes recuerda el suyo.
+- **También funciona sin grupo:** elige adónde ir, y te dice el camino y cuánto se tarda.
+- **Si eres el líder y eliges adónde ir**, les sale también a los que tengan el addon, salvo a quien haya elegido el
+  suyo.
+- **La piedra de hogar, en azul:** cuando le ahorraría mucho a alguien que tiene el addon, el panel dice cuánto le falta
+  con ella.
+- **Clavado, el panel está siempre en la pantalla**, también sin grupo.
+
+Mejor:
+
+- **Los tiempos se acercan más a la realidad.** Siguen el camino real a pie, rodeando montañas y muros, y cuentan
+  con los maestros de vuelo que cada uno puede tener a su nivel, los teletransportes de su clase y lo rápido que viaja
+  su raza.
+- Ahora son el rango probable, como «10-20 min», y casi siempre dicen también el máximo, incluso de quien vuela.
+- Quien espera en la piedra de encuentro de una mazmorra cuenta como que ha llegado.
+- Mejores tiempos a la Ciudad de Dalaran, el Castillo de Colmillo Oscuro, las Cavernas de Brazanegra, las Profundidades
+  de Roca Negra y las Cuevas de los Lamentos, y para ir y volver de Clarofluvial, el Monte Hyjal y Shen'dralas.
+
+Arreglado:
+
+- Quien cogía un vuelo junto a un muelle, como en Bahía del Botín, salía en un barco.
+- De quien cogía un barco no siempre se decía hasta que llegaba, y «En el muelle» podía parpadear.
+- Quien se quedaba en una ciudad salía en la zona de alrededor cuando tú te ibas.
+- De quien usaba la piedra de hogar o un teletransporte dejaba de decirse antes de que llegara.
+- El panel saltaba a otro sitio al cerrar el buscador.
+
 ## [1.0.0-beta.1] - 2026-12-29
 
 The first version for everybody, and it is a beta: help us to find what is wrong. Tell us of a time that is far from

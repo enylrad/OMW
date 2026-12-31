@@ -331,9 +331,8 @@ local function ForgetWithoutGroup()
 end
 
 function Destination:OnInitialize()
-    -- Earlier versions could only choose for a group.
-    local defaults = { listed = false, chosen = false, town = false, isPlayer = false, isOfGroup = true }
-    saved = ns.Database:Section("destination", defaults)
+    local defaults = { listed = false, chosen = false, town = false, isPlayer = false, isOfGroup = false }
+    saved = ns.Database:CharacterSection("destination", defaults)
 end
 
 function Destination:OnLogin()

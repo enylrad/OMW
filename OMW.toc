@@ -20,6 +20,7 @@
 ## Category-itIT: Spedizioni e incursioni
 ## IconTexture: Interface\AddOns\OMW\Media\Icon
 ## SavedVariables: OMWDB
+## SavedVariablesPerCharacter: OMWCharDB
 
 Core\Core.lua
 

@@ -66,7 +66,7 @@ test("the flight stays through a /reload, and not when the computer starts again
     game.taxi.player = true
     game.pass(30)
     equal(Get(suite.login(_G.OMWDB))[1], MOONGLADE)
-    _G.OMWDB.flight.startedAt = _G.GetTime() + 1
+    _G.OMWCharDB.flight.startedAt = _G.GetTime() + 1
     equal(Get(suite.login(_G.OMWDB)), {})
 end)
 
@@ -75,7 +75,7 @@ test("who landed while the game was closed does not fly any more", function()
     Take(1)
     local ns = suite.login(_G.OMWDB)
     game.pass(12)
-    equal({ Get(ns), _G.OMWDB.flight.to }, { {}, false })
+    equal({ Get(ns), _G.OMWCharDB.flight.to }, { {}, false })
 end)
 
 local MOONGLADE_ZONE, TELDRASSIL, KALIMDOR_MAP = 1450, 1438, 1414

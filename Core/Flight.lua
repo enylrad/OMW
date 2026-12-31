@@ -141,7 +141,7 @@ local function OnTake(slot)
 end
 
 function Flight:OnInitialize()
-    saved = ns.Database:Section("flight", { to = false, from = false, name = false, startedAt = false })
+    saved = ns.Database:CharacterSection("flight", { to = false, from = false, name = false, startedAt = false })
     hooksecurefunc("TakeTaxiNode", OnTake)
     hooksecurefunc("TaxiRequestEarlyLanding", Forget)
 end

@@ -3,11 +3,10 @@
 What is still to be done, and only that. A pull request that finishes something here takes it out, and what the owner
 wants for later is added. What is done is told in the [changelog](../CHANGELOG.md).
 
-The order is the one of the versions. The first to be published are the betas of 1.0.0: see
-[RELEASING.md](RELEASING.md). Whatever changes how something looks or moves needs a prototype that the owner approves
-before it is coded.
+How a version is published is in [RELEASING.md](RELEASING.md). Whatever changes how something looks or moves needs a
+prototype that the owner approves before it is coded.
 
-## Before 1.0.0
+## After 1.0.0
 
 ### Languages
 
@@ -50,59 +49,6 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
 
 - **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
 
-## For the second beta
-
-The owner decided on 2026-12-30 that it waits for these two. In this order:
-
-### The arrow to the dungeon
-
-The addon already looks for the shortest way, so it can say the next step of it. The owner approved
-[its prototype](https://claude.ai/artifact/VWz16ndqjsn217zeLqYrWc), which only the owner can open, on 2026-12-30:
-
-- Its picture is the arrow of amber that the owner chose, "Tosca", in three dimensions: copies of it one over another,
-  lying in front of the player. The owner chose how much on 2026-12-30, after seeing it in the game.
-- It guides only the player, and only to the dungeon of the group. The others keep their time.
-- **In the panel** by default: a strip under the name of the dungeon, with the arrow, the next step (the flight master,
-  the dock, the pass, the door), where it is and how far.
-- **A button of the strip lets it loose**: a big arrow without a frame nor a shadow, which is dragged anywhere on the
-  screen. It has no buttons there: the right one of the mouse opens a menu with a slider for its size, and what leaves it
-  still where it is or puts it back. The arrow flies from one place to the other in 0.28 seconds.
-- Loose, it also tells how long the player needs, small and in gray, and it stays when the panel is closed. In the
-  panel, it goes with it.
-- It turns green when the player looks the right way. In a flight or on a boat there is an icon in its place, and at the
-  door it says so.
-- A click on it shows the whole way, with the time of each step and the ones already done.
-- It points straight at the next step, and does not follow the bends of the road. Near a door that is only known
-  roughly, the arrow goes away and it says that the entrance is close.
-- It remembers whether it was loose, and where. The options have only two things: whether it is shown, and its size when
-  it is loose, from 50 to 200 %.
-
-All of it is done: `UI/GuideStrip.lua`, `UI/Arrow.lua` and `UI/LooseArrow.lua`. How the loose one looks and flies in the
-game is still to be seen by the owner.
-
-### Going anywhere, and not only to a dungeon
-
-After the arrow. The owner approved [its prototype](https://claude.ai/artifact/RTUX7bRPce6WZmgDXdUmWw), which only the
-owner can open, on 2026-12-30, **with menus** and not with tabs:
-
-- The plaque of the panel always says "Destination", with a picture of what it is and its name (done). Without any it
-  says "Choose a destination".
-- It works without a group too (done). What the player chooses alone stays, also after logging in again, and ends with
-  the group if one came later.
-- Its list has "Automatic", and by hand the dungeons, the cities, the towns, each in a menu of its own, and the player
-  (done).
-- The cities and the towns are the ones of `homes` in the data, named by the game. Only the ones of the faction of the
-  player and the neutral ones (done).
-- The times and the arrow go to a town as to a dungeon. Who gets there has arrived (done). How near that is, 80 yards
-  in a town and 200 in a city, is a guess.
-- Its lists open unfolding, in 0.16 seconds: the first one down from the plaque, and the second one out to its side. The
-  small arrow of the plaque turns, and what was chosen comes into it. They close at once (done).
-- "Automatic" says where it comes from: the finder, for which nobody else needs the addon, the leader, or nothing yet
-  (done).
-- With "Automatic", what the leader chose by hand is the destination, if both have the addon. Who chooses their own
-  keeps it. The message is checked as any other from a player (done). "With you" of the leader is not told: nobody knows
-  their way to somebody who moves.
-
 ## To be asked to the game
 
 Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md](KNOWLEDGE.md):
@@ -119,6 +65,7 @@ Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md]
 - Where the teleport to Dalaran arrives, and the exact point in each capital.
 - With Reagent Economy, whether it says so, and whether a mage teleports without runes.
 - Whether it tells the speed of somebody beside the player: standing, running and on a mount.
+- How near a town is when one has arrived. It is told at 80 yards of a town and at 200 of a city, which is a guess.
 - Whether `GetPlayerFacing` is as right on a mount as on foot: `/omwparty probe facing`.
 - Whether a warlock inside a dungeon can summon who is out of it.
 - Whether the portals of the first days are still beside the docks of Auberdine and Menethil.

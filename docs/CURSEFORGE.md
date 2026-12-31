@@ -6,7 +6,7 @@ In WoW: Forever nobody teleports to a dungeon. You form a group, everybody says 
 
 🎮 **Only for World of Warcraft: Forever** · 🌍 **English, Spanish, French, German, Portuguese and Italian** · _En español, más abajo_ ⬇️
 
-![The panel: what each one of the group is doing, and how long they need](https://media.forgecdn.net/attachments/description/null/description_0cb74016-66ef-48d9-a214-d88adba2acfe.png)
+![The panel: what each one of the group is doing, and how long they need](https://media.forgecdn.net/attachments/description/1914124/description_6b3ebda4-f762-42f2-8889-3d7c97ac3fc5.png)
 
 _The players in the pictures are made up._
 
@@ -26,13 +26,13 @@ _The players in the pictures are made up._
 
 ### 📨 Before you invite
 
-![The finder, with the time and the zone of each one](https://media.forgecdn.net/attachments/description/null/description_c9871c50-91a7-413d-aa99-c2c82b362305.png)
+![The finder, with the time and the zone of each one](https://media.forgecdn.net/attachments/description/1914124/description_14d33d49-962b-46de-bb23-de910575af51.png)
 
 *   🔎 **In the finder**, each row says how long the leader needs to reach that dungeon, and their zone.
 *   💬 **Who whispers to you** goes in a list, with their level. Click on **Where?** and the game tells their zone.
 *   Point at any of them to see also how long they need to reach you.
 
-![The list of who whispered to you, with the button that asks where they are](https://media.forgecdn.net/attachments/description/null/description_7ec72098-1d29-4858-8e7a-d3da9853c7dd.png)
+![The list of who whispered to you, with the button that asks where they are](https://media.forgecdn.net/attachments/description/1914124/description_2864b177-84b7-4e6e-89cc-ffc8bd1a50b0.png)
 
 ### 👀 What each one is doing
 
@@ -51,6 +51,8 @@ _The players in the pictures are made up._
 
 ### 🧭 Your way, step by step
 
+![The arrow that shows the way, loose on the screen](https://media.forgecdn.net/attachments/description/1914124/description_93701452-f1fa-4f5d-a5fb-0022db80a951.png)
+
 *   **An arrow points to your next step**: the flight master, the dock, the way to the next zone or the door, and says how far it is. It turns green when you look the right way.
 *   **Click on it** to see the whole way, with the time of each step.
 *   **Let it loose** with its small button, and drag it anywhere on the screen. Right-click it to change its size, keep it still or put it back in the panel.
@@ -60,8 +62,7 @@ _The players in the pictures are made up._
 The addons of a group tell each other what the game does not say:
 
 *   🦅 **Where they are flying to**, so the range is narrower.
-*   🪨 **The hearthstone**: when it is ready and saves a lot, how long they need with it, in blue. While they use it, or
-    a teleport, where it takes them and the time from there.
+*   🪨 **The hearthstone**: when it is ready and saves a lot, how long they need with it, in blue. While they use it, or a teleport, where it takes them and the time from there.
 *   👕 **Worn gear**: a sign when half of it or less is left, or when something is broken.
 *   👑 **Where the leader chose to go**: whoever did not choose their own goes there too.
 *   ⬆️⬇️ **Two green arrows** beside a name: you hear each other. Trial accounts can listen, but not tell.
@@ -166,8 +167,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 Los addons de un grupo se dicen lo que el juego no cuenta:
 
 *   🦅 **Hacia dónde vuelan**, así que el rango es más estrecho.
-*   🪨 **La piedra de hogar**: cuando está lista y ahorra bastante, cuánto les falta con ella, en azul. Mientras la usan, o
-    un teletransporte, a dónde les lleva y el tiempo desde allí.
+*   🪨 **La piedra de hogar**: cuando está lista y ahorra bastante, cuánto les falta con ella, en azul. Mientras la usan, o un teletransporte, a dónde les lleva y el tiempo desde allí.
 *   👕 **El equipo gastado**: un aviso cuando queda la mitad o menos, o si hay algo roto.
 *   👑 **Adónde ha elegido ir el líder**: les sale también a quienes no hayan elegido su propio destino.
 *   ⬆️⬇️ **Dos flechas verdes** junto al nombre: os oís los dos. Las cuentas de prueba pueden escuchar, pero no decir nada.

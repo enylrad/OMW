@@ -8,13 +8,20 @@
           schema = <number>,   -- shape of the data, see MIGRATIONS
           <section> = { ... }, -- one for each module that saves something
       }
-      OMWCharDB = { <section> = { ... } }
+      OMWCharDB = {
+          owner = { mark, class, level }, -- whose data it is, see IsOfAnother
+          <section> = { ... },
+      }
 
     A module asks for its section in OnInitialize, and says there what is in it. The
     options and the places of the windows are of the account. Where the player goes
     or flies to is of the character.
 
-    Nothing that names another player is ever saved.
+    The game keeps OMWCharDB by the name of the character. Whoever is created with
+    the name of a deleted one would find what that one left, so it is looked at who
+    plays before any other module uses it.
+
+    Nothing that names a player is ever saved, and of its owner only a number.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -23,6 +30,8 @@ local Database = ns:NewModule("Database")
 Database.isEssential = true -- without the saved data nothing must be written over it
 
 local FIRST_SCHEMA = 1
+
+local characterDefaults = {} -- { [section] = its defaults }, of the ones that the modules asked for
 
 -- Changes of the shape of the saved data, in order, as { version = <schema it leaves>, run = function(db) }. Each one
 -- runs once, before any module reads the data, which may be as any older version left it, or damaged. One that was
@@ -93,5 +102,44 @@ end
 --- @param defaults table
 --- @return table section
 function Database:CharacterSection(name, defaults)
+    characterDefaults[name] = defaults
     return GetSection(self.characterDb, name, defaults)
+end
+
+--- Returns whether what was saved is of a character who is not the one who plays. Without the mark of both, it is known
+--- by their class and level: nobody changes the first one or loses the second one.
+--- @param owner table as it was saved, by any version or damaged
+--- @param player table the one who plays, the same
+local function IsOfAnother(owner, player)
+    if type(owner.mark) == "number" and player.mark then
+        return owner.mark ~= player.mark
+    end
+    return type(owner.class) == "number" and player.class ~= nil and owner.class ~= player.class
+        or type(owner.level) == "number" and player.level ~= nil and player.level < owner.level
+end
+
+--- Empties what was saved of a character. The modules have their sections already, so each one stays the same table.
+local function ForgetCharacter(db)
+    for name, section in pairs(db) do
+        local defaults = characterDefaults[name]
+        if defaults and type(section) == "table" then
+            for key in pairs(section) do
+                section[key] = nil
+            end
+            ApplyDefaults(section, defaults)
+        else
+            db[name] = nil
+        end
+    end
+end
+
+--- The one of the version 1.0.0 has no owner, and stays with who plays.
+function Database:OnLogin()
+    local owner, client = self.characterDb.owner, ns.Client
+    local player =
+        { mark = client:GetOwnMark(), class = client:GetClassNumber("player"), level = client:GetLevel("player") }
+    if type(owner) == "table" and IsOfAnother(owner, player) then
+        ForgetCharacter(self.characterDb)
+    end
+    self.characterDb.owner = player
 end

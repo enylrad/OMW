@@ -19,6 +19,7 @@ local game = {
     names = {}, -- of each unit: { name, surname }
     classes = {}, -- such as "MAGE"
     levels = {}, -- of each unit
+    guid = nil, -- what the game identifies the character of the player with
     races = {}, -- the number of each one
     factions = {}, -- "Alliance", if it is not here
     gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
@@ -318,6 +319,10 @@ end
 --- Zero for who the client has not loaded.
 function _G.UnitLevel(unit)
     return game.levels[unit] or 0
+end
+
+function _G.UnitGUID(unit)
+    return unit == "player" and game.guid or nil
 end
 
 --- The side, and its name in the language of the game.

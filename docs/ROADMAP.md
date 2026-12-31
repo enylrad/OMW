@@ -45,10 +45,6 @@ it needs most is somebody of a low level, somebody with a mount and somebody of 
   Riverglades, Winterspring to Mount Hyjal, and Desolace to Shen'dralas. Whoever goes there with the debug log on
   settles it. The ground also has a gentle way from the Burning Steppes to Riverglades that no guide tells of.
 
-### Publishing
-
-- **Pictures of the game** in the gallery of CurseForge, with the names of the players covered.
-
 ## To be asked to the game
 
 Only the owner can answer these, by trying it. The answer goes to [KNOWLEDGE.md](KNOWLEDGE.md):

@@ -778,6 +778,138 @@ local function Hear(label)
 end
 
 --------------------------------------------------------------------------------
+-- Where the player looks
+--------------------------------------------------------------------------------
+
+local FACING_SECONDS = 90
+local MIN_YARDS = 3 -- in a second: a shorter step does not tell which way the player goes
+local STRAIGHT = math.rad(3) -- who turns more than this in a second does not go straight
+local ARROW_SIZE, ARROW_HEIGHT = 64, 160
+local ARROW_TEXTURE = [[Interface\Minimap\MinimapArrow]]
+
+local facingArrow -- the frame that draws the arrow and is told of each frame, made the first time
+local isFacing = false
+
+--- The same angle, between half a turn to the right and half a turn to the left.
+local function ToHalfTurn(angle)
+    return math.atan2(math.sin(angle), math.cos(angle))
+end
+
+--- Where the player is in yards, or nil if the game does not say it.
+local function GetOwnPlace()
+    local place = Answer(false, "UnitPosition", "player")
+    if type(place) == "table" and type(place[1]) == "number" and type(place[2]) == "number" then
+        return place[1], place[2]
+    end
+end
+
+--- The way from one place to another, as the game counts where the player looks: from the north to the left.
+local function GetBearing(north, west, toNorth, toWest)
+    return math.atan2(toWest - west, toNorth - north)
+end
+
+local function GetTravelMode()
+    if UnitOnTaxi("player") then
+        return "flying"
+    end
+    return IsMounted() and "mounted" or "on foot"
+end
+
+--- Compares where the game says that the player looks with the way they went in the last second, which is the same for
+--- who goes forward without turning.
+local function Compare(modes, second, north, west)
+    local yards = math.sqrt((north - second.north) ^ 2 + (west - second.west) ^ 2)
+    if yards < MIN_YARDS or second.turned > STRAIGHT then
+        return
+    end
+    local bearing = GetBearing(second.north, second.west, north, west)
+    local degrees = math.deg(math.abs(ToHalfTurn(bearing - second.facing)))
+    local mode = GetTravelMode()
+    local seen = modes[mode] or { seconds = 0, total = 0, worst = 0 }
+    modes[mode] = seen
+    seen.seconds = seen.seconds + 1
+    seen.total = seen.total + degrees
+    seen.worst = math.max(seen.worst, degrees)
+end
+
+local function PrintFacing(report)
+    PrintCounts("facing: the game answered", report.answers)
+    ns:Print(("facing: it changed in %d of %d frames."):format(report.changes, report.frames))
+    for mode, seen in pairs(report.modes) do
+        ns:Print(
+            ("facing: %s, %d seconds straight, %.1f degrees off, %.1f at most."):format(
+                mode,
+                seen.seconds,
+                seen.total / seen.seconds,
+                seen.worst
+            )
+        )
+    end
+end
+
+--- Looks at each frame where the player looks, and draws an arrow that points to where the command was typed.
+local function Face(label)
+    if isFacing then
+        ns:Print("facing: it is already looking.")
+        return
+    end
+    local startNorth, startWest = GetOwnPlace()
+    if not startNorth then
+        ns:Print("facing: the game does not say where you are. Try it out of a dungeon.")
+        return
+    end
+    if not facingArrow then
+        facingArrow = CreateFrame("Frame", nil, UIParent)
+        facingArrow:SetSize(ARROW_SIZE, ARROW_SIZE)
+        facingArrow:SetPoint("CENTER", 0, ARROW_HEIGHT)
+        facingArrow.texture = facingArrow:CreateTexture(nil, "OVERLAY")
+        facingArrow.texture:SetAllPoints()
+        facingArrow.texture:SetTexture(ARROW_TEXTURE)
+    end
+    isFacing = true
+    local report = { frames = 0, changes = 0, answers = {}, modes = {} }
+    Save("facing", label, report)
+    local passed, last, second = 0, nil, nil
+
+    facingArrow:SetScript("OnUpdate", function(_, elapsed)
+        passed = passed + elapsed
+        if passed >= FACING_SECONDS then
+            isFacing = false
+            facingArrow:SetScript("OnUpdate", nil)
+            facingArrow:Hide()
+            PrintFacing(report)
+            return
+        end
+        local facing = Answer(false, "GetPlayerFacing")
+        local isNumber = type(facing) == "number"
+        Add(report.answers, isNumber and "number" or facing)
+        report.frames = report.frames + 1
+        report.changes = report.changes + (facing ~= last and 1 or 0)
+        last = facing
+
+        local north, west = GetOwnPlace()
+        facingArrow.texture:SetShown(isNumber and north ~= nil)
+        if not isNumber or not north then
+            second = nil
+            return
+        end
+        facingArrow.texture:SetRotation(GetBearing(north, west, startNorth, startWest) - facing)
+        if second then
+            second.turned = math.max(second.turned, math.abs(ToHalfTurn(facing - second.facing)))
+        end
+        if not second or passed - second.at >= 1 then
+            if second then
+                Compare(report.modes, second, north, west)
+            end
+            second = { at = passed, north = north, west = west, facing = facing, turned = 0 }
+        end
+    end)
+    facingArrow:Show()
+    ns:Print(("facing: for %d seconds, the arrow points to where you are now."):format(FACING_SECONDS))
+    ns:Print("facing: run straight for a while, turn standing still, and come back by the arrow.")
+end
+
+--------------------------------------------------------------------------------
 -- Commands
 --------------------------------------------------------------------------------
 
@@ -812,6 +944,8 @@ function ns.commands.probe(input)
         Attach(first)
     elseif command == "whisper" then
         Hear(first)
+    elseif command == "facing" then
+        Face(first)
     elseif command == "all" then
         for _, question in ipairs(ALONE) do
             Ask(question, first)
@@ -820,6 +954,6 @@ function ns.commands.probe(input)
         Ask(command, first)
     else
         ns:Print("probe env | self | taxi | entrances | all | party | raid | comms | lfg | finder | whisper [label]")
-        ns:Print("probe watch [seconds] [label] | mark <activity> [door] | status [activity or off]")
+        ns:Print("probe watch [seconds] [label] | facing [label] | mark <activity> [door] | status [activity or off]")
     end
 end

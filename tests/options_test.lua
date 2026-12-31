@@ -17,12 +17,15 @@ local UNTOUCHED = {
     "Open it with the finder | yes",
     "Close it when the five of you are there | yes",
     "Size | 100%",
+    "Directions",
+    "Show the way to the destination, with its arrow | yes",
+    "Size out of the panel | 100%",
     "Before inviting",
     "Time and zone in each row of the finder | yes",
     "List of who whispers to you | yes",
     'Ask where who whispers is | Only with "Where?"',
     "Your group",
-    "Tell the group where I go and my gear | yes",
+    "Tell the group where I go, my hearthstone and my gear | yes",
     "Warn of worn gear | From 50%",
     "Help",
     "Log to find faults | no",
@@ -75,7 +78,7 @@ test("what the player chooses is there after a /reload", function()
     interface.setOption("Warn of worn gear", "Only if broken")
     interface.setOption("Open it with the finder", false)
     local options = Start(0, _G.OMWDB).readOptions()
-    equal({ options[5], options[7], options[14] }, {
+    equal({ options[5], options[7], options[17] }, {
         "Open it with the finder | no",
         "Size | 120%",
         "Warn of worn gear | Only if broken",
@@ -83,7 +86,7 @@ test("what the player chooses is there after a /reload", function()
 end)
 
 test("a damaged option is as if nobody had touched it", function()
-    local options = { scale = 900, gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
+    local options = { scale = 900, arrowSize = 900, gearWarning = 33, opensWithFinder = "no", showsWhispers = 1 }
     equal(Start(0, { schema = 1, options = options }).readOptions(), UNTOUCHED)
 end)
 
@@ -171,14 +174,14 @@ test("the group stops hearing the player, who still hears them", function()
     local interface, ns = Start(1)
     game.pass(10)
     Read()
-    interface.setOption("Tell the group where I go and my gear", false)
+    interface.setOption("Tell the group where I go, my hearthstone and my gear", false)
     equal(Read(), { BYE })
     Hear(HELLO)
     Hear("1 GEAR 40 0")
     game.pass(10)
     equal(Read(), {})
     equal({ ns.Gear:Get(ns.Roster.members[2]) }, { 40, 0 })
-    interface.setOption("Tell the group where I go and my gear", true)
+    interface.setOption("Tell the group where I go, my hearthstone and my gear", true)
     game.pass(10)
     equal(Read()[1], HELLO)
 end)
@@ -232,7 +235,7 @@ end)
 test("a language that the addon does not speak any more is the one of the game", function()
     game.locale = "esES"
     local _, ns = Start(1, { schema = 1, options = { language = "xxXX" } })
-    equal({ ns.Options:Get("language"), ns.L["PANEL_GROUP"] }, { ns.Options.GAME_LANGUAGE, "Grupo" })
+    equal({ ns.Options:Get("language"), ns.L["PANEL_YOU"] }, { ns.Options.GAME_LANGUAGE, "Tú" })
 end)
 
 test("another language offers, in that one, to load the interface again, and the player decides", function()

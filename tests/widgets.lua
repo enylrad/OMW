@@ -76,10 +76,11 @@ end
 -- What only changes how something looks.
 for _, name in ipairs({
     "EnableMouse",
+    "RegisterForClicks",
+    "SetClampRectInsets",
     "CloseMenu",
     "RegisterForDrag",
     "SetAllPoints",
-    "SetAlpha",
     "SetClampedToScreen",
     "SetColorTexture",
     "SetDesaturated",
@@ -112,6 +113,13 @@ function methods.CreateTexture(self)
     return NewWidget("Texture", self)
 end
 
+--- Moves a corner of a texture from where it would be. The game counts them so: top left, bottom left, top right and
+--- bottom right.
+function methods.SetVertexOffset(self, index, x, y)
+    self.corners = self.corners or {}
+    self.corners[index] = { x, y }
+end
+
 function methods.CreateFontString(self)
     return NewWidget("FontString", self)
 end
@@ -119,6 +127,10 @@ end
 -- The pieces of a menu are attached, and not created.
 methods.AttachTexture = methods.CreateTexture
 methods.AttachFontString = methods.CreateFontString
+
+function methods.AttachFrame(self, kind)
+    return NewWidget(kind, self)
+end
 
 function methods.SetTexture(self, path)
     self.path = path
@@ -150,8 +162,25 @@ function methods.SetScale(self, scale)
     self.scale = scale
 end
 
+function methods.SetAlpha(self, alpha)
+    self.alpha = alpha
+end
+
 function methods.SetSize(self, width, height)
     self.size = { width, height }
+end
+
+function methods.GetSize(self)
+    return unpack(self.size)
+end
+
+function methods.SetClipsChildren(self, isClipping)
+    self.isClipping = isClipping
+end
+
+--- Turns a texture around its middle, so many radians to the left.
+function methods.SetRotation(self, angle)
+    self.angle = angle
 end
 
 function methods.SetWidth(self, width)
@@ -163,6 +192,29 @@ function methods.GetWidth()
 end
 methods.GetHeight = methods.GetWidth
 methods.GetStringWidth = methods.GetWidth
+
+local LETTER_WIDTH = 8 -- of every one, before it is made smaller
+
+function methods.SetTextScale(self, scale)
+    self.textScale = scale
+end
+
+function methods.GetUnboundedStringWidth(self)
+    return #self.text * LETTER_WIDTH
+end
+
+--- Where the middle of something would be if it were as big as a point, which is enough to tell two places apart.
+function methods.GetCenter(self)
+    local x, y = 0, 0
+    while self do
+        local numbers = {}
+        for _, value in ipairs(self.place or {}) do
+            numbers[#numbers + 1] = type(value) == "number" and value or nil
+        end
+        x, y, self = x + (numbers[1] or 0), y + (numbers[2] or 0), self.parent
+    end
+    return x, y
+end
 
 -- Where anything is on the screen, from its bottom left corner.
 function methods.GetLeft()
@@ -258,35 +310,140 @@ end
 -- Menus: a button of the game that opens a list
 --------------------------------------------------------------------------------
 
---- Makes the list again, as the game does each time that it opens.
-local function BuildMenu(button)
-    local lines = {}
+--- A menu, or a line with one of its own, that adds its lines to a table.
+local function NewMenu(lines)
     local list = { SetMinimumWidth = function() end, SetScrollMode = function() end }
     function list.CreateTitle(_, text)
         lines[#lines + 1] = { text = text }
     end
     function list.CreateButton(_, text, respond, data)
-        local line = { text = text, respond = respond, data = data }
+        local line = { text = text, respond = respond, data = data, lines = {} }
         lines[#lines + 1] = line
-        return {
-            AddInitializer = function(_, initializer)
-                local frame = NewWidget("Button")
-                frame.highlight, frame.fontString = frame:AttachTexture(), frame:AttachFontString()
-                frame.fontString:SetTextToFit(text)
-                line.first = #widgets + 1
-                initializer(frame)
-                line.last = #widgets
-                frame:Hide()
-            end,
-        }
+        local menu = NewMenu(line.lines)
+        function menu.AddInitializer(_, initializer)
+            local frame = NewWidget("Button")
+            frame.highlight, frame.fontString = frame:AttachTexture(), frame:AttachFontString()
+            frame.fontString:SetTextToFit(text)
+            line.first = #widgets + 1
+            initializer(frame)
+            line.last = #widgets
+            frame:Hide()
+        end
+        return menu
     end
-    button.generator(button, list)
+    return list
+end
+
+--- Makes the menu again, as the game does each time that it opens.
+local function BuildMenu(button)
+    local lines = {}
+    button.generator(button, NewMenu(lines))
     return lines
 end
 
 function methods.SetupMenu(self, generator)
     self.generator = generator
     BuildMenu(self)
+end
+
+_G.DropdownButtonMixin = { Event = { OnMenuOpen = "OnMenuOpen", OnMenuClose = "OnMenuClose" } }
+
+function methods.RegisterCallback(self, event, callback, owner)
+    self.callbacks = self.callbacks or {}
+    self.callbacks[event] = function()
+        callback(owner)
+    end
+end
+
+--- What a menu of the game is told: the button that opened it, or nil if it is beside a line of another one.
+function methods.GetOwnerRegion(self)
+    return self.owner
+end
+
+local contextMenu = {} -- the lines of the one that the right button opened
+
+--- What MinimalSliderWithSteppersTemplate does, in a menu. The game tells the owner first, and then the value.
+local function NewSlider()
+    local slider, callbacks = {}, {}
+    function slider.Init(_, value, min, max, steps, formatters)
+        slider.min, slider.max, slider.step = min, max, (max - min) / steps
+        slider.text = formatters[_G.MinimalSliderWithSteppersMixin.Label.Top](value)
+        slider.describe = formatters[_G.MinimalSliderWithSteppersMixin.Label.Top]
+    end
+    function slider.RegisterCallback(_, event, callback, owner)
+        callbacks[event] = function(value)
+            callback(owner, value)
+        end
+    end
+    function slider.UnregisterCallback(_, event)
+        callbacks[event] = nil
+    end
+    function slider.Release() end
+    function slider.drag(value)
+        assert(value >= slider.min and value <= slider.max and value % slider.step == 0, "the slider has no such value")
+        slider.text = slider.describe(value)
+        callbacks[_G.MinimalSliderWithSteppersMixin.Event.OnValueChanged](value)
+    end
+    return slider
+end
+
+_G.MenuUtil = {
+    CreateContextMenu = function(owner, generator)
+        assert(IsVisible(owner), "a menu belongs to something on the screen")
+        contextMenu = {}
+        generator(owner, {
+            CreateCheckbox = function(_, text, isSelected, setSelected)
+                contextMenu[#contextMenu + 1] = { text = text, isSelected = isSelected, respond = setSelected }
+            end,
+            CreateButton = function(_, text, respond)
+                contextMenu[#contextMenu + 1] = { text = text, respond = respond }
+            end,
+            CreateTemplate = function(_, template)
+                assert(template == "MinimalSliderWithSteppersTemplate", "the menu knows no other")
+                local slider = NewSlider()
+                contextMenu[#contextMenu + 1] = slider
+                return {
+                    AddInitializer = function(_, initializer)
+                        initializer(slider)
+                    end,
+                    AddResetter = function(_, resetter)
+                        assert(type(resetter) == "function")
+                    end,
+                }
+            end,
+        })
+    end,
+}
+
+--- What the menu of the right button says, a text for each line. "*" is the one with the check.
+function interface.readMenu()
+    local texts = {}
+    for i, line in ipairs(contextMenu) do
+        texts[i] = (line.isSelected and line.isSelected() and "* " or "") .. line.text
+    end
+    return texts
+end
+
+--- Drags the slider of that menu to a value.
+function interface.dragMenuSlider(value)
+    for _, line in ipairs(contextMenu) do
+        if line.drag then
+            line.drag(value)
+            return
+        end
+    end
+    error("the menu has no slider")
+end
+
+--- Clicks the line of that menu that says this.
+function interface.clickMenu(text)
+    for _, line in ipairs(contextMenu) do
+        if line.text == text then
+            line.respond()
+            return
+        end
+    end
+    error("the menu has no " .. text)
 end
 
 --------------------------------------------------------------------------------
@@ -389,6 +546,15 @@ function interface.read()
     return texts
 end
 
+--- How wide a text of the destination is on the screen, once it was made smaller to fit.
+function interface.getTextWidth(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return widget:GetUnboundedStringWidth() * widget.textScale
+        end
+    end
+end
+
 --- The color of the first visible text that says this.
 function interface.getColor(text)
     for _, widget in ipairs(widgets) do
@@ -419,6 +585,83 @@ local function FindPin()
     error("there is no pin on the screen")
 end
 
+--- The last copy of the arrow of the way, which is over the others. Nil without it.
+local function FindArrow()
+    local face
+    for _, widget in ipairs(widgets) do
+        if widget.path and (widget.path:find("Arrow$") or widget.path:find("ArrowBig$")) and IsVisible(widget) then
+            face = widget
+        end
+    end
+    return face
+end
+
+--- The button that lets the arrow loose.
+local function FindArrowButton()
+    for _, widget in ipairs(widgets) do
+        if widget.path and widget.path:find("Loose$") and IsVisible(widget) then
+            return widget.parent
+        end
+    end
+    error("there is no button for the arrow on the screen")
+end
+
+function interface.clickArrowButton()
+    local button = FindArrowButton()
+    button.scripts.OnClick(button, "LeftButton")
+end
+
+--- Returns whether the arrow of the way has a black copy under it.
+function interface.hasArrowShadow()
+    local arrow = FindArrow().parent
+    for _, widget in ipairs(widgets) do
+        if widget.parent == arrow and widget.isShown and widget.color and widget.color[1] == 0 then
+            return true
+        end
+    end
+    return false
+end
+
+--- Takes the mouse over that button.
+function interface.pointAtArrowButton()
+    local button = FindArrowButton()
+    button.scripts.OnEnter(button)
+end
+
+--- Clicks the arrow with the right button.
+function interface.rightClickArrow()
+    local arrow = assert(FindArrow(), "there is no arrow on the screen").parent.parent.parent
+    arrow.scripts.OnClick(arrow, "RightButton")
+end
+
+--- How big the arrow of the way is, its image, and how far it is from its place while it flies there.
+--- @return number size
+--- @return string image
+--- @return number distance
+function interface.measureArrow()
+    local face = FindArrow()
+    local art = face.parent.parent
+    local x, y = unpack(art.place, 4, 5)
+    return face.parent.size[1] * art:GetEffectiveScale(), face.path:match("%a+$"), math.abs(x or 0) + math.abs(y or 0)
+end
+
+--- Where the arrow of the way points to on the screen, and whether it is the green one. Nil without it.
+--- @return string|nil side "up", "left", "down" or "right"
+--- @return boolean|nil isGreen
+function interface.getArrow()
+    local face = FindArrow()
+    if not face then
+        return nil
+    end
+    local width, height = unpack(face.parent.size)
+    local topLeft, bottomLeft, topRight, bottomRight = unpack(face.corners, 1, 4)
+    local x = (topLeft[1] + topRight[1] - bottomLeft[1] - bottomRight[1]) / 2
+    local y = height + (topLeft[2] + topRight[2] - bottomLeft[2] - bottomRight[2]) / 2
+    assert(math.abs(x) <= width, "the arrow is not bigger than its place")
+    local isUpright = math.abs(y) > math.abs(x)
+    return isUpright and (y > 0 and "up" or "down") or (x > 0 and "right" or "left"), face.piece[1] == 0.5
+end
+
 --- The colors of the arrows beside this name: what is received and what is sent. Nil without them.
 function interface.getLink(text)
     for _, widget in ipairs(widgets) do
@@ -436,6 +679,15 @@ function interface.getGear(text)
         if widget.text == text and IsVisible(widget) then
             local gear = widget.parent.gear
             return gear.isShown and { gear.piece[1], gear.color } or nil
+        end
+    end
+end
+
+--- Returns whether the icon of the hearthstone is in the line that says this.
+function interface.hasStone(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return widget.parent.stone.isShown == true
         end
     end
 end
@@ -471,10 +723,11 @@ local function FindVisible(script)
 end
 
 --- The line with this text. In the game, what answers to the mouse also keeps its clicks from the window behind.
-local function FindLine(text)
+--- @param script string what it answers to
+local function FindLine(text, script)
     for _, widget in ipairs(widgets) do
         local line = widget.text == text and IsVisible(widget) and widget.parent
-        if line and line.scripts.OnEnter then
+        if line and line.scripts[script] then
             return line
         end
     end
@@ -483,7 +736,7 @@ end
 
 --- Takes the mouse over the line with this text, and gives a function that takes it away.
 function interface.pointAt(text)
-    local line = FindLine(text)
+    local line = FindLine(text, "OnEnter")
     line.scripts.OnEnter(line)
     return function()
         line.scripts.OnLeave(line)
@@ -518,7 +771,9 @@ end
 
 local function Drag(widget, ...)
     assert(widget.scripts.OnDragStart, "nothing answers to a drag there")(widget, "LeftButton")
-    moving:SetPoint(...)
+    if moving then
+        moving:SetPoint(...)
+    end
     widget.scripts.OnDragStop(widget)
 end
 
@@ -529,7 +784,7 @@ end
 
 --- The same, with the mouse on the line with this text.
 function interface.dragFrom(text, ...)
-    Drag(FindLine(text), ...)
+    Drag(FindLine(text, "OnDragStart"), ...)
 end
 
 --- Where the thing that can be dragged is.
@@ -537,22 +792,76 @@ function interface.getPlace()
     return FindVisible("OnDragStart").place
 end
 
-local function OpenList()
+--- What opens a menu when it is clicked.
+local function FindMenuButton()
     for _, widget in ipairs(widgets) do
         if widget.generator and IsVisible(widget) then
-            local list = NewWidget("Frame")
-            widget.menuMixin.Generate(list)
-            assert(widget.menuMixin:GetInset().left and widget.menuMixin:GetChildExtentPadding().width)
-            return BuildMenu(widget)
+            return widget
         end
     end
-    error("nothing on the screen opens a list")
+    error("nothing on the screen opens a menu")
 end
 
---- What the list that the player opens says, a text for each line. "*" is the one with the check.
-function interface.readList()
+local function OpenList()
+    local button = FindMenuButton()
+    assert(button.menuMixin:GetInset().left and button.menuMixin:GetChildExtentPadding().width)
+    return BuildMenu(button)
+end
+
+--- Opens the first menu, or the one beside a line of it. As in the game, it takes its looks before its size.
+--- @return table menu with a function that measures it, and another one that closes it
+function interface.openMenu(isBeside)
+    local button, menu = FindMenuButton(), NewWidget("Frame")
+    button.menuMixin.Generate(menu)
+    menu.owner = not isBeside and button or nil
+    menu:SetSize(200, 100)
+    button.callbacks.OnMenuOpen()
+    return {
+        measure = function()
+            return { menu.size[1], menu.size[2], menu.alpha, menu.isClipping or false }
+        end,
+        close = function()
+            menu:Hide()
+            button.callbacks.OnMenuClose()
+        end,
+    }
+end
+
+--- How much the arrow of what opens the menu is turned, in radians.
+function interface.getMenuArrow()
+    for _, widget in ipairs(widgets) do
+        if widget.angle and widget.parent == FindMenuButton() then
+            return widget.angle
+        end
+    end
+end
+
+--- Where a text is over its place, and how much of it is seen, while it comes in.
+function interface.measureText(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return { widget.parent.place[3] or 0, widget.parent.alpha or 1 }
+        end
+    end
+end
+
+--- The lines of the menu that the player opens, or of the one beside the line that says this.
+local function GetLines(menu)
+    local lines = OpenList()
+    for _, line in ipairs(menu and lines or {}) do
+        if line.text == menu then
+            return line.lines
+        end
+    end
+    return menu and error("the menu has no " .. menu) or lines
+end
+
+--- What the menu that the player opens says, a text for each line. "*" is the one with the check, and ">" one with a
+--- menu of its own.
+--- @param menu string|nil the line whose menu is read instead
+function interface.readList(menu)
     local texts = {}
-    for i, line in ipairs(OpenList()) do
+    for i, line in ipairs(GetLines(menu)) do
         texts[i] = line.text
         for j = line.first or 1, line.last or 0 do
             local piece = widgets[j]
@@ -562,13 +871,15 @@ function interface.readList()
                 texts[i] = "* " .. texts[i]
             end
         end
+        texts[i] = texts[i] .. (line.lines and #line.lines > 0 and " >" or "")
     end
     return texts
 end
 
---- Opens the list and clicks the line that says this.
-function interface.choose(text)
-    for _, line in ipairs(OpenList()) do
+--- Opens the menu and clicks the line that says this.
+--- @param menu string|nil the line whose menu has it, if it is not in the first one
+function interface.choose(text, menu)
+    for _, line in ipairs(GetLines(menu)) do
         if line.text == text and line.respond then
             line.respond(line.data)
             return
@@ -639,7 +950,7 @@ function _G.CreateSettingsListSectionHeaderInitializer(text)
     return { text = text }
 end
 
-_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2, Top = 3 }, Event = { OnValueChanged = "OnValueChanged" } }
 _G.Settings = {
     RegisterVerticalLayoutCategory = function(name)
         return { name = name }, {
@@ -762,7 +1073,7 @@ end
 
 --- Clicks a line, or the window where nothing answers to a click.
 function interface.clickPanel(text)
-    local target = text and FindLine(text) or FindVisible("OnDragStart")
+    local target = text and FindLine(text, "OnMouseUp") or FindVisible("OnDragStart")
     assert(target.scripts.OnMouseUp, "nothing answers to a click there")(target, "LeftButton")
 end
 

@@ -6,8 +6,29 @@ const PIECE_NUMBERS = 100;
 /** Their maps are drawn inside of the one of a zone, and they are lands of their own. */
 const CITIES = ['Stormwind City', 'Ironforge', 'Darnassus', 'Orgrimmar', 'Thunder Bluff', 'Undercity'];
 
-/** The zones of the game: the number of their map, their name, their continent and the rectangle it draws, in yards. */
-export function readZones({ uiMaps, uiMapAssignments }) {
+/** How many of the places of a zone are left under its level: one that is out of tune does not decide it. */
+const LEVEL_SHARE = 0.1;
+
+/**
+ * The level from which people go to a zone, from the ones that the game gives to discover the places of it. Undefined
+ * for a city, and for a zone whose places have none.
+ */
+function readLevel(areas, name, continent) {
+    const zone = areas.find(
+        (row) => row.AreaName_lang === name && row.ParentAreaID === '0' && Number(row.ContinentID) === continent,
+    );
+    const levels = areas
+        .filter((row) => row.ParentAreaID === zone?.ID && Number(row.ExplorationLevel) > 0)
+        .map((row) => Number(row.ExplorationLevel))
+        .sort((level, other) => level - other);
+    return levels[Math.floor(LEVEL_SHARE * (levels.length - 1))];
+}
+
+/**
+ * The zones of the game: the number of their map, their name, their continent, the rectangle it draws, in yards, and
+ * their level.
+ */
+export function readZones({ uiMaps, uiMapAssignments, areas = [] }, { levels } = {}) {
     const maps = new Map(uiMaps.map((row) => [row.ID, row]));
     return uiMapAssignments
         .filter((row) => Number(maps.get(row.UiMapID)?.Type) === ZONE_MAP_TYPE)
@@ -19,7 +40,8 @@ export function readZones({ uiMaps, uiMapAssignments }) {
             east: Number(row.Region_1),
             north: Number(row.Region_3),
             west: Number(row.Region_4),
-        }));
+        }))
+        .map((zone) => ({ ...zone, level: levels?.list[zone.name] ?? readLevel(areas, zone.name, zone.continent) }));
 }
 
 export function isInside(zone, { north, west, continent }) {

@@ -96,10 +96,16 @@ end)
 ns.MESSAGES = setmetatable({
     MEMBER_JOINED = "OMW_MEMBER_JOINED", -- member, see Roster
     MEMBER_LEFT = "OMW_MEMBER_LEFT", -- member, which has no unit any more
+    GROUP_STARTED = "OMW_GROUP_STARTED", -- the player is not alone any more, and every module has heard who joined
+    GROUP_ENDED = "OMW_GROUP_ENDED", -- nobody else is in it, and every module has heard who left
+    LEADER_CHANGED = "OMW_LEADER_CHANGED", -- somebody else leads the group: see Roster.leader
     SAMPLED = "OMW_SAMPLED", -- the Sampler looked at everybody
     DESTINATION_CHANGED = "OMW_DESTINATION_CHANGED", -- another dungeon, or another door of it: see Destination
+    CHOICE_CHANGED = "OMW_CHOICE_CHANGED", -- the player chose where to go, or took it back: see Destination:GetChosen
+    LEADER_CHOICE_CHANGED = "OMW_LEADER_CHOICE_CHANGED", -- the leader said what they chose: see Share
     FLIGHT_CHANGED = "OMW_FLIGHT_CHANGED", -- member who takes off, or of whom nobody knows it any more: see Flight
     TELEPORT_CHANGED = "OMW_TELEPORT_CHANGED", -- member who uses one, or for whom it is over: see Teleport
+    STONE_CHANGED = "OMW_STONE_CHANGED", -- the hearthstone of the player was used, or goes elsewhere: see Teleport
     GEAR_CHANGED = "OMW_GEAR_CHANGED", -- the one of the player is more worn, or repaired: see Gear
     OPTION_CHANGED = "OMW_OPTION_CHANGED", -- name of the one that the player changed: see Options
     WHISPERS_CHANGED = "OMW_WHISPERS_CHANGED", -- somebody else wrote, or it is known where they are: see Whispers

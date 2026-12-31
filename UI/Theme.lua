@@ -42,6 +42,7 @@ ns.Theme = {
         ON_ZEPPELIN = { 3, 1 },
         AT_ZEPPELIN = { 3, 2 },
         AT_DOOR = { 3, 3 },
+        AT_STONE = { 3, 3 },
         INSIDE = { 3, 4 },
         MAYBE_INSIDE = { 3, 4 },
         DEAD = { 4, 1 },
@@ -49,6 +50,19 @@ ns.Theme = {
         NO_DATA = { 4, 3 },
         TELEPORTING = { 4, 4 },
     },
+
+    -- The arrow of the way, in amber and in green, one beside the other. It points up. The game shrinks it badly,
+    -- so it is about as big as it is drawn.
+    GUIDE_ARROW = [[Interface\AddOns\OMW\Media\Arrow]],
+    GUIDE_ARROW_BIG = [[Interface\AddOns\OMW\Media\ArrowBig]],
+
+    -- What the destination is, in white and one beside the other, in an image as wide as so many.
+    KINDS = [[Interface\AddOns\OMW\Media\Kinds]],
+    KINDS_WIDTH = 8,
+    KIND_CELLS = { DUNGEON = 1, CITY = 2, TOWN = 3, PLAYER = 4, NONE = 5 },
+
+    -- What lets the arrow loose, in white.
+    LOOSE = [[Interface\AddOns\OMW\Media\Loose]],
 
     -- Two arrows, down and up, one beside the other and in white: what is received and what is sent.
     LINK = [[Interface\AddOns\OMW\Media\Link]],
@@ -62,13 +76,16 @@ ns.Theme = {
         BROKEN = { cell = 2, color = { 1, 0.42, 0.37 } },
     },
 
+    HEARTHSTONE = [[Interface\Icons\INV_Misc_Rune_01]], -- of the game, as in the bags
+    HEARTHSTONE_COLOR = { 0.49, 0.79, 1 }, -- of the time with it, as of whoever is using one
+
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
     WINDOW_RIGHT = 2,
     WINDOW_TOP = 21,
     WINDOW_BOTTOM = 2,
 
-    PLAQUE_HEIGHT = 32,
+    PLAQUE_HEIGHT = 44, -- two lines, and what its edges take
     BORDER_WIDTH = 1, -- of what has no frame of the game
 
     -- Where the windows of the game have their close button, and how big.
@@ -79,6 +96,7 @@ ns.Theme = {
     WHITE = { 1, 1, 1 },
     BLACK = { 0, 0, 0 },
     BRONZE = { 0.54, 0.39, 0.22 }, -- of a border, as the frame of a window
+    OLD_GOLD = { 0.79, 0.6, 0.3 }, -- of a button without a frame, as the light edge of the window
     GOLD = { 1, 0.82, 0 },
     MUTED = { 0.63, 0.62, 0.58 }, -- what is not of now, or not known
     PLACE = { 0.49, 0.79, 1 }, -- the name of a zone, where it is alone
@@ -97,6 +115,7 @@ ns.Theme = {
         MAYBE_INSIDE = { 0.3, 1, 0.42 },
         FLYING = { 0.49, 0.79, 1 },
         AT_DOOR = { 0.3, 1, 0.42 },
+        AT_STONE = { 0.3, 1, 0.42 },
         NO_DATA = { 0.71, 0.69, 0.65 },
         STOPPED = { 1, 0.7, 0.28 },
         MOVING = { 1, 1, 1 },

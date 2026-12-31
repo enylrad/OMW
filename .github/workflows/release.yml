@@ -1,7 +1,6 @@
 # Publishes a version: a v* tag (v0.3.1, v0.4.0...) packages the addon and uploads it to CurseForge and to the releases
 # of GitHub. What was uploaded cannot be taken back, so nothing is until the tag passed every check. See
 # docs/RELEASING.md.
-# While the repository is private the checks do not run on a tag, and then nothing is published either.
 #
 # .pkgmeta says what ships, and the X-Curse-Project-ID line of OMW.toc to which project of CurseForge. It needs the
 # secret CF_API_KEY of the repository: a CurseForge API token (CurseForge > account settings > API Tokens).

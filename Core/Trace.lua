@@ -16,7 +16,7 @@ local L = ns.L
 
 local Trace = ns:NewModule("Trace")
 
-local MAX_ENTRIES = 2000 -- about 100 KB on the disk
+local MAX_ENTRIES = 5000 -- about 250 KB on the disk. A guess: the journeys of some 20 groups
 local SHOWN_ENTRIES = 10 -- lines that fit in the chat without scrolling
 
 local ME, NOTHING, SECRET = "ME", "-", "<secret>"
@@ -35,8 +35,16 @@ local WORDS = {
     JUMPED = true, -- a member appeared somewhere else, with the continent
     TOLD = true, -- the addon of a member said where they fly to, with the number of the flight master
     TOLD_TELEPORT = true, -- it said that they use the hearthstone or a teleport, with the number of the place
+    TOLD_STONE = true, -- it said where their hearthstone goes, with the number of the place and the seconds until then
+    TOLD_CHOICE = true, -- it said where they chose to go, with its kind and its number
     TOLD_GEAR = true, -- it said how much is left of their gear, in percent
     LEARNED = true, -- the player went in through a door that was not known, with the map of the dungeon
+    ENTERED = true, -- the player is in a dungeon, with its map and whether the group goes there
+    DESTINATION = true, -- the group goes somewhere else, with the number of the dungeon in the finder
+    USED = true, -- the player finished a hearthstone or a teleport, with the number of the spell
+    WAY = true, -- where the player goes by: north, west, continent and zone. Never where somebody else is
+    RANGE = true, -- what is told of how long a member needs has changed, see Estimate
+    COST = true, -- what the addon takes: percent of the processor, and the other values of Cost:GetProcessor
 
     -- What a member is doing, see Status.
     OFFLINE = true,
@@ -45,6 +53,7 @@ local WORDS = {
     MAYBE_INSIDE = true,
     FLYING = true,
     AT_DOOR = true,
+    AT_STONE = true,
     NO_DATA = true,
     STOPPED = true,
     MOVING = true,
@@ -141,13 +150,17 @@ function ns.commands.debug()
     ns:Print(Trace:IsOn() and L["DEBUG_ON"] or L["DEBUG_OFF"])
 end
 
---- Shows the last entries, or forgets them all with "clear".
+--- Shows what the addon takes and the last entries, or forgets them all with "clear".
 function ns.commands.log(input)
     local entries = Trace.saved.entries
     if input == "clear" then
         Trace.saved.entries = {}
         ns:Print(L["LOG_CLEARED"])
         return
+    end
+    local share, peak = ns.Cost:GetProcessor()
+    if share then
+        ns:Print(L["LOG_COST"]:format(share, peak, ns.Cost:GetMemory()))
     end
     ns:Print(L["LOG_COUNT"]:format(#entries))
     for i = math.max(#entries - SHOWN_ENTRIES, 0) + 1, #entries do

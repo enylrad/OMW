@@ -25,6 +25,10 @@ local UPDATE_SECONDS = 6
 -- Nobody travels this fast, in yards per second: a flight goes at 30, and at 36 with the perk that speeds it up.
 local JUMP_SPEED = 60
 
+local STILL_DISTANCE = 5 -- yards. Whoever has moved less is where they were
+local DOUBT_SECONDS = 180 -- the game was wrong for two minutes the only time that it was timed. A guess
+local NOTE_SECONDS = 10 -- between two places of the player in the debug log: some 70 yards on foot
+
 Sampler.isBlind = false -- true while the game does not say where the player is
 
 local tracks = {} -- { [member] = track }, see NewTrack
@@ -46,7 +50,12 @@ local function NewTrack()
         seenAt = nil, -- the last time that the game told where they are
         lostAt = nil, -- since when it does not, or nil
         jumpedAt = nil, -- the last time they appeared somewhere else
+        notedAt = nil, -- the last time that the debug log got where they are. Only of the player
         isStale = false, -- the next point begins a new measure
+        zone = nil, -- the map where they are, see SettleZone
+        zoneNorth = nil, -- where they were when the game told it, and zoneWest too
+        zoneWest = nil,
+        zoneAt = nil, -- the last time that nothing said that they are not there
     }
 end
 
@@ -77,6 +86,43 @@ end
 -- Looking
 --------------------------------------------------------------------------------
 
+--- Returns whether a member can have left their zone, as far as it is known, to be in a wider one.
+local function CanHaveLeft(track, zone, north, west, now)
+    if not ns.World:IsInZone(zone, north, west) then
+        return true
+    end
+    return not ns.World:IsCapital(zone)
+        or ns.World:IsNearPass(zone, north, west)
+        or ns.World:IsNearPass(zone, track.zoneNorth, track.zoneWest)
+        or now - track.zoneAt > DOUBT_SECONDS
+end
+
+--- Notes the zone of a member who has a place. When the player leaves a city, the game says for a while that whoever
+--- stays there is in the zone around it, and then only in the continent: it is always a wider map. So the smallest one
+--- that was told of who stands still is the good one, and who moves is still there if they cannot have left.
+local function SettleZone(member, track, now, north, west, continent)
+    local zone = track.zone
+    local told = ns.World:KeepZone(zone, ns.Client:GetZone(member.unit), north, west, continent)
+    if zone and not member.isPlayer and ns.World:GetZoneSize(told) > ns.World:GetZoneSize(zone) then
+        if math.sqrt((north - track.zoneNorth) ^ 2 + (west - track.zoneWest) ^ 2) <= STILL_DISTANCE then
+            track.zoneAt = now
+            return
+        elseif not CanHaveLeft(track, zone, north, west, now) then
+            return
+        end
+    end
+    track.zone, track.zoneNorth, track.zoneWest, track.zoneAt = told, north, west, now
+end
+
+--- Notes in the debug log the way of the player, to try another way of calculating on a journey that was already made.
+--- Never the one of somebody else.
+local function NoteWay(track, now, north, west, continent)
+    if not track.notedAt or now - track.notedAt >= NOTE_SECONDS then
+        track.notedAt = now
+        ns.Trace:Write("WAY", "player", math.floor(north), math.floor(west), continent, ns.Client:GetZone("player"))
+    end
+end
+
 local function Look(member, track, now)
     local north, west, continent = ns.Client:GetPosition(member.unit)
     if not north then
@@ -92,6 +138,7 @@ local function Look(member, track, now)
     local moved = last and not isElsewhere and GetDistance(track, last, north, west) or 0
     if last and (isElsewhere or moved > JUMP_SPEED * math.max(now - track.seenAt, UPDATE_SECONDS)) then
         track.jumpedAt, track.isStale = now, true
+        track.notedAt = nil -- where they appear is worth more than any other place
         ns.Trace:WriteMember("JUMPED", member, continent)
     end
     if track.lostAt then
@@ -102,8 +149,12 @@ local function Look(member, track, now)
         track.count, track.isStale = 0, false
     end
     track.seenAt, track.continent = now, continent
+    SettleZone(member, track, now, north, west, continent)
     if track.count == 0 or moved > 0 then
         AddPoint(track, north, west, now)
+        if member.isPlayer then
+            NoteWay(track, now, north, west, continent)
+        end
     end
 end
 
@@ -196,6 +247,16 @@ function Sampler:GetPath(member, since)
         place = before
     end
     return yards, track.north[place], track.west[place]
+end
+
+--- The map of the zone where a member is, or nil. Without their place it is the one that the game says now.
+--- @return number|nil uiMapID
+function Sampler:GetZone(member)
+    local track = tracks[member]
+    if track and track.zone and not track.lostAt then
+        return track.zone
+    end
+    return ns.Client:GetZone(member.unit)
 end
 
 --- Since when the game does not say where a member is, or nil if it does.

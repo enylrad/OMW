@@ -47,7 +47,7 @@ end
 
 --- The name of a flight master in the language of the game, or nil. The maps of the zones do not have all of them, and
 --- the one of the continent does.
-local function GetName(taxiNode)
+function Flight:GetMasterName(taxiNode)
     local map = ns.World:GetZone(ns.World:GetFlightMaster(taxiNode))
     while names[taxiNode] == nil do
         for _, node in ipairs(C_TaxiMap.GetTaxiNodesForMap(map)) do
@@ -84,13 +84,13 @@ function Flight:Get(member)
     end
     local told, origin, startedAt = ns.Share:GetFlight(member)
     if told then
-        return told, origin, GetName(told), startedAt
+        return told, origin, self:GetMasterName(told), startedAt
     end
     local place, elapsed = ns.Status:GetRide(member)
     if place then
         local to, from = ns.World:GetOnlyFlight(place)
         if to then
-            return to, from, GetName(to), GetTime() - elapsed
+            return to, from, self:GetMasterName(to), GetTime() - elapsed
         end
     end
 end
@@ -141,7 +141,7 @@ local function OnTake(slot)
 end
 
 function Flight:OnInitialize()
-    saved = ns.Database:Section("flight", { to = false, from = false, name = false, startedAt = false })
+    saved = ns.Database:CharacterSection("flight", { to = false, from = false, name = false, startedAt = false })
     hooksecurefunc("TakeTaxiNode", OnTake)
     hooksecurefunc("TaxiRequestEarlyLanding", Forget)
 end

@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     OMW? - Panel
-    The window with the group: what each one is doing and how long they need, and
-    how many are at the door. Under it, who wrote to the player while they look
-    for people.
+    The window with the group: where the player has to go next, what each one is
+    doing and how long they need, and how many have arrived. Under it, who wrote to
+    the player while they look for people.
 
     It opens by itself when a group has a dungeon to go to, and when somebody
     writes and nobody else is in that list. It closes when the player goes into
@@ -11,12 +11,15 @@
     somebody joins or the group goes to another dungeon. A /reload changes nothing.
     It also remembers where the player left it.
 
-    While the finder is open the panel is there too, if there is anybody to show.
-    Without anybody it is only there if the player asks for it with the tab. What
-    appears with the finder open does it under that tab.
+    While the finder is open the panel is there too, if there is anybody else to
+    show. Without anybody it is only there if the player opened it, and then they
+    can choose where to go alone. What appears with the finder open does it under
+    that tab. While it is on the screen it never moves by itself: when the finder
+    closes it stays where it is, and the next time it is where the player left it.
 
-    With its pin in, it does not go away with the finder nor when the group has
-    arrived, and it stays where it is. Closing it by hand takes the pin out.
+    With its pin in it is always there, and where it is: also without a group, inside
+    of the dungeon and after logging in. Closing it by hand only hides it: whatever
+    shows it again, it keeps its pin and its place, and it is always there again.
 
     A button makes it wider, with room for the longest texts and for how worn the
     gear of each one is. It stays as the player left it.
@@ -37,6 +40,7 @@ local PLAQUE_MARGIN = 6 -- above and below
 local CONTENT_TOP = Theme.WINDOW_TOP + PLAQUE_MARGIN + Theme.PLAQUE_HEIGHT + PLAQUE_MARGIN
 local SIDE_MARGIN = 14
 local PERCENT = 100
+local SECONDS_PER_MINUTE = 60
 local TIME_WIDTH = 62 -- "10-20 min"
 local NOTICE_HEIGHT = 22
 local EMPTY_HEIGHT = 36 -- two lines
@@ -51,7 +55,7 @@ local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell who
 -- The window
 --------------------------------------------------------------------------------
 
---- How many are at the door, under a line.
+--- How many have arrived, under a line.
 local function CreateFooter(frame)
     local footer = CreateFrame("Frame", nil, frame)
     footer:SetHeight(FOOTER_HEIGHT)
@@ -126,31 +130,40 @@ local function FillPin(pin, isPinned)
 end
 
 local tab -- the one in the finder, while the finder is open
-local isUnderTab = false
+local goesUnderTab = false -- it was not on the screen when the finder opened, nor did the player move it since
+local whereItIs -- where the window is: the saved one, or one only for now. Nil under the tab
 
---- Puts the window where the player left it.
-local function PlaceAsLeft(frame, saved)
-    isUnderTab = false
+--- @param newPlace table { point, relativePoint, x, y }, in the screen
+local function PlaceAt(frame, newPlace)
+    whereItIs = newPlace
     frame:ClearAllPoints()
-    frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    frame:SetPoint(whereItIs.point, UIParent, whereItIs.relativePoint, whereItIs.x, whereItIs.y)
 end
 
---- Puts the window under the tab in the finder, or where the player left it.
+--- Puts the window that appears under the tab in the finder, or where the player left it. Closed and opened again with
+--- the finder there, it is still where it was.
 local function Place(frame, saved)
-    if tab and not saved.isPinned then
-        isUnderTab = true
+    if tab and goesUnderTab and not saved.isPinned then
+        whereItIs = nil
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", tab, "BOTTOMLEFT", 0, -TAB_MARGIN)
-    else
-        PlaceAsLeft(frame, saved)
+    elseif not tab or not whereItIs then
+        PlaceAt(frame, saved)
     end
+end
+
+--- Leaves the window where it is, without what it hung from.
+--- @param kept table where its place is written
+local function StayHere(frame, kept)
+    kept.point, kept.relativePoint = "TOPLEFT", "BOTTOMLEFT"
+    kept.x, kept.y = frame:GetLeft(), frame:GetTop()
+    PlaceAt(frame, kept)
 end
 
 --- Makes the place where the window is the one where the player left it, from its top left corner.
 local function KeepPlace(frame, saved)
-    saved.point, saved.relativePoint = "TOPLEFT", "BOTTOMLEFT"
-    saved.x, saved.y = frame:GetLeft(), frame:GetTop()
-    PlaceAsLeft(frame, saved)
+    goesUnderTab = false
+    StayHere(frame, saved)
 end
 
 --- Lets the player drag the window from anywhere, and remembers where it ends.
@@ -166,7 +179,7 @@ local function MakeMovable(frame, saved)
         frame:StopMovingOrSizing()
         local point, _, relativePoint, x, y = frame:GetPoint(1)
         saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
-        isUnderTab = false
+        whereItIs, goesUnderTab = saved, false
     end)
 end
 
@@ -178,8 +191,11 @@ local function Resize(frame, saved)
     FitTitleButtons(frame)
     if scale ~= before then
         saved.x, saved.y, saved.scale = saved.x * before / scale, saved.y * before / scale, scale
-        if not isUnderTab then
-            PlaceAsLeft(frame, saved)
+        if whereItIs and whereItIs ~= saved then
+            whereItIs.x, whereItIs.y = whereItIs.x * before / scale, whereItIs.y * before / scale
+        end
+        if whereItIs then
+            PlaceAt(frame, whereItIs)
         end
     end
 end
@@ -208,7 +224,7 @@ end
 --- Makes the window wide or narrow. Its left side does not move.
 local function SetWide(frame, saved, isWide)
     saved.isWide = isWide
-    if not isUnderTab and saved.point ~= "TOPLEFT" then
+    if whereItIs and whereItIs.point ~= "TOPLEFT" then
         KeepPlace(frame, saved)
     end
     frame:SetScript("OnUpdate", KeepWidening)
@@ -271,6 +287,10 @@ local function CreateWindow(saved)
     frame.titleButtons = { closeButton, frame.pin, CreateSizeButton(frame, frame.pin, saved) }
     MakeMovable(frame, saved)
     frame:SetScript("OnMouseUp", AskNext)
+    frame.guide = ns.GuideStrip.Create(frame)
+    frame.guide:SetPoint("TOPLEFT", SIDE_MARGIN, -CONTENT_TOP)
+    frame.guide:SetPoint("TOPRIGHT", -SIDE_MARGIN, -CONTENT_TOP)
+    frame.guide:SetScript("OnMouseUp", AskNext)
     Resize(frame, saved)
     return frame
 end
@@ -306,7 +326,7 @@ end
 local function DescribeState(member)
     local state = ns.Status:Get(member)
     local color = state and Theme.STATES[state] or Theme.WHITE
-    local text = state and L["STATE_" .. state]
+    local text = state and Help.DescribeState(state)
     if state == "FLYING" then
         return DescribeFlight(member), color
     elseif state == "TELEPORTING" then
@@ -324,40 +344,30 @@ end
 --- The same for a line of the panel: the zone goes along where it says more than the state.
 local function DescribeStateAndZone(member)
     local state, text, color = ns.Status:Get(member), DescribeState(member)
-    local zone = (not state or STATES_WITH_ZONE[state]) and ns.Client:GetZoneName(member.unit)
+    local zone = (not state or STATES_WITH_ZONE[state]) and ns.Client:GetZoneName(ns.Sampler:GetZone(member))
     if zone then
         text = text and L["STATE_WITH_ZONE"]:format(text, Help.Mute(zone)) or L["STATE_IN_ZONE"]:format(zone)
     end
     return text or L["STATE_WAITING"], color
 end
 
--- The states of who has arrived, of who nothing is known, and of who is about to be somewhere else: a time would say
--- something else.
-local STATES_WITHOUT_TIME = {
-    AT_DOOR = true,
-    INSIDE = true,
-    MAYBE_INSIDE = true,
-    OFFLINE = true,
-    NO_DATA = true,
-    TELEPORTING = true,
-}
-
 -- The states of who is not coming now: their time is what they would need, and not when they arrive.
 local STATES_NOT_COMING = { STOPPED = true, ELSEWHERE = true, DEAD = true }
 
---- How long somebody needs, or nil when it cannot be told.
-local function DescribeTime(member)
-    local soonest, latest = ns.Estimate:Get(member)
-    local isDoor = member.isPlayer and ns.Destination.isToPlayer
-    if not soonest or isDoor or STATES_WITHOUT_TIME[ns.Status:Get(member)] then
-        return nil
-    end
-    return Help.DescribeRange(soonest, latest)
+--- How long somebody needs with their hearthstone, or nil when it is not worth it.
+local function DescribeStoneTime(member)
+    local soonest, latest = ns.Estimate:GetWithStone(member)
+    return soonest and Help.DescribeTime(member) and Help.DescribeRange(soonest, latest) or nil
+end
+
+--- Returns whether there is anybody else to show.
+local function HasOthers()
+    return ns.Roster:GetGroupSize() > 0 or #ns.Whispers:GetAll() > 0
 end
 
 --- Returns whether there is anybody to show.
 local function HasSomebody()
-    return #ns.Roster.members > 0 or #ns.Whispers:GetAll() > 0
+    return #ns.Roster.members > 0 or HasOthers()
 end
 
 --- What the player has to know to read the panel, or nil. Without a group nobody is looked at, so nobody is missed.
@@ -399,7 +409,8 @@ local function DescribeTimeLabel(member)
     if STATES_NOT_COMING[ns.Status:Get(member)] then
         return L[member.isPlayer and "HELP_IF_YOU_GO" or "HELP_IF_THEY_COME"]
     end
-    return L[ns.Destination.isToPlayer and "HELP_TO_PLAYER" or "HELP_TO_DOOR"]
+    local place = ns.Destination.isToPlayer and "PLAYER" or ns.Destination.isTown and "TOWN" or "DOOR"
+    return L["HELP_TO_" .. place]
 end
 
 --- Writes at the right of a line how much is left of the gear, which is seen while the panel is wide.
@@ -409,14 +420,27 @@ local function FillGear(row, member)
     row.extra:SetTextColor(unpack(sign and sign.color or Theme.MUTED))
 end
 
+--- Adds to the help how long somebody needs with their hearthstone, to where it goes, and when they can use it.
+local function AddStoneHelp(member)
+    local time = DescribeStoneTime(member)
+    local _, wait, town = ns.Teleport:GetStone(member)
+    if not time or not town then
+        return
+    end
+    local minutes = math.ceil(wait / SECONDS_PER_MINUTE)
+    Help.AddLine(L["HELP_WITH_STONE"]:format(town), time, Theme.HEARTHSTONE_COLOR)
+    Help.AddLine(L["HELP_STONE"], minutes > 0 and L["HELP_STONE_IN"]:format(minutes) or L["HELP_STONE_READY"])
+end
+
 --- Tells beside a line of the panel all that is known of who is in it.
 local function ShowHelp(row)
     local member = row.member
     GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
     GameTooltip:SetText(member.key, GetNameColor(member))
     Help.AddLine(L["HELP_STATE"], DescribeState(member))
-    Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(member.unit))
-    Help.AddLine(DescribeTimeLabel(member), DescribeTime(member))
+    Help.AddLine(L["HELP_ZONE"], ns.Client:GetZoneName(ns.Sampler:GetZone(member)))
+    Help.AddLine(DescribeTimeLabel(member), Help.DescribeTime(member))
+    AddStoneHelp(member)
     Help.AddLine(L["HELP_GEAR"], DescribeGear(member))
     GameTooltip:Show()
 end
@@ -429,7 +453,8 @@ local function FillRow(row, member, isBlind)
     FillSigns(row, member)
     FillGear(row, member)
     row.state:SetText(text)
-    row.time:SetText(DescribeTime(member) or "")
+    row.time:SetText(Help.DescribeTime(member) or "")
+    Row.SetStone(row, DescribeStoneTime(member), isBlind and Theme.MUTED or nil)
     local isComing = not isBlind and not STATES_NOT_COMING[ns.Status:Get(member)]
     row.time:SetTextColor(unpack(isComing and Theme.WHITE or Theme.MUTED))
     if isBlind then
@@ -443,7 +468,8 @@ local function FillRow(row, member, isBlind)
 end
 
 local function DescribeCount(total)
-    local text = L["PANEL_COUNT"]:format(ns.Status:Count("AT_DOOR"), total)
+    local arrived = ns.Status:Count("AT_DOOR") + ns.Status:Count("AT_STONE")
+    local text = L["PANEL_COUNT"]:format(arrived, total)
     local inside = ns.Status:Count("INSIDE")
     return inside > 0 and L["PANEL_COUNT_INSIDE"]:format(text, inside) or text
 end
@@ -451,7 +477,8 @@ end
 --- Puts the rows one under another, and makes the window as high as they need.
 local function Arrange(frame, count, hasNotice, hasCount)
     local isEmpty = not HasSomebody()
-    local top = CONTENT_TOP + (hasNotice and NOTICE_HEIGHT or isEmpty and EMPTY_HEIGHT or 0)
+    local guideHeight = ns.GuideStrip.Fill(frame.guide)
+    local top = CONTENT_TOP + guideHeight + (hasNotice and NOTICE_HEIGHT or isEmpty and EMPTY_HEIGHT or 0)
     for i = 1, math.max(count, #frame.rows) do
         if not frame.rows[i] then
             frame.rows[i] = Row.Create(frame, i % 2 == 1, TIME_WIDTH, ShowHelp)
@@ -473,12 +500,12 @@ end
 
 local function Fill(frame)
     local members, isBlind, notice = ns.Roster.members, ns.Sampler.isBlind, DescribeNotice()
-    -- How many are at the door, when it is known which one.
-    local hasCount = #members > 0 and ns.Destination.name ~= nil and not notice
+    -- How many have arrived, when it is known which one.
+    local hasCount = ns.Roster:GetGroupSize() > 0 and ns.Destination.name ~= nil and not notice
     Arrange(frame, #members, notice ~= nil, hasCount)
     FillPin(frame.pin, Panel.saved.isPinned)
     frame.notice:SetText(notice)
-    frame.picker.label:SetText(ns.Destination.name or L["PANEL_GROUP"])
+    ns.Picker:Update(frame.picker)
     for i = 2, #members do -- the player is the first one of the group, and the last one here
         FillRow(frame.rows[i - 1], members[i], isBlind)
     end
@@ -494,14 +521,13 @@ end
 --------------------------------------------------------------------------------
 
 local isWithFinder = false -- the finder is open, and the player has not closed the panel since
-local isEmptyWanted = false -- the player asked for it in the finder, also with nobody to show
 local isOpenByPin = false -- it came with the finder, still open, and only the pin will keep it
 
 local function IsWanted()
-    if HasSomebody() then
-        return Panel.saved.isOpen or isWithFinder
-    end
-    return isEmptyWanted
+    local saved = Panel.saved
+    return saved.isPinned and not saved.isHidden
+        or saved.isOpen and saved.isByHand
+        or (saved.isOpen or isWithFinder) and HasOthers()
 end
 
 function Panel:IsShown()
@@ -514,6 +540,7 @@ function Panel:Refresh()
         self.frame = CreateWindow(self.saved)
     end
     if isShown then
+        self.saved.isHidden = false
         Fill(self.frame)
     end
     if isShown ~= wasShown then
@@ -526,17 +553,17 @@ function Panel:Refresh()
 end
 
 local function Close()
-    Panel.saved.isOpen, isWithFinder, isEmptyWanted, isOpenByPin = false, false, false, false
+    Panel.saved.isOpen, isWithFinder, isOpenByPin = false, false, false
     Panel:Refresh()
 end
 
 --- Opens or closes the panel, as the player asks. With nobody to show, an open one waits for them.
 function Panel:SetOpen(isOpen)
     if isOpen then
-        self.saved.isOpen = true
+        self.saved.isOpen, self.saved.isByHand = true, true
         self:Refresh()
     else
-        self.saved.isPinned = false
+        self.saved.isHidden = self.saved.isPinned
         Close()
     end
 end
@@ -548,20 +575,20 @@ function Panel:SetPinned(isPinned)
     if isPinned then
         isOpenByPin = not saved.isOpen
         saved.isOpen = true
-        if isUnderTab then
+        if whereItIs ~= saved then
             KeepPlace(self.frame, saved)
         end
     elseif isOpenByPin then
         isOpenByPin, saved.isOpen = false, false
+    else -- it stays until something else closes it
+        saved.isOpen, saved.isByHand = true, true
     end
     self:Refresh()
 end
 
---- Opens or closes the panel from the finder, where it is there also with nobody to show.
+--- Opens or closes the panel by hand, also with nobody to show: there the player can choose where to go.
 function Panel:Toggle()
-    local isOpen = not self:IsShown()
-    isEmptyWanted = isOpen
-    self:SetOpen(isOpen)
+    self:SetOpen(not self:IsShown())
 end
 
 --- Shows the panel while the finder is open, if there is anybody to show and the player wants it so. After it, all is
@@ -569,11 +596,11 @@ end
 --- @param finderTab table|nil the tab of the panel in the finder, or nil when it closes
 function Panel:SetFinderOpen(finderTab)
     tab, isOpenByPin = finderTab, false
+    goesUnderTab = finderTab ~= nil and not self:IsShown()
     isWithFinder = finderTab ~= nil and ns.Options:Get("opensWithFinder")
-    isEmptyWanted = isEmptyWanted and self.saved.isPinned
     self:Refresh()
-    if not tab and isUnderTab and self:IsShown() then
-        Place(self.frame, self.saved)
+    if not tab and not whereItIs and self:IsShown() then
+        StayHere(self.frame, {})
     end
 end
 
@@ -582,13 +609,14 @@ local function OpenForJourney()
     if not ns.Options:Get("opensForDungeon") then
         return
     end
-    if ns.Destination.name and HasSomebody() and not ns.Destination:IsReached() then
+    if ns.Destination.name and HasOthers() and not ns.Destination:IsReached() then
+        Panel.saved.isByHand = Panel.saved.isOpen and Panel.saved.isByHand
         Panel.saved.isOpen = true
     end
 end
 
 local closesAt -- while everybody is there, as of GetTime. False once it has closed for them
-local ARRIVED_STATES = { AT_DOOR = true, INSIDE = true, MAYBE_INSIDE = true }
+local ARRIVED_STATES = { AT_DOOR = true, AT_STONE = true, INSIDE = true, MAYBE_INSIDE = true }
 
 --- Returns whether nobody has to be waited for: the group is full, and all of them are there. While the
 --- player sees nobody, or no door is known, it cannot be told.
@@ -618,7 +646,7 @@ end
 
 --- The group that ended while the player was not in the game is not the one that comes next.
 local function ForgetOldGroup()
-    local saved, count = Panel.saved, #ns.Roster.members
+    local saved, count = Panel.saved, ns.Roster:GetGroupSize()
     if count == 0 and saved.groupSize > 0 then
         saved.isOpen = false
     end
@@ -628,7 +656,9 @@ end
 function Panel:OnInitialize()
     self.saved = ns.Database:Section("panel", {
         isOpen = false,
+        isByHand = false, -- the player opened it, so it is there also with nobody else to show
         isPinned = false,
+        isHidden = false, -- the player closed it with the pin in
         isWide = false,
         groupSize = 0, -- after a /reload, who was already in the group joins again. More than these are new
         dungeon = false, -- the name of the last one, to know when it is another
@@ -641,18 +671,16 @@ function Panel:OnInitialize()
 end
 
 function Panel:OnLogin()
+    self:Refresh() -- with the pin in, it does not wait for anybody
     C_Timer.NewTicker(GROUP_SECONDS, ForgetOldGroup, 1)
 end
 
 ns.commands[""] = function()
-    Panel:SetOpen(not (Panel:IsShown() or Panel.saved.isOpen))
-    if Panel.saved.isOpen and not HasSomebody() then
-        ns:Print(L["PANEL_WAITS"])
-    end
+    Panel:Toggle()
 end
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function()
-    local saved, count = Panel.saved, #ns.Roster.members
+    local saved, count = Panel.saved, ns.Roster:GetGroupSize()
     if count > saved.groupSize then
         saved.groupSize = count
         OpenForJourney()
@@ -661,13 +689,15 @@ ns:RegisterMessage(ns.MESSAGES.MEMBER_JOINED, function()
 end)
 
 ns:RegisterMessage(ns.MESSAGES.MEMBER_LEFT, function(_, member)
-    local saved = Panel.saved
-    if member.isPlayer then
-        saved.isOpen, saved.groupSize = false, 0
-        isEmptyWanted = isEmptyWanted and isWithFinder
-    else
+    if not member.isPlayer then
+        local saved = Panel.saved
         saved.groupSize = math.max(saved.groupSize - 1, 0) -- somebody else may join at the same time
     end
+    Panel:Refresh()
+end)
+
+ns:RegisterMessage(ns.MESSAGES.GROUP_ENDED, function()
+    Panel.saved.isOpen, Panel.saved.groupSize = false, 0
     Panel:Refresh()
 end)
 

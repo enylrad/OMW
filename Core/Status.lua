@@ -7,8 +7,10 @@
       MAYBE_INSIDE  the game never said where they are, although they are online
       TELEPORTING   using the hearthstone or a teleport, see Teleport
       FLYING        on a flight path
-      ON_BOAT, ON_ZEPPELIN  as fast as a flight, since they were where one stops
+      ON_BOAT, ON_ZEPPELIN  carried away from where one stops. Who was waiting there
+                    is believed sooner than who only passed by
       AT_DOOR       waiting at the door of the dungeon
+      AT_STONE      waiting at its stone, which can be hundreds of yards from it
       NO_DATA       the game says neither the place nor the zone
       AT_DOCK, AT_ZEPPELIN, AT_FLIGHT_MASTER  stopped where a boat, a zeppelin or a
                     flight leaves. See Status:IsOverdue
@@ -43,17 +45,23 @@ local GONE_SECONDS = 10 -- more than most loading screens
 local NEVER_PLACED_SECONDS = 20
 local STOPPED_SECONDS = 20 -- three or four changes of place of somebody far. With 45 it seemed not to notice
 local BOARD_SECONDS = 60 -- from the dock until a boat is fast enough to be noticed, seen every few seconds
+local STAY_SECONDS = 8 -- longer than one change of place of somebody far lasts, with the time between two looks
 local TAKE_FLIGHT_SECONDS = 180 -- to choose a flight. Whoever is there for longer is doing something else
 local LATE_SECONDS = 60 -- beyond the longest wait for a boat
+local SAIL_SECONDS = 25 -- from the place where it waits until a boat is told by its speed: 19 the time it was seen
+local SAILING_SECONDS = 3 -- there is no time to be sure: the loading screen can come 29 seconds after it leaves
 
 local SECONDS_PER_MINUTE = 60
 
 -- Yards per second. The fastest mount goes at 14, and a flight at 30.
 local FLYING_SPEED = 20
 local LANDED_SPEED = 17
+local SAILING_SPEED = 12 -- of who leaves a dock where they waited: more than a common mount. Only the fast one, at 14
+local DOCKING_SPEED = 10 -- a boat that has just left is slow, but not as much as who has got off
 local SPEED_SECONDS = 4 -- the time a speed is measured over: here it matters more to be soon than to be exact
 
 -- Yards.
+local STONE_RADIUS = 40 -- around the stone of a dungeon, as around a door
 local LEAVE_DOOR_MARGIN = 40 -- beyond the radius of the door, for who walks around while waiting
 local ENTER_DOOR_DISTANCE = 150 -- from the door to the last place of who went in, seen every few seconds
 local STEP_DISTANCE = 15 -- less than this is the same place
@@ -67,11 +75,15 @@ local RETURN_SECONDS = 120 -- the same for who was going elsewhere: going around
 local ELSEWHERE_SHARE = 0.2
 local ELSEWHERE_SECONDS, ELSEWHERE_DISTANCE = 180, 150
 
+-- The stops that carry who waits there away slowly at first.
+local SETS_SAIL = { BOAT = true, ZEPPELIN = true }
+
 -- What each stop of World is for who waits there, and for who left from it.
 local WAITING_STATES = { BOAT = "AT_DOCK", ZEPPELIN = "AT_ZEPPELIN", FLIGHT = "AT_FLIGHT_MASTER" }
 local RIDING_STATES = { BOAT = "ON_BOAT", ZEPPELIN = "ON_ZEPPELIN", FLIGHT = "FLYING" }
 
 local doors = {} -- see Status:SetDoors
+local stone -- the same
 local memories = {} -- { [member] = memory }, see NewMemory
 
 --------------------------------------------------------------------------------
@@ -86,7 +98,8 @@ local function NewMemory()
         isOffline = false,
         isDead = false,
         isFlying = false,
-        isAtDoor = false,
+        isAtDoor = false, -- or at the stone
+        isAtStone = false, -- of the two, the stone is the nearest one
         isOnTaxi = false, -- the game says that they fly, and it is not a guess
         isToldToFly = false, -- they said it, see Share
         toldToFlyAt = false,
@@ -102,13 +115,19 @@ local function NewMemory()
         headingSince = false, -- since when their path tells where they go
         elsewhereSince = false,
         jumpedAt = false,
-        stop = false, -- where they were last: see World:FindStop
+        stop = false, -- the last one where they were on the ground: see World:FindStop
         stopSeenAt = false,
         waitingFor = false, -- the stop where they are waiting
+        waitingSince = false,
+        waitedAt = false, -- the last time that they were there
+        isSettingSail = false, -- they were waiting for a boat or a zeppelin, and are not at its stop any more
+        isSailingSlowly = false, -- it was told that they are aboard before it was as fast as a flight
         isOverdue = false, -- they have been there for longer than it can take to leave
         vehicle = false, -- the stop where they left from
         place = false, -- the one of World where they were seen last, before they were carried anywhere
         placeSeenAt = false,
+        nearPlace = false, -- the one that is near now, where they may only be passing
+        nearSince = false,
         from = false, -- the one where they left from, or false if nobody saw it
         leftAt = false,
         wasUnseen = false, -- the player could not see anybody for a while
@@ -148,11 +167,16 @@ end
 -- Looking
 --------------------------------------------------------------------------------
 
---- Yards from the last known place of a member to the edge of the nearest door, less than zero inside of its radius,
---- and to the nearest door whose place was measured in the game. Nil for what there is not.
+--- Yards from the last known place of a member to the edge of the nearest door, or of the stone, less than zero inside
+--- of its radius, and to the nearest door whose place was measured in the game. Nil for what there is not. The last one
+--- says if the nearest one is the stone.
 local function GetDoorDistances(member)
     local north, west, continent = ns.Sampler:GetPosition(member)
-    local toEdge, toMeasured
+    local toEdge, toMeasured, toStone
+    if north and stone and stone.continent == continent then
+        toStone = math.sqrt((north - stone.north) ^ 2 + (west - stone.west) ^ 2) - STONE_RADIUS
+        toEdge = toStone
+    end
     for i = 1, north and #doors or 0 do
         local door = doors[i]
         if door.continent == continent then
@@ -163,7 +187,29 @@ local function GetDoorDistances(member)
             end
         end
     end
-    return toEdge, toMeasured
+    return toEdge, toMeasured, toStone ~= nil and toStone <= toEdge
+end
+
+--- Tells who is carried from how fast they go. Who was waiting for a boat or a zeppelin needs less to be believed: it
+--- leaves slowly, and what comes next is a loading screen.
+local function UpdateCarried(memory, member, speed)
+    if memory.isSettingSail and (ns.Sampler:GetJumpTime(member) or false) ~= memory.jumpedAt then
+        memory.isFlying, memory.isSailingSlowly, memory.since.isFlying = true, true, false
+        return
+    end
+    local isFastest = speed and speed >= FLYING_SPEED
+    local isFast = isFastest or memory.isSettingSail and speed and speed >= SAILING_SPEED
+    local isSlow = speed and speed < (memory.isSailingSlowly and DOCKING_SPEED or LANDED_SPEED)
+    local wasFlying = memory.isFlying
+    Settle(
+        memory,
+        "isFlying",
+        isFast,
+        memory.isSettingSail and SAILING_SECONDS or FLYING_SECONDS,
+        isSlow,
+        LANDED_SECONDS
+    )
+    memory.isSailingSlowly = memory.isFlying and not isFastest and (memory.isSailingSlowly or not wasFlying)
 end
 
 --- Notes from which stop somebody leaves. It is kept through a loading screen, as in a boat between two continents.
@@ -202,8 +248,7 @@ local function UpdateMovement(memory, member, toEdge)
     elseif wasOnTaxi and member.isPlayer then -- anybody else may have only gone away
         memory.isFlying = false
     else
-        local isFast, isSlow = speed and speed >= FLYING_SPEED, speed and speed < LANDED_SPEED
-        Settle(memory, "isFlying", isFast, FLYING_SECONDS, isSlow, LANDED_SECONDS)
+        UpdateCarried(memory, member, speed)
     end
     UpdateVehicle(memory, wasFlying)
     local isWaiting = toEdge and toEdge <= 0 and not (speed and speed >= LANDED_SPEED)
@@ -213,25 +258,52 @@ end
 --- Forgets where somebody was, so that whether they move is told only from what is seen from now on.
 local function ForgetSteps(memory)
     memory.stillSince, memory.isStopped, memory.isMoving, memory.stoppedMinutes = false, false, false, false
-    memory.waitingFor, memory.isOverdue = false, false
+    memory.waitingFor, memory.isOverdue, memory.isSettingSail = false, false, false
     memory.heading, memory.headingSince, memory.elsewhereSince = false, false, false
 end
 
---- Notes the stop where somebody is, and whether they have been there for too long.
+--- Returns whether somebody is at a place, and not only passing over it. A flight goes over docks and other flight
+--- masters, and its first seconds can look like walking. So who was at another place a moment ago has to stay at this.
+local function IsStaying(memory, member, place, now)
+    if place ~= memory.nearPlace then
+        memory.nearPlace, memory.nearSince = place, now
+    end
+    local speed = ns.Sampler:GetSpeed(member, SPEED_SECONDS)
+    if speed and speed >= LANDED_SPEED then
+        return false
+    end
+    local wasElsewhere = memory.place and memory.place ~= place and now - memory.placeSeenAt <= BOARD_SECONDS
+    return not wasElsewhere or now - memory.nearSince >= STAY_SECONDS
+end
+
+--- Notes who waits at a stop, and whether they have been there for too long. It begins when they stop, and walking
+--- around the dock, or going aboard, does not end it.
+local function UpdateWait(memory, stop, wait, now)
+    if stop and (memory.isStopped or memory.waitingFor == stop) then
+        if memory.waitingFor ~= stop then
+            memory.waitingFor, memory.waitingSince = stop, memory.stillSince
+        end
+        local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
+        memory.waitedAt, memory.isOverdue = now, now - memory.waitingSince > patience
+    elseif not SETS_SAIL[memory.waitingFor] or now - memory.waitedAt > SAIL_SECONDS then
+        memory.waitingFor, memory.isOverdue = false, false
+    end
+    memory.isSettingSail = not stop and SETS_SAIL[memory.waitingFor] == true
+end
+
+--- Notes the stop where somebody is.
 local function UpdateStop(memory, member, now)
     local north, west = ns.Sampler:GetPosition(member)
-    local land = ns.World:GetLand(ns.Client:GetZone(member.unit), north, west)
+    local land = ns.World:GetLand(ns.Sampler:GetZone(member), north, west)
     local faction = ns.Client:GetFaction(member.unit) or ns.Client:GetFaction("player")
     local stop, wait, place = ns.World:FindStop(land, north, west, faction)
-    if stop then
+    if IsStaying(memory, member, place or false, now) and stop then
         memory.stop, memory.stopSeenAt = stop, now
+        if not memory.isFlying then
+            memory.place, memory.placeSeenAt = place, now
+        end
     end
-    if stop and not memory.isFlying then -- a flight goes over other flight masters
-        memory.place, memory.placeSeenAt = place, now
-    end
-    local patience = stop == "FLIGHT" and TAKE_FLIGHT_SECONDS or (wait or 0) + LATE_SECONDS
-    memory.waitingFor = memory.isStopped and stop or false
-    memory.isOverdue = memory.waitingFor and now - memory.stillSince > patience
+    UpdateWait(memory, stop, wait, now)
 end
 
 --- Tells who has stopped from who moves. A short pause does not end a movement, and appearing somewhere else, as with a
@@ -253,8 +325,9 @@ local function UpdateSteps(memory, member)
     elseif now - memory.stillSince >= STOPPED_SECONDS then
         memory.isStopped, memory.isMoving = true, false
     end
-    memory.stoppedMinutes = memory.isStopped and math.floor((now - memory.stillSince) / SECONDS_PER_MINUTE)
     UpdateStop(memory, member, now)
+    local since = memory.waitingFor and memory.waitingSince or memory.isStopped and memory.stillSince
+    memory.stoppedMinutes = since and math.floor((now - since) / SECONDS_PER_MINUTE)
 end
 
 --- The part of the path of a member since a moment that took them closer to the door, from 1 for all of it to less than
@@ -290,7 +363,8 @@ end
 
 --- Guesses who is inside, from how the game stopped placing them.
 local function UpdateInside(memory, member, isLost, hasZone, toMeasured)
-    local isNeverPlaced = isLost and not hasZone and #doors > 0 and not ns.Sampler:GetPosition(member)
+    local hasInside = doors[1] and not doors[1].isTown
+    local isNeverPlaced = isLost and not hasZone and hasInside and not ns.Sampler:GetPosition(member)
     Settle(memory, "isNeverPlaced", isNeverPlaced, NEVER_PLACED_SECONDS, not isNeverPlaced, 0)
     if not isLost then
         memory.inside = false
@@ -309,7 +383,7 @@ local function ChooseState(member, memory, hasZone)
         or memory.inside
         or ns.Teleport:Get(member) and "TELEPORTING"
         or memory.isFlying and RIDING_STATES[memory.vehicle or "FLIGHT"]
-        or memory.isAtDoor and "AT_DOOR"
+        or memory.isAtDoor and (memory.isAtStone and "AT_STONE" or "AT_DOOR")
         or memory.isGone and not hasZone and "NO_DATA"
         or memory.waitingFor and WAITING_STATES[memory.waitingFor]
         or memory.isStopped and "STOPPED"
@@ -329,7 +403,8 @@ local function Update(member, memory)
         Settle(memory, "isDead", isDead == true, DEAD_SECONDS, isDead == false, ALIVE_SECONDS)
 
         local isLost = ns.Sampler:GetLostTime(member) ~= nil
-        local toEdge, toMeasured = GetDoorDistances(member)
+        local toEdge, toMeasured, isNearStone = GetDoorDistances(member)
+        memory.isAtStone = isNearStone
         Settle(memory, "isGone", isLost, GONE_SECONDS, not isLost, 0)
         if memory.isGone then
             memory.isFlying, memory.isAtDoor = false, false
@@ -372,7 +447,8 @@ function Status:GetRide(member)
     end
 end
 
---- For how many whole minutes a member has not moved. Nil unless they have stopped.
+--- For how many whole minutes a member has not moved, or has been waiting at a dock or a flight master. Nil unless they
+--- are.
 --- @return number|nil
 function Status:GetStoppedMinutes(member)
     return memories[member] and memories[member].stoppedMinutes or nil
@@ -406,12 +482,16 @@ end
 
 --- Says which doors the group goes to. Who was at another one, or inside, is looked at again. Who has been standing at
 --- the new one for a while does not have to wait there again.
---- @param newDoors table[] { north, west, continent, radius, isMeasured }, in yards. isMeasured is true when somebody
----   stood there: the place that comes with the game can be off, and is not enough to guess who went in
-function Status:SetDoors(newDoors)
-    doors = newDoors
+--- @param newDoors table[] { north, west, continent, radius, isMeasured, isTown }, in yards. isMeasured is true when
+---   somebody stood there: the place that comes with the game can be off, and is not enough to guess who went in.
+---   isTown is true when there is nothing to go into
+--- @param newStone table|nil { north, west, continent }, the stone where the group may wait instead. It can be hundreds
+---   of yards from the door
+function Status:SetDoors(newDoors, newStone)
+    doors, stone = newDoors, newStone
     for member, memory in pairs(memories) do
-        local toEdge = GetDoorDistances(member)
+        local toEdge, _, isNearStone = GetDoorDistances(member)
+        memory.isAtStone = isNearStone
         local isWaiting = memory.stillSince and GetTime() - memory.stillSince >= AT_DOOR_SECONDS
         memory.isAtDoor = toEdge ~= nil and toEdge <= 0 and isWaiting
         memory.isNeverPlaced, memory.inside = false, false

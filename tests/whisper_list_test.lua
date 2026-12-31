@@ -39,6 +39,17 @@ local function Write(name, guid)
     game.fire("CHAT_MSG_WHISPER", "inv", name, "", "", "", "", 0, 0, "", 0, 1, guid)
 end
 
+--- What the panel says of who wrote, without what it tells of the player.
+local function ReadList(interface)
+    local list = {}
+    for _, line in ipairs(interface.read()) do
+        if line == MIRA or line == BORIN or #list > 0 then
+            list[#list + 1] = line
+        end
+    end
+    return list
+end
+
 local function Answer(name, area)
     game.fire("CHAT_MSG_SYSTEM", _G.WHO_LIST_FORMAT:format(name, name, 20, "Human", "Mage", area))
 end
@@ -47,7 +58,8 @@ test("the panel opens with the first whisper, also without a group", function()
     local interface, questions = Start()
     equal(interface.read(), {})
     Write("Mira Sol", "Player-1")
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "No data", "Where?" })
+    equal({ interface.read()[2], interface.read()[4] }, { "Deadmines", "Whispered you" })
+    equal(ReadList(interface), { MIRA, "No data", "Where?" })
     game.pass(60)
     equal(questions, {}, "nobody asks but the player")
 end)
@@ -63,11 +75,11 @@ test("the button asks where they are, and the answer takes its place", function(
     Write("Mira Sol", "Player-1")
     interface.clickOn("Where?")
     equal(questions, { "x-Mira-Sol" })
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Asking..." })
+    equal(ReadList(interface), { MIRA, "Asking..." })
     equal(interface.getColor("Asking..."), MUTED)
     Answer("Mira Sol", "Stormwind City")
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, "Stormwind City", "3-10 min" })
-    equal({ interface.getColor("Stormwind City"), interface.getColor("3-10 min") }, { MUTED, GREEN })
+    equal(ReadList(interface), { MIRA, "Stormwind City", "3-12 min" })
+    equal({ interface.getColor("Stormwind City"), interface.getColor("3-12 min") }, { MUTED, GREEN })
     equal(interface.getIcon(MIRA), { 0.5, 0.75, 0.75, 1 }, "nobody knows what they are doing")
 end)
 
@@ -77,7 +89,7 @@ test("of who is in the zone of the dungeon it says so, and gives no time", funct
     interface.clickOn("Where?")
     Answer("Mira Sol", "Westfall")
     local area = "Dungeon zone, |cffa19e94Westfall|r"
-    equal(interface.read(), { "OMW?", "Deadmines", "Whispered you", MIRA, area })
+    equal(ReadList(interface), { MIRA, area })
     equal(interface.getColor(area), GREEN)
 end)
 
@@ -103,7 +115,7 @@ test("the help says where they are, and how old that is", function()
     })
     Answer("Mira Sol", "Westfall")
     local help = interface.readHelp()
-    equal({ help[2], help[3], help[5] }, { "Zone | Westfall", "To the entrance | 0-10 min", "Seen | Just now" })
+    equal({ help[2], help[3], help[5] }, { "Zone | Westfall", "To the entrance | 0-8 min", "Seen | Just now" })
     equal(#help, 5)
     leave()
     game.pass(180)
@@ -121,7 +133,7 @@ test("who joins the group goes from one list to the other", function()
     Write("Borin Tak", "Player-2")
     texts = table.concat(interface.read(), " / ")
     equal(texts:find("Whispered you / ", 1, true) ~= nil, true)
-    equal(texts:find("0 of 2 at the door", 1, true) ~= nil, true, "the count is still there")
+    equal(texts:find("0 of 2 arrived", 1, true) ~= nil, true, "the count is still there")
 end)
 
 test("closed by hand it stays closed while there is somebody in the list", function()
@@ -132,11 +144,18 @@ test("closed by hand it stays closed while there is somebody in the list", funct
     Write("Borin Tak", "Player-2")
     equal(interface.read(), {})
     interface.type("")
-    equal(interface.read()[4], BORIN)
+    equal(ReadList(interface)[1], BORIN)
     game.pass(601)
-    equal(interface.read(), {}, "all of them wrote too long ago")
+    equal(ReadList(interface), {}, "all of them wrote too long ago")
     Write("Mira Sol", "Player-1")
-    equal(interface.read()[4], MIRA)
+    equal(ReadList(interface)[1], MIRA)
+end)
+
+test("a panel that opened for who wrote goes away with the last one", function()
+    local interface = Start()
+    Write("Mira Sol", "Player-1")
+    game.pass(601)
+    equal(interface.read(), {})
 end)
 
 test("the list goes away with the listing", function()

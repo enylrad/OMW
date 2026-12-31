@@ -382,7 +382,7 @@ test("the status can choose the dungeon, and says how long each one needs", func
     ask("status")
     equal(game.chat, {
         "|cff4fc3f7OMW?|r status: Deadmines. Telling every change until probe status off.",
-        "|cff4fc3f7OMW?|r you: none, 0.0 yd/s, 1-5 min",
+        "|cff4fc3f7OMW?|r you: none, 0.0 yd/s, 1-4 min",
         "|cff4fc3f7OMW?|r Aldric Vey: AT_DOOR, 0.0 yd/s, 0-1 min",
     })
     ask("status 9978")

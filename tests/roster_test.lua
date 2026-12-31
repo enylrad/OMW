@@ -92,6 +92,20 @@ test("when the group ends everybody leaves, and somebody who comes back is new",
     equal(aldric.unit, nil)
 end)
 
+test("alone the player is there while they go somewhere, and it is the same one with a group", function()
+    local roster, heard = Start()
+    roster:FollowPlayer(true)
+    local player = roster.members[1]
+    equal({ List(roster), roster:GetGroupSize() }, { { "player Tarn Hollow" }, 0 })
+    Group(ALDRIC)
+    equal({ roster.members[1] == player, roster:GetGroupSize() }, { true, 2 })
+    Group()
+    equal({ List(roster), roster:GetGroupSize() }, { { "player Tarn Hollow" }, 0 })
+    roster:FollowPlayer(false)
+    equal(roster.members, {})
+    equal(heard, { "+Tarn Hollow", "+Aldric Vey", "-Aldric Vey", "-Tarn Hollow" })
+end)
+
 test("a raid is not followed", function()
     local roster, heard = Start()
     Group(ALDRIC)

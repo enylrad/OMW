@@ -16,6 +16,14 @@ test('a pass is a place of both zones', () => {
     assert.deepEqual(buildPasses(pass(950), ZONES), [expected]);
 });
 
+test('a pass that not everybody takes is a shortcut', () => {
+    const [shortcut] = buildPasses(
+        { passes: { list: [{ zones: ['Plain', 'Hills'], north: 950, west: 500, isShortcut: true }] } },
+        ZONES,
+    );
+    assert.equal(shortcut.isShortcut, true);
+});
+
 test('a pass out of the map of one of its zones is an error', () => {
     assert.throws(() => buildPasses(pass(500), ZONES), /The pass from Plain to Hills is not in the map of Hills/);
     assert.throws(() => buildPasses(pass(1500), ZONES), /is not in the map of Plain/);
@@ -50,6 +58,21 @@ test('the door is where the client says, unless it was marked in the game', () =
     assert.deepEqual([id, doors], [1, [door]]);
     const [[, marked]] = readDoors([{ map: 36, zone: 'Plain', north: 410, west: 490, isMeasured: true }]);
     assert.deepEqual(marked.doors, [{ ...door, north: 410, west: 490, isMeasured: true }]);
+});
+
+test('a dungeon has the stone that was marked beside it, and each of its wings too', () => {
+    const list = [{ map: 36, zone: 'Plain', stone: { north: 300, west: 450 } }, { map: 40, zone: 'Plain' }];
+    const stone = { north: 300, west: 450, continent: 0 };
+    assert.deepEqual(
+        readDoors(list).map(([id, dungeon]) => [id, dungeon.stone]),
+        [
+            [1, stone],
+            [2, stone],
+            [3, undefined],
+        ],
+    );
+    list[0].stone.north = 5000;
+    assert.throws(() => readDoors(list), /The stone of Dungeon 1 is not in the map of Plain/);
 });
 
 test('a rough door tells nobody that they are at it', () => {

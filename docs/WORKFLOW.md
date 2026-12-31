@@ -11,7 +11,8 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 2. **Build**, on a branch from `develop`: the logic in `Core/` with its test, then what is saved, then what `UI/` shows.
    A fixed fault starts with the test that shows it. While working, run only the tests of what changes.
 3. **Self-check.** `npm run check`, and the whole diff read again as if somebody else had written it.
-4. **Try it in the game.** Only the owner can: say what to try, and with how many players. See below.
+4. **Try it in the game.** Only the owner can: say what to try, and with how many players. What it teaches of the game is
+   noted in [KNOWLEDGE.md](KNOWLEDGE.md). See below.
 5. **Open the pull request**, with the documents updated in it, once no other is open.
 6. **Correct** with new commits. **The owner approves and merges, always.**
 
@@ -43,12 +44,17 @@ Nothing here can run the game, so no check replaces this.
   shows the errors of Lua.
 - Most of the addon only shows in a group, with somebody who travels. Say what each player has to do, and prefer what
   the owner can try alone when it proves the same.
-- The game writes the saved variables on `/reload` and on logout, and not before.
+- The game writes the saved variables on `/reload` and on logout, and not before. Each character also has a file of
+  their own, with where they go.
 
 ## Asking the game
 
-What no document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the
-packager leaves it out, and it speaks only English.
+What the game answered already is in [KNOWLEDGE.md](KNOWLEDGE.md), with how good the proof is: look there first. What no
+document says for sure is asked to the game with the probe, `Dev/Probe.lua`. It is a tool of the developer: the packager
+leaves it out, and it speaks only English.
+
+The answer is noted in KNOWLEDGE.md in the pull request that uses it: the proof, how it was tried and what it does not
+cover. What the roadmap had to ask goes out of it then.
 
 | Command | What it asks |
 | --- | --- |
@@ -64,6 +70,7 @@ packager leaves it out, and it speaks only English.
 | `/omwparty probe finder` | If the finder still works, buttons and all, while the addon writes in its rows and under its help. It stays until a `/reload` |
 | `/omwparty probe whisper` | For ten minutes, what is known of who whispers, and what the `/who` that the player types says of them |
 | `/omwparty probe watch [seconds]` | Looks at the group every second, 60 if no number is given, and saves what changes |
+| `/omwparty probe facing` | Where the player looks, on each frame for 90 seconds, and whether it is the way they go. An arrow points to where the command was typed |
 | `/omwparty probe mark <activity> [door]` | Saves where the player stands as the door of a dungeon |
 | `/omwparty probe status [activity]` | What the addon believes that each one is doing and how long they need, and every change until `status off` |
 
@@ -92,6 +99,20 @@ is at the door. The addon learns the door of a dungeon when the player walks int
 by the map of the dungeon. No command is needed: the game writes the file when the character logs out. From there, the
 door can be brought to `manual.json` for everybody, in the place of the rough one.
 
+### The ground
+
+`Data/Ground.lua` is how much longer than a straight line the way on foot is, from each square of 200 yards of a land to
+each of its places and doors, and in which squares somebody can be. It is generated too. What it was measured with is
+not in the repository: it reads the ground, the buildings and the water of an installed client, without changing
+anything of it, looks for the shortest way over squares of two yards, and leaves only the ratios here. The ground itself
+is of Blizzard, and is never published. The lifts, the harbor gate of Stormwind and the tunnel of Talondeep Path were
+joined by hand.
+
+A place that moves more than 60 yards, or a new one, has no measure and goes in a straight line, made longer by what is
+usual. After adding passes or doors, it has to be measured again.
+
+### When the game changes
+
 When the game changes its flights, change the build there and run it again. `tests/world_data_test.lua` compares the
 result with flights that were timed in the game: add the ones that you time.
 
@@ -102,13 +123,40 @@ result with flights that were timed in the game: add the ones that you time.
 | Command | What it does |
 | --- | --- |
 | `/omwparty debug` | Turns the log on or off. It stays that way after a `/reload` |
-| `/omwparty log` | Shows the last entries |
+| `/omwparty log` | Tells what the addon takes of the processor and of the memory, and shows the last entries |
 | `/omwparty log clear` | Forgets them all |
 
-The last 2,000 entries are in `OMWDB.debug`, in the same file as the reports of the probe, after a `/reload`. Each one
+The last 5,000 entries are in `OMWDB.debug`, in the same file as the reports of the probe, after a `/reload`. Each one
 is a line: the moment, in epoch seconds, what happened, who (`ME`, `P1`, `P2`... or `-` for nobody) and its values. The
-numbers of the players start again on each login. What is quoted from a log anywhere is read first, to be sure that
-nobody can be known by it.
+numbers of the players start again on each login. It holds where the player goes by, every ten seconds while they move,
+and never where somebody else is. What is quoted from a log anywhere is read first, to be sure that nobody can be known
+by it.
+
+### What the addon takes
+
+With the log on, `Core/Cost.lua` writes a `COST` every five minutes: the share of the processor in percent, the
+milliseconds of the worst frame, and the frames where the addon took more than 5 and more than 50 milliseconds. The game
+measures it since it was opened, loading included, and it is the same share that its list of addons tells. The memory is
+only in `/omwparty log`, because to know it the game counts the one of every addon.
+
+### How often a range is right
+
+With the log on, `Core/Estimate.lua` writes a `RANGE` each time that what is told of a member changes. After playing,
+`/reload` or log out, and compare it with when each one arrived:
+
+```powershell
+npm run journeys -- "<World of Warcraft>\<game>\WTF\Account\<account>\SavedVariables\OMW.lua"
+```
+
+- It says which share of the time the range was right, by level, by how they went and by how long it took. The goal is 9
+  out of 10, with who arrived too early and too late in the same measure.
+- A journey counts from the first thing that was told, or from the last rest of five minutes, until the door or
+  the meeting stone. Who left, or was there already, does not count.
+- The values of a `RANGE` are the soonest and the latest as told, in minutes, the same in seconds before they are rounded,
+  the number of the dungeon, the level, the number of the class, the zone and `MODEL`.
+- **Whoever changes how the time is calculated or rounded adds one to `MODEL`**, in `Core/Estimate.lua`. The script
+  counts only the newest one, so that two ways are never mixed.
+- Some 30 journeys of a kind are needed to know its share to within ten points.
 
 ## Pull requests
 

@@ -14,6 +14,13 @@ local function LoadFile(path, ...)
 end
 
 local suite = { game = LoadFile("tests/game.lua") }
+
+--- What a traveler of World knows if they have every flight master.
+suite.EVERY_FLIGHT = setmetatable({}, {
+    __index = function()
+        return true
+    end,
+})
 local hasInterface = false
 local tests = {}
 
@@ -44,8 +51,12 @@ function suite.load()
     return ns
 end
 
---- Loads the addon and logs the character in, with `saved` as the saved variables. Returns the namespace.
-function suite.login(saved)
+--- Loads the addon and logs a character in, with `saved` as the variables saved for the account, and `character` as the
+--- ones of that character. With the ones of the account as they are now it is a /reload, so the character keeps theirs
+--- if no others are given. Returns the namespace.
+function suite.login(saved, character)
+    local isReload = saved ~= nil and saved == _G.OMWDB
+    _G.OMWCharDB = character or isReload and _G.OMWCharDB or nil
     _G.OMWDB = saved
     local ns = suite.load()
     suite.game.fire("ADDON_LOADED", ADDON_NAME)

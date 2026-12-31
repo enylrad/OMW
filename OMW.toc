@@ -8,7 +8,7 @@
 ## Notes-ptBR: Diz quem está mesmo a caminho da masmorra e quanto tempo falta.
 ## Notes-itIT: Ti dice chi sta davvero arrivando alla spedizione e quanto tempo gli serve.
 ## Author: enylrad
-## Version: 1.0.0-beta.1
+## Version: 1.0.0
 ## X-Curse-Project-ID: 1914124
 ## Category: Dungeons & Raids
 ## Category-enUS: Dungeons & Raids
@@ -20,6 +20,7 @@
 ## Category-itIT: Spedizioni e incursioni
 ## IconTexture: Interface\AddOns\OMW\Media\Icon
 ## SavedVariables: OMWDB
+## SavedVariablesPerCharacter: OMWCharDB
 
 Core\Core.lua
 
@@ -38,21 +39,28 @@ Core\Teleport.lua
 Core\Gear.lua
 Core\Names.lua
 Core\Trace.lua
+Core\Cost.lua
 Core\Roster.lua
 Core\Sampler.lua
 Core\Status.lua
 Data\World.lua
+Data\Ground.lua
 Core\World.lua
 Core\Entrances.lua
 Core\Destination.lua
 Core\Estimate.lua
+Core\Guide.lua
 Core\Listings.lua
 Core\Whispers.lua
 Core\Share.lua
 
 UI\Theme.lua
+UI\Motion.lua
 UI\Help.lua
 UI\Row.lua
+UI\Arrow.lua
+UI\GuideStrip.lua
+UI\LooseArrow.lua
 UI\Picker.lua
 UI\Whispers.lua
 UI\Panel.lua

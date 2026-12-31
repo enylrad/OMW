@@ -302,3 +302,70 @@ test("the gear is told again while somebody says nothing, who may have forgotten
     game.pass(120)
     equal(Read(), {}, "both can ask")
 end)
+
+test("alone nothing is said, and the group that comes is greeted though the player goes somewhere already", function()
+    local ns = Start(0)
+    ns.Roster:FollowPlayer(true)
+    game.pass(20)
+    equal({ #ns.Roster.members, Read() }, { 1, {} })
+    game.party = 1
+    game.fire("GROUP_ROSTER_UPDATE")
+    game.pass(10)
+    equal(Read()[1], { "OMWParty", HELLO, "PARTY" })
+end)
+
+--- What was sent since the last time of what the player chose.
+local function ReadChoices()
+    local choices = {}
+    for _, message in ipairs(Read()) do
+        choices[#choices + 1] = message[2]:match("^1 LEADS .*")
+    end
+    return choices
+end
+
+local DEADMINES, GOLDSHIRE_AREA = 799, 87
+
+test("who leads the group says what they choose by hand, and that they took it back", function()
+    game.activities[DEADMINES] = { fullName = "Deadmines", categoryID = 2 }
+    game.isLeader = true
+    local ns = Start()
+    game.pass(10)
+    equal(ReadChoices(), { "1 LEADS 0 0" }, "the others may remember something from before")
+    ns.Destination:Choose(DEADMINES)
+    game.pass(10)
+    equal(ReadChoices(), { "1 LEADS 1 799" })
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.pass(10)
+    equal(ReadChoices(), { "1 LEADS 2 87" })
+    Hear(HELLO)
+    game.pass(10)
+    equal(ReadChoices(), { "1 LEADS 2 87" }, "who arrives is told")
+    ns.Destination:ChoosePlayer()
+    game.pass(10)
+    equal(ReadChoices(), { "1 LEADS 0 0" }, "the others cannot go to wherever the player is")
+end)
+
+test("who does not lead the group says nothing of what they choose, until they lead it", function()
+    game.activities[DEADMINES] = { fullName = "Deadmines", categoryID = 2 }
+    local ns = Start()
+    ns.Destination:Choose(DEADMINES)
+    Hear(HELLO)
+    game.pass(10)
+    equal(ReadChoices(), {})
+    game.isLeader = true
+    game.fire("PARTY_LEADER_CHANGED")
+    game.pass(10)
+    equal(ReadChoices(), { "1 LEADS 1 799" })
+end)
+
+test("the leader who does not share anything does not say what they choose", function()
+    game.activities[DEADMINES] = { fullName = "Deadmines", categoryID = 2 }
+    game.isLeader = true
+    local ns = Start()
+    ns.Options:Set("sharesWithGroup", false)
+    game.pass(10)
+    Read()
+    ns.Destination:Choose(DEADMINES)
+    game.pass(10)
+    equal(Read(), {})
+end)

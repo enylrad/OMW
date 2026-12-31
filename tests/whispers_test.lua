@@ -144,7 +144,7 @@ test("the finder says where who wrote is, before or after they write", function(
     local mira = ns.Whispers:GetAll()[1]
     equal(
         ns.Whispers:GetPlace(mira),
-        { area = "Stormwind City", range = { soonest = 3, latest = 10, nearness = "NEAR" } }
+        { area = "Stormwind City", range = { soonest = 3, latest = 12, nearness = "NEAR" } }
     )
     game.pass(60)
     Find(MIRA, "Westfall")

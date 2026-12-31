@@ -1,8 +1,7 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local WAITS = "|cff4fc3f7OMW?|r The panel will be here when you are in a group of up to five."
-local OPEN = 7 -- texts on the screen with two in the group and no dungeon
+local OPEN = 8 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with the interface, and with so many others in the group.
 local function Start(others, saved)
@@ -37,11 +36,15 @@ test("the button closes it, and it opens again", function()
     equal(#interface.read(), OPEN)
 end)
 
-test("opened out of a group, it says that it waits, and goes away with the group", function()
+test("opened out of a group, it says what to do, and goes away with the group", function()
     local interface = Start(0)
     interface.type("")
-    equal(interface.read(), {})
-    equal(game.chat, { WAITS })
+    equal(interface.read(), {
+        "OMW?",
+        "Choose a destination",
+        "Destination",
+        "Choose where to go. Your group and who whispers to you will be here too.",
+    })
     ChangeGroup(1)
     equal(#interface.read(), OPEN)
     ChangeGroup(0)
@@ -82,7 +85,10 @@ test("in Spanish it speaks Spanish", function()
     game.locale = "esES"
     local interface = Start(1)
     interface.type("")
-    equal(interface.read(), { "OMW?", "Grupo", "Tiempos hasta ti", "Aldric Vey", "...", "Tú", "..." })
+    equal(
+        interface.read(),
+        { "OMW?", "Elige un destino", "Destino", "Tiempos hasta ti", "Aldric Vey", "...", "Tú", "..." }
+    )
 end)
 
 test("a command that does not exist tells how to open the panel", function()
@@ -134,10 +140,10 @@ test("who comes and who goes somewhere else are told apart", function()
         return 6
     end
     ns.Panel:Refresh()
-    equal(interface.read()[5], "On the way, " .. MUTED_WESTFALL)
+    equal(interface.read()[6], "On the way, " .. MUTED_WESTFALL)
     state = "ELSEWHERE"
     ns.Panel:Refresh()
-    equal(interface.read()[5], "Not coming this way 6 min")
+    equal(interface.read()[6], "Not coming this way 6 min")
 end)
 
 test("the time of who is not coming is gray, and the help says what it is", function()
@@ -155,10 +161,10 @@ test("the time of who is not coming is gray, and the help says what it is", func
         state = told
         ns.Panel:Refresh()
         local help = interface.readHelp()
-        seen[i] = { interface.getColor("5-15 min"), help[#help] }
+        seen[i] = { interface.getColor("6-12 min"), help[#help] }
     end
-    local isNotComing = { { 0.63, 0.62, 0.58 }, "If they come now | 5-15 min" }
-    equal(seen, { isNotComing, isNotComing, isNotComing, { { 1, 1, 1 }, "To the entrance | 5-15 min" } })
+    local isNotComing = { { 0.63, 0.62, 0.58 }, "If they come now | 6-12 min" }
+    equal(seen, { isNotComing, isNotComing, isNotComing, { { 1, 1, 1 }, "To the entrance | 6-12 min" } })
 end)
 
 test("of a flight of the player it says where to, and of the others only that they fly", function()
@@ -169,7 +175,7 @@ test("of a flight of the player it says where to, and of the others only that th
     game.taxi.player, game.taxi.party1 = true, true
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[4], texts[5] }, { "Aldric Vey", "Flying" })
+    equal({ texts[5], texts[6] }, { "Aldric Vey", "Flying" })
     equal({ texts[#texts - 1], texts[#texts] }, { "You", "Flying to |cffa19e94Auberdine|r" })
 end)
 
@@ -178,10 +184,11 @@ test("the panel says what each one is doing, the player the last, and how many a
     equal(interface.read(), {
         "OMW?",
         "The Deadmines",
-        "2 of 4 at the door",
+        "Destination · dungeon",
+        "2 of 4 arrived",
         "Aldric Vey",
         "In Westfall",
-        "5-15 min",
+        "6-12 min",
         "Mira Sol",
         "Dead",
         "Borin Tak",
@@ -206,8 +213,8 @@ test("the panel changes by itself, and counts apart who is inside", function()
     game.offline.party2 = true
     game.pass(20)
     local texts = interface.read()
-    equal({ texts[3], texts[8], texts[10] }, {
-        "1 of 4 at the door, 1 maybe inside",
+    equal({ texts[4], texts[9], texts[11] }, {
+        "1 of 4 arrived, 1 maybe inside",
         "Offline",
         "Inside (not confirmed)",
     })
@@ -218,15 +225,16 @@ test("who joins has a line, and who leaves has none", function()
     game.names.party4 = { "Ysel", "Dorn" }
     ChangeGroup(4)
     local texts = interface.read()
-    equal({ #texts, texts[11], texts[13] }, { 14, "Ysel Dorn", "You" })
+    equal({ #texts, texts[12], texts[14] }, { 15, "Ysel Dorn", "You" })
     ChangeGroup(1)
     equal(interface.read(), {
         "OMW?",
         "The Deadmines",
-        "1 of 2 at the door",
+        "Destination · dungeon",
+        "1 of 2 arrived",
         "Aldric Vey",
         "In Westfall",
-        "5-15 min",
+        "6-12 min",
         "You",
         "At the door",
     })
@@ -237,13 +245,13 @@ test("while the player cannot be placed the panel says so, and gives no count", 
     game.positions.player = nil
     game.pass(2)
     local texts = interface.read()
-    equal({ #texts, texts[3], texts[4], texts[5] }, { 12, "From here I see no positions", "Aldric Vey", "In Westfall" })
-    equal(texts[6], "5-15 min", "the last one that was known")
+    equal({ #texts, texts[4], texts[5], texts[6] }, { 13, "From here I see no positions", "Aldric Vey", "In Westfall" })
+    equal(texts[7], "6-12 min", "the last one that was known")
     equal(interface.getColor("Aldric Vey"), { 0.63, 0.62, 0.58 })
-    equal(interface.getColor("5-15 min"), { 0.63, 0.62, 0.58 })
+    equal(interface.getColor("6-12 min"), { 0.63, 0.62, 0.58 })
     game.positions.player = HERE
     game.pass(2)
-    equal(interface.read()[3], "2 of 4 at the door")
+    equal(interface.read()[4], "2 of 4 arrived")
 end)
 
 test("every state has its words and its color in every language", function()
@@ -267,12 +275,13 @@ test("every state has an icon of its own, and before knowing it, the one of no d
     ns.Panel:Refresh()
     equal(interface.getIcon("Aldric Vey"), { 0.5, 0.75, 0.75, 1 }, "the third one of the last row")
     local owners = {}
+    local sharing = { MAYBE_INSIDE = "INSIDE", AT_STONE = "AT_DOOR" } -- the same place, or as good as it
     for each in pairs(ns.Theme.STATES) do
         state = each
         ns.Panel:Refresh()
         local piece = table.concat(interface.getIcon("Aldric Vey") or {}, " ")
         equal(piece ~= "", true, state)
-        local owner = state == "MAYBE_INSIDE" and "INSIDE" or state -- it is the same place, less sure
+        local owner = sharing[state] or state
         equal(owners[piece] or owner, owner)
         owners[piece] = owner
     end
@@ -285,34 +294,68 @@ end)
 test("who has stopped says for how long and where, and who moves says where", function()
     local interface = StartJourney()
     game.pass(30)
-    equal(interface.read()[5], "Stopped, " .. MUTED_WESTFALL)
+    equal(interface.read()[6], "Stopped, " .. MUTED_WESTFALL)
     game.pass(160)
-    equal(interface.read()[5], "Stopped 3 min, " .. MUTED_WESTFALL)
+    equal(interface.read()[6], "Stopped 3 min, " .. MUTED_WESTFALL)
     equal(interface.getColor("Stopped 3 min, " .. MUTED_WESTFALL), { 1, 0.7, 0.28 })
     game.positions.party1 = { 3100, 0, 0, 0 }
     game.pass(2)
-    equal(interface.read()[5], "Moving, " .. MUTED_WESTFALL)
+    equal(interface.read()[6], "Moving, " .. MUTED_WESTFALL)
     game.zones.party1 = nil
     game.pass(2)
-    equal(interface.read()[5], "Moving")
+    equal(interface.read()[6], "Moving")
 end)
 
 test("who uses their hearthstone says where to, without a time, and once there how long they need", function()
     local interface = StartJourney()
-    equal(interface.read()[6], "5-15 min")
+    equal(interface.read()[7], "6-12 min")
     game.areas[87] = "Goldshire"
     local function Hear(text)
         game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
     end
     Hear("1 TELEPORT 1 87")
-    equal(interface.read()[5], "Hearthstone to " .. MUTED_WESTFALL:gsub("Westfall", "Goldshire"))
+    equal(interface.read()[6], "Hearthstone to " .. MUTED_WESTFALL:gsub("Westfall", "Goldshire"))
     Hear("1 TELEPORT 2 0")
-    equal(interface.read()[5], "Teleporting")
-    equal(interface.read()[6], "Mira Sol", "nobody knows how long they need from there")
+    equal(interface.read()[6], "Teleporting")
+    equal(interface.read()[7], "Mira Sol", "nobody knows how long they need from there")
     game.pass(6)
     Hear("1 TELEPORT 0 0")
     game.pass(2)
-    equal(interface.read()[6], "5-15 min")
+    equal(interface.read()[7], "6-12 min")
+end)
+
+test("who has a hearthstone that saves a lot has the time with it too, and where it goes in the help", function()
+    local GOLDSHIRE, BLUE = 87, { 0.49, 0.79, 1 }
+    local interface, ns = StartJourney()
+    local homes = { [GOLDSHIRE] = { land = WESTFALL, north = 1000, west = 0 } } -- a third of the way
+    ns.World:SetData({ places = {}, links = {}, homes = homes, doors = { [DEADMINES] = { DOOR } } })
+    game.areas[GOLDSHIRE] = "Goldshire"
+    local function Hear(text)
+        game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+        game.pass(6)
+    end
+    local function ReadHelp()
+        interface.pointAt("Aldric Vey")
+        local help = {}
+        for _, text in ipairs(interface.readHelp()) do
+            help[#help + 1] = text:find("earthstone") and text or nil
+        end
+        return help
+    end
+    equal(ReadHelp(), {})
+    equal(interface.hasStone("Aldric Vey"), false)
+    Hear("1 STONE 87 0")
+    equal(ReadHelp(), {
+        "With the hearthstone to Goldshire | 2-5 min",
+        "Hearthstone | Ready",
+    })
+    equal({ interface.getColor("2-5 min"), interface.hasStone("Aldric Vey") }, { BLUE, true })
+    equal(interface.read()[7], "6-12 min", "the usual one is where it was")
+    Hear("1 STONE 87 60")
+    equal(ReadHelp()[2], "Hearthstone | In 1 min")
+    Hear("1 TELEPORT 1 87")
+    equal(interface.read()[7], "2-5 min", "the only time of who is using it is the one from there")
+    equal(interface.hasStone("Aldric Vey"), false)
 end)
 
 test("who waits for a boat is at the dock, with for how long and where", function()
@@ -321,10 +364,10 @@ test("who waits for a boat is at the dock, with for how long and where", functio
     local crossing = { from = 1, to = 1, seconds = 60, wait = 300, kind = "RIDE" }
     ns.World:SetData({ places = { dock }, links = { crossing } })
     game.pass(50)
-    equal(interface.read()[5], "At the dock 1 min, " .. MUTED_WESTFALL)
+    equal(interface.read()[6], "At the dock 1 min, " .. MUTED_WESTFALL)
     equal(interface.getColor("At the dock 1 min, " .. MUTED_WESTFALL), { 0.49, 0.79, 1 })
     game.pass(360)
-    equal(interface.read()[5], "At the dock 7 min, " .. MUTED_WESTFALL)
+    equal(interface.read()[6], "At the dock 7 min, " .. MUTED_WESTFALL)
     equal(interface.getColor("At the dock 7 min, " .. MUTED_WESTFALL), { 1, 0.7, 0.28 }, "the boat has gone")
 end)
 
@@ -339,18 +382,18 @@ test("when the latest is not known the time is a least, and on a flight there is
     ns.Estimate:SetDoors({ DOOR })
     game.zones.party1 = 1
     game.pass(6)
-    equal(interface.read()[6], "5+ min")
+    equal(interface.read()[7], "10+ min")
     game.taxi.party1 = true
     game.pass(6)
     local texts = interface.read()
-    equal({ texts[5], texts[6] }, { "Flying", "5-15 min" })
+    equal({ texts[6], texts[7] }, { "Flying", "8-12 min" })
 end)
 
 test("pointing at somebody tells what is known of them, while the mouse is there", function()
     local interface = StartJourney()
     equal(interface.readHelp(), {})
     local leave = interface.pointAt("Aldric Vey")
-    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 5-15 min" })
+    equal(interface.readHelp(), { "Aldric Vey", "Zone | Westfall", "To the entrance | 6-12 min" })
     game.pass(80)
     equal(interface.readHelp()[2], "Status | Stopped 1 min", "it changes with the panel")
     leave()
@@ -369,7 +412,7 @@ test("of who has arrived, or is dead, there is no time to tell", function()
     game.pass(12)
     interface.pointAt("You")
     local texts = interface.readHelp()
-    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 3-15 min" })
+    equal({ texts[1], texts[#texts] }, { "Tarn Hollow", "To the entrance | 3-12 min" })
 end)
 
 test("what is only a guess says so", function()
@@ -454,15 +497,15 @@ test("without a dungeon it is only the group, with the times to the player and n
     ns.Destination:Choose(nil)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3], texts[4] }, { "Group", "Times are to you", "Aldric Vey" })
-    equal({ texts[5], texts[6], texts[7] }, { "In Westfall", "5-15 min", "Mira Sol" })
+    equal({ texts[2], texts[4], texts[5] }, { "Choose a destination", "Times are to you", "Aldric Vey" })
+    equal({ texts[6], texts[7], texts[8] }, { "In Westfall", "6-12 min", "Mira Sol" })
     equal(
         { texts[#texts - 1], texts[#texts] },
         { "You", "In Westfall" },
         "the player needs none, and there is no count"
     )
     interface.pointAt("Aldric Vey")
-    equal(interface.readHelp()[3], "To you | 5-15 min")
+    equal(interface.readHelp()[3], "To you | 6-12 min")
 end)
 
 test("without a known door the times are to the player, who needs none", function()
@@ -473,10 +516,10 @@ test("without a known door the times are to the player, who needs none", functio
     ns.Destination:Choose(DALARAN)
     game.pass(2)
     local texts = interface.read()
-    equal({ texts[2], texts[3] }, { "Dalaran", "Door not known: times are to you" })
-    equal(texts[6], "5-15 min")
+    equal({ texts[2], texts[4] }, { "Dalaran", "Door not known: times are to you" })
+    equal(texts[7], "6-12 min")
     interface.pointAt("Aldric Vey")
-    equal(interface.readHelp()[3], "To you | 5-15 min")
+    equal(interface.readHelp()[3], "To you | 6-12 min")
     equal({ texts[#texts - 1], texts[#texts] }, { "You", "In Westfall" })
 end)
 
@@ -494,12 +537,25 @@ local function StartListed()
     return interface
 end
 
-test("a click on the dungeon opens the list of all of them, with the one of the finder first", function()
+test("a long name is written smaller, so that it is whole in its plaque, and the next one is not", function()
     local interface = StartListed()
-    equal(interface.read()[2], "The Deadmines")
+    AddDungeon(STOCKADES, "Cumbre de Roca Negra Superior", 55, 60)
+    interface.choose("Cumbre de Roca Negra Superior", "Dungeons")
+    equal(interface.getTextWidth("Cumbre de Roca Negra Superior"), 172)
+    interface.choose("The Deadmines", "Dungeons")
+    equal(interface.getTextWidth("The Deadmines"), 104)
+end)
+
+test("a click on the destination opens a menu, with the one of the finder first", function()
+    local interface = StartListed()
+    equal({ interface.read()[2], interface.read()[3] }, { "The Deadmines", "Destination · dungeon" })
     equal(interface.readList(), {
-        "* Automatic | as in the finder",
+        "* Automatic | from the finder",
         "Choose by hand",
+        "Dungeons >",
+        "With you | wherever you are",
+    })
+    equal(interface.readList("Dungeons"), {
         "Karazhan Crypts",
         "The Deadmines | 17-26",
         "The Stockades | 22-32",
@@ -507,14 +563,116 @@ test("a click on the dungeon opens the list of all of them, with the one of the 
     })
 end)
 
+test("the list has the cities and the towns too, and the panel speaks of no door there", function()
+    local GOLDSHIRE_AREA, STORMWIND_AREA, ELWYNN = 87, 1519, 1429
+    game.areas = { [GOLDSHIRE_AREA] = "Goldshire", [STORMWIND_AREA] = "Stormwind City" }
+    game.zoneNames = { [ELWYNN] = "Elwynn Forest" }
+    game.positions.player, game.zones.player = { -9480, 64, 0, 0 }, ELWYNN
+    local interface = StartListed()
+    interface.choose("Stormwind City", "Cities")
+    equal({ interface.read()[2], interface.read()[3] }, { "Stormwind City", "Destination · city" })
+    interface.choose("Goldshire", "Towns")
+    game.pass(30)
+    equal(interface.readList(), {
+        "Automatic | from the finder",
+        "Choose by hand",
+        "Dungeons >",
+        "Cities >",
+        "* Towns >",
+        "With you | wherever you are",
+    })
+    equal(interface.readList("Cities"), { "Stormwind City" })
+    equal(interface.readList("Towns"), { "* Goldshire | Elwynn Forest" })
+    equal({ interface.read()[2], interface.read()[3] }, { "Goldshire", "Destination · town" })
+    local texts = table.concat(interface.read(), " / ")
+    equal(texts:find("You / Has arrived", 1, true) ~= nil, true)
+    equal(texts:find("You have arrived / Goldshire", 1, true) ~= nil, true)
+    interface.pointAt("Aldric Vey")
+    equal(table.concat(interface.readHelp(), " / "):find("entrance", 1, true), nil)
+end)
+
 test("the one that the player chooses is there at once, and Automatic goes back to the finder", function()
     local interface = StartListed()
-    interface.choose("The Stockades")
+    interface.choose("The Stockades", "Dungeons")
     equal(interface.read()[2], "The Stockades")
     local lines = interface.readList()
-    equal({ lines[1], lines[5] }, { "Automatic | as in the finder", "* The Stockades | 22-32" })
+    equal({ lines[1], lines[3] }, { "Automatic | from the finder", "* Dungeons >" })
+    equal(interface.readList("Dungeons")[3], "* The Stockades | 22-32")
     interface.choose("Automatic")
     equal(interface.read()[2], "The Deadmines")
+end)
+
+local FRAME = 1 / 60
+
+test("the first menu opens down and the second one to its side, both in 0.16 seconds", function()
+    local interface = StartListed()
+    local first, second = interface.openMenu(), interface.openMenu(true)
+    equal({ first.measure()[3], second.measure()[3] }, { 0, 0 }, "nothing is seen before they have their size")
+    interface.draw(4 * FRAME)
+    local down, aside = first.measure(), second.measure()
+    equal({ down[1], down[2] > 55 and down[2] < 100, down[4] }, { 200, true, true })
+    equal({ aside[1] > 110 and aside[1] < 200, aside[2], aside[4] }, { true, 100, true })
+    interface.draw(0.16)
+    equal({ first.measure(), second.measure() }, { { 200, 100, 1, false }, { 200, 100, 1, false } })
+end)
+
+test("a menu that closes while it opens leaves its frame as the game gave it", function()
+    local interface = StartListed()
+    local menu = interface.openMenu()
+    interface.draw(4 * FRAME)
+    menu.close()
+    equal({ menu.measure()[3], menu.measure()[4] }, { 1, false })
+end)
+
+test("the arrow of the destination turns while the menu is open, and goes back", function()
+    local interface = StartListed()
+    local menu = interface.openMenu()
+    interface.draw(0.2)
+    equal(interface.getMenuArrow(), math.pi)
+    menu.close()
+    interface.draw(4 * FRAME)
+    equal(interface.getMenuArrow() > 0 and interface.getMenuArrow() < math.pi, true)
+    interface.draw(0.2)
+    equal(interface.getMenuArrow(), 0)
+end)
+
+test("what is chosen comes into its place from below, and what was there already does not move", function()
+    local interface = StartListed()
+    equal(interface.measureText("The Deadmines"), { 0, 1 })
+    interface.choose("The Stockades", "Dungeons")
+    equal(interface.measureText("The Stockades"), { -7, 0 })
+    interface.draw(0.25)
+    equal(interface.measureText("The Stockades"), { 0, 1 })
+end)
+
+test("the player can be the destination, and the panel tells that the times are to them", function()
+    local interface = StartListed()
+    game.positions.player, game.zones.player = { -9480, 64, 0, 0 }, 1429
+    interface.choose("With you")
+    game.pass(1)
+    local texts = interface.read()
+    equal({ texts[2], texts[3], texts[4] }, { "With you", "Destination", "Times are to you" })
+    equal(interface.readList()[4], "* With you | wherever you are")
+end)
+
+test("what the leader chose is told as theirs, in the panel and in Automatic", function()
+    game.leader = "party1"
+    local interface = StartListed()
+    game.fire("CHAT_MSG_ADDON", "OMWParty", "1 LEADS 1 802", "PARTY", "Aldric Vey", "", 0, 0, "", 0)
+    game.pass(2)
+    equal({ interface.read()[2], interface.read()[3] }, { "The Stockades", "Destination · from the leader" })
+    equal(interface.readList()[1], "* Automatic | from the leader")
+end)
+
+test("Automatic says that there is nothing yet when the finder says no dungeon", function()
+    local interface = Start(1)
+    interface.type("")
+    equal({ interface.read()[2], interface.read()[3] }, { "Choose a destination", "Destination" })
+    equal(interface.readList(), {
+        "* Automatic | nothing yet",
+        "Choose by hand",
+        "With you | wherever you are",
+    })
 end)
 
 local DEADMINES_MAP, STOCKADES_MAP = 36, 34
@@ -701,14 +859,25 @@ test("pinned it does not close when everybody arrives, and without the pin it do
     equal(WaitAndLook(16), false)
 end)
 
-test("pinned it closes when the player goes in or the group ends, and the next time it is still pinned", function()
+test("pinned it stays when the player goes in, when the group ends and after logging in again", function()
     local interface = StartGroup(1)
     interface.clickPin()
     Load(DEADMINES_MAP)
-    equal(interface.read(), {})
-    interface.type("")
-    equal(interface.isPinned(), true)
+    equal({ #interface.read() > 0, interface.isPinned() }, { true, true })
     ChangeGroup(0)
+    equal({ #interface.read() > 0, interface.isPinned() }, { true, true })
+    interface = suite.useInterface()
+    suite.login(_G.OMWDB)
+    equal({ #interface.read() > 0, interface.isPinned() }, { true, true }, "alone")
+end)
+
+test("without the pin again and alone, it stays until it is closed", function()
+    local interface = StartGroup(1)
+    interface.clickPin()
+    ChangeGroup(0)
+    interface.clickPin()
+    equal({ #interface.read() > 0, interface.isPinned() }, { true, false })
+    interface.click()
     equal(interface.read(), {})
 end)
 
@@ -820,4 +989,13 @@ test("the buttons of the title are as big as the game draws its own", function()
     equal(Measure(1), { { 28, 28, 28 }, 3 })
     equal(Measure(1 / 1.2), { { 33, 33, 33 }, 3 }, "33.6 pixels, and 3.6 over the window")
     equal(Measure(1 / 1.8), { { 50, 50, 50 }, 5 }, "50.4 and 5.4")
+end)
+
+test("alone it shows the player and how long they need, without a count", function()
+    game.positions.player, game.zones.player = HERE, WESTFALL
+    local interface = StartGroup(0)
+    equal(IsOpen(interface), false, "it does not open by itself for the player alone")
+    interface.type("")
+    local texts = table.concat(interface.read(), " / ")
+    equal({ texts:find("You / ", 1, true) ~= nil, texts:find("of 1 arrived", 1, true) }, { true })
 end)

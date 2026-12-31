@@ -13,6 +13,9 @@ local Client = ns:NewModule("Client")
 
 local FACTIONS = { Alliance = true, Horde = true }
 
+local HEARTHSTONE = 6948 -- item
+local GLOBAL_COOLDOWN = 1.5 -- seconds. Every spell makes everything wait that long, also the hearthstone
+
 --- Returns true when the value is a secret one, which nothing may look into.
 function ns.IsSecret(value)
     return issecretvalue(value) == true
@@ -44,6 +47,12 @@ function Client:GetPosition(unit)
     end
 end
 
+--- Where the player looks, or nil if the game does not say it, as inside of a dungeon.
+--- @return number|nil facing radians from the north to the left
+function Client:GetFacing()
+    return SafeNumber(GetPlayerFacing())
+end
+
 --- The map of the zone where a unit is, or nil.
 --- @param unit string
 --- @return number|nil uiMapID
@@ -60,11 +69,10 @@ end
 
 local zoneNames = {} -- of each map: the game makes a new table each time it is asked
 
---- The name of the zone where a unit is, in the language of the game, or nil.
---- @param unit string
+--- The name of a zone, in the language of the game, or nil.
+--- @param map number|nil see Client:GetZone
 --- @return string|nil
-function Client:GetZoneName(unit)
-    local map = self:GetZone(unit)
+function Client:GetZoneName(map)
     if map and not zoneNames[map] then
         local info = C_Map.GetMapInfo(map)
         zoneNames[map] = info and info.name
@@ -78,6 +86,22 @@ end
 function Client:GetClass(unit)
     local _, class = UnitClass(unit)
     return not ns.IsSecret(class) and class or nil
+end
+
+--- The number that the game gives to the class of a unit, or nil.
+--- @param unit string
+--- @return number|nil
+function Client:GetClassNumber(unit)
+    local _, _, number = UnitClass(unit)
+    return SafeNumber(number)
+end
+
+--- The number that the game gives to the race of a unit, or nil. The two kinds of Skyborne only differ in it.
+--- @param unit string
+--- @return number|nil
+function Client:GetRaceNumber(unit)
+    local _, _, number = UnitRace(unit)
+    return SafeNumber(number)
 end
 
 --- The level of a unit, or nil if the game does not tell: for who is far it can say zero, or less.
@@ -145,6 +169,21 @@ end
 --- @return string|nil
 function Client:GetHome()
     return SafeText(GetBindLocation())
+end
+
+--- Seconds until the player can use their hearthstone, and 0 when it is ready. Nil if they carry none, or if the game
+--- does not tell.
+--- @return number|nil
+function Client:GetHearthstoneWait()
+    local count = SafeNumber(C_Item.GetItemCount(HEARTHSTONE))
+    local startedAt, duration = C_Container.GetItemCooldown(HEARTHSTONE)
+    startedAt, duration = SafeNumber(startedAt), SafeNumber(duration)
+    if not count or count == 0 or not startedAt or not duration then
+        return nil
+    elseif duration <= GLOBAL_COOLDOWN then
+        return 0
+    end
+    return math.max(0, startedAt + duration - GetTime())
 end
 
 --- The name of a place, which is a zone or a part of one, in the language of the game. Nil if there is none.
@@ -252,10 +291,10 @@ function Client:GetWhoResults()
     return players
 end
 
---- Returns whether the player leads the group. False without one.
+--- Returns whether a unit leads the group. False without one, and also when the game hides it.
 --- @return boolean
-function Client:IsLeader()
-    return SafeBoolean(UnitIsGroupLeader("player")) == true
+function Client:IsLeader(unit)
+    return SafeBoolean(UnitIsGroupLeader(unit)) == true
 end
 
 --- Returns whether a unit is online. Nil if the game does not tell.
@@ -270,6 +309,13 @@ end
 --- @return boolean|nil
 function Client:IsDead(unit)
     return SafeBoolean(UnitIsDeadOrGhost(unit))
+end
+
+--- Returns whether the player has learned a spell. False too if the game does not tell.
+--- @param spell number
+--- @return boolean
+function Client:KnowsSpell(spell)
+    return SafeBoolean(C_SpellBook.IsSpellKnown(spell)) == true
 end
 
 --- Returns whether a unit is on a flight path. Nil if the game does not tell, and false for anybody who is far.

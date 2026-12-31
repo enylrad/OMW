@@ -3,8 +3,10 @@ import { findLand, findZone, findZoneByNameOnly } from './zones.mjs';
 
 /** Yards per second. */
 const BOAT_SPEED = 30;
-/** Seconds that braking and speeding up again add to each stop. It is a guess. */
-const STOP_SECONDS = 24;
+/** Seconds that a crossing takes over what is sailed at full speed, since a boat leaves and stops slowly. */
+const SLOW_SECONDS = 8;
+/** Seconds that a boat stays in a dock over what its route says. With both, the only boat that was timed fits. */
+const EXTRA_STAY_SECONDS = 20;
 const STOP_FLAG = 2;
 const TELEPORT_FLAG = 1;
 /** A route ends close to where it starts, or far, with a teleport back. Yards. */
@@ -39,12 +41,12 @@ function readRoute(rows) {
             }
         }
         if (point.flags & STOP_FLAG) {
-            stops.push({ north: point.x, west: point.y, continent: point.continent, stay: point.stay, yards: 0 });
+            stops.push({ north: point.x, west: point.y, continent: point.continent, stay: point.stay + EXTRA_STAY_SECONDS, yards: 0 });
         }
     });
     const gap = getSailedYards(points.at(-1), points[0]);
     stops.at(-1).yards += beforeFirstStop + (gap <= LONGEST_GAP ? gap : 0);
-    return stops.map(({ yards, ...stop }) => ({ ...stop, sailing: yards / BOAT_SPEED + STOP_SECONDS }));
+    return stops.map(({ yards, ...stop }) => ({ ...stop, sailing: yards / BOAT_SPEED + SLOW_SECONDS }));
 }
 
 /** A list of places where the same one, by name, is only once. Positions start at 1, as in Lua. */

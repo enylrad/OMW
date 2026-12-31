@@ -1,8 +1,13 @@
 local suite = ...
 local test, equal, game = suite.test, suite.equal, suite.game
 
-local EMPTY = { "OMW?", "Group", "Nobody yet. Your group and who whispers to you will be here." }
-local OPEN = 7 -- texts on the screen with two in the group and no dungeon
+local EMPTY = {
+    "OMW?",
+    "Choose a destination",
+    "Destination",
+    "Choose where to go. Your group and who whispers to you will be here too.",
+}
+local OPEN = 8 -- texts on the screen with two in the group and no dungeon
 
 --- Logs in with so many others in the group, and with the finder never opened.
 local function Start(others)
@@ -45,12 +50,12 @@ test("with nobody the finder opens alone, and the tab shows an empty panel", fun
     equal({ interface.read(), IsLit(interface) }, { {}, false })
 end)
 
-test("an empty panel goes away with the finder, and is there when somebody joins", function()
+test("an empty panel stays when the finder closes, and somebody who joins is in it", function()
     local interface = Start(0)
     interface.openFinder()
     interface.clickTab()
     _G.LFGParentFrame:Hide()
-    equal(interface.read(), {})
+    equal(interface.read(), EMPTY)
     game.party = 1
     game.fire("GROUP_ROSTER_UPDATE")
     equal(#interface.read(), OPEN)
@@ -98,14 +103,51 @@ test("with the finder the panel appears under the tab, and without it in its own
     equal(GetPlace(interface), CENTER)
 end)
 
-test("opened with the tab it is under it, and goes to its own place when the finder closes", function()
+test("opened with the tab it is under it, and does not move when the finder closes", function()
     local interface = Start(1)
     interface.openFinder()
     interface.clickTab()
     interface.clickTab()
     equal(GetPlace(interface), "TAB")
     _G.LFGParentFrame:Hide()
+    equal(GetPlace(interface), { "TOPLEFT", 555, 310 }, "where the screen says that it was")
+    interface.type("")
+    interface.type("")
+    equal(GetPlace(interface), CENTER, "the next time it is where the player left it")
+end)
+
+test("closed and opened again with the tab, one that was on the screen is where it was", function()
+    local interface = Start(0)
+    interface.type("")
+    interface.openFinder()
+    interface.clickTab()
+    interface.clickTab()
     equal(GetPlace(interface), CENTER)
+    _G.LFGParentFrame:Hide()
+    equal(GetPlace(interface), CENTER)
+end)
+
+test("dragged from the tab, it is still there when it is closed and opened again with the finder", function()
+    local interface = Start(0)
+    interface.openFinder()
+    interface.clickTab()
+    interface.drag("TOPLEFT", _G.UIParent, "TOPLEFT", 40, -60)
+    interface.clickTab()
+    interface.clickTab()
+    equal(GetPlace(interface), { "TOPLEFT", 40, -60 })
+end)
+
+test("without the pin again, it is where it was pinned also after the tab closes and opens it", function()
+    local interface = Start(0)
+    interface.openFinder()
+    interface.clickTab()
+    interface.clickPin()
+    _G.LFGParentFrame:Hide()
+    _G.LFGParentFrame:Show()
+    interface.clickPin()
+    interface.clickTab()
+    interface.clickTab()
+    equal({ interface.isPinned(), GetPlace(interface) }, { false, { "TOPLEFT", 555, 310 } })
 end)
 
 test("a panel that was on the screen does not move with the finder", function()
@@ -174,7 +216,7 @@ test("pinned before the finder closed, it stays also when the pin is taken out l
     equal(#interface.read(), OPEN)
 end)
 
-test("closing it by hand takes the pin out", function()
+test("closed by hand with the pin in, it comes back with it", function()
     for _, close in ipairs({ "click", "type" }) do
         local interface = Start(1)
         interface.type("")
@@ -182,9 +224,35 @@ test("closing it by hand takes the pin out", function()
         interface[close](close == "type" and "" or nil)
         equal(interface.read(), {}, close)
         interface.type("")
-        equal(interface.isPinned(), false, close)
-        interface.type("")
+        equal({ #interface.read(), interface.isPinned() }, { OPEN, true }, close)
     end
+end)
+
+test("closed and opened with the tab, a pinned one is where it was and does not go to the finder", function()
+    local interface = Start(1)
+    interface.openFinder()
+    interface.clickPin()
+    interface.clickTab()
+    equal({ interface.read(), IsLit(interface) }, { {}, false })
+    interface.clickTab()
+    equal({ #interface.read(), interface.isPinned(), GetPlace(interface) }, { OPEN, true, PINNED })
+    _G.LFGParentFrame:Hide()
+    equal({ #interface.read(), interface.isPinned(), GetPlace(interface) }, { OPEN, true, PINNED })
+end)
+
+test("a pinned one that was closed stays closed after a /reload, until something shows it", function()
+    local interface = Start(1)
+    interface.type("")
+    interface.clickPin()
+    interface.click()
+    interface = suite.useInterface()
+    suite.login(_G.OMWDB)
+    game.pass(20)
+    equal(interface.read(), {})
+    interface.openFinder()
+    equal({ #interface.read(), interface.isPinned() }, { OPEN, true })
+    _G.LFGParentFrame:Hide()
+    equal(#interface.read(), OPEN, "it is always there again")
 end)
 
 test("pinned with nobody in it, it waits for them", function()
@@ -202,14 +270,14 @@ test("pinned with nobody in it, it waits for them", function()
     equal(#interface.read(), OPEN)
     game.party = 0
     game.fire("GROUP_ROSTER_UPDATE")
-    equal(interface.read(), {}, "the group has ended")
+    equal(interface.read(), EMPTY, "the group has ended")
 end)
 
 test("pointing at the pin says what a click does", function()
     local interface = Start(1)
     interface.type("")
     local leave = interface.pointAtPin()
-    equal(interface.readHelp(), { "Pin the panel", "Pinned, it stays here when the finder closes." })
+    equal(interface.readHelp(), { "Pin the panel", "Pinned, it is always here, also without a group." })
     interface.clickPin()
     equal(interface.readHelp()[1], "Unpin the panel")
     leave()

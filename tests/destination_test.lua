@@ -24,7 +24,7 @@ local function Start(options)
     game.levels.party1, game.classes.party1 = 20, "WARRIOR"
     game.party = options.party or 1
     game.listing = options.listing
-    return suite.login(options.saved)
+    return suite.login(options.saved, options.character)
 end
 
 local function List(...)
@@ -35,6 +35,16 @@ end
 local function SetGroup(others)
     game.party = others
     game.fire("GROUP_ROSTER_UPDATE")
+end
+
+--- Hears what the addon of another one says that they chose.
+local function Hear(text, sender)
+    game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", sender or "Aldric Vey", "", 0, 0, "", 0)
+end
+
+local function SetLeader(unit)
+    game.leader = unit
+    game.fire("PARTY_LEADER_CHANGED")
 end
 
 local function GetState(ns)
@@ -49,6 +59,16 @@ test("a listing with one dungeon says where the group goes", function()
     equal(ns.Destination.name, "Deadmines")
     equal(GetState(ns), "AT_DOOR")
     equal({ ns.Estimate:Get(ns.Roster.members[2]) }, { 0, 1 })
+end)
+
+test("who waits at the stone of the dungeon has arrived, and at the one of another they have not", function()
+    local ns = Start()
+    game.positions.party1 = { -11087, 1559, 0, KINGDOMS }
+    game.pass(30)
+    ns.Destination:Choose(DEADMINES)
+    equal(GetState(ns), "AT_STONE", "172 yards from the door")
+    ns.Destination:Choose(STOCKADES)
+    equal(GetState(ns) ~= "AT_STONE", true)
 end)
 
 test("with another dungeon everybody is looked at again at once", function()
@@ -96,7 +116,10 @@ test("it ends with the group, and not before", function()
     equal(ns.Destination.name, "Deadmines")
     SetGroup(0)
     equal(ns.Destination.name, nil)
-    equal(_G.OMWDB.destination, { listed = false, chosen = false })
+    equal(
+        _G.OMWCharDB.destination,
+        { listed = false, chosen = false, town = false, isPlayer = false, isOfGroup = false }
+    )
 end)
 
 test("who is listed again without a group keeps it", function()
@@ -106,10 +129,141 @@ test("who is listed again without a group keeps it", function()
 end)
 
 test("the one that was saved is forgotten if there is no group after a while", function()
-    local ns = Start({ party = 0, saved = { schema = 1, destination = { listed = DEADMINES } } })
+    local ns = Start({ party = 0, character = { destination = { listed = DEADMINES } } })
     equal(ns.Destination.name, "Deadmines", "the group may come later")
     game.pass(10)
     equal(ns.Destination.name, nil)
+end)
+
+test("what the player chooses alone stays, also after logging in again", function()
+    local ns = Start({ party = 0 })
+    ns.Destination:Choose(STOCKADES)
+    game.pass(20)
+    ns = suite.login(_G.OMWDB)
+    game.pass(20)
+    equal({ ns.Destination.name, #ns.Roster.members }, { "Stormwind Stockades", 1 })
+    ns.Destination:Choose(nil)
+    equal({ ns.Destination.name, #ns.Roster.members }, { nil, 0 })
+end)
+
+test("another character does not go where this one chose, and this one still does", function()
+    local ns = Start({ party = 0 })
+    ns.Destination:Choose(STOCKADES)
+    local mine = _G.OMWCharDB
+    ns = suite.login(_G.OMWDB, {})
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, {})
+    ns.Destination:Choose(DEADMINES)
+    equal(suite.login(_G.OMWDB, mine).Destination.name, "Stormwind Stockades")
+end)
+
+test("what the player chose alone is of the group that comes later, and ends with it", function()
+    local ns = Start({ party = 0 })
+    ns.Destination:Choose(STOCKADES)
+    SetGroup(1)
+    equal(ns.Destination.name, "Stormwind Stockades")
+    SetGroup(0)
+    equal(ns.Destination.name, nil)
+end)
+
+test("alone it is also the one that the player looks for in the finder", function()
+    local ns = Start({ party = 0 })
+    _G.LFGBrowseFrame = { ActivityDropdown = { selectedValues = { DEADMINES } } }
+    game.pass(2)
+    equal(ns.Destination.name, "Deadmines")
+end)
+
+local GOLDSHIRE_AREA, STORMWIND_AREA, BRILL_AREA, BOOTY_BAY_AREA = 87, 1519, 159, 35
+
+--- The game knows the names of these towns, and no other one.
+local function NameTowns()
+    game.areas = {
+        [GOLDSHIRE_AREA] = "Goldshire",
+        [STORMWIND_AREA] = "Stormwind City",
+        [BRILL_AREA] = "Brill",
+        [BOOTY_BAY_AREA] = "Booty Bay",
+    }
+    game.zoneNames = { [ELWYNN] = "Elwynn Forest", [1434] = "Stranglethorn Vale", [1420] = "Tirisfal Glades" }
+end
+
+test("the cities and the towns are the ones of the faction of the player and the neutral ones, by name", function()
+    NameTowns()
+    local cities, towns = Start().Destination:GetTowns()
+    equal(cities, { { area = STORMWIND_AREA, name = "Stormwind City" } })
+    equal(towns, {
+        { area = BOOTY_BAY_AREA, name = "Booty Bay", zone = "Stranglethorn Vale" },
+        { area = GOLDSHIRE_AREA, name = "Goldshire", zone = "Elwynn Forest" },
+    })
+    game.factions.player = "Horde"
+    cities, towns = Start().Destination:GetTowns()
+    equal({ #cities, towns[1].name, towns[2].name, #towns }, { 0, "Booty Bay", "Brill", 2 })
+end)
+
+test("in a town who gets there has arrived, and the others have their time", function()
+    NameTowns()
+    local ns = Start()
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.pass(30)
+    equal({ ns.Destination.name, ns.Destination.isTown, ns.Destination.isToPlayer }, { "Goldshire", true, false })
+    equal(ns.Status:Get(ns.Roster.members[1]), "AT_DOOR")
+    equal({ GetState(ns), ns.Estimate:Get(ns.Roster.members[2]) ~= nil }, { "STOPPED", true })
+    equal({ ns.Destination:GetActivity(), ns.Destination:IsReached() }, { nil, false })
+end)
+
+test("nobody goes into a town, so who cannot be seen is not inside", function()
+    NameTowns()
+    local ns = Start()
+    game.positions.party1, game.zones.party1 = nil, nil
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.pass(60)
+    equal(GetState(ns), "NO_DATA")
+    ns.Destination:Choose(DEADMINES)
+    game.pass(60)
+    equal(GetState(ns), "MAYBE_INSIDE")
+end)
+
+test("a town that is chosen stays after a /reload, and a dungeon or the finder takes its place", function()
+    NameTowns()
+    local ns = Start({ listing = { DEADMINES } })
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    ns = suite.login(_G.OMWDB)
+    equal({ ns.Destination.name, select(2, ns.Destination:GetChosen()) }, { "Goldshire", GOLDSHIRE_AREA })
+    ns.Destination:Choose(STOCKADES)
+    equal({ ns.Destination.name, ns.Destination.isTown }, { "Stormwind Stockades", false })
+    ns.Destination:ChooseTown(GOLDSHIRE_AREA)
+    ns.Destination:Choose(nil)
+    equal({ ns.Destination.name, ns.Destination:GetChosen() }, { "Deadmines" })
+end)
+
+test("the player can make the others come to them, also after a /reload, until the group ends", function()
+    local ns = Start({ listing = { DEADMINES } })
+    equal({ ns.Destination.kind, ns.Destination:GetSource() }, { "DUNGEON", "FINDER" })
+    ns.Destination:ChoosePlayer()
+    ns = suite.login(_G.OMWDB)
+    equal({ ns.Destination.kind, ns.Destination.name, ns.Destination.isToPlayer }, { "PLAYER", nil, true })
+    equal(ns.Destination:GetSource(), "FINDER")
+    SetGroup(0)
+    equal({ ns.Destination.kind, ns.Destination.name }, { "DUNGEON", "Deadmines" })
+end)
+
+test("any other choice takes the place of the player", function()
+    NameTowns()
+    local ns = Start()
+    ns.Destination:ChoosePlayer()
+    ns.Destination:ChooseTown(STORMWIND_AREA)
+    equal(ns.Destination.kind, "CITY")
+    ns.Destination:ChoosePlayer()
+    ns.Destination:Choose(DEADMINES)
+    equal(ns.Destination.kind, "DUNGEON")
+    ns.Destination:ChoosePlayer()
+    ns.Destination:Choose(nil)
+    equal({ ns.Destination.kind, ns.Destination:GetSource() }, { nil, nil })
+end)
+
+test("a town where a character of the other faction cannot go is no destination", function()
+    NameTowns()
+    Start({ party = 0 }).Destination:ChooseTown(GOLDSHIRE_AREA)
+    game.factions.player = "Horde"
+    equal(suite.login(_G.OMWDB).Destination.name, nil)
 end)
 
 test("with several dungeons there is none until the player chooses it", function()
@@ -299,4 +453,156 @@ test("while the player cannot be placed nothing changes, and afterwards it follo
     game.positions.player, game.zones.player = AT_DEADMINES, WESTFALL
     game.pass(2)
     equal({ ns.Estimate:Get(member) }, { 0, 1 })
+end)
+
+--- What the debug log holds, without the moment of each entry, of the ones that start with one of these words.
+local function ReadLog(...)
+    local entries = {}
+    for _, entry in ipairs(_G.OMWDB.debug.entries) do
+        local text = entry:match("^%d+ (.*)")
+        for _, word in ipairs({ ... }) do
+            if text:match("^%u+") == word then
+                entries[#entries + 1] = text
+            end
+        end
+    end
+    return entries
+end
+
+local LOG_ON = { schema = 1, debug = { isOn = true, entries = {} } }
+
+test("the debug log keeps what is told of each one, once for each change", function()
+    Start({ listing = { DEADMINES }, saved = LOG_ON })
+    game.pass(20)
+    local log = ReadLog("DESTINATION", "RANGE")
+    equal(log[1], "DESTINATION ME 799 -")
+    equal(#log, 3, "one range of the player, and one of the other")
+    table.sort(log)
+    equal(log[3], "RANGE P1 0 1 0 0 799 20 1 1436 9", "minutes, seconds, dungeon, level, class, zone and model")
+    game.pass(60)
+    equal(#ReadLog("RANGE"), 2, "nothing changed")
+end)
+
+test("what cannot be told any more is noted too", function()
+    Start({ listing = { DEADMINES }, saved = LOG_ON })
+    game.pass(20)
+    game.positions.party1, game.zones.party1 = nil, nil
+    game.pass(20)
+    local log = ReadLog("RANGE")
+    equal(log[#log], "RANGE P1 - - - - 799 20 1 - 9")
+end)
+
+test("the debug log keeps no range to the player, that nobody arrives to", function()
+    local ns = Start({ saved = LOG_ON })
+    game.pass(20)
+    equal(ns.Estimate:Get(ns.Roster.members[2]) ~= nil, true, "it is told on the panel")
+    equal(ReadLog("RANGE"), {})
+end)
+
+local function GetSaid(ns)
+    return { ns.Destination.name, ns.Destination.isFromLeader, ns.Destination:GetSource() }
+end
+
+test("what the leader chose by hand wins over the finder, until they take it back", function()
+    NameTowns()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+    Hear("1 LEADS 1 802")
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+    Hear("1 LEADS 2 87")
+    equal(GetSaid(ns), { "Goldshire", true, "LEADER" })
+    equal(ns.Destination.kind, "TOWN")
+    Hear("1 LEADS 0 0")
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+end)
+
+test("who chose their own keeps it, and Automatic goes to the one of the leader", function()
+    game.leader = "party1"
+    local ns = Start()
+    ns.Destination:Choose(DEADMINES)
+    Hear("1 LEADS 1 802")
+    equal(GetSaid(ns), { "Deadmines", false, "LEADER" })
+    ns.Destination:ChoosePlayer()
+    equal(ns.Destination.kind, "PLAYER")
+    ns.Destination:Choose(nil)
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+end)
+
+test("only who leads the group now says where it goes", function()
+    game.names.party2, game.leader = { "Mira", "Sol" }, "party1"
+    local ns = Start({ party = 2 })
+    Hear("1 LEADS 1 802", "Mira Sol")
+    Hear("1 LEADS 1 802", "Ysel Dorn")
+    equal(GetSaid(ns), { nil, false, nil })
+    SetLeader("party2")
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+    SetLeader("party1")
+    equal(GetSaid(ns), { nil, false, nil })
+end)
+
+test("the leader is still who they were while the game hides it or they are offline", function()
+    game.leader = "party1"
+    local ns = Start()
+    Hear("1 LEADS 1 802")
+    SetLeader(game.SECRET)
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+    ns:SendMessage(ns.MESSAGES.STATUS_CHANGED, ns.Roster.members[2], "OFFLINE", "STOPPED")
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+end)
+
+test("what the leader chose is over when they leave, or do not want to tell anything any more", function()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    Hear("1 LEADS 1 802")
+    Hear("1 BYE")
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+    Hear("1 LEADS 1 802")
+    SetGroup(0)
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+    equal({ ns.Destination:GetChosen() }, {}, "it was never of the player")
+end)
+
+test("what the leader says that makes no sense changes nothing", function()
+    NameTowns()
+    game.leader = "party1"
+    local ns = Start()
+    Hear("1 LEADS 1 802")
+    for _, text in ipairs({
+        "1 LEADS",
+        "1 LEADS 1",
+        "1 LEADS 1 799 5",
+        "1 LEADS 3 799",
+        "1 LEADS 1 -799",
+        "1 LEADS 1 7.5",
+        "1 LEADS 1 799\n",
+        "1 LEADS 1 100000",
+        "1 LEADS 1 " .. ("9"):rep(60),
+        "1 LEADS Deadmines",
+        "2 LEADS 1 799",
+    }) do
+        Hear(text)
+        equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" }, text)
+    end
+end)
+
+test("a place that the game does not have, or not for the player, is as if the leader had said nothing", function()
+    NameTowns()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    for _, text in ipairs({ "1 LEADS 1 1", "1 LEADS 1 77777", "1 LEADS 2 77777", "1 LEADS 2 " .. BRILL_AREA }) do
+        Hear(text)
+        equal(GetSaid(ns), { "Deadmines", false, "FINDER" }, text)
+    end
+end)
+
+test("the same dungeon said by the leader does not start the ranges anew", function()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    local changes = 0
+    ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function()
+        changes = changes + 1
+    end)
+    Hear("1 LEADS 1 799")
+    equal({ GetSaid(ns), changes }, { { "Deadmines", true, "LEADER" }, 0 })
 end)

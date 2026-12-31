@@ -19,10 +19,13 @@ local game = {
     names = {}, -- of each unit: { name, surname }
     classes = {}, -- such as "MAGE"
     levels = {}, -- of each unit
+    races = {}, -- the number of each one
     factions = {}, -- "Alliance", if it is not here
     gear = {}, -- what the player wears, by its slot: { how much is left, how much it had }, and empty if it never wears
     zoneNames = {}, -- of each map
     areas = {}, -- the name of each area, which is a zone or a part of one
+    spells = {}, -- true for each one that the player has learned
+    hearthstone = nil, -- of the player: { when it was used, the seconds that it takes }. Nil if they carry none
     home = "", -- the name of the area of the inn of the player
     parentMaps = {}, -- of each map, the one that has it
     offline = {}, -- true for each unit that is
@@ -38,6 +41,7 @@ local game = {
     results = {}, -- the listings that the finder shows, by their number: { info, leader }, as the game gives each
     writers = {}, -- who can write to the player, by their GUID: { name, class, level }
     isLeader = false,
+    leader = nil, -- the unit of the other who leads the group, or SECRET when the game hides who does
     found = {}, -- who the last /who found, as the game gives each: { fullName, level, filename, area }
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     isMute = false, -- true for an account that cannot send them and is not told, and "refused" when it is told
@@ -177,6 +181,39 @@ function game.pass(seconds)
 end
 
 --------------------------------------------------------------------------------
+-- What the addons take
+--------------------------------------------------------------------------------
+
+-- { application, addons, addon, kilobytes }, where each of the first three is { [metric] = value }. Nil while the game
+-- does not measure.
+game.cost = nil
+
+local measured = 0 -- the kilobytes, as they were when somebody asked the game to count them
+
+_G.C_AddOnProfiler = {
+    IsEnabled = function()
+        return game.cost ~= nil
+    end,
+    GetApplicationMetric = function(metric)
+        return game.cost.application[metric] or 0
+    end,
+    GetOverallMetric = function(metric)
+        return game.cost.addons[metric] or 0
+    end,
+    GetAddOnMetric = function(name, metric)
+        return name == "OMW" and game.cost.addon[metric] or 0
+    end,
+}
+
+function _G.UpdateAddOnMemoryUsage()
+    measured = game.cost.kilobytes
+end
+
+function _G.GetAddOnMemoryUsage(name)
+    return name == "OMW" and measured or 0
+end
+
+--------------------------------------------------------------------------------
 -- Messages between addons
 --------------------------------------------------------------------------------
 
@@ -211,7 +248,10 @@ end
 _G.WHO_LIST_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s - %s"
 _G.WHO_LIST_GUILD_FORMAT = "|Hplayer:%s|h[%s]|h: Level %d %s %s <%s> - %s"
 _G.WHO_TAG_EXACT = "x-"
-_G.Enum = { SocialWhoOrigin = { Item = 3 } }
+_G.Enum = {
+    SocialWhoOrigin = { Item = 3 },
+    AddOnProfilerMetric = { SessionAverageTime = 0, PeakTime = 4, CountTimeOver5Ms = 6, CountTimeOver50Ms = 8 },
+}
 
 _G.C_NameUtil = {
     ReplaceSurnameSeparatorWithLinkSeparator = function(name)
@@ -231,8 +271,10 @@ _G.C_FriendList = {
 }
 
 function _G.UnitIsGroupLeader(unit)
-    assert(unit == "player", "nobody asks for the others")
-    return game.isLeader
+    if game.leader == game.SECRET then
+        return game.SECRET
+    end
+    return unit == "player" and game.isLeader or unit == game.leader
 end
 
 --- Only what the addon reads of it: the class, the same in every language, and the level.
@@ -258,9 +300,19 @@ end
 
 _G.UNKNOWNOBJECT = "Unknown" -- the name of somebody the client has not loaded yet
 
---- The class in the language of the game, and the same in all of them.
+local CLASS_NUMBERS = { WARRIOR = 1, PRIEST = 5, MAGE = 8, DRUID = 11 }
+
+--- The class in the language of the game, the same in all of them, and its number.
 function _G.UnitClass(unit)
-    return game.classes[unit], game.classes[unit]
+    return game.classes[unit], game.classes[unit], CLASS_NUMBERS[game.classes[unit]]
+end
+
+--- The race in the language of the player, the same in all of them, and its number. Nothing for who is not loaded.
+function _G.UnitRace(unit)
+    local race = game.races[unit]
+    if race then
+        return "Race", "Race", race
+    end
 end
 
 --- Zero for who the client has not loaded.
@@ -296,6 +348,11 @@ function _G.UnitOnTaxi(unit)
     return Answer(game.taxi, unit)
 end
 
+--- Radians from the north to the left. The game says nothing inside of a dungeon.
+function _G.GetPlayerFacing()
+    return game.facing
+end
+
 function _G.UnitPosition(unit)
     return unpack(game.positions[unit] or {}, 1, 4)
 end
@@ -314,11 +371,57 @@ _G.C_Map = {
     end,
 }
 
+--- Asking for the unit of nobody is an error in the game, and not an empty answer.
+local function RefuseNobody(holder, name)
+    local ask = holder[name]
+    holder[name] = function(unit)
+        assert(type(unit) == "string", "bad argument #1 to '" .. name .. "'")
+        return ask(unit)
+    end
+end
+for _, name in ipairs({
+    "UnitClass",
+    "UnitFactionGroup",
+    "UnitIsConnected",
+    "UnitIsDeadOrGhost",
+    "UnitLevel",
+    "UnitName",
+    "UnitOnTaxi",
+    "UnitPosition",
+    "UnitRace",
+}) do
+    RefuseNobody(_G, name)
+end
+RefuseNobody(_G.C_Map, "GetBestMapForUnit")
+
 _G.INVSLOT_FIRST_EQUIPPED, _G.INVSLOT_LAST_EQUIPPED = 1, 19
 
 function _G.GetInventoryItemDurability(slot)
     return unpack(game.gear[slot] or {}, 1, 2)
 end
+
+_G.C_SpellBook = {
+    IsSpellKnown = function(spell)
+        return game.spells[spell] == true
+    end,
+}
+
+local HEARTHSTONE = 6948
+
+_G.C_Item = {
+    GetItemCount = function(item)
+        return item == HEARTHSTONE and game.hearthstone and 1 or 0
+    end,
+}
+
+_G.C_Container = {
+    GetItemCooldown = function(item)
+        if item == HEARTHSTONE and game.hearthstone then
+            return game.hearthstone[1], game.hearthstone[2], 1
+        end
+        return 0, 0, 1
+    end,
+}
 
 function _G.GetBindLocation()
     return game.home

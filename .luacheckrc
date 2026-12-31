@@ -19,18 +19,19 @@ globals = {
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "C_ChatInfo", "C_EventUtils", "C_FriendList", "C_LFGList", "C_Map", "C_NameUtil", "C_TaxiMap", "C_Timer", "CreateColor",
+    "C_AddOnProfiler", "C_ChatInfo", "C_Container", "C_EventUtils", "C_FriendList", "C_Item", "C_LFGList", "C_Map", "C_NameUtil", "C_SpellBook", "C_TaxiMap", "C_Timer", "CreateColor",
     "CreateFrame", "CreateSettingsListSectionHeaderInitializer",
-    "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight", "GameTooltip", "GetBindLocation", "GetInstanceInfo",
+    "DEFAULT_CHAT_FRAME", "DropdownButtonMixin", "Enum", "GameFontHighlight", "GameTooltip", "GetAddOnMemoryUsage", "GetBindLocation", "GetInstanceInfo",
     "GetInventoryItemDurability", "INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED",
     "GetLocale",
-    "GetNumGroupMembers", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
-    "IsInRaid", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame",
-    "MinimalSliderWithSteppersMixin", "PixelUtil", "RAID_CLASS_COLORS", "ReloadUI", "Settings", "StaticPopup_AddDefinition",
+    "GetNumGroupMembers", "GetPlayerFacing", "GetPlayerInfoByGUID", "GetRealZoneText", "GetTaxiMapID", "GetTime", "HIGHLIGHT_FONT_COLOR",
+    "IsInRaid", "IsMounted", "LFGBrowseFrame", "LFGBrowseSearchEntryTooltip", "LFGParentFrame",
+    "MenuUtil", "MinimalSliderWithSteppersMixin", "PixelUtil", "RAID_CLASS_COLORS", "ReloadUI", "Settings",
+    "StaticPopup_AddDefinition",
     "StaticPopup_Hide", "StaticPopup_Show", "UIParent",
     "UNKNOWNOBJECT",
     "UnitClass", "UnitExists", "UnitFactionGroup", "UnitIsConnected", "UnitIsDeadOrGhost", "UnitIsGroupLeader",
-    "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPosition", "WHO_LIST_FORMAT", "WHO_LIST_GUILD_FORMAT", "WHO_TAG_EXACT",
+    "UnitLevel", "UnitName", "UnitOnTaxi", "UnitPosition", "UnitRace", "UpdateAddOnMemoryUsage", "WHO_LIST_FORMAT", "WHO_LIST_GUILD_FORMAT", "WHO_TAG_EXACT",
     "geterrorhandler", "hooksecurefunc", "issecretvalue", "tContains", "time",
 }
 

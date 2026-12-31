@@ -317,7 +317,7 @@ test("the slider of its menu changes its size at once, and it stays where it was
     equal(interface.readMenu()[1], "Size: 50%")
     equal({ interface.measureArrow() }, { 32, "Arrow", 0 })
     interface.dragMenuSlider(200)
-    equal({ interface.measureArrow() }, { 128, "ArrowBig", 0 })
+    equal({ interface.measureArrow() }, { 128, "Arrow", 0 })
     equal({ _G.OMWDB.options.arrowSize, _G.OMWDB.arrow.centerX, _G.OMWDB.arrow.centerY }, { 200, 0, 180 })
 end)
 
@@ -326,7 +326,7 @@ test("the options change its size, and take it away also from the panel", functi
     interface.clickArrowButton()
     interface.setOption("Size out of the panel", 150)
     interface.draw(1)
-    equal({ interface.measureArrow() }, { 96, "ArrowBig", 0 })
+    equal({ interface.measureArrow() }, { 96, "Arrow", 0 })
     interface.setOption("Show the way to the destination, with its arrow", false)
     equal(Says(interface, "Flight master"), false)
     interface.setOption("Show the way to the destination, with its arrow", true)

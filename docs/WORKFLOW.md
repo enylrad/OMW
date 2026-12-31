@@ -84,6 +84,13 @@ The group goes to the dungeon of its listing, or else to the one that you look f
 `/omwparty probe status 802` chooses another one, as the list of the panel does. What it says is only in the chat, with
 the names.
 
+## The images
+
+An image is not more than twice as big as it is drawn. One that is drawn at several sizes, or that takes more than
+64 KB, goes in the format of the game: its `TGA` is in `tools/art/`, which is not packaged, and `npm run art` writes the
+`BLP` to `Media/`. A test refuses a `BLP` that is not the one of its `TGA`. The game only sees a new file after it is
+opened again.
+
 ## The travel data
 
 `Data/World.lua` is generated, and never edited by hand. `npm run build:data` writes it from the tables of the client

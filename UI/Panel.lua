@@ -14,7 +14,8 @@
     While the finder is open the panel is there too, if there is anybody else to
     show. Without anybody it is only there if the player opened it, and then they
     can choose where to go alone. What appears with the finder open does it under
-    that tab.
+    that tab. While it is on the screen it never moves by itself: when the finder
+    closes it stays where it is, and the next time it is where the player left it.
 
     With its pin in it is always there, and where it is: also without a group, inside
     of the dungeon and after logging in. Closing it by hand only hides it: whatever
@@ -129,31 +130,40 @@ local function FillPin(pin, isPinned)
 end
 
 local tab -- the one in the finder, while the finder is open
-local isUnderTab = false
+local goesUnderTab = false -- it was not on the screen when the finder opened, nor did the player move it since
+local whereItIs -- where the window is: the saved one, or one only for now. Nil under the tab
 
---- Puts the window where the player left it.
-local function PlaceAsLeft(frame, saved)
-    isUnderTab = false
+--- @param newPlace table { point, relativePoint, x, y }, in the screen
+local function PlaceAt(frame, newPlace)
+    whereItIs = newPlace
     frame:ClearAllPoints()
-    frame:SetPoint(saved.point, UIParent, saved.relativePoint, saved.x, saved.y)
+    frame:SetPoint(whereItIs.point, UIParent, whereItIs.relativePoint, whereItIs.x, whereItIs.y)
 end
 
---- Puts the window under the tab in the finder, or where the player left it.
+--- Puts the window that appears under the tab in the finder, or where the player left it. Closed and opened again with
+--- the finder there, it is still where it was.
 local function Place(frame, saved)
-    if tab and not saved.isPinned then
-        isUnderTab = true
+    if tab and goesUnderTab and not saved.isPinned then
+        whereItIs = nil
         frame:ClearAllPoints()
         frame:SetPoint("TOPLEFT", tab, "BOTTOMLEFT", 0, -TAB_MARGIN)
-    else
-        PlaceAsLeft(frame, saved)
+    elseif not tab or not whereItIs then
+        PlaceAt(frame, saved)
     end
+end
+
+--- Leaves the window where it is, without what it hung from.
+--- @param kept table where its place is written
+local function StayHere(frame, kept)
+    kept.point, kept.relativePoint = "TOPLEFT", "BOTTOMLEFT"
+    kept.x, kept.y = frame:GetLeft(), frame:GetTop()
+    PlaceAt(frame, kept)
 end
 
 --- Makes the place where the window is the one where the player left it, from its top left corner.
 local function KeepPlace(frame, saved)
-    saved.point, saved.relativePoint = "TOPLEFT", "BOTTOMLEFT"
-    saved.x, saved.y = frame:GetLeft(), frame:GetTop()
-    PlaceAsLeft(frame, saved)
+    goesUnderTab = false
+    StayHere(frame, saved)
 end
 
 --- Lets the player drag the window from anywhere, and remembers where it ends.
@@ -169,7 +179,7 @@ local function MakeMovable(frame, saved)
         frame:StopMovingOrSizing()
         local point, _, relativePoint, x, y = frame:GetPoint(1)
         saved.point, saved.relativePoint, saved.x, saved.y = point, relativePoint, x, y
-        isUnderTab = false
+        whereItIs, goesUnderTab = saved, false
     end)
 end
 
@@ -181,8 +191,11 @@ local function Resize(frame, saved)
     FitTitleButtons(frame)
     if scale ~= before then
         saved.x, saved.y, saved.scale = saved.x * before / scale, saved.y * before / scale, scale
-        if not isUnderTab then
-            PlaceAsLeft(frame, saved)
+        if whereItIs and whereItIs ~= saved then
+            whereItIs.x, whereItIs.y = whereItIs.x * before / scale, whereItIs.y * before / scale
+        end
+        if whereItIs then
+            PlaceAt(frame, whereItIs)
         end
     end
 end
@@ -211,7 +224,7 @@ end
 --- Makes the window wide or narrow. Its left side does not move.
 local function SetWide(frame, saved, isWide)
     saved.isWide = isWide
-    if not isUnderTab and saved.point ~= "TOPLEFT" then
+    if whereItIs and whereItIs.point ~= "TOPLEFT" then
         KeepPlace(frame, saved)
     end
     frame:SetScript("OnUpdate", KeepWidening)
@@ -562,7 +575,7 @@ function Panel:SetPinned(isPinned)
     if isPinned then
         isOpenByPin = not saved.isOpen
         saved.isOpen = true
-        if isUnderTab then
+        if whereItIs ~= saved then
             KeepPlace(self.frame, saved)
         end
     elseif isOpenByPin then
@@ -583,10 +596,11 @@ end
 --- @param finderTab table|nil the tab of the panel in the finder, or nil when it closes
 function Panel:SetFinderOpen(finderTab)
     tab, isOpenByPin = finderTab, false
+    goesUnderTab = finderTab ~= nil and not self:IsShown()
     isWithFinder = finderTab ~= nil and ns.Options:Get("opensWithFinder")
     self:Refresh()
-    if not tab and isUnderTab and self:IsShown() then
-        Place(self.frame, self.saved)
+    if not tab and not whereItIs and self:IsShown() then
+        StayHere(self.frame, {})
     end
 end
 

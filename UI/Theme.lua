@@ -85,7 +85,7 @@ ns.Theme = {
     WINDOW_TOP = 21,
     WINDOW_BOTTOM = 2,
 
-    PLAQUE_HEIGHT = 40, -- two lines
+    PLAQUE_HEIGHT = 44, -- two lines, and what its edges take
     BORDER_WIDTH = 1, -- of what has no frame of the game
 
     -- Where the windows of the game have their close button, and how big.

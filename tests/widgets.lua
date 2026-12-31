@@ -193,6 +193,16 @@ end
 methods.GetHeight = methods.GetWidth
 methods.GetStringWidth = methods.GetWidth
 
+local LETTER_WIDTH = 8 -- of every one, before it is made smaller
+
+function methods.SetTextScale(self, scale)
+    self.textScale = scale
+end
+
+function methods.GetUnboundedStringWidth(self)
+    return #self.text * LETTER_WIDTH
+end
+
 --- Where the middle of something would be if it were as big as a point, which is enough to tell two places apart.
 function methods.GetCenter(self)
     local x, y = 0, 0
@@ -534,6 +544,15 @@ function interface.read()
         end
     end
     return texts
+end
+
+--- How wide a text of the destination is on the screen, once it was made smaller to fit.
+function interface.getTextWidth(text)
+    for _, widget in ipairs(widgets) do
+        if widget.text == text and IsVisible(widget) then
+            return widget:GetUnboundedStringWidth() * widget.textScale
+        end
+    end
 end
 
 --- The color of the first visible text that says this.

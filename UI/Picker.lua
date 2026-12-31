@@ -21,8 +21,10 @@ local ARROW_WIDTH, ARROW_HEIGHT = 12, 5
 local HALF_TURN = math.pi
 local KIND_SIZE = 18
 local KIND_MARGIN = 6 -- after the picture
-local LINE_HEIGHT = 15 -- each of the two of the plaque
+local LINE_HEIGHT = 14 -- each of the two of the plaque
+local TEXT_RISE = 2 -- over the middle of the plaque, so that no letter that hangs reaches its edge
 local TEXT_WIDTH = WIDTH - 2 * ORNAMENT_WIDTH - KIND_SIZE - 2 * KIND_MARGIN - ARROW_WIDTH
+local FIT_WIDTH = TEXT_WIDTH - 2 -- of a text made smaller, as the game rounds the size of the letters
 local LIST_HEIGHT = 300 -- of the dungeons and of the towns: fifteen lines. What does not fit is scrolled
 local LIST_PADDING = 8
 local LEATHER_ALPHA = 0.6 -- over black, so that the list is darker than the panel under it
@@ -267,7 +269,7 @@ function Picker:Create(parent)
     picker.kind:SetPoint("LEFT", ORNAMENT_WIDTH, 0)
     local function AddText(font, point)
         local text = picker.content:CreateFontString(nil, "OVERLAY", font)
-        text:SetPoint(point, picker.kind, "RIGHT", KIND_MARGIN, 0)
+        text:SetPoint(point, picker.kind, "RIGHT", KIND_MARGIN, TEXT_RISE)
         text:SetSize(TEXT_WIDTH, LINE_HEIGHT)
         text:SetJustifyH("LEFT")
         text:SetWordWrap(false)
@@ -288,6 +290,16 @@ function Picker:Create(parent)
     return picker
 end
 
+--- Writes a text of the plaque, smaller if it does not fit: two dungeons can differ only in their last word.
+local function SetFitted(text, words)
+    text:SetTextScale(1)
+    text:SetText(words)
+    local width = text:GetUnboundedStringWidth()
+    if width > TEXT_WIDTH then
+        text:SetTextScale(FIT_WIDTH / width)
+    end
+end
+
 -- What the plaque says over the name, by the kind of destination.
 local TITLES = { DUNGEON = "PICKER_TITLE_DUNGEON", CITY = "PICKER_TITLE_CITY", TOWN = "PICKER_TITLE_TOWN" }
 
@@ -295,9 +307,10 @@ local TITLES = { DUNGEON = "PICKER_TITLE_DUNGEON", CITY = "PICKER_TITLE_CITY", T
 function Picker:Update(picker)
     local kind, name = ns.Destination.kind, ns.Destination.name
     SetKind(picker.kind, kind)
-    picker.title:SetText(L[ns.Destination.isFromLeader and "PICKER_TITLE_LEADER" or TITLES[kind] or "PICKER_TITLE"])
+    local title = ns.Destination.isFromLeader and "PICKER_TITLE_LEADER" or TITLES[kind] or "PICKER_TITLE"
+    SetFitted(picker.title, L[title])
     name = name or L[kind == "PLAYER" and "PICKER_PLAYER" or "PICKER_CHOOSE"]
-    picker.name:SetText(name)
+    SetFitted(picker.name, name)
     if picker.shown and picker.shown ~= name then
         ns.Motion.Play(picker.content, ENTER_SECONDS, function(progress)
             picker.content:SetPoint("CENTER", 0, -ENTER_RISE * (1 - progress))

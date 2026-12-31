@@ -537,6 +537,15 @@ local function StartListed()
     return interface
 end
 
+test("a long name is written smaller, so that it is whole in its plaque, and the next one is not", function()
+    local interface = StartListed()
+    AddDungeon(STOCKADES, "Cumbre de Roca Negra Superior", 55, 60)
+    interface.choose("Cumbre de Roca Negra Superior", "Dungeons")
+    equal(interface.getTextWidth("Cumbre de Roca Negra Superior"), 172)
+    interface.choose("The Deadmines", "Dungeons")
+    equal(interface.getTextWidth("The Deadmines"), 104)
+end)
+
 test("a click on the destination opens a menu, with the one of the finder first", function()
     local interface = StartListed()
     equal({ interface.read()[2], interface.read()[3] }, { "The Deadmines", "Destination · dungeon" })

@@ -63,7 +63,8 @@ The addons of a group tell each other what the game does not say:
 ### 🗺️ The right dungeon
 
 *   It follows the one of your listing, or the one you look for in the finder.
-*   Going somewhere else? **Click on its name** and choose any other.
+*   Going somewhere else? **Click on its name** and choose any other. If you lead the group, whoever has the addon goes
+    there too, unless they chose their own.
 *   No dungeon, or you choose **With you**? The times are to where you are.
 *   🏘️ **Not to a dungeon?** There is a menu with the cities and another one with the towns of your
     faction, and the neutral ones.
@@ -162,7 +163,8 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 ### 🗺️ La mazmorra correcta
 
 *   Sigue la de tu anuncio, o la que buscas en el buscador.
-*   ¿Vais a otra? **Haz clic en su nombre** y elige la que quieras.
+*   ¿Vais a otra? **Haz clic en su nombre** y elige la que quieras. Si eres el líder, les sale también a los que tengan
+    el addon, salvo a quien haya elegido la suya.
 *   ¿Sin mazmorra, o eliges **Contigo**? Los tiempos son hasta donde estás.
 *   🏘️ **¿No vais a una mazmorra?** Hay un menú con las ciudades y otro con los pueblos de tu
     facción, y los neutrales.

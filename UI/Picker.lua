@@ -1,8 +1,9 @@
 --[[----------------------------------------------------------------------------
     OMW? - Picker
     The plaque with where the group goes. A click on it opens a menu: the first
-    line goes with the finder, and the rest is chosen by hand. The dungeons, the
-    cities and the towns have a menu each, beside it. The last line is the player.
+    line goes with the leader or with the finder, and the rest is chosen by hand.
+    The dungeons, the cities and the towns have a menu each, beside it. The last
+    line is the player.
 
     The game opens and closes the menus, and scrolls them. They take the looks from
     here, so that they go with the panel.
@@ -201,6 +202,9 @@ local function GetTownLines(towns, chosen, hasZone)
     return lines
 end
 
+-- Where "Automatic" comes from.
+local SOURCES = { LEADER = "PICKER_LEADER", FINDER = "PICKER_FINDER" }
+
 local function FillList(_, list)
     local activity, area = ns.Destination:GetChosen()
     local isPlayer = ns.Destination.kind == "PLAYER"
@@ -208,7 +212,7 @@ local function FillList(_, list)
     list:SetMinimumWidth(WIDTH)
     AddLine(list, {
         name = L["PICKER_AUTOMATIC"],
-        detail = L[ns.Destination:IsFound() and "PICKER_FINDER" or "PICKER_NOTHING"],
+        detail = L[SOURCES[ns.Destination:GetSource()] or "PICKER_NOTHING"],
         isChosen = not activity and not area and not isPlayer,
         choose = function()
             ns.Destination:Choose(nil)
@@ -291,7 +295,7 @@ local TITLES = { DUNGEON = "PICKER_TITLE_DUNGEON", CITY = "PICKER_TITLE_CITY", T
 function Picker:Update(picker)
     local kind, name = ns.Destination.kind, ns.Destination.name
     SetKind(picker.kind, kind)
-    picker.title:SetText(L[TITLES[kind] or "PICKER_TITLE"])
+    picker.title:SetText(L[ns.Destination.isFromLeader and "PICKER_TITLE_LEADER" or TITLES[kind] or "PICKER_TITLE"])
     name = name or L[kind == "PLAYER" and "PICKER_PLAYER" or "PICKER_CHOOSE"]
     picker.name:SetText(name)
     if picker.shown and picker.shown ~= name then

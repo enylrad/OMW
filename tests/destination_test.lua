@@ -37,6 +37,16 @@ local function SetGroup(others)
     game.fire("GROUP_ROSTER_UPDATE")
 end
 
+--- Hears what the addon of another one says that they chose.
+local function Hear(text, sender)
+    game.fire("CHAT_MSG_ADDON", "OMWParty", text, "PARTY", sender or "Aldric Vey", "", 0, 0, "", 0)
+end
+
+local function SetLeader(unit)
+    game.leader = unit
+    game.fire("PARTY_LEADER_CHANGED")
+end
+
 local function GetState(ns)
     return ns.Status:Get(ns.Roster.members[2])
 end
@@ -219,11 +229,11 @@ end)
 
 test("the player can make the others come to them, also after a /reload, until the group ends", function()
     local ns = Start({ listing = { DEADMINES } })
-    equal({ ns.Destination.kind, ns.Destination:IsFound() }, { "DUNGEON", true })
+    equal({ ns.Destination.kind, ns.Destination:GetSource() }, { "DUNGEON", "FINDER" })
     ns.Destination:ChoosePlayer()
     ns = suite.login(_G.OMWDB)
     equal({ ns.Destination.kind, ns.Destination.name, ns.Destination.isToPlayer }, { "PLAYER", nil, true })
-    equal(ns.Destination:IsFound(), true)
+    equal(ns.Destination:GetSource(), "FINDER")
     SetGroup(0)
     equal({ ns.Destination.kind, ns.Destination.name }, { "DUNGEON", "Deadmines" })
 end)
@@ -239,7 +249,7 @@ test("any other choice takes the place of the player", function()
     equal(ns.Destination.kind, "DUNGEON")
     ns.Destination:ChoosePlayer()
     ns.Destination:Choose(nil)
-    equal({ ns.Destination.kind, ns.Destination:IsFound() }, { nil, false })
+    equal({ ns.Destination.kind, ns.Destination:GetSource() }, { nil, nil })
 end)
 
 test("a town where a character of the other faction cannot go is no destination", function()
@@ -480,4 +490,112 @@ test("the debug log keeps no range to the player, that nobody arrives to", funct
     game.pass(20)
     equal(ns.Estimate:Get(ns.Roster.members[2]) ~= nil, true, "it is told on the panel")
     equal(ReadLog("RANGE"), {})
+end)
+
+local function GetSaid(ns)
+    return { ns.Destination.name, ns.Destination.isFromLeader, ns.Destination:GetSource() }
+end
+
+test("what the leader chose by hand wins over the finder, until they take it back", function()
+    NameTowns()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+    Hear("1 LEADS 1 802")
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+    Hear("1 LEADS 2 87")
+    equal(GetSaid(ns), { "Goldshire", true, "LEADER" })
+    equal(ns.Destination.kind, "TOWN")
+    Hear("1 LEADS 0 0")
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+end)
+
+test("who chose their own keeps it, and Automatic goes to the one of the leader", function()
+    game.leader = "party1"
+    local ns = Start()
+    ns.Destination:Choose(DEADMINES)
+    Hear("1 LEADS 1 802")
+    equal(GetSaid(ns), { "Deadmines", false, "LEADER" })
+    ns.Destination:ChoosePlayer()
+    equal(ns.Destination.kind, "PLAYER")
+    ns.Destination:Choose(nil)
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+end)
+
+test("only who leads the group now says where it goes", function()
+    game.names.party2, game.leader = { "Mira", "Sol" }, "party1"
+    local ns = Start({ party = 2 })
+    Hear("1 LEADS 1 802", "Mira Sol")
+    Hear("1 LEADS 1 802", "Ysel Dorn")
+    equal(GetSaid(ns), { nil, false, nil })
+    SetLeader("party2")
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+    SetLeader("party1")
+    equal(GetSaid(ns), { nil, false, nil })
+end)
+
+test("the leader is still who they were while the game hides it or they are offline", function()
+    game.leader = "party1"
+    local ns = Start()
+    Hear("1 LEADS 1 802")
+    SetLeader(game.SECRET)
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+    ns:SendMessage(ns.MESSAGES.STATUS_CHANGED, ns.Roster.members[2], "OFFLINE", "STOPPED")
+    equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" })
+end)
+
+test("what the leader chose is over when they leave, or do not want to tell anything any more", function()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    Hear("1 LEADS 1 802")
+    Hear("1 BYE")
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+    Hear("1 LEADS 1 802")
+    SetGroup(0)
+    equal(GetSaid(ns), { "Deadmines", false, "FINDER" })
+    equal({ ns.Destination:GetChosen() }, {}, "it was never of the player")
+end)
+
+test("what the leader says that makes no sense changes nothing", function()
+    NameTowns()
+    game.leader = "party1"
+    local ns = Start()
+    Hear("1 LEADS 1 802")
+    for _, text in ipairs({
+        "1 LEADS",
+        "1 LEADS 1",
+        "1 LEADS 1 799 5",
+        "1 LEADS 3 799",
+        "1 LEADS 1 -799",
+        "1 LEADS 1 7.5",
+        "1 LEADS 1 799\n",
+        "1 LEADS 1 100000",
+        "1 LEADS 1 " .. ("9"):rep(60),
+        "1 LEADS Deadmines",
+        "2 LEADS 1 799",
+    }) do
+        Hear(text)
+        equal(GetSaid(ns), { "Stormwind Stockades", true, "LEADER" }, text)
+    end
+end)
+
+test("a place that the game does not have, or not for the player, is as if the leader had said nothing", function()
+    NameTowns()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    for _, text in ipairs({ "1 LEADS 1 1", "1 LEADS 1 77777", "1 LEADS 2 77777", "1 LEADS 2 " .. BRILL_AREA }) do
+        Hear(text)
+        equal(GetSaid(ns), { "Deadmines", false, "FINDER" }, text)
+    end
+end)
+
+test("the same dungeon said by the leader does not start the ranges anew", function()
+    game.leader = "party1"
+    local ns = Start({ listing = { DEADMINES } })
+    local changes = 0
+    ns:RegisterMessage(ns.MESSAGES.DESTINATION_CHANGED, function()
+        changes = changes + 1
+    end)
+    Hear("1 LEADS 1 799")
+    equal({ GetSaid(ns), changes }, { { "Deadmines", true, "LEADER" }, 0 })
 end)

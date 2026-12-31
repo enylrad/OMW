@@ -41,6 +41,7 @@ local game = {
     results = {}, -- the listings that the finder shows, by their number: { info, leader }, as the game gives each
     writers = {}, -- who can write to the player, by their GUID: { name, class, level }
     isLeader = false,
+    leader = nil, -- the unit of the other who leads the group, or SECRET when the game hides who does
     found = {}, -- who the last /who found, as the game gives each: { fullName, level, filename, area }
     listing = nil, -- the numbers of the activities that the group is listed for, or nil
     isMute = false, -- true for an account that cannot send them and is not told, and "refused" when it is told
@@ -270,8 +271,10 @@ _G.C_FriendList = {
 }
 
 function _G.UnitIsGroupLeader(unit)
-    assert(unit == "player", "nobody asks for the others")
-    return game.isLeader
+    if game.leader == game.SECRET then
+        return game.SECRET
+    end
+    return unit == "player" and game.isLeader or unit == game.leader
 end
 
 --- Only what the addon reads of it: the class, the same in every language, and the level.

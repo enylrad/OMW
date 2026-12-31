@@ -4,8 +4,9 @@
 
     A dungeon is read from the finder: the one of the listing of the group, or else the
     one that the player looks for among the others. Either way only if it is one
-    and not several. The player can also choose here where to go, and that wins over
-    the finder until they say otherwise.
+    and not several. What the leader of the group chose wins over it, if both have
+    the addon. The player can also choose here where to go, and that wins over
+    everything until they say otherwise.
 
     The game takes the listing away when the group is full, so what it said stays
     until the group ends, also through a /reload. What the player looks for lasts
@@ -30,6 +31,7 @@ local GROUP_SECONDS = 10 -- after logging in, what the game can take to tell tha
 
 Destination.name = nil -- the dungeon or the town, in the language of the game, or nil
 Destination.kind = nil -- "DUNGEON", "CITY", "TOWN", "PLAYER" when the player chose that the others come to them, or nil
+Destination.isFromLeader = false -- when it is what the leader of the group chose, and not the player nor the finder
 Destination.isTown = false -- also a city. Nobody goes into one through a door
 Destination.isToPlayer = true -- when the ranges are to the player, because there is no dungeon or its door is not known
 
@@ -103,24 +105,52 @@ local function GetTown(area)
     end
 end
 
---- Goes to where the player chose, or else to the dungeon of the finder.
+--- What there is of a choice, or nothing if the game does not have it or the player cannot go there.
+--- @param activity number|false|nil
+--- @param town number|false|nil its area, which wins
+--- @return table|nil goal { activity, town, name, kind }, with one of the first two
+local function Look(activity, town)
+    local name, kind
+    if town then
+        name, kind = GetTown(town)
+    end
+    if name then
+        return { town = town, name = name, kind = kind }
+    end
+    local dungeon = activity and GetDungeon(activity)
+    return dungeon and { activity = activity, name = GetName(dungeon), kind = "DUNGEON" } or nil
+end
+
+--- Where to go without a choice of the player: where the leader chose, or else to the dungeon of the finder.
+--- @return table|nil goal see Look
+--- @return string|nil source "LEADER" or "FINDER"
+local function LookAutomatic()
+    local goal = Look(ns.Share:GetLeaderChoice())
+    if goal then
+        return goal, "LEADER"
+    end
+    goal = Look(saved.listed or searched)
+    return goal, goal and "FINDER"
+end
+
+local NOWHERE, PLAYER = {}, { kind = "PLAYER" }
+
+--- Goes to where the player chose, or else to where "Automatic" does.
 local function Update()
-    local activity, town, name, kind
-    if saved.isPlayer then
-        kind = "PLAYER"
-    elseif saved.town then
-        name, kind = GetTown(saved.town)
-        town = name and saved.town
+    local goal, source = saved.isPlayer and PLAYER or Look(saved.chosen, saved.town), nil
+    if not goal then
+        goal, source = LookAutomatic()
+        goal = goal or NOWHERE
     end
-    if not name and not saved.isPlayer then
-        activity = saved.chosen or saved.listed or searched or nil
-        local dungeon = activity and GetDungeon(activity)
-        name, kind = dungeon and GetName(dungeon) or nil, dungeon and "DUNGEON" or nil
-        activity = name and activity
-    end
-    if current ~= activity or currentTown ~= town or Destination.name ~= name or Destination.kind ~= kind then
-        current, currentTown = activity, town
-        Apply(name, kind)
+    Destination.isFromLeader = source == "LEADER"
+    if
+        current ~= goal.activity
+        or currentTown ~= goal.town
+        or Destination.name ~= goal.name
+        or Destination.kind ~= goal.kind
+    then
+        current, currentTown = goal.activity, goal.town
+        Apply(goal.name, goal.kind)
     end
 end
 
@@ -132,11 +162,12 @@ local function Keep(activity, town, isPlayer)
     saved.chosen, saved.town, saved.isPlayer = activity, town, isPlayer
     saved.isOfGroup = ns.Roster:GetGroupSize() > 0
     Update()
+    ns:SendMessage(ns.MESSAGES.CHOICE_CHANGED)
 end
 
 --- Goes to a dungeon, whatever the finder says, until the group ends if there is one.
---- @param activity number|nil its number, or nil to go back to the one of the finder
---- @return string|nil name nil if it is not a dungeon, and then the finder says it too
+--- @param activity number|nil its number, or nil to go back to the one of the leader or of the finder
+--- @return string|nil name nil if it is not a dungeon, and then the others say it too
 function Destination:Choose(activity)
     local dungeon = activity and GetDungeon(activity)
     Keep(dungeon and activity or false, false, false)
@@ -154,14 +185,13 @@ function Destination:ChoosePlayer()
     Keep(false, false, true)
 end
 
---- Returns whether the finder says where the group goes, though the player may have chosen something else.
---- @return boolean
-function Destination:IsFound()
-    local activity = saved.listed or searched
-    return activity and GetDungeon(activity) ~= nil or false
+--- Who says where the group goes, though the player may have chosen something else.
+--- @return string|nil source "LEADER" or "FINDER"
+function Destination:GetSource()
+    return select(2, LookAutomatic())
 end
 
---- What the player chose. Nothing when it is the dungeon of the finder, or the player.
+--- What the player chose. Nothing when it is of the leader or of the finder, or the player.
 --- @return number|nil activity
 --- @return number|nil town its area
 function Destination:GetChosen()
@@ -324,6 +354,9 @@ end)
 
 -- Another destination makes the others look at everybody again, so it waits until they have forgotten who left.
 ns:RegisterMessage(ns.MESSAGES.GROUP_ENDED, ForgetWithoutGroup)
+
+ns:RegisterMessage(ns.MESSAGES.LEADER_CHANGED, Update)
+ns:RegisterMessage(ns.MESSAGES.LEADER_CHOICE_CHANGED, Update)
 
 ns:RegisterMessage(ns.MESSAGES.SAMPLED, function() -- Estimate loads later, so it already goes to the new place
     if Destination.isToPlayer then

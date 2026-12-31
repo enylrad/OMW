@@ -164,6 +164,7 @@ resourcefulness. Two guides say that a character has 16 points at most.
 | **A trial account cannot send, and is not told:** the game answers 0, as if it had worked, and nobody hears it | `Once` | `probe comms` and `probe raid`, B to A | |
 | 60 messages in a minute are accepted | `Once` | The same | Where the limit is |
 | **`AreOutgoingAddonChatMessagesRestricted` is always true**, also when they work | `Solid` | A and B, nine times | |
+| `UnitIsGroupLeader` can be hidden where the game hides who the others are, so the last leader known is kept. `PARTY_LEADER_CHANGED` comes when it changes | `Read` | `UnitDocumentation.lua` and `PartyInfoDocumentation.lua` | Inside a dungeon, and when the leader disconnects |
 | What the player sends to the group comes back to them | `Once` | The same, A | |
 
 ## The finder and who whispers

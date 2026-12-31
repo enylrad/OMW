@@ -13,8 +13,8 @@ dungeon. The panel lists who whispers to you while you look for people too: a cl
 
 ## Install
 
-**It is a beta.** The CurseForge app offers it only to who chose there to get betas. By hand: download the zip of the
-newest of its files on CurseForge and unpack it in `_forever_\Interface\AddOns`. There is nothing to set up.
+With the CurseForge app, or by hand: download the zip of its newest file on CurseForge and unpack it in
+`_forever_\Interface\AddOns`. There is nothing to set up.
 
 ## What it does and does not do
 

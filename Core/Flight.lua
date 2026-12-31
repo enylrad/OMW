@@ -125,10 +125,14 @@ function Flight:NewMasters(states)
     end
 end
 
---- The flight masters that a member has, as far as the game told it. Nil if it did not: it says nothing of the others.
+--- The flight masters that a member has, as far as it is known: of the player, what the game told, and of the others
+--- what their addon said. Nil if nothing is.
 --- @return table|nil masters see Flight:NewMasters
 function Flight:GetMasters(member)
-    return member.isPlayer and ownMasters or nil
+    if member.isPlayer then
+        return ownMasters
+    end
+    return ns.Share:GetMasters(member)
 end
 
 --------------------------------------------------------------------------------

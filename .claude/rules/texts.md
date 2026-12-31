@@ -32,8 +32,8 @@ The addon is worth what its words are worth. A text never claims more than what 
 - A time is always a range ("3-5 min"), or a least ("40+ min") when nobody can tell the most. Never one number.
 - What is not known is "no data". It is not hidden, and not filled in with a guess.
 - What was worked out and not seen says so ("inside, not confirmed").
-- What cannot be known about a player, such as their hearthstone, their mount or their flight paths, is part of the
-  range. The help does not explain it: it only has what is known, without notes.
+- What cannot be known about a player, such as their mount, or the flight paths of who does not have the addon, is part
+  of the range. The help does not explain it: it only has what is known, without notes.
 - It says what a player does, and never judges it: "stopped 4 min", not "late".
 
 ## Distances and speeds

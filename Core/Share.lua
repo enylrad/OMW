@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     OMW? - Share
     What the addons of a group tell each other: where each one flies or teleports
-    to, where their hearthstone goes and how worn their gear is, and where the
-    leader chose to go. And so, who has the addon.
+    to, which flight masters they have, where their hearthstone goes and how worn
+    their gear is, and where the leader chose to go. And so, who has the addon.
 
     The game does not say it of the others, so whoever has the addon tells it to
     their group, in messages that nobody sees in the chat:
@@ -18,6 +18,8 @@
                               in 240 seconds. The area 0 is no hearthstone
       "1 GEAR 60 2"           60 % is left of their gear, and two pieces are
                               broken
+      "1 MASTERS -5 2 6"      they have the flight masters 2 and 6, and not the 5.
+                              Of the others they do not know it
       "1 LEADS 1 799"         who leads the group chose by hand to go to the
                               dungeon 799 of the finder. A 2 is a town or a city,
                               by its area, and a 0 is that they chose none
@@ -27,8 +29,8 @@
     Not everybody can send them: the trial accounts cannot, and the game does not
     tell it. Whoever says nothing counts as somebody without the addon. They still
     hear, but after a /reload they cannot ask again, so while there is somebody
-    like that in the group the gear, the hearthstone and what the leader chose are
-    told again now and then. The game gives back to the player what reaches the
+    like that in the group the gear, the hearthstone, the flight masters and what
+    the leader chose are told again now and then. The game gives back to the player what reaches the
     group, so it is known if theirs does.
 ------------------------------------------------------------------------------]]
 
@@ -48,13 +50,15 @@ local TELEPORT_NUMBERS = { HEARTHSTONE = 1, TELEPORT = 2 }
 local TELEPORT_OVER = 0
 local STONE, STONE_PATTERN = "1 STONE %d %d", "^1 STONE (%d+) (%d+)$"
 local GEAR, GEAR_PATTERN = "1 GEAR %d %d", "^1 GEAR (%d+) (%d+)$"
+local MASTERS, MASTERS_PATTERN, MASTER_PATTERN = "1 MASTERS %s", "^1 MASTERS ([%d %-]+)$", "^%-?%d+$"
 local CHOICE, CHOICE_PATTERN = "1 LEADS %d %d", "^1 LEADS (%d) (%d+)$"
 local NO_CHOICE, DUNGEON_CHOICE, TOWN_CHOICE = 0, 1, 2
 local LAST_NUMBER = 99999 -- of a dungeon or of an area, and more than the game has
 local WHOLE_GEAR = 100 -- percent
 local KNOWN_VERSION = "^1 "
 local UNKNOWN = 0
-local MAX_LENGTH = 40 -- of a message, and more than any of them needs
+local MAX_LENGTH = 40 -- of a message, and more than any of them needs but the one of the flight masters
+local LONGEST_MASTERS = 255 -- the longest message that the game sends. The ones of a whole faction need some 150
 local LONGEST_FLIGHT = 3600 -- seconds, and far more than any takes
 local LONGEST_STONE_WAIT = 3600 -- seconds: what a hearthstone takes to be ready again
 local REPEAT_SECONDS = 60 -- seldom: it is only for who cannot ask, and most of them do not have the addon
@@ -64,11 +68,12 @@ local flights = {} -- { [member] = { to, from, startedAt } }, what the others sa
 local teleports = {} -- { [member] = { kind, area, toldAt } }, the same
 local stones = {} -- { [member] = { area, readyAt } }, the same
 local gears = {} -- { [member] = { percent, broken } }, the same
+local masters = {} -- { [member] = what Flight:NewMasters gives }, the same
 local choices = {} -- { [member] = { activity, town } }, the same, and only of who leads or has led the group
 local talkers = {} -- { [key] = true }, who said anything, which can be before the game tells that they joined
 local isHeard = false -- whether what the player says reaches the group
 local isGreeting, hasNews, hasTeleportNews = false, false, false -- what the next messages will say
-local hasStoneNews, hasGearNews, hasChoiceNews = false, false, false -- the same
+local hasStoneNews, hasGearNews, hasMastersNews, hasChoiceNews = false, false, false, false -- the same
 local isStoneTold = false -- whether the group knows where the hearthstone of the player goes
 local ticker
 local sentAt = -math.huge -- the last time that something was said, as of GetTime
@@ -115,6 +120,13 @@ function Share:GetGear(member)
     if gear then
         return gear.percent, gear.broken
     end
+end
+
+--- The flight masters of a member, as they said, or nil.
+--- @param member table one of the others, see Roster
+--- @return table|nil masters see Flight:NewMasters
+function Share:GetMasters(member)
+    return masters[member]
 end
 
 --- What the leader of the group chose by hand, as they said, or nil. Also nil when it is the player. It can be any
@@ -206,12 +218,16 @@ local function Send()
         if percent and (hasGearNews or isGreeting) then
             Say(GEAR:format(percent, broken))
         end
+        local ownMasters = ns.Flight:GetMasters(ns.Roster.members[1])
+        if ownMasters and (hasMastersNews or isGreeting) then
+            Say(MASTERS:format(ownMasters.key))
+        end
         if IsLeading() and (hasChoiceNews or isGreeting) then
             SayChoice()
         end
     end
     isGreeting, hasNews, hasTeleportNews = false, false, false
-    hasStoneNews, hasGearNews, hasChoiceNews = false, false, false
+    hasStoneNews, hasGearNews, hasMastersNews, hasChoiceNews = false, false, false, false
     sentAt = GetTime()
     if ticker then
         ticker:Cancel()
@@ -297,6 +313,24 @@ local function ReadGear(member, text)
     end
 end
 
+--- Notes the flight masters that a member says that they have, unless one of them makes no sense. The same ones again
+--- are the same list, so that nothing has to be calculated again.
+local function ReadMasters(member, text)
+    local states, known = {}, masters[member]
+    for word in (text:match(MASTERS_PATTERN) or ""):gmatch("%S+") do
+        if not word:find(MASTER_PATTERN) then
+            return
+        end
+        local number = tonumber(word)
+        states[math.abs(number)] = number > 0
+    end
+    local told = ns.Flight:NewMasters(states)
+    if told and (not known or known.key ~= told.key) then
+        masters[member] = told
+        ns.Trace:WriteMember("TOLD_MASTERS", member, told.count)
+    end
+end
+
 --- Notes where a member says that they chose to go, unless it cannot be true. It counts only while they lead the group.
 local function ReadChoice(member, text)
     local kind, number = text:match(CHOICE_PATTERN)
@@ -314,14 +348,14 @@ end
 
 --- Forgets what a member said, but not what they chose: who disconnects still leads the group for a while.
 local function ForgetMember(member)
-    flights[member], teleports[member], stones[member], gears[member] = nil, nil, nil, nil
+    flights[member], teleports[member], stones[member], gears[member], masters[member] = nil, nil, nil, nil, nil
     talkers[member.key] = nil
 end
 
 ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
     if ns.IsSecret(prefix) or prefix ~= PREFIX or ns.IsSecret(channel) or channel ~= CHANNEL then
         return
-    elseif ns.IsSecret(text) or #text > MAX_LENGTH then
+    elseif ns.IsSecret(text) or #text > (text:find(MASTERS_PATTERN) and LONGEST_MASTERS or MAX_LENGTH) then
         return
     end
     local key = ns.Names:GetKey(sender)
@@ -340,13 +374,14 @@ ns:RegisterEvent("CHAT_MSG_ADDON", function(_, prefix, text, channel, sender)
         talkers[key] = true
     end
     if text == HELLO then
-        hasNews, hasStoneNews, hasGearNews, hasChoiceNews = true, true, true, true
+        hasNews, hasStoneNews, hasGearNews, hasMastersNews, hasChoiceNews = true, true, true, true, true
         SendSoon()
     elseif member then
         ReadFlight(member, text)
         ReadTeleport(member, text)
         ReadStone(member, text)
         ReadGear(member, text)
+        ReadMasters(member, text)
         ReadChoice(member, text)
     end
 end)
@@ -396,6 +431,11 @@ ns:RegisterMessage(ns.MESSAGES.GEAR_CHANGED, function()
     SendSoon()
 end)
 
+ns:RegisterMessage(ns.MESSAGES.MASTERS_CHANGED, function()
+    hasMastersNews = true
+    SendSoon()
+end)
+
 local function TellChoice()
     if IsLeading() then
         hasChoiceNews = true
@@ -417,12 +457,12 @@ ns:RegisterMessage(ns.MESSAGES.OPTION_CHANGED, function(_, name)
     end
 end)
 
---- Tells the hearthstone, the gear and what the player chose as the leader again, if there is somebody who never said
---- anything. A flight that is not over goes along.
+--- Tells the hearthstone, the gear, the flight masters and what the player chose as the leader again, if there is
+--- somebody who never said anything. A flight that is not over goes along.
 local function RepeatForSilent()
     for _, member in ipairs(ns.Roster.members) do
         if not member.isPlayer and not Share:HasAddon(member) then
-            hasStoneNews, hasGearNews, hasChoiceNews = true, true, true
+            hasStoneNews, hasGearNews, hasMastersNews, hasChoiceNews = true, true, true, true
             SendSoon()
             return
         end

@@ -32,12 +32,17 @@ local function Hear(text, sender, channel, prefix)
     game.fire("CHAT_MSG_ADDON", prefix or "OMWParty", text, channel or "PARTY", sender or SENDER, "", 0, 0, "", 0)
 end
 
-local function Take()
+--- Opens the flight map of Auberdine, where the player has two flight masters. The group is told so the first time.
+local function OpenMap()
     game.flights = {
         { nodeID = AUBERDINE, name = "Auberdine, Darkshore", slotIndex = 3, state = 0 },
         { nodeID = RUT_THERAN, name = "Rut'theran Village, Teldrassil", slotIndex = 1, state = 1 },
     }
     game.fire("TAXIMAP_OPENED", 1)
+end
+
+local function Take()
+    OpenMap()
     _G.TakeTaxiNode(1)
     game.taxi.player = true
 end
@@ -68,6 +73,8 @@ end)
 
 test("it says the flight that the player takes, and that it is over", function()
     Start()
+    Hear("1 GEAR 80 0") -- so nothing is told again for them
+    OpenMap()
     game.pass(10)
     Read()
     Take()
@@ -82,6 +89,7 @@ test("who takes off is flying at once, also for the group, and not before it lea
     game.positions.player = { 0, 0, 0, 1 }
     Start()
     local ns = suite.login()
+    OpenMap()
     game.pass(10)
     Read()
     Take()
@@ -137,7 +145,11 @@ test("who joins a group in the middle of a flight says it with the hello", funct
     game.party = 1
     game.fire("GROUP_ROSTER_UPDATE")
     game.pass(10)
-    equal(Read(), { { "OMWParty", HELLO, "PARTY" }, { "OMWParty", "1 FLIGHT 27 26 42", "PARTY" } })
+    equal(Read(), {
+        { "OMWParty", HELLO, "PARTY" },
+        { "OMWParty", "1 FLIGHT 27 26 42", "PARTY" },
+        { "OMWParty", "1 MASTERS 26 27", "PARTY" },
+    })
 end)
 
 test("a hello is always answered, and many of them only once", function()
@@ -154,7 +166,7 @@ test("a hello is always answered, and many of them only once", function()
         Hear(HELLO)
     end
     game.pass(10)
-    equal(#Read(), 1)
+    equal(#Read(), 2, "the flight and the flight masters")
     Hear(HELLO, "Tarn Hollow")
     game.pass(10)
     equal(Read(), {}, "it hears itself too")
@@ -368,4 +380,95 @@ test("the leader who does not share anything does not say what they choose", fun
     ns.Destination:Choose(DEADMINES)
     game.pass(10)
     equal(Read(), {})
+end)
+
+local THEIRS = "1 MASTERS 26 27"
+
+test("the flight masters of the player are told when they are new, and to who asks", function()
+    Start()
+    game.pass(10)
+    Read()
+    OpenMap()
+    game.pass(10)
+    equal(Read(), { { "OMWParty", THEIRS, "PARTY" } })
+    OpenMap()
+    game.pass(10)
+    equal(Read(), {}, "they are the same")
+    Hear(HELLO)
+    game.pass(10)
+    equal(Read(), { { "OMWParty", "1 FLIGHT 0 0 0", "PARTY" }, { "OMWParty", THEIRS, "PARTY" } })
+    game.pass(120)
+    equal(Read(), {}, "the other one can ask")
+end)
+
+test("they are told again while somebody says nothing, and never by who does not share", function()
+    Start()
+    OpenMap()
+    game.pass(10)
+    Read()
+    game.pass(60)
+    equal(Read(), { { "OMWParty", THEIRS, "PARTY" } })
+    local ns = Start()
+    ns.Options:Set("sharesWithGroup", false)
+    game.pass(10)
+    Read()
+    OpenMap()
+    game.pass(120)
+    equal(Read(), {})
+end)
+
+test("the ones that another says are known, until they leave", function()
+    local ns = Start()
+    local member = ns.Roster.members[2]
+    local function Get()
+        local masters = ns.Flight:GetMasters(member)
+        return masters and masters.key
+    end
+    equal(Get(), nil)
+    Hear("1 MASTERS -6 2 27")
+    equal(Get(), "-6 2 27")
+    local before = ns.Flight:GetMasters(member)
+    Hear("1 MASTERS 27 -6 2 99999")
+    equal(ns.Flight:GetMasters(member) == before, true, "nothing is new, and one is not of the data")
+    for _, text in ipairs({
+        "1 MASTERS",
+        "1 MASTERS ",
+        "1 MASTERS 0",
+        "1 MASTERS 99999",
+        "1 MASTERS 2 6-",
+        "1 MASTERS 2 --6",
+        "1 MASTERS 2 - 6",
+        "1 MASTERS 2 1e1",
+        "1 MASTERS 2 6.5",
+        "1 MASTERS 2 6\n",
+        "2 MASTERS 2 6",
+        "1 MASTERS 2" .. (" 6"):rep(130),
+    }) do
+        Hear(text)
+        equal(Get(), "-6 2 27", text)
+    end
+    Hear("1 BYE")
+    equal(Get(), nil)
+    Hear("1 MASTERS 2")
+    ns:SendMessage(ns.MESSAGES.STATUS_CHANGED, member, "OFFLINE", "STOPPED")
+    equal(Get(), nil)
+end)
+
+test("all the ones of a faction fit in a message", function()
+    for _, faction in ipairs({ "Alliance", "Horde" }) do
+        game.factions.player = faction
+        local ns = Start()
+        game.pass(10)
+        Read()
+        game.flights = {}
+        for number = 1, 100 do
+            game.flights[number] = { nodeID = number, name = "?", slotIndex = number, state = 2 }
+        end
+        game.fire("TAXIMAP_OPENED", 1)
+        game.pass(10)
+        local sent = Read()
+        equal({ #sent, #sent[1][2] > 100, #sent[1][2] <= 255 }, { 1, true, true }, sent[1][2])
+        Hear(sent[1][2])
+        equal(ns.Flight:GetMasters(ns.Roster.members[2]).count, 0)
+    end
 end)

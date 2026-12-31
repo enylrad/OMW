@@ -61,7 +61,7 @@ _The players in the pictures are made up._
 
 The addons of a group tell each other what the game does not say:
 
-*   🦅 **Where they are flying to**, so the range is narrower.
+*   🦅 **Where they are flying to, and which flight masters they have**, so the range is narrower.
 *   🪨 **The hearthstone**: when it is ready and saves a lot, how long they need with it, in blue. While they use it, or a teleport, where it takes them and the time from there.
 *   👕 **Worn gear**: a sign when half of it or less is left, or when something is broken.
 *   👑 **Where the leader chose to go**: whoever did not choose their own goes there too.
@@ -85,7 +85,7 @@ The addons of a group tell each other what the game does not say:
 
 ## 🤓 Honest by design
 
-*   ❓ **It never makes up a time.** The mount of others and the flights they know cannot be known, so they are part of the range.
+*   ❓ **It never makes up a time.** The mount of others cannot be known, nor their flights if they do not have the addon, so they are part of the range.
 *   🚫 **It never invites, whispers or searches on its own.** It asks where somebody is only when you click.
 *   🔐 **It saves nobody's name.** What it tells goes only to your group, and is not seen in the chat.
 
@@ -167,7 +167,7 @@ En WoW: Forever nadie se teletransporta a una mazmorra. Formas grupo, todos dice
 
 Los addons de un grupo se dicen lo que el juego no cuenta:
 
-*   🦅 **Hacia dónde vuelan**, así que el rango es más estrecho.
+*   🦅 **Hacia dónde vuelan y qué maestros de vuelo tienen**, así que el rango es más estrecho.
 *   🪨 **La piedra de hogar**: cuando está lista y ahorra bastante, cuánto les falta con ella, en azul. Mientras la usan, o un teletransporte, a dónde les lleva y el tiempo desde allí.
 *   👕 **El equipo gastado**: un aviso cuando queda la mitad o menos, o si hay algo roto.
 *   👑 **Adónde ha elegido ir el líder**: les sale también a quienes no hayan elegido su propio destino.
@@ -191,7 +191,7 @@ Los addons de un grupo se dicen lo que el juego no cuenta:
 
 ## 🤓 Sincero ante todo
 
-*   ❓ **Nunca se inventa un tiempo.** La montura de los demás y los vuelos que conocen no se pueden saber, así que van dentro del rango.
+*   ❓ **Nunca se inventa un tiempo.** La montura de los demás no se puede saber, ni sus vuelos si no tienen el addon, así que van dentro del rango.
 *   🚫 **Nunca invita, susurra ni busca por su cuenta.** Solo pregunta dónde está alguien cuando haces clic.
 *   🔐 **No guarda el nombre de nadie.** Lo que dice solo va a tu grupo, y no se ve en el chat.
 

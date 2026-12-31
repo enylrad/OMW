@@ -157,7 +157,7 @@ ns.Locales.enUS = {
     OPTION_ASK_CLICK = "With any click on the panel",
 
     OPTIONS_GROUP = "Your group",
-    OPTION_SHARES = "Tell the group where I go, my hearthstone and my gear",
+    OPTION_SHARES = "Tell the group where I go, my flight paths, my hearthstone and my gear",
     OPTION_GEAR = "Warn of worn gear",
     OPTION_GEAR_FROM = "From %d%%",
     OPTION_GEAR_BROKEN = "Only if broken",

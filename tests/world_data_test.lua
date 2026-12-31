@@ -328,3 +328,35 @@ test("the towns are where the hearthstones go", function()
     equal({ world:GetHome(STORMWIND_CITY) }, { 1453, -8833, 479 })
     equal({ world:GetHome(nil) }, {})
 end)
+
+-- The same of a character who had some flight masters of the Eastern Kingdoms, and not others that are on the way.
+local HAD, MISSING = { 2, 4, 5, 6, 7, 8, 12, 14, 16, 19, 43 }, { 45, 66, 67, 71, 74, 3276 }
+local TIMED_WITH_THOSE =
+    { { 6, 5, 309 }, { 12, 6, 333 }, { 12, 14, 517 }, { 12, 7, 416 }, { 2, 7, 342.5 }, { 7, 19, 490 } }
+local LONGEST_DIFFERENCE = 20 -- seconds
+
+test("a long flight goes only by the flight masters that the player has", function()
+    local ns = suite.login()
+    local states = {}
+    for _, number in ipairs(HAD) do
+        states[number] = true
+    end
+    for _, number in ipairs(MISSING) do
+        states[number] = false
+    end
+    local masters = ns.Flight:NewMasters(states)
+    for _, flight in ipairs(TIMED_WITH_THOSE) do
+        local from, to, seconds = unpack(flight)
+        local told = ns.World:GetFlightSeconds(from, to, masters)
+        equal(math.abs(told - seconds) <= LONGEST_DIFFERENCE, true, ("%d to %d: %d"):format(from, to, told))
+    end
+end)
+
+test("without a way by the flight masters that the player has, the flight is the usual one", function()
+    local LAKESHIRE, IRONFORGE = 5, 6
+    local ns = suite.login()
+    local function Get(states)
+        return ns.World:GetFlightSeconds(IRONFORGE, LAKESHIRE, ns.Flight:NewMasters(states))
+    end
+    equal({ Get({ [IRONFORGE] = true, [LAKESHIRE] = true }), Get({ [LAKESHIRE] = true }), Get({}) }, { 201, 201, 201 })
+end)

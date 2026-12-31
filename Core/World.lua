@@ -57,6 +57,10 @@ World.KINDS = {
 local STOP_DISTANCES = { BOAT = 100, ZEPPELIN = 60, FLIGHT = 40 }
 local PLACE_DISTANCE = 40 -- the same for a pass, the tram and a portal, from where who is there has arrived. A guess
 
+-- Who goes on from a flight master to the next one does not land, so both flights take less than one after the other.
+-- The nine that were timed saved 22 seconds for each flight master on the way, and from none to 46 in each one.
+local PASSING_SECONDS = 20
+
 local GATE_DISTANCE = 100 -- yards. Somebody far and mounted goes some 85 between two updates of their place
 
 local NEUTRAL = "Neutral" -- the owner of a town where both factions can go
@@ -494,19 +498,6 @@ function World:GetOnlyFlight(place)
     end
 end
 
---- Seconds that a flight takes, without landing on its way. Nil if nobody knows.
---- @param from number|nil the number of a flight master in the game
---- @param to number
---- @return number|nil
-function World:GetFlightSeconds(from, to)
-    local start, links = flightMasters[from], linksTo[flightMasters[to]]
-    for i = 1, start and links and #links or 0 do
-        if links[i].from == start and links[i].kind ~= self.KINDS.RIDE then
-            return links[i].seconds
-        end
-    end
-end
-
 --------------------------------------------------------------------------------
 -- Routes
 --------------------------------------------------------------------------------
@@ -516,7 +507,8 @@ local function GetLinkSeconds(link, traveler)
     if link.kind == World.KINDS.RIDE then
         return link.seconds + link.wait * traveler.waitFactor
     end
-    local isTaken = link.kind == World.KINDS.FLIGHT or traveler.fliesOver
+    local fliesOver = traveler.fliesOver and (not traveler.had or traveler.had[link.from] == nil)
+    local isTaken = link.kind == World.KINDS.FLIGHT or fliesOver
     local isKnown = traveler.known[link.from] and traveler.known[link.to]
     return isTaken and isKnown and link.seconds * traveler.flightFactor or nil
 end
@@ -547,6 +539,13 @@ local function OfferOnFoot(routes, land, to, point, ground, secondsFromPoint)
     end
 end
 
+--- Seconds of a flight that goes on in another one, or lands, as the one after it says.
+--- @param nextKind string|nil the kind of what is taken where it ends, or nil on foot
+local function GetPassingSeconds(link, nextKind)
+    local isPassing = link.kind ~= World.KINDS.RIDE and nextKind and nextKind ~= World.KINDS.RIDE
+    return isPassing and PASSING_SECONDS or 0
+end
+
 local function FindNearest(seconds, isDone)
     local nearest
     for place, value in pairs(seconds) do
@@ -555,6 +554,53 @@ local function FindNearest(seconds, isDone)
         end
     end
     return nearest
+end
+
+--- Seconds of the shortest flight between two places that only goes by the flight masters that somebody has. Nil if
+--- there is none.
+--- @param had table { [place] = whether they have it }
+--- @param withMissing boolean true to go also by the ones that they do not have
+local function FindFlight(start, finish, had, withMissing)
+    local seconds, isDone, place = { [finish] = 0 }, {}, finish
+    while place and place ~= start do
+        isDone[place] = true
+        for _, link in ipairs(linksTo[place] or {}) do
+            if link.kind == World.KINDS.FLIGHT and (had[link.from] or withMissing and had[link.from] == false) then
+                local passing = place ~= finish and PASSING_SECONDS or 0
+                local whole = seconds[place] + link.seconds - passing
+                seconds[link.from] = math.min(seconds[link.from] or math.huge, whole)
+            end
+        end
+        place = FindNearest(seconds, isDone)
+    end
+    return seconds[start]
+end
+
+--- Seconds that a flight takes, without landing on its way. Nil if nobody knows.
+--- @param from number|nil the number of a flight master in the game
+--- @param to number
+--- @param masters table|nil the ones of who flies, see Flight:NewMasters. Without them, they are supposed to have all
+--- @return number|nil
+function World:GetFlightSeconds(from, to, masters)
+    local start, finish = flightMasters[from], flightMasters[to]
+    local links, flight = linksTo[finish], nil
+    for i = 1, start and links and #links or 0 do
+        if links[i].from == start and links[i].kind ~= self.KINDS.RIDE then
+            flight = links[i]
+        end
+    end
+    if not flight or flight.kind == self.KINDS.FLIGHT or not masters or not masters.places[start] then
+        return flight and flight.seconds
+    end
+    local seconds = masters.flights[flight]
+    if not seconds then
+        seconds = FindFlight(start, finish, masters.places, false)
+        if not seconds or seconds == FindFlight(start, finish, masters.places, true) then
+            seconds = flight.seconds -- they miss none of the usual way, and that one was measured on its path
+        end
+        masters.flights[flight] = seconds
+    end
+    return seconds
 end
 
 --- Finds the shortest way to the doors from every place, going backwards from them. It takes a while and it creates
@@ -569,6 +615,8 @@ end
 ---   takesShortcuts  true if they go by the passes that not everybody takes
 ---   known           { [place] = true } with the flight masters they know
 ---   fliesOver       true if they know the ones that a long flight goes over too
+---   had             { [place] = boolean } with the ones that it is known for sure whether they have, or nil. From one
+---                   of them a flight goes only by the ones they know
 --- @return table routes for World:GetSeconds, with the seconds from each place in routes.seconds, and how the way goes
 ---   on from it in routes.legs: see Offer
 function World:FindRoutes(doors, traveler)
@@ -581,14 +629,14 @@ function World:FindRoutes(doors, traveler)
     local place = FindNearest(routes.seconds, isDone)
     while place do
         isDone[place] = true
-        local seconds = routes.seconds[place]
+        local seconds, nextKind = routes.seconds[place], routes.legs[place].kind
         for _, land in ipairs(places[place].lands) do
             OfferOnFoot(routes, land, place, places[place], groundOfPlace[land][place], seconds)
         end
         for _, link in ipairs(linksTo[place] or {}) do
             local ride = GetLinkSeconds(link, traveler)
             if ride then
-                Offer(routes, link.from, ride + seconds, link)
+                Offer(routes, link.from, ride + seconds - GetPassingSeconds(link, nextKind), link)
             end
         end
         place = FindNearest(routes.seconds, isDone)

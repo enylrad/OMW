@@ -91,7 +91,7 @@ end)
 test("a flight has no stops only for who knows them all", function()
     local get = Start()
     equal(get(STORMWIND, 0, 20), { 240 + 100, 240 + 130 + 74 }, "a fifth more is lost on the way")
-    equal(get(FAR, 20000, 20), { 720 + 100, 600 + 240 + 130 + 180 }, "but nobody loses more than three minutes")
+    equal(get(FAR, 20000, 20), { 720 + 100, 600 + 240 - 20 + 130 + 180 }, "but nobody loses more than three minutes")
 end)
 
 test("nobody is sure to have the flight master of a zone until they are 5 levels above it", function()
@@ -110,6 +110,46 @@ test("nobody is supposed to have the flight master of a zone more than 5 levels 
     equal(get(STORMWIND, 0, 9), { 340, 2187 }, "240 seconds of flight, and 100 on foot")
     equal(get(STORMWIND, 0, 8), { 1290 + 200 + 100, 2187 }, "9032 yards to the tower")
     equal(get(PLAIN, 6300, 8)[1], 200, "on foot nobody needs it")
+end)
+
+--- Returns a function as the one of Start, for a warrior who has the flight masters of these places, or does not.
+local function StartWithMasters()
+    local ns = suite.load()
+    ns.World:SetData({ places = PLACES, links = LINKS, zones = ZONES })
+    ns.Estimate:SetDoors({ PLAIN_DOOR })
+    return function(land, north, level, had)
+        local masters = had and { key = "", places = had, flights = {} }
+        local traveler = { faction = "Alliance", level = level, class = "WARRIOR", masters = masters }
+        local soonest, latest = ns.Estimate:FromPoint(traveler, land, north, 0)
+        return { Round(soonest), Round(latest) }
+    end
+end
+
+local IN_STORMWIND, IN_FAR, IN_PLAIN = 1, 2, 3 -- the places with a flight master
+
+test("who is known to have a flight master flies to it at any level, and who does not have it never does", function()
+    local get = StartWithMasters()
+    equal(get(STORMWIND, 0, 19), { 340, 444 }, "at their level almost anybody has it")
+    equal(get(STORMWIND, 0, 19, { [IN_PLAIN] = false }), { 1590, 2187 }, "by the tower, as who is of level 8")
+    equal(get(STORMWIND, 0, 5, { [IN_PLAIN] = true }), { 340, 444 })
+    equal(get(STORMWIND, 0, 19), { 340, 444 }, "somebody else of the same level")
+end)
+
+test("who does not have the one of a capital does not fly by it", function()
+    local get = StartWithMasters()
+    equal(get(FAR, 20000, 19, { [IN_STORMWIND] = false, [IN_FAR] = true, [IN_PLAIN] = true }), {})
+end)
+
+test("a flight goes only by the ones that they have, also on a good day", function()
+    local get = StartWithMasters()
+    local all = { [IN_STORMWIND] = true, [IN_FAR] = true, [IN_PLAIN] = true }
+    equal(get(FAR, 20000, 19, all), { 600 + 240 - 20 + 100, 1130 })
+    equal(get(FAR, 20000, 19, { [IN_PLAIN] = true }), { 820, 1130 }, "of the one where they are nothing is known")
+end)
+
+test("who is where a flight master is has it by the time they need it", function()
+    local get = StartWithMasters()
+    equal(get(FAR, 20000, 19, { [IN_STORMWIND] = true, [IN_FAR] = false, [IN_PLAIN] = true }), { 920, 1130 })
 end)
 
 test("a newcomer of Ironforge does not fly to the Plaguelands, as a druid of level 40 did not", function()
@@ -303,8 +343,8 @@ end)
 
 test("a mage may teleport to a capital, if that is better", function()
     local get = Start()
-    equal(get(FAR, 20000, 20, "MAGE"), { 10 + 300, 1150 })
-    equal(get(FAR, 20000, 19, "MAGE"), { 820, 1150 })
+    equal(get(FAR, 20000, 20, "MAGE"), { 10 + 300, 1130 })
+    equal(get(FAR, 20000, 19, "MAGE"), { 820, 1130 })
     equal(get(PLAIN, 6300, 20, "MAGE"), { 200, 312 })
     equal(get(99, 0, 20, "MAGE"), { 310 }, "from anywhere")
     equal(get(99, 0, 20, "MAGE", "Horde"), {}, "there is no way from their capitals")
@@ -312,11 +352,11 @@ end)
 
 test("ten levels after learning a teleport it is also the latest", function()
     local get = Start()
-    equal(get(FAR, 20000, 29, "MAGE"), { 310, 1150 })
+    equal(get(FAR, 20000, 29, "MAGE"), { 310, 1130 })
     equal(get(FAR, 20000, 30, "MAGE"), { 310, 408 }, "10 seconds, 200 from the tower and 130 on foot, and a fifth more")
     equal(get(99, 0, 30, "MAGE"), { 310, 408 }, "from anywhere")
     equal(get(FAR, 20000, nil, "MAGE")[2], 2787, "of an unknown level nothing is supposed")
-    equal(get(FAR, 20000, 30, "WARRIOR")[2], 1150, "also after looking for the way of a mage")
+    equal(get(FAR, 20000, 30, "WARRIOR")[2], 1130, "also after looking for the way of a mage")
 end)
 
 test("other doors, another range", function()
@@ -369,8 +409,8 @@ test("in a zone the range goes from its best place to its worst", function()
     local get = StartInZone()
     equal(get(PLAIN), { 0, 161 }, "at the door, or 721 yards from it at the farthest corner")
     equal(get(HILLS), { 43, 286 }, "at the pass, or 985 yards from it")
-    equal(get(FAR), { 820, 1255 }, "at the flight master, or 566 yards from it")
-    equal(get(FAR, "MAGE"), { 310, 1255 })
+    equal(get(FAR), { 820, 1235 }, "at the flight master, or 566 yards from it")
+    equal(get(FAR, "MAGE"), { 310, 1235 })
 end)
 
 test("of a zone that is not in the data nothing is known", function()

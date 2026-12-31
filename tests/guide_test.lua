@@ -263,3 +263,30 @@ test("only who is alive and out of the dungeon is guided", function()
     ns.Destination:Choose(nil)
     equal((GetWay(ns)), {})
 end)
+
+test(
+    "the player is never sent to a flight master that they do not have, and always to the ones that they have",
+    function()
+        local CURRENT, REACHABLE, UNREACHABLE = 0, 1, 2
+        local function Open(state)
+            game.flights = {
+                { nodeID = CAPITAL_NODE, name = "The Capital", slotIndex = 1, state = CURRENT },
+                { nodeID = PLAIN_NODE, name = "The Plain", slotIndex = 2, state = state },
+            }
+            game.fire("TAXIMAP_OPENED", 1)
+            game.flights = nil
+            game.pass(10)
+        end
+        local ns = Start()
+        equal((GetWay(ns)), WHOLE_WAY)
+        Open(UNREACHABLE)
+        equal((GetWay(ns)), {}, "at their level almost anybody has it")
+        Open(REACHABLE)
+        equal((GetWay(ns)), WHOLE_WAY)
+
+        ns = Start({ level = 5 })
+        equal((GetWay(ns)), {}, "nobody has it yet")
+        Open(REACHABLE)
+        equal((GetWay(ns)), WHOLE_WAY)
+    end
+)

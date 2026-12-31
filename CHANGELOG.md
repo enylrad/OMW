@@ -4,6 +4,32 @@ All notable changes to OMW? are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-31
+
+New:
+
+- **It learns which flight masters each of your characters has** when you open the flight map, once on each continent,
+  and does not send you to one that you do not have.
+- It tells them to your group, so the times of those who have the addon are closer to the truth.
+
+Fixed:
+
+- A long flight could take up to almost two minutes more than it said.
+- A new character with the name of a deleted one started with the destination of the old one.
+
+## [1.1.0] - 2026-12-31 (Español)
+
+Nuevo:
+
+- **Aprende qué maestros de vuelo tiene cada personaje** cuando abres el mapa de vuelo, una vez en cada continente, y no
+  te manda a uno que no tienes.
+- Se lo dice a tu grupo, así que los tiempos de quienes tienen el addon se acercan más a la realidad.
+
+Arreglado:
+
+- Un vuelo largo podía tardar hasta casi dos minutos más de lo que decía.
+- Un personaje nuevo con el nombre de uno borrado empezaba con el destino del antiguo.
+
 ## [1.0.0] - 2026-12-31
 
 The first version that is not a beta. If you never had OMW?: in a group it tells who is really on the way to the
